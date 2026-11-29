@@ -9,5 +9,10 @@ export {
   type PublishedRound,
   type ReviewGroup,
 } from './application/nomination.service.js';
+// Supplementary rounds and closing (US-5.5, CONTEXT D67): review registers HR's deadlines; US-6.5
+// lists the unplaced students.
+export { type ReviewGate, ReviewGateRegistry } from './application/review-gate.js';
+export { CampaignCloseService } from './application/campaign-close.service.js';
+export { SupplementaryRoundService } from './application/supplementary-round.service.js';
 // The engine a round runs; a test puts a faulty one in its place (US-5.2 AC-4).
 export { ALLOCATION_ENGINE, type AllocationEngine, DEFERRED_ACCEPTANCE_ENGINE } from './application/engine.js';

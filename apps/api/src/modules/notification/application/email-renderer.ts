@@ -209,6 +209,7 @@ export class EmailRenderer {
       case 'INTERVIEW_RESULT':
       case 'RESERVE_CLOSED':
       case 'OFFER_ANSWERED':
+      case 'SUPPLEMENTARY_ROUND_OPENED':
         throw new Error(`${content.type} is shown in the app only, never emailed`);
     }
   }

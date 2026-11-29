@@ -9,6 +9,8 @@ const PRD_EDGES = [
   ['TESTING', 'ALLOCATION_REVIEW'],
   ['ALLOCATION_REVIEW', 'SUPPLEMENTARY'],
   ['SUPPLEMENTARY', 'CLOSED'],
+  // US-5.5 (CONTEXT D67): closing straight after allocation when no supplementary round is needed.
+  ['ALLOCATION_REVIEW', 'CLOSED'],
 ] as const;
 
 // PRD GĐ0 › Sửa, hủy, xóa đợt (FR-41, CONTEXT D56): an open campaign may be cancelled in any phase.

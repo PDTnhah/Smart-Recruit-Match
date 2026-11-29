@@ -50,7 +50,8 @@ export function emailStillRelevant(content: NotificationContent, now: Date): boo
     case 'INTERVIEW_RESULT':
     case 'RESERVE_CLOSED':
     case 'OFFER_ANSWERED':
-      // Shown in the app only; never queued as email (CONTEXT D35, D37, D64, D65, D66).
+    case 'SUPPLEMENTARY_ROUND_OPENED':
+      // Shown in the app only; never queued as email (CONTEXT D35, D37, D64, D65, D66, D67).
       return false;
   }
 }

@@ -90,6 +90,12 @@ export const API_ERROR_CODES = [
   'INTERVIEW_RESERVE_PLACES_LEFT',
   'OFFER_EXPIRED',
   'OFFER_ALREADY_ANSWERED',
+  // Supplementary rounds and closing a campaign (US-5.5, CONTEXT D67).
+  'SUPPLEMENTARY_ROUND_NOT_READY',
+  'SUPPLEMENTARY_ROUND_NOT_OPEN',
+  'R_MAX_REACHED',
+  'CAMPAIGN_CLOSE_BLOCKED',
+  'NOMINATION_PAIR_ENDED',
   // Deleting a campaign that other rows still refer to (US-1.10, CONTEXT D56).
   'CAMPAIGN_HAS_DATA',
   'RATE_LIMITED',

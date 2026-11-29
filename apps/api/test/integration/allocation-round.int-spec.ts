@@ -1,26 +1,43 @@
 // US-5.2 (GĐ7, FR-26, FR-27, NFR-4, NFR-8, BR-07…BR-10, BR-17, AGENTS › Invariants 7, 9–11): an
 // allocation round is run on the campaign's data, kept as a draft hidden from HR and students,
-// adjusted with a reason and published. Rounds are seeded straight in the tables
+// adjusted with a reason and published. US-5.5 (GĐ10, FR-32, BR-08, BR-09, BR-12, BR-16): the
+// center opens supplementary rounds, runs them on the waiting queue and closes the campaign; HR
+// decisions, interviews and offers are written straight to the nominations between rounds. Rounds are seeded straight in the tables
 // (test/helpers/allocation.ts); the clock is real.
 import {
   ApiErrorSchema,
   AllocationExplanationSchema,
   type AllocationRoundView,
   AllocationRoundViewSchema,
+  CloseCampaignResultSchema,
   MyAllocationResultsSchema,
+  type NominationStatus,
+  SupplementaryOverviewSchema,
 } from '@srm/shared';
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, sql } from 'drizzle-orm';
 import type { Redis } from 'ioredis';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { allocationRounds, matchResults, nominations, notifications, preferences } from '../../src/db/schema/index.js';
+import { allocationRounds, campaigns, matchResults, nominations, notifications, preferences } from '../../src/db/schema/index.js';
+import type { AllocationInputSnapshot } from '../../src/modules/allocation/domain/index.js';
 import { AllocationResultsService } from '../../src/modules/assessment/index.js';
 import { ALLOCATION_ENGINE, type AllocationEngine, AllocationRoundService } from '../../src/modules/allocation/index.js';
 import { PreferenceAllocationService } from '../../src/modules/matching/index.js';
 import { REDIS } from '../../src/redis/redis.module.js';
-import { AN, BINH, CHI, DUNG, PRD_QUOTAS, PRD_STUDENTS, type SeedStudent, seedAllocationCampaign } from '../helpers/allocation.js';
+import {
+  AN,
+  BINH,
+  CHI,
+  DUNG,
+  PRD_QUOTAS,
+  PRD_STUDENTS,
+  type SeedOptions,
+  type SeedStudent,
+  seedAllocationCampaign,
+} from '../helpers/allocation.js';
 import { api, type AuthTestApp, createAuthTestApp, type LoggedIn } from '../helpers/auth.js';
 import { GRADER_MODEL, GRADER_PROMPT } from '../helpers/grading.js';
+import { notificationsOfType } from '../helpers/notifications.js';
 import { auditEntries } from '../helpers/state.js';
 
 const HOUR = 60 * 60_000;
@@ -326,7 +343,9 @@ describe('GĐ7 allocation rounds (US-5.2)', () => {
     // Published is final.
     expect(errorOf(await publish(round.id, published.rowVersion).expect(409)).code).toBe('ALLOCATION_ROUND_PUBLISHED');
     await patch(round.id, published.rowVersion, [{ op: 'remove', nominationId: 1, reason: 'Bỏ' }]).expect(409);
-    expect(errorOf(await run(seed.campaignId).expect(409)).code).toBe('ALLOCATION_ROUND_PUBLISHED');
+    // A page re-running the draft it saw is too late; a new run is round 2, not opened yet (US-5.5).
+    expect(errorOf(await run(seed.campaignId, round.rowVersion).expect(409)).code).toBe('ALLOCATION_ROUND_PUBLISHED');
+    expect(errorOf(await run(seed.campaignId).expect(409)).code).toBe('SUPPLEMENTARY_ROUND_NOT_OPEN');
 
     // NFR-4: An asks about A. The center sees Bình's score; An sees only the reason and his own.
     const explanation = AllocationExplanationSchema.parse(
@@ -390,4 +409,232 @@ describe('GĐ7 allocation rounds (US-5.2)', () => {
     for (const jd of view.jds) expect(jd.nominated).toBeLessThanOrEqual(jd.capacity); // BR-09
     expect(view.warnings).toEqual([]);
   }, 600_000);
+
+  describe('GĐ10 supplementary rounds and campaign close (US-5.5)', () => {
+    const overview = async (campaignId: number) =>
+      SupplementaryOverviewSchema.parse((await center.agent.get(api(`campaigns/${campaignId}/supplementary-rounds`)).expect(200)).body);
+    const open = (campaignId: number) => center.agent.post(api(`campaigns/${campaignId}/supplementary-rounds`));
+    const close = (campaignId: number, rowVersion: number) => center.agent.post(api(`campaigns/${campaignId}/close`)).send({ rowVersion });
+    const blockersOf = (response: Response) => detailsOf<{ blockers: string[] }>(response).blockers;
+    const campaignOf = async (id: number) => (await t.db.select().from(campaigns).where(eq(campaigns.id, id)))[0]!;
+    const snapshotOf = async (campaignId: number, roundNo: number) =>
+      (await roundsOf(campaignId)).find((row) => row.roundNo === roundNo)!.inputSnapshot as unknown as AllocationInputSnapshot;
+
+    /** HR, the interview or the student moved the nomination; its preference follows (US-5.3, US-5.4). */
+    async function settle(nominationId: number, status: NominationStatus) {
+      const [row] = await t.db
+        .update(nominations)
+        .set({ status, rowVersion: sql`${nominations.rowVersion} + 1` })
+        .where(eq(nominations.id, nominationId))
+        .returning();
+      await t.db
+        .update(preferences)
+        .set({ status, rowVersion: sql`${preferences.rowVersion} + 1` })
+        .where(eq(preferences.id, row!.preferenceId));
+    }
+
+    const setConfig = (campaignId: number, values: Record<string, unknown>) =>
+      t.db
+        .update(campaigns)
+        .set({ config: sql`${campaigns.config} || ${JSON.stringify(values)}::jsonb` })
+        .where(eq(campaigns.id, campaignId));
+
+    async function publishedRound1(options: SeedOptions) {
+      const seed = await seedAllocationCampaign(t.db, options);
+      const draft = roundOf(await run(seed.campaignId).expect(201));
+      const round = roundOf(await publish(draft.id, draft.rowVersion).expect(200));
+      const rows = await t.db.select().from(nominations).where(eq(nominations.roundId, round.id));
+      const nominationOf = (student: number) => rows.find((row) => row.studentId === seed.studentIds[student])!;
+      return { seed, round, nominationOf };
+    }
+
+    it('GĐ10 open supplementary round only once HR answered or its deadline passed; round 2 runs on the waiting queue with C_j(r)', async () => {
+      // X = 1, Y = 1, k = 1. Round 1: X = S0, Y = S1 (lost X to S0); S2 (X only) waits.
+      const { seed, round, nominationOf } = await publishedRound1({
+        quotas: [1, 1],
+        students: [
+          { prefs: [{ jd: 0, sFinal: 90, sTest: 90 }, { jd: 1, sFinal: 80, sTest: 80 }] },
+          { prefs: [{ jd: 0, sFinal: 85, sTest: 85 }, { jd: 1, sFinal: 70, sTest: 70 }] },
+          { prefs: [{ jd: 0, sFinal: 60, sTest: 60 }] },
+        ],
+      });
+      const [x, y] = seed.jdIds as [number, number];
+      expect([nominationOf(0).jdId, nominationOf(1).jdId]).toEqual([x, y]);
+      const accounts = await Promise.all(seed.studentIds.map((studentId) => t.loginAs('STUDENT', { studentId })));
+
+      // HR has not answered, and its nominations fill both JDs (CONTEXT D67).
+      const refused = await open(seed.campaignId).expect(409);
+      expect(errorOf(refused).code).toBe('SUPPLEMENTARY_ROUND_NOT_READY');
+      expect(blockersOf(refused)).toEqual(['REVIEW_PENDING', 'NO_CAPACITY']);
+      await settle(nominationOf(0).id, 'INTERVIEW_FAILED');
+      expect(blockersOf(await open(seed.campaignId).expect(409))).toEqual(['REVIEW_PENDING']);
+      // HR of Y lets its deadline pass: S1 stays NOMINATED and keeps Y's seat.
+      await t.db
+        .update(allocationRounds)
+        .set({ publishedAt: new Date(Date.now() - 30 * 24 * HOUR) })
+        .where(eq(allocationRounds.id, round.id));
+
+      const before = await overview(seed.campaignId);
+      expect(before).toMatchObject({
+        campaignStatus: 'ALLOCATION_REVIEW',
+        roundsRun: 1,
+        roundsLeft: 2,
+        nextRound: { roundNo: 2, opened: false },
+        queue: { students: 2, demoted: 0, excluded: 0 },
+        open: { allowed: true, blockers: [] },
+      });
+      expect(before.jds).toEqual([expect.objectContaining({ jdId: x, quota: 1, accepted: 0, inProcess: 0, capacity: 1 })]);
+
+      const opened = SupplementaryOverviewSchema.parse((await open(seed.campaignId).expect(201)).body);
+      expect(opened).toMatchObject({ campaignStatus: 'SUPPLEMENTARY', nextRound: { roundNo: 2, opened: true } });
+      expect((await campaignOf(seed.campaignId)).status).toBe('SUPPLEMENTARY');
+      const actions = (await auditEntries(t.db, 'campaign', seed.campaignId)).map((entry) => entry.action);
+      expect(actions.slice(0, 2)).toEqual(['CAMPAIGN_SUPPLEMENTARY_ROUND_OPENED', 'TRANSITION']);
+      for (const s of [0, 2]) {
+        expect(await notificationsOfType(t.db, 'SUPPLEMENTARY_ROUND_OPENED', accounts[s]!.user.id)).toEqual([
+          expect.objectContaining({ channels: ['IN_APP'], payload: expect.objectContaining({ campaignId: seed.campaignId, roundNo: 2 }) as unknown }),
+        ]);
+      }
+      expect(await notificationsOfType(t.db, 'SUPPLEMENTARY_ROUND_OPENED', accounts[1]!.user.id)).toEqual([]);
+      expect(blockersOf(await open(seed.campaignId).expect(409))).toEqual(['ROUND_ALREADY_OPEN']);
+
+      // Round 2: S0's pair with X ended (BR-12), Y has no seat; X = S2.
+      const second = roundOf(await run(seed.campaignId).expect(201));
+      expect(second).toMatchObject({ roundNo: 2, status: 'DRAFT' });
+      expect(holdersOf(second, x)).toEqual([seed.studentIds[2]]);
+      expect(second.unassigned.map((student) => student.studentId)).toEqual([seed.studentIds[0]]);
+      const snapshot = await snapshotOf(seed.campaignId, 2);
+      expect(snapshot.roundNo).toBe(2);
+      expect(snapshot.capacity).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ jdId: String(x), quota: 1, accepted: 0, inProcess: 0, capacity: 1 }),
+          expect.objectContaining({ jdId: String(y), quota: 1, accepted: 0, inProcess: 1, capacity: 0 }),
+        ]),
+      );
+      expect(snapshot.queue).toEqual({
+        policy: 'DEMOTE',
+        demoted: [],
+        excluded: [],
+        endedPairs: [{ studentId: String(seed.studentIds[0]), jdId: String(x), nominationId: nominationOf(0).id, status: 'INTERVIEW_FAILED' }],
+      });
+      expect(new Set(snapshot.pairs.map((pair) => pair.studentId))).toEqual(new Set([String(seed.studentIds[0]), String(seed.studentIds[2])]));
+
+      // BR-12 (AC-4): S0 is not put back at X, by hand or at the database.
+      const ended = await patch(second.id, second.rowVersion, [{ op: 'add', studentId: seed.studentIds[0], jdId: x, reason: 'Thêm lại' }]).expect(409);
+      expect(errorOf(ended).code).toBe('NOMINATION_PAIR_ENDED');
+      await expect(
+        t.db.insert(nominations).values({
+          roundId: second.id,
+          campaignId: seed.campaignId,
+          studentId: seed.studentIds[0]!,
+          jdId: x,
+          preferenceId: nominationOf(0).preferenceId,
+          sFinal: 90,
+          rank: 2,
+          status: 'HR_REJECTED',
+        }),
+      ).rejects.toMatchObject({ cause: { code: '23505', constraint: 'nominations_campaign_student_jd_key' } });
+
+      expect(roundOf(await publish(second.id, second.rowVersion).expect(200)).status).toBe('PUBLISHED');
+      expect(await statusOf(seed.preferenceIds[2]![0]!)).toBe('NOMINATED');
+      expect(await statusOf(seed.preferenceIds[0]![1]!)).toBe('WAITING_NEXT_ROUND');
+    });
+
+    it.each(['DEMOTE', 'EXCLUDE'] as const)('BR-16 %s: a student who declined an offer ranks last or is left out of round 2', async (policy) => {
+      // X, Y, Z = 1. T0: X 90, Z 90; T1: Y 80, Z 70. Round 1: X = T0, Y = T1.
+      const { seed, nominationOf } = await publishedRound1({
+        quotas: [1, 1, 1],
+        students: [
+          { prefs: [{ jd: 0, sFinal: 90, sTest: 90 }, { jd: 2, sFinal: 90, sTest: 90 }] },
+          { prefs: [{ jd: 1, sFinal: 80, sTest: 80 }, { jd: 2, sFinal: 70, sTest: 70 }] },
+        ],
+      });
+      await setConfig(seed.campaignId, { offer_decline_policy: policy });
+      await settle(nominationOf(0).id, 'DECLINED');
+      await settle(nominationOf(1).id, 'HR_REJECTED');
+      await open(seed.campaignId).expect(201);
+      const second = roundOf(await run(seed.campaignId).expect(201));
+      expect(holdersOf(second, seed.jdIds[2]!)).toEqual([seed.studentIds[1]]);
+      const declined = { studentId: String(seed.studentIds[0]), nominationIds: [nominationOf(0).id] };
+      const { queue } = await snapshotOf(seed.campaignId, 2);
+      if (policy === 'DEMOTE') {
+        expect(queue).toMatchObject({ policy, demoted: [declined], excluded: [] });
+        expect(second.unassigned.map((student) => student.studentId)).toEqual([seed.studentIds[0]]);
+      } else {
+        expect(queue).toMatchObject({ policy, demoted: [], excluded: [declined] });
+        expect(second.unassigned).toEqual([]);
+      }
+    });
+
+    it('GĐ10 R_max reached → 409 R_MAX_REACHED for opening and for running', async () => {
+      const { seed, nominationOf } = await publishedRound1({
+        quotas: [1, 1],
+        students: [{ prefs: [{ jd: 0, sFinal: 90, sTest: 90 }, { jd: 1, sFinal: 80, sTest: 80 }] }],
+      });
+      await setConfig(seed.campaignId, { r_max: 1 });
+      await settle(nominationOf(0).id, 'HR_REJECTED');
+      expect(errorOf(await open(seed.campaignId).expect(409)).code).toBe('R_MAX_REACHED');
+      expect(errorOf(await run(seed.campaignId).expect(409)).code).toBe('R_MAX_REACHED');
+      expect(await overview(seed.campaignId)).toMatchObject({ nextRound: null, roundsLeft: 0, open: { blockers: ['R_MAX_REACHED'] } });
+    });
+
+    it('GĐ10 close blocked while nominations run; then locks the campaign and lists unplaced students', async () => {
+      // X = 1, Y = 1. S: X 90, Y 80; U: X 70. Round 1: X = S; U waits.
+      const { seed, nominationOf } = await publishedRound1({
+        quotas: [1, 1],
+        students: [
+          { prefs: [{ jd: 0, sFinal: 90, sTest: 90 }, { jd: 1, sFinal: 80, sTest: 80 }] },
+          { prefs: [{ jd: 0, sFinal: 70, sTest: 70 }] },
+        ],
+      });
+      const version = async () => (await campaignOf(seed.campaignId)).rowVersion;
+      const blocked = await close(seed.campaignId, await version()).expect(409);
+      expect(errorOf(blocked).code).toBe('CAMPAIGN_CLOSE_BLOCKED');
+      expect(detailsOf<Record<string, unknown>>(blocked)).toMatchObject({
+        blockers: ['ACTIVE_NOMINATIONS'],
+        running: [{ nominationId: nominationOf(0).id, status: 'NOMINATED' }],
+      });
+      expect((await overview(seed.campaignId)).close).toMatchObject({
+        allowed: false,
+        blockers: ['ACTIVE_NOMINATIONS'],
+        running: [expect.objectContaining({ studentCode: seed.studentCodes[0], status: 'NOMINATED' })],
+      });
+
+      // S accepts the offer of X; BR-15 closed S's other preference (US-5.4).
+      await settle(nominationOf(0).id, 'ACCEPTED');
+      await t.db.update(preferences).set({ status: 'CLOSED' }).where(eq(preferences.id, seed.preferenceIds[0]![1]!));
+      expect(errorOf(await close(seed.campaignId, (await version()) + 1).expect(409)).code).toBe('ROW_VERSION_CONFLICT');
+      const closed = CloseCampaignResultSchema.parse((await close(seed.campaignId, await version()).expect(200)).body);
+      expect(closed).toMatchObject({
+        campaignId: seed.campaignId,
+        status: 'CLOSED',
+        closedPreferences: 1,
+        unplaced: [{ studentId: seed.studentIds[1], studentCode: seed.studentCodes[1] }],
+      });
+      expect((await campaignOf(seed.campaignId)).status).toBe('CLOSED');
+      expect(await statusOf(seed.preferenceIds[1]![0]!)).toBe('CLOSED');
+      const [last] = await auditEntries(t.db, 'campaign', seed.campaignId);
+      expect(last).toMatchObject({ action: 'TRANSITION', reason: 'CAMPAIGN_CLOSED' });
+
+      // Locked: nothing of GĐ7–GĐ10 writes to it any more.
+      expect(errorOf(await run(seed.campaignId).expect(409)).code).toBe('CAMPAIGN_PHASE_MISMATCH');
+      expect(errorOf(await open(seed.campaignId).expect(409)).code).toBe('CAMPAIGN_PHASE_MISMATCH');
+      expect(errorOf(await close(seed.campaignId, await version()).expect(409)).code).toBe('CAMPAIGN_PHASE_MISMATCH');
+    });
+
+    it('RBAC: only CENTER opens rounds and closes the campaign; a cancelled campaign → 409', async () => {
+      const { seed } = await publishedRound1({ quotas: [1], students: [{ prefs: [{ jd: 0, sFinal: 90, sTest: 90 }] }] });
+      const hr = await t.loginAs('HR', { companyId: seed.companyId });
+      const student = await t.loginAs('STUDENT', { studentId: seed.studentIds[0] });
+      const rowVersion = (await campaignOf(seed.campaignId)).rowVersion;
+      for (const user of [hr, student]) {
+        await user.agent.get(api(`campaigns/${seed.campaignId}/supplementary-rounds`)).expect(403);
+        await user.agent.post(api(`campaigns/${seed.campaignId}/supplementary-rounds`)).expect(403);
+        await user.agent.post(api(`campaigns/${seed.campaignId}/close`)).send({ rowVersion }).expect(403);
+      }
+      await center.agent.post(api(`campaigns/${seed.campaignId}/cancel`)).send({ rowVersion, reason: 'Hủy đợt thử' }).expect(200);
+      expect(errorOf(await open(seed.campaignId).expect(409)).code).toBe('CAMPAIGN_PHASE_MISMATCH');
+      expect(errorOf(await close(seed.campaignId, rowVersion + 1).expect(409)).code).toBe('CAMPAIGN_PHASE_MISMATCH');
+    });
+  });
 });

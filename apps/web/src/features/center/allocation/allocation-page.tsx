@@ -1,35 +1,28 @@
-import type { AllocationJdView, AllocationRoundView, Campaign } from '@srm/shared';
+import type { AllocationJdView, AllocationRoundSummary, AllocationRoundView, Campaign, CampaignStatus } from '@srm/shared';
 import { ArrowRightLeft, CircleAlert, FileSearch, Play, RotateCcw, Send, Shuffle, TriangleAlert, UserMinus, UserPlus } from 'lucide-react';
-import { type ReactNode, useState } from 'react';
+import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { toast } from 'sonner';
-import { Alert, AlertAction, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useCampaigns } from '@/features/center/campaigns/api';
 import { CAMPAIGN_STATUS_LABELS } from '@/features/center/campaigns/labels';
 import { isWorkCampaign } from '@/features/center/campaigns/running-campaign';
 import { formatDateTime, formatNumber } from '@/lib/format';
-import { ApiRequestError, apiErrorMessage } from '@/shared/api/errors';
+import { apiErrorMessage } from '@/shared/api/errors';
 import { IconBadge } from '@/shared/ui/icon-badge';
 import { AdjustNominationDialog, type AdjustTarget } from './adjust-nomination-dialog';
 import { useAllocationRound, useAllocationRounds, usePublishRound, useRunAllocation } from './api';
 import { ExplanationSheet } from './explanation-sheet';
+import { ConfirmDialog, Count, LoadError, PageSkeleton } from './parts';
 import { ReviewDeadlinesCard } from './review-deadlines';
+import { CloseCampaignCard, SupplementaryCard } from './supplementary-card';
 import {
   ADJUSTMENT_OP_LABELS,
   ALLOCATION_ROUND_STATUS_LABELS,
@@ -44,110 +37,38 @@ const positiveInt = (value: string | null): number | null => {
   return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
 };
 
+/** Phases in which rounds run, supplementary rounds open and the campaign closes (GĐ7, GĐ10). */
+const ALLOCATING: readonly CampaignStatus[] = ['ALLOCATION_REVIEW', 'SUPPLEMENTARY'];
+
 /** The campaign shown when the URL names none: the one allocating, else the latest running. */
 function defaultCampaignId(campaigns: readonly Campaign[]): number | null {
-  return (campaigns.find((campaign) => campaign.status === 'ALLOCATION_REVIEW') ?? campaigns[0])?.id ?? null;
+  return (campaigns.find((campaign) => ALLOCATING.includes(campaign.status)) ?? campaigns[0])?.id ?? null;
 }
 
-function PageSkeleton() {
-  return (
-    <div className="flex flex-col gap-4" aria-busy="true">
-      <Skeleton className="h-28 w-full" />
-      <Skeleton className="h-10 w-full" />
-      <Skeleton className="h-12 w-full" />
-      <Skeleton className="h-12 w-full" />
-    </div>
-  );
-}
-
-function LoadError({ title, error, onRetry }: { title: string; error: unknown; onRetry: () => void }) {
-  return (
-    <Alert variant="destructive">
-      <CircleAlert />
-      <AlertTitle>{title}</AlertTitle>
-      <AlertDescription>{apiErrorMessage(error)}</AlertDescription>
-      <AlertAction>
-        <Button variant="outline" size="sm" onClick={onRetry}>
-          Thử lại
-        </Button>
-      </AlertAction>
-    </Alert>
-  );
-}
-
-/**
- * A confirmation that stays open until the request is done (DESIGN.md §6 `alert-dialog`). A 409
- * (another staff member moved the draft on) closes it with a toast; other errors stay inside.
- */
-function ConfirmDialog({
-  open,
-  onOpenChange,
-  title,
-  description,
-  confirm,
-  pendingLabel,
-  onConfirm,
+/** US-5.5: rounds 1…r of the campaign, the newest shown unless the URL names another (`?round=`). */
+function RoundPicker({
+  rounds,
+  roundId,
+  onChange,
 }: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  title: string;
-  description: ReactNode;
-  confirm: string;
-  pendingLabel: string;
-  onConfirm: () => Promise<unknown>;
+  rounds: readonly AllocationRoundSummary[];
+  roundId: number;
+  onChange: (roundId: number) => void;
 }) {
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  function change(next: boolean) {
-    if (pending) return;
-    if (!next) setError(null);
-    onOpenChange(next);
-  }
-
-  async function run() {
-    setPending(true);
-    setError(null);
-    try {
-      await onConfirm();
-      onOpenChange(false);
-    } catch (caught) {
-      if (caught instanceof ApiRequestError && caught.status === 409 && caught.body?.code !== 'ALLOCATION_NOT_READY') {
-        onOpenChange(false);
-        toast.error(apiErrorMessage(caught));
-      } else {
-        setError(pendingSummary(caught) ?? apiErrorMessage(caught));
-      }
-    } finally {
-      setPending(false);
-    }
-  }
-
+  if (rounds.length < 2) return null;
   return (
-    <AlertDialog open={open} onOpenChange={change}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{title}</AlertDialogTitle>
-          <AlertDialogDescription>{description}</AlertDialogDescription>
-        </AlertDialogHeader>
-        {error && (
-          <Alert variant="destructive">
-            <CircleAlert />
-            <AlertTitle>Chưa thực hiện được</AlertTitle>
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
-        )}
-        <AlertDialogFooter>
-          <Button type="button" variant="outline" disabled={pending} onClick={() => change(false)}>
-            Quay lại
-          </Button>
-          <Button type="button" disabled={pending} onClick={() => void run()}>
-            {pending && <Spinner data-icon="inline-start" />}
-            {pending ? pendingLabel : confirm}
-          </Button>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <Select value={String(roundId)} onValueChange={(value) => onChange(Number(value))}>
+      <SelectTrigger className="w-full sm:w-64" aria-label="Vòng phân bổ">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {rounds.map((round) => (
+          <SelectItem key={round.id} value={String(round.id)}>
+            Vòng {formatNumber(round.roundNo)} · {ALLOCATION_ROUND_STATUS_LABELS[round.status]}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }
 
@@ -184,15 +105,6 @@ function NoRound({ campaign }: { campaign: Campaign }) {
           </Button>
         </EmptyContent>
       </Empty>
-    </div>
-  );
-}
-
-function Count({ label, value }: { label: string; value: number }) {
-  return (
-    <div className="flex flex-col gap-1">
-      <span className="text-sm text-muted-foreground">{label}</span>
-      <span className="text-xl font-semibold tabular-nums">{formatNumber(value)}</span>
     </div>
   );
 }
@@ -564,9 +476,10 @@ function RoundPanel({ roundId, campaign }: { roundId: number; campaign: Campaign
 }
 
 /**
- * "Phân bổ" of the center portal (GĐ7, FR-26, FR-27, US-5.2 AC-15): run round 1, read the draft by
- * JD and the students without a nomination, adjust it with a reason, publish. The campaign is in
- * the URL (`?campaign=`).
+ * "Phân bổ" of the center portal (GĐ7, GĐ10, FR-26, FR-27, FR-32, US-5.2 AC-15, US-5.5 AC-9): run
+ * round 1, read the draft by JD and the students without a nomination, adjust it with a reason,
+ * publish; then open and run supplementary rounds, and close the campaign. The campaign and the
+ * round shown are in the URL (`?campaign=`, `?round=`).
  */
 export function AllocationPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -575,7 +488,11 @@ export function AllocationPage() {
   const campaignId = positiveInt(searchParams.get('campaign')) ?? defaultCampaignId(running);
   const campaign = running.find((item) => item.id === campaignId) ?? null;
   const rounds = useAllocationRounds(campaign?.id ?? null);
-  const roundId = rounds.data?.[0]?.id ?? null;
+  const asked = positiveInt(searchParams.get('round'));
+  const roundId = rounds.data?.find((round) => round.id === asked)?.id ?? rounds.data?.at(-1)?.id ?? null;
+  const showRound = (id: number) => {
+    if (campaign) setSearchParams({ campaign: String(campaign.id), round: String(id) }, { replace: true });
+  };
 
   let content;
   if (campaigns.isPending || (campaign !== null && rounds.isPending)) {
@@ -599,7 +516,18 @@ export function AllocationPage() {
   } else if (roundId === null) {
     content = <NoRound campaign={campaign} />;
   } else {
-    content = <RoundPanel key={roundId} roundId={roundId} campaign={campaign} />;
+    // Supplementary rounds and closing come after a published round (GĐ10).
+    const published = (rounds.data ?? []).some((round) => round.status === 'PUBLISHED');
+    content = (
+      <>
+        {published && <SupplementaryCard campaign={campaign} onRan={showRound} />}
+        <div className="flex flex-col gap-4">
+          <RoundPicker rounds={rounds.data ?? []} roundId={roundId} onChange={showRound} />
+          <RoundPanel key={roundId} roundId={roundId} campaign={campaign} />
+        </div>
+        {published && ALLOCATING.includes(campaign.status) && <CloseCampaignCard campaign={campaign} />}
+      </>
+    );
   }
 
   return (

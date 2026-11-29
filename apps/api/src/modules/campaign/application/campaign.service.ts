@@ -58,6 +58,7 @@ import {
   type CampaignContent,
   type CampaignRecord,
   CampaignRepository,
+  type SupplementaryRoundRecord,
 } from '../infrastructure/campaign.repository.js';
 import type { StudentAudienceLookup } from './student-audience.js';
 
@@ -75,6 +76,7 @@ export interface CampaignSettings {
   target: CampaignTarget;
   phaseDeadlines: CampaignDeadlines;
   config: CampaignConfig;
+  rowVersion: number;
 }
 
 interface Change {
@@ -275,6 +277,81 @@ export class CampaignService {
   }
 
   /**
+   * GĐ10 (US-5.5 AC-1, CONTEXT D67): opens supplementary round `roundNo` in the caller's
+   * transaction, which has checked the conditions with the campaign row `FOR UPDATE`. The first one
+   * moves the campaign ALLOCATION_REVIEW → SUPPLEMENTARY through `transitionTo`; each is recorded
+   * and audited. The caller announces the phase change after commit (`announcePhaseChange`).
+   */
+  async openSupplementaryRound(
+    campaignId: number,
+    roundNo: number,
+    actor: Actor,
+    options: { tx: DbTx },
+  ): Promise<{ openedAt: Date; phaseChange: TransitionResult<CampaignStatus> | null }> {
+    const { tx } = options;
+    const record = await this.repository.findById(campaignId, { tx, lock: 'update' });
+    if (!record) throw new EntityNotFoundError(ENTITY, campaignId);
+    const phaseChange =
+      record.status === 'SUPPLEMENTARY'
+        ? null
+        : await this.transitions.transitionTo<CampaignStatus>({
+            lifecycle: campaignLifecycle,
+            id: campaignId,
+            to: 'SUPPLEMENTARY',
+            actor,
+            reason: `supplementary round ${roundNo} opened`,
+            expectedRowVersion: record.rowVersion,
+            tx,
+          });
+    const opened: SupplementaryRoundRecord = {
+      roundNo,
+      openedAt: this.clock.now(),
+      openedBy: actor.kind === 'USER' ? actor.userId : null,
+    };
+    await this.repository.insertSupplementaryRound(tx, campaignId, opened);
+    await this.audit.record(tx, {
+      actor,
+      action: CAMPAIGN_AUDIT_ACTIONS.SUPPLEMENTARY_ROUND_OPENED,
+      entity: ENTITY,
+      entityId: campaignId,
+      after: { roundNo, openedAt: opened.openedAt.toISOString() },
+    });
+    return { openedAt: opened.openedAt, phaseChange };
+  }
+
+  /** The supplementary rounds opened so far, oldest first (US-5.5); with `tx`, read in it. */
+  supplementaryRoundsOf(campaignId: number, options: { tx?: DbTx } = {}): Promise<SupplementaryRoundRecord[]> {
+    return this.repository.listSupplementaryRounds(campaignId, options.tx);
+  }
+
+  /**
+   * GĐ10 step 5 (US-5.5 AC-7): ALLOCATION_REVIEW or SUPPLEMENTARY → CLOSED in the caller's
+   * transaction, at the row version the center saw (AD-8). The caller has checked that nothing is
+   * running and announces the phase change after commit.
+   */
+  close(
+    campaignId: number,
+    actor: Actor,
+    reason: string,
+    options: { tx: DbTx; expectedRowVersion: number },
+  ): Promise<TransitionResult<CampaignStatus>> {
+    return this.transitions.transitionTo<CampaignStatus>({
+      lifecycle: campaignLifecycle,
+      id: campaignId,
+      to: 'CLOSED',
+      actor,
+      reason,
+      expectedRowVersion: options.expectedRowVersion,
+      tx: options.tx,
+    });
+  }
+
+  /** `campaign.phase_changed` for a change another module made in its own transaction, after it committed. */
+  announcePhaseChange(result: TransitionResult<CampaignStatus>, actorKind: Actor['kind']): void {
+    this.publishPhaseChanged(result, actorKind);
+  }
+
+  /**
    * AC-8: throws 409 CAMPAIGN_PHASE_MISMATCH unless the campaign is in one of `allowed` and the
    * deadline ending that phase has not passed (CONTEXT D27). With `tx`, the campaign row is read
    * `FOR SHARE`, so it cannot change phase before the caller's transaction commits; `lock: 'update'`
@@ -453,6 +530,7 @@ function settingsOf(record: CampaignRecord): CampaignSettings {
     target: record.target,
     phaseDeadlines: record.phaseDeadlines,
     config: record.config,
+    rowVersion: record.rowVersion,
   };
 }
 

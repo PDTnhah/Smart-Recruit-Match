@@ -91,6 +91,13 @@ const MESSAGES: Record<ApiErrorCode, string> = {
   INTERVIEW_RESERVE_PLACES_LEFT: 'JD còn suất trống nên không chọn được Dự bị. Chọn Đạt để gửi lời mời cho sinh viên.',
   OFFER_EXPIRED: 'Lời mời đã quá hạn trả lời.',
   OFFER_ALREADY_ANSWERED: 'Lời mời này đã có câu trả lời. Tải lại trang để xem trạng thái hiện tại.',
+  SUPPLEMENTARY_ROUND_NOT_READY:
+    'Chưa mở được vòng bổ sung: HR còn đề cử chưa phản hồi trong hạn, không còn sinh viên trong hàng chờ, không JD nào còn suất, hoặc vòng gần nhất chưa công bố.',
+  SUPPLEMENTARY_ROUND_NOT_OPEN: 'Vòng bổ sung kế tiếp chưa mở. Mở vòng bổ sung trước khi chạy phân bổ.',
+  R_MAX_REACHED: 'Đợt đã chạy đủ số vòng phân bổ tối đa (R_max). Sinh viên còn lại do Trung tâm xử lý thủ công.',
+  CAMPAIGN_CLOSE_BLOCKED:
+    'Chưa đóng được đợt: còn vòng phân bổ ở dạng dự thảo, hoặc còn hồ sơ đang chờ HR, phỏng vấn, chờ trả lời lời mời hay dự bị.',
+  NOMINATION_PAIR_ENDED: 'Sinh viên đã được đề cử vào JD này ở vòng trước. Mỗi cặp sinh viên – JD chỉ được đề cử một lần trong đợt.',
   CAMPAIGN_HAS_DATA: 'Đợt đã có dữ liệu nên không xóa được. Hãy hủy đợt: dữ liệu được giữ lại.',
   RATE_LIMITED: 'Bạn thao tác quá nhanh. Chờ một lát rồi thử lại.',
   INTERNAL_ERROR: 'Hệ thống đang gặp sự cố. Thử lại sau ít phút.',

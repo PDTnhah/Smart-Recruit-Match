@@ -297,7 +297,7 @@ Quyết định kiến trúc và quy trình được ghi trong [CONTEXT.md](CONT
 | `competition_thresholds` | Ngưỡng mức cạnh tranh theo tỷ lệ NV / chỉ tiêu (GĐ4 bước 2): Thấp khi tỷ lệ < `low_below`, Cao khi tỷ lệ ≥ `high_from`, còn lại Trung bình. Số dương, tối đa 2 chữ số thập phân, `low_below < high_from`. Thêm ở US-3.4 ([CONTEXT D48](CONTEXT.md)) | `{ low_below: 1, high_from: 3 }` |
 | `bank_review_sample_size` | Số câu của mẫu HR hoặc Trung tâm duyệt trong ngân hàng câu hỏi của mỗi JD, chia đều theo ô của ma trận đề (GĐ5 bước 3, FR-19); 1–50, sửa được tới khi đóng đợt. Thêm ở US-4.9 ([CONTEXT D61](CONTEXT.md)) | 10 |
 
-Trạng thái đợt: `Nháp → Mở nhận JD/CV → Chọn nguyện vọng → Làm test → Phân bổ & HR duyệt → Vòng bổ sung → Đã đóng`. Ở mỗi trạng thái hệ thống chỉ cho phép các thao tác tương ứng (VD: quá hạn nộp CV thì không nộp được nữa).
+Trạng thái đợt: `Nháp → Mở nhận JD/CV → Chọn nguyện vọng → Làm test → Phân bổ & HR duyệt → Vòng bổ sung → Đã đóng`; đợt không cần vòng bổ sung đóng thẳng từ *Phân bổ & HR duyệt* ([CONTEXT D67](CONTEXT.md)). Ở mỗi trạng thái hệ thống chỉ cho phép các thao tác tương ứng (VD: quá hạn nộp CV thì không nộp được nữa).
 
 Sau khi mở, Cán bộ Trung tâm vẫn sửa được đợt, kèm lý do ([CONTEXT D56](CONTEXT.md)):
 
@@ -436,14 +436,14 @@ Quy tắc: HR không xem được hồ sơ sinh viên ngoài danh sách đề c�
 #### GĐ10 – Vòng bổ sung và đóng đợt
 
 1. Khi HR của vòng hiện tại đã phản hồi xong (hoặc hết SLA), Cán bộ Trung tâm mở **vòng bổ sung** nếu đồng thời còn sinh viên trong hàng chờ và JD còn suất. Vòng bổ sung có thể chạy song song với phỏng vấn của vòng trước.
-2. Trước vòng bổ sung, sinh viên trong hàng chờ được **thêm NV** từ shortlist (chỉ các JD còn suất và chưa từ chối mình). NV mới cần làm test trong một khung thời gian ngắn (VD: 2 ngày) nếu sinh viên chưa có điểm test cho JD đó.
+2. Trước vòng bổ sung, sinh viên trong hàng chờ được **thêm NV** từ shortlist (chỉ các JD còn suất và chưa từ chối mình). NV mới cần làm test trong một khung thời gian ngắn (VD: 2 ngày) nếu sinh viên chưa có điểm test cho JD đó. Bước này thuộc US-5.7; US-5.5 xét lại các NV còn ở *Chờ vòng sau* ([CONTEXT D67](CONTEXT.md)).
 3. Chạy lại thuật toán với sinh viên trong hàng chờ, loại trừ các cặp đã bị từ chối. Sức chứa của JD ở vòng r:
 
    `C_j(r) = max(0, ⌈(chỉ tiêu_j − đã nhận_j) × k⌉ − đang trong quy trình_j)`
 
-   trong đó "đang trong quy trình" là số hồ sơ đang ở trạng thái Mời phỏng vấn / Đạt / Dự bị.
+   trong đó "đang trong quy trình" là số hồ sơ đang ở trạng thái Được đề cử (chờ HR) / Mời phỏng vấn / Đạt / Dự bị, đếm trên các vòng đã công bố ([CONTEXT D67](CONTEXT.md)). Sinh viên từ chối hoặc quá hạn lời mời được xếp sau mọi người hoặc không được xét nữa, theo `offer_decline_policy` (Q4).
 4. Lặp đến khi hết sinh viên, hết suất hoặc đạt R_max vòng. Sinh viên còn lại được Cán bộ Trung tâm xử lý thủ công (giới thiệu trực tiếp, chuyển sang đợt sau).
-5. Đóng đợt: khóa dữ liệu, xuất báo cáo (các chỉ số ở mục *Chỉ số đánh giá hệ thống*).
+5. Đóng đợt: khóa dữ liệu, đóng các NV còn chờ, liệt kê sinh viên *Chưa được phân bổ*, xuất báo cáo (các chỉ số ở mục *Chỉ số đánh giá hệ thống*, US-6.5). Không đóng được khi còn vòng dự thảo hay hồ sơ Được đề cử / Mời phỏng vấn / Đạt / Dự bị ([CONTEXT D67](CONTEXT.md)).
 
 ### Cơ chế chấm điểm
 
@@ -873,6 +873,7 @@ Mọi thông báo đều hiện trong ứng dụng (chuông ở ba cổng, cập
 | Lịch phỏng vấn, đổi lịch; sinh viên xin đổi lịch (HR) | Sinh viên, HR | Chỉ trong app ([CONTEXT D66](CONTEXT.md)) |
 | Kết quả phỏng vấn, lời mời thực tập (kể cả Dự bị được lên Đạt); hồ sơ Dự bị đóng | Sinh viên | Chỉ trong app ([CONTEXT D66](CONTEXT.md)) |
 | Sinh viên nhận/từ chối lời mời, lời mời quá hạn | HR, Cán bộ Trung tâm | Chỉ trong app ([CONTEXT D66](CONTEXT.md)) |
+| Mở vòng bổ sung | Sinh viên trong hàng chờ | Chỉ trong app ([CONTEXT D67](CONTEXT.md)) |
 
 ---
 
@@ -928,7 +929,7 @@ Mọi thông báo đều hiện trong ứng dụng (chuông ở ba cổng, cập
 | FR-29 | HR mời phỏng vấn, từ chối có lý do, hoặc yêu cầu bổ sung hồ sơ; SLA và nhắc hạn (UC-24, BR-12) | P0 | 👀 review | EPIC-5 |
 | FR-30 | HR lên lịch phỏng vấn; sinh viên xác nhận hoặc xin đổi lịch 1 lần; HR nhập kết quả Đạt / Dự bị / Không đạt / Vắng (UC-25, UC-16, BR-14, GĐ9) | P0 | 👀 review | EPIC-5 |
 | FR-31 | Lời mời thực tập: sinh viên nhận hoặc từ chối trong T_offer; Dự bị được chuyển thành Đạt khi có suất trống (UC-17, BR-15, BR-16) | P0 | 👀 review | EPIC-5 |
-| FR-32 | Vòng bổ sung: sinh viên trong hàng chờ thêm nguyện vọng, chạy lại phân bổ với sức chứa C_j(r); đóng đợt (UC-07, GĐ10) | P0 | 📋 backlog | EPIC-5 |
+| FR-32 | Vòng bổ sung: sinh viên trong hàng chờ thêm nguyện vọng, chạy lại phân bổ với sức chứa C_j(r); đóng đợt (UC-07, GĐ10) | P0 | 👀 review | EPIC-5 |
 | FR-33 | Dashboard đợt cho Trung tâm: phễu tuyển, tỷ lệ lấp đầy, heatmap NV/chỉ tiêu (UC-04) | P0 | 📋 backlog | EPIC-6 |
 | FR-34 | Xuất báo cáo khi đóng đợt (UC-08) | P1 | 📋 backlog | EPIC-6 |
 | FR-35 | Bộ đánh giá chất lượng AI trên tập dữ liệu gán nhãn theo mục *Chỉ số đánh giá hệ thống* | P1 | 📋 backlog | EPIC-6 |
@@ -1085,7 +1086,7 @@ Mỗi epic tương ứng một giai đoạn trong [ARCHITECTURE.md › Implement
 
 **Status**: 🚧 in-progress
 
-**FR**: FR-26 – FR-32 · **Lịch**: US-5.1 ở T2 (12–18/10/2026); US-5.2…US-5.5 ở T11–T12 (14/12–27/12/2026) · [EPIC-5](sprints/epics/EPIC-5.md)
+**FR**: FR-26 – FR-32 · **Lịch**: US-5.1 ở T2 (12–18/10/2026); US-5.2…US-5.5 ở T11–T12 (14/12–27/12/2026); US-5.7 chưa xếp · [EPIC-5](sprints/epics/EPIC-5.md)
 
 Thuật toán phân bổ là hàm thuần, không phụ thuộc epic khác, nên US-5.1 được làm sớm hơn thứ tự epic.
 
@@ -1095,8 +1096,9 @@ Thuật toán phân bổ là hàm thuần, không phụ thuộc epic khác, nên
 | US-5.2 | Vòng phân bổ: dự thảo, điều chỉnh, công bố | 👀 review | 0.33.0 |
 | US-5.3 | HR duyệt danh sách đề cử | 👀 review | 0.34.0 |
 | US-5.4 | Phỏng vấn, Dự bị và lời mời thực tập | 👀 review | 0.35.0 |
-| US-5.5 | Vòng bổ sung và đóng đợt | 📋 backlog | — |
+| US-5.5 | Vòng bổ sung và đóng đợt | 👀 review | 0.36.0 |
 | US-5.6 | Tóm tắt hồ sơ đề cử bằng AI cho HR (chưa quyết làm, [CONTEXT D65](CONTEXT.md)) | 📋 backlog | — |
+| US-5.7 | Thêm nguyện vọng và bài test ngắn ở vòng bổ sung (tách từ US-5.5, [CONTEXT D67](CONTEXT.md)) | 📋 backlog | — |
 
 ### EPIC-6: Báo cáo, đánh giá và thực nghiệm
 

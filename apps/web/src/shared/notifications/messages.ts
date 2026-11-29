@@ -241,6 +241,14 @@ export function describeNotification(notification: Notification): NotificationVi
             href: STUDENT_RESULTS_PATH,
           };
     }
+    case 'SUPPLEMENTARY_ROUND_OPENED': {
+      const { campaignName, roundNo } = notification.payload;
+      return {
+        title: 'Vòng bổ sung đã mở',
+        body: `Đợt "${campaignName}" mở vòng phân bổ ${roundNo}: các nguyện vọng còn chờ của bạn được xét lại. Kết quả có khi Trung tâm công bố vòng.`,
+        href: STUDENT_RESULTS_PATH,
+      };
+    }
     case 'RESERVE_CLOSED': {
       const { jd, reason } = notification.payload;
       return {

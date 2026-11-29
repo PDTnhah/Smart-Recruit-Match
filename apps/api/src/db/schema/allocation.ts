@@ -90,6 +90,9 @@ export const nominations = core.table(
       .on(t.campaignId, t.studentId)
       .where(sql`${t.status} in (${inList(NOMINATION_ACTIVE_STATES)})`),
     unique('nominations_round_student_key').on(t.roundId, t.studentId),
+    // BR-12 (US-5.5 AC-4, CONTEXT D67): a pair is nominated once per campaign. Every way a
+    // nomination ends rules the pair out of later rounds, and a draft run again deletes its rows first.
+    unique('nominations_campaign_student_jd_key').on(t.campaignId, t.studentId, t.jdId),
     index('nominations_round_id_jd_id_idx').on(t.roundId, t.jdId),
     index('nominations_jd_id_status_idx').on(t.jdId, t.status),
     oneOf('nominations_status_check', t.status, NOMINATION_STATES),

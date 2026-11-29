@@ -14,3 +14,6 @@ export const NOMINATION_ENTITY = 'nomination';
 
 /** Reason of the round's DRAFT → PUBLISHED and of its preferences' moves (AC-10). */
 export const ROUND_PUBLISHED_REASON = 'ALLOCATION_ROUND_PUBLISHED';
+
+/** Reason of the campaign's move to CLOSED and of its open preferences closing (US-5.5 AC-7). */
+export const CAMPAIGN_CLOSED_REASON = 'CAMPAIGN_CLOSED';

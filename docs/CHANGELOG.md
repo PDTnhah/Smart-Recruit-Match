@@ -15,6 +15,22 @@ Lịch sử phát hành của Smart Recruit Match. Mỗi commit ship code tăng 
 
 ---
 
+## [0.36.0] — 2026-11-29 — Vòng bổ sung và đóng đợt — v0.36.0
+
+US-5.5. Sau vòng chính, Trung tâm mở vòng bổ sung khi HR đã phản hồi hoặc hết hạn; SV trong hàng chờ được xét lại với các nguyện vọng còn chờ, sức chứa bằng phần còn trống của từng JD; tối đa R_max vòng. Cuối cùng Trung tâm đóng đợt ([CONTEXT D67](CONTEXT.md)). SV thêm nguyện vọng mới và làm bài test ngắn ở vòng bổ sung tách sang US-5.7.
+
+### Added
+- `GET`/`POST /api/campaigns/{id}/supplementary-rounds` (CENTER): xem hàng chờ, JD còn suất kèm C_j(r) và cờ "HR yêu cầu bổ sung hồ sơ", số vòng còn lại; mở vòng bổ sung kế tiếp (đợt sang *Vòng bổ sung*, SV trong hàng chờ nhận thông báo trong app). Chưa đủ điều kiện → `409 SUPPLEMENTARY_ROUND_NOT_READY` kèm lý do; đủ R_max → `409 R_MAX_REACHED`.
+- `POST /api/campaigns/{id}/allocation-rounds` chạy vòng r ≥ 2 sau khi mở: C_j(r) = ⌈(chỉ tiêu − đã nhận) × k⌉ − đang trong quy trình (gồm cả đề cử chờ HR), chỉ SV trong hàng chờ với NV *Chờ vòng sau*, hạ ưu tiên hoặc loại SV từ chối lời mời theo `offer_decline_policy` (BR-16); `input_snapshot` ghi hàng chờ, cặp đã kết thúc và lý do hạ ưu tiên. Vòng chưa mở → `409 SUPPLEMENTARY_ROUND_NOT_OPEN`.
+- BR-12 ở DB: `unique(campaign_id, student_id, jd_id)` trên `nominations`; điều chỉnh tay đề cử lại một cặp → `409 NOMINATION_PAIR_ENDED`. Bảng `campaign_supplementary_rounds` (migration `0050`).
+- `POST /api/campaigns/{id}/close` (CENTER): đóng đợt từ *Phân bổ & HR duyệt* hoặc *Vòng bổ sung* khi không còn vòng dự thảo hay hồ sơ đang chạy (`409 CAMPAIGN_CLOSE_BLOCKED` kèm danh sách); NV còn chờ đóng lại, trả danh sách SV chưa được phân bổ.
+
+### Changed
+- Màn *Phân bổ* của Trung tâm chọn được vòng (mặc định vòng mới nhất), có thẻ *Vòng bổ sung* và thẻ *Đóng đợt* với hộp thoại liệt kê SV chưa được phân bổ.
+- Bảng chuyển trạng thái của đợt có thêm cạnh *Phân bổ & HR duyệt → Đã đóng*.
+
+---
+
 ## [0.35.0] — 2026-11-29 — Phỏng vấn, Dự bị và lời mời thực tập — v0.35.0
 
 US-5.4. HR lên lịch phỏng vấn và nhập kết quả; số SV Đạt không vượt chỉ tiêu còn lại, người dư vào Dự bị; SV Đạt nhận lời mời có hạn, nhận thì rời hàng chờ, từ chối hoặc quá hạn thì suất chuyển cho Dự bị ([CONTEXT D66](CONTEXT.md)).

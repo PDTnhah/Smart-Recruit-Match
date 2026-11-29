@@ -3,7 +3,6 @@ import {
   type AdjustNominationsRequest,
   type AllocationRoundView,
   type CampaignStatus,
-  type JobDescriptionStatus,
   type PublishAllocationRoundRequest,
   type RunAllocationRequest,
   toHundredths,
@@ -17,12 +16,16 @@ import {
   type AllocationPendingItem,
   AllocationRoundPublishedError,
   AllocationUnstableError,
+  CampaignPhaseMismatchError,
   EntityNotFoundError,
   errorMessage,
   NominationNotEligibleError,
   NominationOverCapacityError,
+  NominationPairEndedError,
   NominationStudentActiveError,
+  RMaxReachedError,
   RowVersionConflictError,
+  SupplementaryRoundNotOpenError,
 } from '../../../common/errors/index.js';
 import { StateTransitionService } from '../../../common/state/index.js';
 import { uniqueViolation } from '../../../db/errors.js';
@@ -46,10 +49,10 @@ import {
   canonicalJson,
   checkStability,
   compareRankKeys,
-  computeCapacity,
   filterEligible,
-  type SnapshotCapacity,
+  type SeatCount,
   type SnapshotPair,
+  type SnapshotQueue,
   snapshotToEngineInput,
   type StoredEngineResult,
   toCentiScore,
@@ -66,20 +69,30 @@ import {
 import { ALLOCATION_AUDIT_ACTIONS, NOMINATION_ENTITY, ROUND_PUBLISHED_REASON } from './audit-actions.js';
 import { ALLOCATION_ENGINE, type AllocationEngine } from './engine.js';
 import { AllocationViewService } from './allocation-view.service.js';
+import { roundCapacity, seatsByJd, waitingQueueOf } from './next-round.js';
 import { idsOf } from './round-view.js';
 import { SYSTEM_VERSION } from './system-version.js';
 
-/** Rounds run, are adjusted and published while the campaign is in "Phân bổ & HR duyệt" (GĐ7). */
-const ALLOCATION_PHASES: readonly CampaignStatus[] = ['ALLOCATION_REVIEW'];
+/** A run takes the campaign row in either allocation phase; `roundToRun` then checks the round's own. */
+const RUN_PHASES: readonly CampaignStatus[] = ['ALLOCATION_REVIEW', 'SUPPLEMENTARY'];
 
-/** This story runs round 1 only; supplementary rounds come with US-5.5. */
-const ROUND_NO = 1;
+/**
+ * Round 1 runs, is adjusted and published in "Phân bổ & HR duyệt" (GĐ7); rounds 2 and up in
+ * "Vòng bổ sung", which opening round 2 moves the campaign to (GĐ10, US-5.5).
+ */
+const phasesOfRound = (roundNo: number): readonly CampaignStatus[] => (roundNo === 1 ? ['ALLOCATION_REVIEW'] : ['SUPPLEMENTARY']);
 
-/** Preferences a round reads: graded (ranked when BR-07 holds), below θ_test, closed for a test not taken. */
+/** Round 1 reads graded preferences (ranked when BR-07 holds), below θ_test, closed for a test not taken. */
 const CANDIDATE_STATES = new Set(['TEST_GRADED', 'BELOW_THRESHOLD', 'CLOSED']);
 
-/** JDs that still take students; any other has capacity 0 (BR-02). */
-const JD_TAKING_STUDENTS: ReadonlySet<JobDescriptionStatus> = new Set(['APPROVED', 'RECRUITING']);
+/** What a supplementary round adds to its inputs (US-5.5 AC-3). */
+interface SupplementaryInputs {
+  queue: SnapshotQueue;
+  /** BR-16 DEMOTE: student ids ranked after every other. */
+  demoted: ReadonlySet<number>;
+  /** Accepted and in-process nominations per JD, of published rounds. */
+  seats: ReadonlyMap<number, SeatCount>;
+}
 
 /** `lock:allocation:{campaignId}` (ARCHITECTURE › Redis) lives this long if a run never releases it. */
 const LOCK_TTL_MS = 5 * 60_000;
@@ -228,9 +241,10 @@ export class AllocationRoundService {
     request: RunAllocationRequest,
     actor: Actor,
   ): Promise<AllocationRoundView> {
-    const campaign = await this.campaigns.assertPhase(campaignId, ALLOCATION_PHASES, { tx, lock: 'update' });
-    const existing = await this.repository.findByRoundNo(tx, campaignId, ROUND_NO);
-    if (existing?.status === 'PUBLISHED') throw new AllocationRoundPublishedError(campaignId, ROUND_NO);
+    const campaign = await this.campaigns.assertPhase(campaignId, RUN_PHASES, { tx, lock: 'update' });
+    const roundNo = await this.roundToRun(tx, campaign, request);
+    const existing = await this.repository.findByRoundNo(tx, campaignId, roundNo);
+    if (existing?.status === 'PUBLISHED') throw new AllocationRoundPublishedError(campaignId, roundNo);
     if (existing && request.rowVersion !== existing.rowVersion) {
       throw new RowVersionConflictError(ROUND_ENTITY, existing.id, request.rowVersion, existing.rowVersion);
     }
@@ -238,10 +252,27 @@ export class AllocationRoundService {
     const preferences = await this.preferences.listForAllocation(campaignId, { tx });
     const sessions = await this.results.listForAllocation(campaignId, { tx });
     const sessionOf = new Map(sessions.map((session) => [pairKey(session.studentId, session.jdId), session]));
-    const pending = await this.pendingItems(campaign, preferences, sessionOf);
+    let candidates: AllocationPreference[];
+    let supplementary: SupplementaryInputs | null = null;
+    if (roundNo === 1) {
+      candidates = preferences.filter((preference) => CANDIDATE_STATES.has(preference.status));
+    } else {
+      // GĐ10 (AC-3): the waiting queue, read with the campaign row FOR UPDATE, so HR decisions and
+      // offer answers, which take it FOR SHARE, are either seen or wait (LESSONS §38).
+      const nominations = await this.repository.campaignNominations(campaignId, tx);
+      const queue = waitingQueueOf(nominations, preferences, campaign.config.offer_decline_policy);
+      candidates = queue.candidates;
+      supplementary = { queue: queue.snapshot, demoted: new Set(queue.demoted.keys()), seats: seatsByJd(nominations) };
+    }
+    const ranked = new Set(
+      (roundNo === 1 ? candidates.filter((preference) => preference.status === 'TEST_GRADED') : candidates).map(
+        (preference) => preference.id,
+      ),
+    );
+    const pending = await this.pendingItems(campaign, preferences, sessionOf, ranked);
     if (pending.length > 0) throw new AllocationNotReadyError(campaignId, pending);
 
-    const snapshot = await this.buildSnapshot(campaign, preferences, sessionOf);
+    const snapshot = await this.buildSnapshot(campaign, roundNo, candidates, sessionOf, supplementary);
     const input = snapshotToEngineInput(snapshot);
     const result = this.engine.allocate(input);
     const report = checkStability(input, result);
@@ -275,13 +306,13 @@ export class AllocationRoundService {
         reason: 'draft run again',
       });
     } else {
-      roundId = await this.repository.insertRound(tx, campaignId, ROUND_NO, content);
+      roundId = await this.repository.insertRound(tx, campaignId, roundNo, content);
       await this.audit.record(tx, {
         actor,
         action: ALLOCATION_AUDIT_ACTIONS.ROUND_RUN,
         entity: ROUND_ENTITY,
         entityId: roundId,
-        after: { roundNo: ROUND_NO, ranAt: content.ranAt.toISOString(), nominations: nominationCount(result.held) },
+        after: { roundNo, ranAt: content.ranAt.toISOString(), nominations: nominationCount(result.held) },
       });
     }
     await this.repository.insertNominations(tx, nominationRows(roundId, campaignId, snapshot, result.held));
@@ -290,13 +321,15 @@ export class AllocationRoundService {
 
   /**
    * AC-6: a preference whose test has no final score, a session still within its appeal window, an
-   * appeal still open (US-4.6 through THRESHOLD_HOLDS), a graded pair with no current match result.
+   * appeal still open (US-4.6 through THRESHOLD_HOLDS), a pair to rank with no current match result.
+   * `ranked`: the preferences the round ranks (round 1: TEST_GRADED; later: the waiting queue's).
    * Times by `Clock`.
    */
   private async pendingItems(
     campaign: CampaignSettings,
     preferences: readonly AllocationPreference[],
     sessionOf: ReadonlyMap<string, AllocationSessionResult>,
+    ranked: ReadonlySet<number>,
   ): Promise<AllocationPendingItem[]> {
     const now = this.clock.now().getTime();
     const windowMs = campaign.config.appeal_window_hours * HOUR_MS;
@@ -308,7 +341,7 @@ export class AllocationRoundService {
         pending.push({ kind: 'TEST_NOT_FINAL', ...item });
         continue;
       }
-      if (preference.status !== 'TEST_GRADED') continue;
+      if (!ranked.has(preference.id)) continue;
       // Graded, but no result under the current rules and pinned prompt (rules raised since):
       // its hard filter is unknown, so the pair is neither ranked nor reported as failing it.
       if (!preference.match) {
@@ -329,13 +362,17 @@ export class AllocationRoundService {
     return pending;
   }
 
-  /** BR-07 and BR-17: the round's input, from the campaign's preferences, tests, students and JDs. */
+  /**
+   * BR-07 and BR-17: the round's input, from its candidate preferences, their tests, students and
+   * JDs; for a supplementary round also BR-16 and C_j(r) from the published rounds (AC-3).
+   */
   private async buildSnapshot(
     campaign: CampaignSettings,
-    preferences: readonly AllocationPreference[],
+    roundNo: number,
+    candidates: readonly AllocationPreference[],
     sessionOf: ReadonlyMap<string, AllocationSessionResult>,
+    supplementary: SupplementaryInputs | null,
   ): Promise<AllocationInputSnapshot> {
-    const candidates = preferences.filter((preference) => CANDIDATE_STATES.has(preference.status));
     const candidateOf = new Map(candidates.map((preference) => [pairKey(preference.studentId, preference.jdId), preference]));
     const pairs: CandidatePair[] = candidates.map((preference) => {
       const session = sessionOf.get(pairKey(preference.studentId, preference.jdId));
@@ -383,7 +420,8 @@ export class AllocationRoundService {
         preferenceRank: pair.preferenceRank,
         preferenceId: preference.id,
         rankKey: {
-          demoted: false, // BR-16 starts with supplementary rounds (US-5.4, US-5.5)
+          // BR-16 (CONTEXT D66): ranked after every other student in every remaining round.
+          demoted: supplementary?.demoted.has(Number(pair.studentId)) ?? false,
           sFinal: pair.sFinal,
           sTest: pair.sTest,
           sCv: pair.sCv,
@@ -396,20 +434,16 @@ export class AllocationRoundService {
       };
     });
 
-    const approved = await this.jds.listApprovedForMatching(campaign.id);
-    const jdIds = [...new Set([...candidates.map((preference) => preference.jdId), ...approved.map((jd) => jd.jdId)])];
-    const capacity: SnapshotCapacity[] = (await this.jds.listAllocationJds(jdIds)).map((jd) => {
-      const components = { quota: jd.quota, accepted: 0, inProcess: 0, k: campaign.config.k };
-      return {
-        jdId: String(jd.jdId),
-        capacity: JD_TAKING_STUDENTS.has(jd.status) ? computeCapacity(components) : 0,
-        ...components,
-        jdStatus: jd.status,
-      };
-    });
+    const { rows: capacity } = await roundCapacity(
+      this.jds,
+      campaign.id,
+      candidates.map((preference) => preference.jdId),
+      supplementary?.seats ?? new Map(),
+      campaign.config.k,
+    );
 
     return buildInputSnapshot({
-      roundNo: ROUND_NO,
+      roundNo,
       pairs: ranked,
       excluded: excluded.map((pair) => ({
         studentId: pair.studentId,
@@ -422,7 +456,31 @@ export class AllocationRoundService {
         sFinal: pair.sFinal,
       })),
       capacity,
+      ...(supplementary && { queue: supplementary.queue }),
     });
+  }
+
+  /**
+   * The round a run is for: round 1 first; a draft run again at the version the page saw; else the
+   * round after the newest published one, which needs R_max not reached (AC-5) and the center to
+   * have opened it (AC-3). A page re-running a draft (`rowVersion` set) that was published since is
+   * refused, never turned into a run of the next round.
+   */
+  private async roundToRun(tx: DbTx, campaign: CampaignSettings, request: RunAllocationRequest): Promise<number> {
+    const latest = (await this.repository.roundStates(campaign.id, tx)).at(-1);
+    const requirePhase = (roundNo: number) => {
+      const allowed = phasesOfRound(roundNo);
+      if (!allowed.includes(campaign.status)) throw new CampaignPhaseMismatchError(campaign.id, campaign.status, allowed);
+      return roundNo;
+    };
+    if (!latest) return requirePhase(1);
+    if (latest.status === 'DRAFT') return requirePhase(latest.roundNo);
+    if (request.rowVersion !== null) throw new AllocationRoundPublishedError(campaign.id, latest.roundNo);
+    const next = latest.roundNo + 1;
+    if (next > campaign.config.r_max) throw new RMaxReachedError(campaign.id, campaign.config.r_max);
+    const opened = await this.campaigns.supplementaryRoundsOf(campaign.id, { tx });
+    if (!opened.some((round) => round.roundNo === next)) throw new SupplementaryRoundNotOpenError(campaign.id, next);
+    return requirePhase(next);
   }
 
   private async applyAdjustments(
@@ -434,10 +492,13 @@ export class AllocationRoundService {
     const snapshot = round.inputSnapshot;
     const pairOf = new Map(snapshot.pairs.map((pair) => [pairKey(pair.studentId, pair.jdId), pair]));
     const excludedOf = new Map(snapshot.excluded.map((pair) => [pairKey(pair.studentId, pair.jdId), pair]));
+    const ended = new Set((snapshot.queue?.endedPairs ?? []).map((pair) => pairKey(pair.studentId, pair.jdId)));
     const capacityOf = (jdId: number) => snapshot.capacity.find((row) => row.jdId === String(jdId))?.capacity ?? 0;
     const live = new Map((await this.repository.nominationsOf(round.id, tx)).map((nomination) => [nomination.id, nomination]));
     const heldAt = (jdId: number) => [...live.values()].filter((nomination) => nomination.jdId === jdId).length;
     const eligiblePair = (studentId: number, jdId: number): SnapshotPair => {
+      // BR-12 (US-5.5 AC-4): a pair nominated before is never nominated again, whatever came of it.
+      if (ended.has(pairKey(studentId, jdId))) throw new NominationPairEndedError(studentId, jdId);
       const pair = pairOf.get(pairKey(studentId, jdId));
       if (!pair) throw new NominationNotEligibleError(studentId, jdId, excludedOf.get(pairKey(studentId, jdId))?.reasons ?? ['NOT_A_PREFERENCE']);
       return pair;
@@ -478,8 +539,10 @@ export class AllocationRoundService {
         try {
           id = await this.repository.insertNomination(tx, row);
         } catch (error) {
-          // BR-08 at the database: a running nomination of another round (AC-9).
-          if (uniqueViolation(error) === 'nominations_active_student_key') throw new NominationStudentActiveError(studentId);
+          // BR-08 at the database: a running nomination of another round (AC-9); BR-12 (US-5.5 AC-4).
+          const violated = uniqueViolation(error);
+          if (violated === 'nominations_active_student_key') throw new NominationStudentActiveError(studentId);
+          if (violated === 'nominations_campaign_student_jd_key') throw new NominationPairEndedError(studentId, jdId);
           throw error;
         }
         live.set(id, { ...row, id, status: 'NOMINATED', rowVersion: 0 });
@@ -514,7 +577,14 @@ export class AllocationRoundService {
           rank: heldAt(jdId) + 1,
           overrideReason: reason,
         };
-        await this.repository.moveNomination(tx, nomination.id, moved);
+        try {
+          await this.repository.moveNomination(tx, nomination.id, moved);
+        } catch (error) {
+          if (uniqueViolation(error) === 'nominations_campaign_student_jd_key') {
+            throw new NominationPairEndedError(nomination.studentId, jdId);
+          }
+          throw error;
+        }
         live.set(nomination.id, { ...nomination, ...moved, rowVersion: nomination.rowVersion + 1 });
         await this.recordAdjustment(
           tx,
@@ -571,9 +641,9 @@ export class AllocationRoundService {
    * then round, the order `run` locks them in, so a run and an adjustment or a publish never deadlock.
    */
   private async assertRoundPhase(tx: DbTx, roundId: number): Promise<CampaignSettings> {
-    const campaignId = await this.repository.campaignOf(tx, roundId);
-    if (campaignId === undefined) throw new EntityNotFoundError(ROUND_ENTITY, roundId);
-    return this.campaigns.assertPhase(campaignId, ALLOCATION_PHASES, { tx });
+    const round = await this.repository.findRound(roundId, { tx });
+    if (!round) throw new EntityNotFoundError(ROUND_ENTITY, roundId);
+    return this.campaigns.assertPhase(round.campaignId, phasesOfRound(round.roundNo), { tx });
   }
 
   /** The round locked `FOR UPDATE`, at the version the caller read (AC-11), still a draft (AC-10). */

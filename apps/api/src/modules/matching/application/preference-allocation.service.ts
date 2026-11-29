@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { ApplicationStatus } from '@srm/shared';
 import { StateTransitionService } from '../../../common/state/index.js';
 import { applicationLifecycle } from '../../../db/lifecycles.js';
 import type { DbTx } from '../../../db/types.js';
@@ -7,6 +8,9 @@ import { CvService } from '../../student/index.js';
 import { RULES_VERSION } from '../domain/rules-version.js';
 import { type AllocationMatchRow, MatchResultsRepository } from '../infrastructure/match-results.repository.js';
 import { type PreferenceRow, PreferencesRepository } from '../infrastructure/preferences.repository.js';
+
+/** Preferences that close with the campaign (US-5.5 AC-7). */
+const OPEN_STATES: ReadonlySet<ApplicationStatus> = new Set(['WAITING_NEXT_ROUND', 'PENDING_TEST']);
 
 /** A preference as an allocation round reads it, with the current result of its pair (US-5.2). */
 export interface AllocationPreference extends PreferenceRow {
@@ -56,6 +60,37 @@ export class PreferenceAllocationService {
         },
       };
     });
+  }
+
+  /**
+   * Every preference of the campaign, by student then rank, without match results: what the waiting
+   * queue of a supplementary round is computed from (US-5.5). Read in `tx`.
+   */
+  listRows(campaignId: number, options: { tx: DbTx }): Promise<PreferenceRow[]> {
+    return this.repository.rowsOfCampaign(options.tx, campaignId);
+  }
+
+  /**
+   * GĐ10 step 5 (US-5.5 AC-7): the campaign closes, so every preference still waiting for a round
+   * or a test (WAITING_NEXT_ROUND, PENDING_TEST) → CLOSED, each under its row lock, audited in `tx`.
+   * Returns how many closed.
+   */
+  async closeOpen(campaignId: number, actor: Actor, reason: string, options: { tx: DbTx }): Promise<number> {
+    let closed = 0;
+    for (const row of await this.repository.rowsOfCampaign(options.tx, campaignId, { lock: 'update' })) {
+      if (!OPEN_STATES.has(row.status)) continue;
+      await this.transitions.transitionTo({
+        lifecycle: applicationLifecycle,
+        id: row.id,
+        to: 'CLOSED',
+        actor,
+        reason,
+        expectedRowVersion: row.rowVersion,
+        tx: options.tx,
+      });
+      closed += 1;
+    }
+    return closed;
   }
 
   /** AC-10: TEST_GRADED or WAITING_NEXT_ROUND → NOMINATED, audited in `tx`. */

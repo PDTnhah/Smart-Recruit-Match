@@ -49,6 +49,8 @@ export const NOTIFICATION_TYPES = [
   'INTERVIEW_RESULT',
   'RESERVE_CLOSED',
   'OFFER_ANSWERED',
+  // A supplementary round was opened (US-5.5, GĐ10, CONTEXT D67): in the app only.
+  'SUPPLEMENTARY_ROUND_OPENED',
 ] as const;
 
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
@@ -75,6 +77,7 @@ export const IN_APP_ONLY_NOTIFICATION_TYPES = [
   'INTERVIEW_RESULT',
   'RESERVE_CLOSED',
   'OFFER_ANSWERED',
+  'SUPPLEMENTARY_ROUND_OPENED',
 ] as const satisfies readonly NotificationType[];
 
 /** Types that may be sent by email, each with a template in the notification module. */
@@ -387,6 +390,13 @@ export const OfferAnsweredPayloadSchema = z.object({
   jdFilled: z.boolean(),
 });
 
+/** GĐ10 (US-5.5 AC-1): a student in the waiting queue is considered again in round `roundNo`. */
+export const SupplementaryRoundOpenedPayloadSchema = z.object({
+  campaignId: id,
+  campaignName: z.string().min(1),
+  roundNo: z.number().int().min(2),
+});
+
 /** `type` and the `payload` that goes with it. */
 export const NotificationContentSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('CAMPAIGN_OPENED'), payload: CampaignOpenedPayloadSchema }),
@@ -414,6 +424,7 @@ export const NotificationContentSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('INTERVIEW_RESULT'), payload: InterviewResultPayloadSchema }),
   z.object({ type: z.literal('RESERVE_CLOSED'), payload: ReserveClosedPayloadSchema }),
   z.object({ type: z.literal('OFFER_ANSWERED'), payload: OfferAnsweredPayloadSchema }),
+  z.object({ type: z.literal('SUPPLEMENTARY_ROUND_OPENED'), payload: SupplementaryRoundOpenedPayloadSchema }),
 ]);
 
 export type NotificationContent = z.output<typeof NotificationContentSchema>;

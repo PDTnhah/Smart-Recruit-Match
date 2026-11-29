@@ -3,9 +3,12 @@ import {
   AllocationExplanationSchema,
   AllocationRoundListSchema,
   AllocationRoundViewSchema,
+  CloseCampaignRequestSchema,
+  CloseCampaignResultSchema,
   MyAllocationResultsSchema,
   PublishAllocationRoundRequestSchema,
   RunAllocationRequestSchema,
+  SupplementaryOverviewSchema,
 } from '@srm/shared';
 import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
@@ -30,3 +33,11 @@ const positiveId = z.coerce.number().int().positive();
 
 /** Route parameters `:id/students/:studentId`. */
 export class RoundStudentParamDto extends createZodDto(z.object({ id: positiveId, studentId: positiveId })) {}
+
+// Supplementary rounds and closing a campaign (US-5.5).
+
+export class SupplementaryOverviewDto extends createZodDto(SupplementaryOverviewSchema) {}
+
+export class CloseCampaignRequestDto extends createZodDto(CloseCampaignRequestSchema) {}
+
+export class CloseCampaignResultDto extends createZodDto(CloseCampaignResultSchema) {}

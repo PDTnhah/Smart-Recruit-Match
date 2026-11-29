@@ -8,7 +8,7 @@ export interface CapacityInput {
   quota: number;
   /** Students who accepted an offer of this JD. */
   accepted: number;
-  /** Nominations still running: INTERVIEW, PASSED, RESERVE. */
+  /** Nominations still running: NOMINATED, INTERVIEW, PASSED, RESERVE (CONTEXT D67). */
   inProcess: number;
   /** `campaigns.config.k`. */
   k: number;

@@ -9,7 +9,7 @@ Hệ thống giúp Trung tâm quan hệ doanh nghiệp của trường ghép sin
 ## Trạng thái
 
 - Story nào xong, story nào đang `review` và còn chờ gì: [STATUS.md](docs/sprints/STATUS.md) (tự sinh) và file story. Đã phát hành gì: [CHANGELOG](docs/CHANGELOG.md). Việc đang làm của người dùng hiện tại: `.active-context.md`; đọc file này khi bắt đầu phiên, nếu có.
-- 50 story của 6 epic nằm trong `docs/sprints/stories/` ([CONTEXT D21, D42, D55, D56, D58, D60, D62, D65](docs/CONTEXT.md)). Lộ trình: xong trong tháng 12/2026, hai làn chạy song song bằng agent ([sprints/README › Lộ trình](docs/sprints/README.md#lộ-trình), [CONTEXT D20](docs/CONTEXT.md)).
+- 51 story của 6 epic nằm trong `docs/sprints/stories/` ([CONTEXT D21, D42, D55, D56, D58, D60, D62, D65, D67](docs/CONTEXT.md)). Lộ trình: xong trong tháng 12/2026, hai làn chạy song song bằng agent ([sprints/README › Lộ trình](docs/sprints/README.md#lộ-trình), [CONTEXT D20](docs/CONTEXT.md)).
 - Khi bắt đầu một story, đọc lại file của nó và thêm khối *Story refresh* nếu spec đã đổi.
 - Không ghi trạng thái từng story vào file này ([CONTEXT D38](docs/CONTEXT.md)). Chỉ sửa khi có quy tắc mới hoặc mẫu mới cho mục *Mẫu có sẵn*.
 
@@ -38,6 +38,8 @@ Code đã có các mẫu sau. Dùng lại thay vì dò code hay viết mới:
 | Số nguyên ×100, phân số chính xác, làm tròn half-up | `@srm/shared/scoring` (`Ratio`, `add`, `times`, `over`, `roundHalfUp`); điểm cấu hình của đợt qua `toHundredths` (AGENTS › Nguyên tắc 9) |
 | Đề cử đã công bố (đọc, khóa, chuyển trạng thái, đếm số đã mời); hạn HR theo ngày làm việc | `NominationService` của `allocation` (chỉ vòng `PUBLISHED`; `transition` qua `transitionTo`); quyết định của HR, yêu cầu bổ sung, hạn và gia hạn ở module `review`: `ReviewDeadlineService.deadlinesOf`, `SupplementRequestService.listOfCampaign`. Ngày làm việc (thứ Hai–thứ Sáu, UTC+7): `addWorkingDays`, `workingDaysBetween` ở `review/domain/working-days.ts`. HR mở CV của đề cử qua file id `nomination:{id}` ([CONTEXT D64, D65](docs/CONTEXT.md)) |
 | Suất của một JD (đã nhận, chờ trả lời lời mời, dự bị); đổi suất | Đếm: `NominationService.slotCounts(jdId, { tx })` của `allocation`. Thao tác đổi suất của JD (kết quả phỏng vấn, trả lời hoặc hết hạn lời mời, Dự bị lên Đạt hay đóng) lấy `lockEntityInTx(tx, ADVISORY_LOCK_KEYS.JD_SLOTS, jdId)` trước mọi khóa khác; trong module `interview` đi qua `SlotService`. SV bị hạ ưu tiên hay loại (Q4): đề cử `DECLINED` + `campaigns.config.offer_decline_policy` ([CONTEXT D66](docs/CONTEXT.md)) |
+| Module cần dữ liệu của module phụ thuộc vào nó (tránh vòng phụ thuộc) | Registry ở module thấp, module cao đăng ký trong `onModuleInit`: `ReviewGateRegistry` của `allocation` (hạn HR, yêu cầu bổ sung) do `ReviewGateRegistration` của `review` đăng ký, như `FileAccessRegistry` ([CONTEXT D67](docs/CONTEXT.md)) |
+| Hàng chờ, sức chứa C_j(r) của vòng bổ sung; SV chưa được phân bổ | `nextRoundQueue`, `seatCounts` ở `allocation/domain/waiting-queue.ts` (bọc id số: `waitingQueueOf`, `seatsByJd`, `roundCapacity` ở `allocation/application/next-round.ts`); `CampaignCloseService.unplacedStudents(campaignId)` ([CONTEXT D67](docs/CONTEXT.md)) |
 | Đổi trạng thái kèm cột khác của cùng dòng | `transitionTo({ ..., set: { lockedAt } })`: cột ghi trong cùng lệnh UPDATE với `status`, nên CHECK giữa hai cột luôn đúng |
 
 ## Tài liệu

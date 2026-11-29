@@ -7,6 +7,7 @@ import { ownerDatabaseUrl } from '../helpers/db.js';
 const CORE_TABLES = [
   'allocation_rounds',
   'audit_logs',
+  'campaign_supplementary_rounds',
   'campaigns',
   'companies',
   'consents',

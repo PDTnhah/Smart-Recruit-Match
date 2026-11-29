@@ -75,6 +75,15 @@ export interface ReviewGroupRecord {
 }
 
 /** A published round, without its snapshots. */
+/** A nomination of a published round, as the supplementary round reads it (US-5.5). */
+export interface CampaignNominationRecord {
+  id: number;
+  roundNo: number;
+  studentId: number;
+  jdId: number;
+  status: NominationStatus;
+}
+
 export interface PublishedRoundRecord {
   id: number;
   campaignId: number;
@@ -153,15 +162,6 @@ export class AllocationRoundRepository {
     return row && toRound(row);
   }
 
-  /** The campaign of a round, read without a lock (it never changes). */
-  async campaignOf(tx: DbTx, id: number): Promise<number | undefined> {
-    const [row] = await tx
-      .select({ campaignId: allocationRounds.campaignId })
-      .from(allocationRounds)
-      .where(eq(allocationRounds.id, id));
-    return row?.campaignId;
-  }
-
   async findByRoundNo(tx: DbTx, campaignId: number, roundNo: number): Promise<RoundRecord | undefined> {
     const [row] = await tx
       .select(ROUND_COLUMNS)
@@ -169,6 +169,37 @@ export class AllocationRoundRepository {
       .where(and(eq(allocationRounds.campaignId, campaignId), eq(allocationRounds.roundNo, roundNo)))
       .for('update');
     return row && toRound(row);
+  }
+
+  /** Round number, status and id of each round of the campaign, round 1 first; read in `tx` when given. */
+  async roundStates(
+    campaignId: number,
+    tx: DbTx | Database = this.db,
+  ): Promise<{ id: number; roundNo: number; status: AllocationRoundStatus }[]> {
+    return tx
+      .select({ id: allocationRounds.id, roundNo: allocationRounds.roundNo, status: allocationRounds.status })
+      .from(allocationRounds)
+      .where(eq(allocationRounds.campaignId, campaignId))
+      .orderBy(asc(allocationRounds.roundNo));
+  }
+
+  /**
+   * Every nomination of the campaign's published rounds, by id (US-5.5): the waiting queue, C_j(r)
+   * and what keeps the campaign from closing are computed from them.
+   */
+  async campaignNominations(campaignId: number, tx: DbTx | Database = this.db): Promise<CampaignNominationRecord[]> {
+    return tx
+      .select({
+        id: nominations.id,
+        roundNo: allocationRounds.roundNo,
+        studentId: nominations.studentId,
+        jdId: nominations.jdId,
+        status: nominations.status,
+      })
+      .from(nominations)
+      .innerJoin(allocationRounds, eq(allocationRounds.id, nominations.roundId))
+      .where(and(eq(nominations.campaignId, campaignId), eq(allocationRounds.status, 'PUBLISHED')))
+      .orderBy(asc(nominations.id));
   }
 
   /** Round 1 first. */
