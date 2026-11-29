@@ -10,7 +10,7 @@ version_shipped: 0.37.0
 prd_ref: [FR-33]
 depends_on: [US-5.2]
 assignee:
-commit:
+commit: dd52d31
 created: 2026-10-07
 updated: 2026-11-29
 ---
@@ -152,7 +152,7 @@ Mọi chỉ số ở đây đếm được bằng code. ARCH › *Những chỗ 
 - Dashboard đợt cho Trung tâm (FR-33): phễu tuyển 8 bậc, tỷ lệ lấp đầy chỉ tiêu theo JD và toàn đợt, heatmap NV/chỉ tiêu theo thứ tự nguyện vọng, danh sách JD thiếu nguyện vọng.
 - Endpoint `GET /api/campaigns/{id}/dashboard` (chỉ vai trò `CENTER`); số liệu tính bằng code trong `reporting/domain/`, không dùng LLM.
 
-**Commit**:
+**Commit**: `dd52d31`
 
 ## Implementation notes
 
