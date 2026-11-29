@@ -15,7 +15,7 @@ arch_ref:
 depends_on:
   - US-5.4
 assignee: PDTnhah
-commit:
+commit: ee30be2
 created: 2026-10-07
 updated: 2026-11-29
 ---
@@ -115,7 +115,7 @@ Quy tắc liên quan: BR-08, BR-09, BR-12, BR-16 (Q4, `offer_decline_policy` c�
 ### Changed
 - Màn *Phân bổ* chọn được vòng, có thẻ vòng bổ sung và nút đóng đợt.
 
-**Commit**:
+**Commit**: `ee30be2`
 
 ## Implementation notes
 
