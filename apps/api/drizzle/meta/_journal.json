@@ -351,6 +351,13 @@
       "when": 1795889963435,
       "tag": "0049_interview_offers",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1795918099903,
+      "tag": "0050_supplementary_rounds",
+      "breakpoints": true
     }
   ]
 }

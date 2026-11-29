@@ -10,4 +10,6 @@ export const CAMPAIGN_AUDIT_ACTIONS = {
   UPDATED_AFTER_OPEN: 'CAMPAIGN_UPDATED_AFTER_OPEN',
   /** A campaign nothing referred to was deleted (US-1.10 AC-9); the entry keeps its last state. */
   DELETED: 'CAMPAIGN_DELETED',
+  /** The center opened a supplementary round (US-5.5 AC-1); the phase change is its own TRANSITION. */
+  SUPPLEMENTARY_ROUND_OPENED: 'CAMPAIGN_SUPPLEMENTARY_ROUND_OPENED',
 } as const;

@@ -23,7 +23,8 @@ export const CAMPAIGN_FINAL_STATES = ['CLOSED', 'CANCELLED'] as const satisfies 
 
 /**
  * Every open phase may end in `CANCELLED` (US-1.10 AC-6); a draft is deleted instead, a closed
- * campaign is over.
+ * campaign is over. The center closes a campaign after allocation (US-5.5 AC-7), also straight
+ * from ALLOCATION_REVIEW when no supplementary round is needed (CONTEXT D67).
  */
 export const campaignMachine = defineMachine<CampaignStatus>({
   name: 'campaign',
@@ -34,7 +35,7 @@ export const campaignMachine = defineMachine<CampaignStatus>({
     INTAKE: ['PREFERENCE_SELECTION', 'CANCELLED'],
     PREFERENCE_SELECTION: ['TESTING', 'CANCELLED'],
     TESTING: ['ALLOCATION_REVIEW', 'CANCELLED'],
-    ALLOCATION_REVIEW: ['SUPPLEMENTARY', 'CANCELLED'],
+    ALLOCATION_REVIEW: ['SUPPLEMENTARY', 'CLOSED', 'CANCELLED'],
     SUPPLEMENTARY: ['CLOSED', 'CANCELLED'],
     CLOSED: [],
     CANCELLED: [],

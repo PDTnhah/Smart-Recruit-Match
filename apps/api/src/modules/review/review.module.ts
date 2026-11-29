@@ -17,6 +17,7 @@ import {
 import { HrDecisionService } from './application/hr-decision.service.js';
 import { NominationQueryService } from './application/nomination-query.service.js';
 import { ReviewDeadlineService } from './application/review-deadline.service.js';
+import { ReviewGateRegistration } from './application/review-gate.registration.js';
 import { ReviewSlaScheduler } from './application/review-sla.scheduler.js';
 import { SupplementRequestService } from './application/supplement-request.service.js';
 import { ReviewRepository } from './infrastructure/review.repository.js';
@@ -48,6 +49,7 @@ import { ReviewRepository } from './infrastructure/review.repository.js';
     NominationQueryService,
     HrDecisionService,
     ReviewSlaScheduler,
+    ReviewGateRegistration,
   ],
   exports: [ReviewDeadlineService, SupplementRequestService],
 })

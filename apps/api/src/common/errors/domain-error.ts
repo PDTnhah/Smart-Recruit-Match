@@ -846,3 +846,74 @@ export class OfferAlreadyAnsweredError extends DomainError {
     super(`offer ${offerId} is already answered (${status})`, { offerId, status });
   }
 }
+
+/**
+ * The next supplementary round cannot be opened yet (US-5.5 AC-1, CONTEXT D67): `blockers` are the
+ * codes of SUPPLEMENTARY_BLOCKERS; with REVIEW_PENDING, the last deadline of HR's open nominations.
+ */
+export class SupplementaryRoundNotReadyError extends DomainError {
+  readonly code = 'SUPPLEMENTARY_ROUND_NOT_READY';
+  readonly httpStatus = 409;
+
+  constructor(campaignId: number, roundNo: number | null, blockers: readonly string[], review: { pending: number; dueAt: string | null }) {
+    super(`campaign ${campaignId}: supplementary round ${roundNo ?? '?'} cannot be opened (${blockers.join(', ')})`, {
+      campaignId,
+      roundNo,
+      blockers: [...blockers],
+      reviewPending: review.pending,
+      reviewDueAt: review.dueAt,
+    });
+  }
+}
+
+/** R_max rounds were run (US-5.5 AC-5, PRD GĐ10 step 4): no round opens or runs any more. */
+export class RMaxReachedError extends DomainError {
+  readonly code = 'R_MAX_REACHED';
+  readonly httpStatus = 409;
+
+  constructor(campaignId: number, rMax: number) {
+    super(`campaign ${campaignId}: ${rMax} allocation rounds were run (R_max)`, { campaignId, rMax });
+  }
+}
+
+/** Round `roundNo` ≥ 2 runs only once the center opened it (US-5.5 AC-3). */
+export class SupplementaryRoundNotOpenError extends DomainError {
+  readonly code = 'SUPPLEMENTARY_ROUND_NOT_OPEN';
+  readonly httpStatus = 409;
+
+  constructor(campaignId: number, roundNo: number) {
+    super(`campaign ${campaignId}: supplementary round ${roundNo} is not open`, { campaignId, roundNo });
+  }
+}
+
+/**
+ * The campaign cannot be closed yet (US-5.5 AC-7, CONTEXT D67): `blockers` are the codes of
+ * CAMPAIGN_CLOSE_BLOCKERS; `running` lists the nominations still running (first 50).
+ */
+export class CampaignCloseBlockedError extends DomainError {
+  readonly code = 'CAMPAIGN_CLOSE_BLOCKED';
+  readonly httpStatus = 409;
+
+  constructor(
+    campaignId: number,
+    blockers: readonly string[],
+    running: readonly { nominationId: number; studentId: number; jdId: number; status: string }[],
+  ) {
+    super(`campaign ${campaignId}: cannot be closed (${blockers.join(', ')})`, {
+      campaignId,
+      blockers: [...blockers],
+      total: running.length,
+      running: running.slice(0, 50),
+    });
+  }
+}
+
+/** BR-12 (US-5.5 AC-4): the pair was nominated before and that nomination ended. */
+export class NominationPairEndedError extends DomainError {
+  readonly code = 'NOMINATION_PAIR_ENDED';
+  readonly httpStatus = 409;
+
+  constructor(studentId: number, jdId: number) {
+    super(`student ${studentId} was nominated to JD ${jdId} before: not again in this campaign`, { studentId, jdId });
+  }
+}

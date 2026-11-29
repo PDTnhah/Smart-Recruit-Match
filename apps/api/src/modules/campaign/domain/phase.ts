@@ -30,6 +30,8 @@ export const MANUAL_EDGES: readonly PhaseEdge[] = [
   { from: 'DRAFT', to: 'INTAKE' },
   { from: 'ALLOCATION_REVIEW', to: 'SUPPLEMENTARY' },
   { from: 'SUPPLEMENTARY', to: 'CLOSED' },
+  // Closing without a supplementary round, e.g. every student placed in round 1 (CONTEXT D67).
+  { from: 'ALLOCATION_REVIEW', to: 'CLOSED' },
   ...CANCELLABLE.map((from): PhaseEdge => ({ from, to: 'CANCELLED' })),
 ];
 

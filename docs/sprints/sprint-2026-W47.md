@@ -36,6 +36,7 @@ goal: 'Sửa lỗi tìm kỹ năng khi ô tìm còn trống (US-2.8, v0.25.1); �
 | US-5.2  | Vòng phân bổ: dự thảo, điều chỉnh, công bố                          | EPIC-5 | P0  | 8      | 👀 review  | new      | [stories/US-5.2-allocation-round-draft-adjust-publish.md](stories/US-5.2-allocation-round-draft-adjust-publish.md) |
 | US-5.3  | HR duyệt danh sách đề cử                                            | EPIC-5 | P0  | 8      | 👀 review  | new      | [stories/US-5.3-hr-nomination-review.md](stories/US-5.3-hr-nomination-review.md)                                   |
 | US-5.4 | Phỏng vấn, Dự bị và lời mời thực tập | EPIC-5 | P0 | 8 | 👀 review | new | [stories/US-5.4-interviews-reserve-and-offers.md](stories/US-5.4-interviews-reserve-and-offers.md) |
+| US-5.5 | Vòng bổ sung và đóng đợt | EPIC-5 | P0 | 8 | 👀 review | new | [stories/US-5.5-supplementary-rounds-and-campaign-close.md](stories/US-5.5-supplementary-rounds-and-campaign-close.md) |
 
 > **Convention**: AC + Tasks live inside each story file. This sprint file lists planned
 > stories at a glance only. Design + decision docs cross-linked at the bottom.
@@ -57,6 +58,7 @@ Ngày 2026-11-16, người dùng bắt đầu US-2.8 (1 điểm, sửa lỗi tá
 7. **US-5.2** (2026-11-24, người dùng chọn, một phiên): vòng phân bổ 1 chạy trên dữ liệu thật, dự thảo, điều chỉnh có lý do, công bố, giải thích kết quả; xong 0.33.0, `review`. Người dùng chốt bốn điểm ([CONTEXT D64](../CONTEXT.md)). Chờ `db:migrate` `0047` và kiểm tay màn *Phân bổ* (1024 px), *Kết quả* (360 px).
 8. **US-5.3** (2026-11-24, người dùng chọn, một phiên): HR duyệt đề cử, quyết định có lý do, yêu cầu bổ sung hồ sơ, hạn phản hồi theo ngày làm việc; xong 0.34.0, `review`. Người dùng chốt bốn điểm và tách tóm tắt AI thành [US-5.6](stories/US-5.6-ai-profile-summary-for-hr.md) (`backlog`, [CONTEXT D65](../CONTEXT.md)). Chờ `db:migrate` `0048` và kiểm tay AC-12.
 9. **US-5.4** (2026-11-29, người dùng chọn, một phiên): lịch phỏng vấn, kết quả, Dự bị, lời mời có hạn, nhận / từ chối / quá hạn; xong 0.35.0, `review`. Người dùng chốt bốn điểm ([CONTEXT D66](../CONTEXT.md): hạn Dự bị 7 ngày, Q4 hạ ưu tiên, hệ thống tự đưa Dự bị lên Đạt, thông báo chỉ trong app). Chờ `db:migrate` `0049` và kiểm tay AC-12.
+10. **US-5.5** (2026-11-29, người dùng chọn, một phiên): mở vòng bổ sung, chạy vòng r với hàng chờ và C_j(r), BR-12 ở DB, BR-16, R_max, đóng đợt; xong 0.36.0, `review`. Người dùng chốt bốn điểm ([CONTEXT D67](../CONTEXT.md)): tách thêm NV + test ngắn thành [US-5.7](stories/US-5.7-supplementary-preferences-and-tests.md) (`backlog`), "đang trong quy trình" tính cả đề cử chờ HR, đóng đợt chặn khi còn hồ sơ chạy và đóng được từ *Phân bổ & HR duyệt*. Chờ `db:migrate` `0050` và kiểm tay AC-9.
 
 ## Parked / deferred from W45, W46
 

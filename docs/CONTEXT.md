@@ -73,6 +73,7 @@
 - D64 · Vòng phân bổ: `allocation` sở hữu `nominations`, điều chỉnh vi phạm BR-07/BR-09 bị chặn, chạy sau hạn phúc khảo, *Công bố đề cử* chỉ trong app, chạy lại ghi đè dự thảo (US-5.2)
 - D65 · HR duyệt đề cử: hồ sơ HR xem, tóm tắt AI tách US-5.6, SLA ngày làm việc và thông báo chỉ trong app, Q5 chốt "không", file CV qua `nomination:{id}` (US-5.3)
 - D66 · Phỏng vấn, Dự bị, lời mời: thời hạn Dự bị 7 ngày (tham số), Q4 chốt "hạ ưu tiên" (tham số), hệ thống tự đưa Dự bị lên Đạt, thông báo GĐ9 chỉ trong app (US-5.4)
+- D67 · Vòng bổ sung, đóng đợt: tách thêm NV + test ngắn sang US-5.7, "đang trong quy trình" tính cả `NOMINATED`, đóng đợt chặn khi còn hồ sơ chạy và đóng được từ `ALLOCATION_REVIEW`, hạn HR qua registry do `review` đăng ký (US-5.5)
 
 ---
 
@@ -2739,3 +2740,24 @@ Lúc điều tra còn thấy hai lỗi khác, không gây ra sự cố này:
 
 **Date**: 2026-11-29
 **Version**: 0.35.0
+
+### D67. Vòng bổ sung và đóng đợt: phạm vi, sức chứa C_j(r), điều kiện đóng đợt, đường đọc hạn HR (US-5.5) (chốt điểm mở của US-5.5; thêm US-5.7)
+
+**Context**: Story US-5.5 để năm điểm "hỏi trước khi chốt". Khi lập plan thấy thêm: phòng thi, công bố kết quả và tác vụ quét đóng NV chỉ chạy ở pha `TESTING` trước `testing_end`, nên cho NV mới làm test ở vòng bổ sung phải sửa cả phần đó; bảng chuyển của đợt chỉ có `SUPPLEMENTARY → CLOSED`, nên đợt không cần vòng bổ sung (mọi SV đã có nơi) không đóng được; `allocation` không gọi được `ReviewDeadlineService` vì `review` đã phụ thuộc `allocation`.
+
+**Decision** (người dùng chốt bốn điểm ngày 2026-11-29):
+
+- Tách SV thêm NV mới và bài test ngắn (AC-2, AC-3 cũ) thành US-5.7 (`backlog`, 8 điểm). US-5.5 xét lại các NV còn ở *Chờ vòng sau*; MVP "1 vòng bổ sung" vẫn đạt.
+- "Đang trong quy trình" của C_j(r) gồm `NOMINATED` (chờ HR) cùng `INTERVIEW`, `PASSED`, `RESERVE`, đếm trên các vòng đã công bố.
+- Đóng đợt bị chặn (`409 CAMPAIGN_CLOSE_BLOCKED`) khi chưa có vòng công bố, còn vòng dự thảo, hoặc còn đề cử thuộc BR-08; thêm cạnh `ALLOCATION_REVIEW → CLOSED`.
+- Theo đề xuất: `unique(campaign_id, student_id, jd_id)` trên `nominations` (BR-12, mọi cặp đã kết thúc); JD có yêu cầu bổ sung hồ sơ chỉ được đánh dấu, thuật toán không đổi; thông báo `SUPPLEMENTARY_ROUND_OPENED` cho SV trong hàng chờ, chỉ trong app; k vẫn là tham số (Q3).
+- Hiện thực: vòng bổ sung đã mở lưu ở bảng `campaign_supplementary_rounds` của module `campaign`, để US-5.7 gắn cửa sổ thêm NV vào đó mà `matching`, `assessment` đọc được. `allocation` có `ReviewGateRegistry`; `review` đăng ký hạn HR và yêu cầu bổ sung lúc khởi động (như `FileAccessRegistry`).
+
+**Rationale**: Phần test ngắn chạm phòng thi (Nguyên tắc 8) và công bố điểm, đủ lớn để thành một story riêng. Đề cử chờ HR vẫn giữ chỗ của JD: không tính thì JD có thể nhận quá ⌈(chỉ tiêu − đã nhận) × k⌉ hồ sơ khi vòng mở lúc hết SLA. Đóng khi còn hồ sơ chạy sẽ cắt ngang quyết định của HR hoặc SV.
+
+**Alternatives considered**: làm đủ AC-3 trong US-5.5 (khoảng 13 điểm); công thức PRD nguyên văn; chỉ đóng từ *Vòng bổ sung*; module mới cho GĐ10. Người dùng không chọn hoặc story không dùng các phương án này.
+
+**Impact**: PRD GĐ10, FR-32, *Vòng đời trạng thái* (đợt), *Thông báo*, EPIC-5 (thêm US-5.7); ARCH › *Các module*, *Các bảng chính*, *API architecture*. US-5.7 mở rộng `POST /api/campaigns/{id}/supplementary-rounds` với hạn thêm NV; US-6.5 dùng `CampaignCloseService.unplacedStudents`.
+
+**Date**: 2026-11-29
+**Version**: 0.36.0

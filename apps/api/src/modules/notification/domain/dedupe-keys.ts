@@ -52,6 +52,8 @@ export const DEDUPE_KEYS = {
   reserveClosed: (nominationId: number) => `reserve_closed:${nominationId}`,
   /** An offer is answered once (AC-6, AC-7). */
   offerAnswered: (offerId: number) => `offer_answered:${offerId}`,
+  /** Each student hears once that a supplementary round opened (US-5.5 AC-1). */
+  supplementaryRoundOpened: (campaignId: number, roundNo: number) => `supplementary_round_opened:${campaignId}:${roundNo}`,
   /**
    * One notice per CV version and outcome (US-2.4, CONTEXT D37): a redelivered result is quiet, a
    * profile after a failed dispatch is still announced, and a retry by command that fails again

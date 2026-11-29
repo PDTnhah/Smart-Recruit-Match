@@ -28,9 +28,30 @@ export {
   type SnapshotCapacity,
   type SnapshotExclusion,
   type SnapshotPair,
+  type SnapshotQueue,
   snapshotToEngineInput,
   type StoredEngineResult,
   toStoredResult,
 } from './snapshot.js';
 export { explainOutcome, type Outcome, type OutcomeItem, type OutcomeReason, studentOutcome, type StudentOutcome } from './explain.js';
 export { compareCodeUnits } from './compare.js';
+// Supplementary rounds (US-5.5): the waiting queue, seats left, what blocks opening or closing.
+export {
+  type CampaignNomination,
+  type CloseBlocker,
+  closeBlockers,
+  type DeclinePolicy,
+  type EndedPair,
+  IN_PROCESS_STATES,
+  nextRoundQueue,
+  type NextRoundQueue,
+  type NominationState,
+  pairKey,
+  type QueuePreference,
+  RUNNING_NOMINATION_STATES,
+  type SeatCount,
+  seatCounts,
+  type SupplementaryBlocker,
+  supplementaryBlockers,
+  type SupplementaryState,
+} from './waiting-queue.js';

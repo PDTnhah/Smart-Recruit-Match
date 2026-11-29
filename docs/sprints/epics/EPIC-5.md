@@ -37,7 +37,7 @@ Allocation Engine (US-5.1) là hàm TS thuần, không phụ thuộc DB hay AI. 
 | 2 | **Vòng phân bổ** | US-5.2 | Snapshot, dự thảo, điều chỉnh có lý do, công bố |
 | 3 | **HR duyệt** | US-5.3 | Danh sách đề cử, hồ sơ chi tiết, quyết định có lý do, SLA |
 | 4 | **Phỏng vấn và lời mời** | US-5.4 | Lịch, kết quả, Dự bị, lời mời có hạn |
-| 5 | **Vòng bổ sung và đóng đợt** | US-5.5 | Hàng chờ thêm NV, C_j(r), R_max, đóng đợt |
+| 5 | **Vòng bổ sung và đóng đợt** | US-5.5, US-5.7 | Hàng chờ được xét lại với C_j(r), R_max, đóng đợt (US-5.5); thêm NV và test ngắn (US-5.7, [CONTEXT D67](../../CONTEXT.md)) |
 | 6 | **Tóm tắt hồ sơ bằng AI** | US-5.6 | HR đọc tham khảo; không ảnh hưởng thứ tự hay quyết định (chưa quyết làm) |
 
 ### Schedule and dependencies
@@ -50,6 +50,7 @@ Allocation Engine (US-5.1) là hàm TS thuần, không phụ thuộc DB hay AI. 
 | US-5.4 | 8 | T12 (W52) | A | US-5.3 |
 | US-5.5 | 5 | T12 (W52) | A | US-5.4 |
 | US-5.6 | 5 | chưa xếp | B | US-5.3, US-2.2 |
+| US-5.7 | 8 | chưa xếp | A | US-5.5, US-4.3, US-4.4 |
 
 ### Out of scope
 
@@ -68,7 +69,7 @@ Allocation Engine (US-5.1) là hàm TS thuần, không phụ thuộc DB hay AI. 
 | FR-29 | US-5.3 | 👀 review |
 | FR-30 | US-5.4 | 👀 review |
 | FR-31 | US-5.4 | 👀 review |
-| FR-32 | US-5.5 | 📋 backlog |
+| FR-32 | US-5.5 (US-5.7: thêm NV, test ngắn) | 👀 review |
 
 ## AD Coverage
 
@@ -85,8 +86,9 @@ Allocation Engine (US-5.1) là hàm TS thuần, không phụ thuộc DB hay AI. 
 | US-5.2 | Vòng phân bổ: dự thảo, điều chỉnh, công bố | Trung tâm chạy phân bổ, xem dự thảo, điều chỉnh có lý do và công bố | 👀 review | — |
 | US-5.3 | HR duyệt danh sách đề cử | HR xem hồ sơ chi tiết và mời phỏng vấn hoặc từ chối có lý do | 👀 review | 0.34.0 |
 | US-5.4 | Phỏng vấn, Dự bị và lời mời thực tập | Kết quả phỏng vấn dẫn đến lời mời; SV nhận hoặc từ chối trong hạn | 👀 review | 0.35.0 |
-| US-5.5 | Vòng bổ sung và đóng đợt | SV trong hàng chờ được xét vòng sau; Trung tâm đóng đợt | 📋 backlog | — |
+| US-5.5 | Vòng bổ sung và đóng đợt | SV trong hàng chờ được xét vòng sau; Trung tâm đóng đợt | 👀 review | 0.36.0 |
 | US-5.6 | Tóm tắt hồ sơ đề cử bằng AI cho HR | HR đọc một đoạn tóm tắt tham khảo do AI viết từ hồ sơ đã che PII | 📋 backlog | — |
+| US-5.7 | Thêm nguyện vọng và bài test ngắn ở vòng bổ sung | SV trong hàng chờ thêm NV mới và làm test trong khung ngắn trước vòng bổ sung | 📋 backlog | — |
 
 ## Object map & user-story interactions
 
@@ -100,6 +102,7 @@ Allocation Engine (US-5.1) là hàm TS thuần, không phụ thuộc DB hay AI. 
 | US-5.4 | module `interview`; `interviews`, `offers` | FR-30, FR-31 |
 | US-5.5 | `allocation_rounds` (round_no > 1); trạng thái đợt | FR-32 |
 | US-5.6 | AI Service: agent `profile_summarizer` (đề xuất) | FR-28 |
+| US-5.7 | cửa sổ thêm NV gắn với `campaign_supplementary_rounds`; phòng thi ở pha `SUPPLEMENTARY` | FR-32 |
 
 ## Cross-cutting invariants
 
@@ -152,4 +155,4 @@ Allocation Engine (US-5.1) là hàm TS thuần, không phụ thuộc DB hay AI. 
 - [ ] Trung tâm chạy phân bổ, xem dự thảo, điều chỉnh có lý do, công bố; mỗi vòng có snapshot tái hiện được (US-5.2)
 - [ ] HR chỉ thấy đề cử của JD công ty mình; mời phỏng vấn, từ chối có lý do hoặc yêu cầu bổ sung hồ sơ; được nhắc SLA (US-5.3)
 - [ ] HR lên lịch và nhập kết quả; Dự bị được chuyển thành Đạt khi có suất; SV nhận hoặc từ chối lời mời trong T_offer (US-5.4)
-- [ ] SV trong hàng chờ thêm NV và được xét ở vòng bổ sung với C_j(r); Trung tâm đóng đợt (US-5.5)
+- [ ] SV trong hàng chờ được xét ở vòng bổ sung với C_j(r); Trung tâm đóng đợt (US-5.5); SV thêm NV mới và làm test ngắn (US-5.7)

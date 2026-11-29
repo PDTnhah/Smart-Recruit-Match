@@ -4,11 +4,14 @@ import {
   AllocationRoundListSchema,
   type AllocationRoundView,
   AllocationRoundViewSchema,
+  CloseCampaignResultSchema,
   type ReviewDeadlineExtensionRequest,
   ReviewDeadlineListSchema,
   ReviewDeadlineSchema,
+  SupplementaryOverviewSchema,
 } from '@srm/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { campaignKeys } from '@/features/center/campaigns/api';
 import { api, unwrap } from '@/shared/api/client';
 
 // API hooks of "Phân bổ" in the center portal (US-5.2). Responses are parsed with the shared
@@ -20,6 +23,7 @@ export const allocationKeys = {
   round: (roundId: number) => ['allocation', 'round', roundId] as const,
   explanation: (roundId: number, studentId: number) => ['allocation', 'explanation', roundId, studentId] as const,
   deadlines: (roundId: number) => ['allocation', 'review-deadlines', roundId] as const,
+  supplementary: (campaignId: number) => ['allocation', 'supplementary', campaignId] as const,
 };
 
 /** The campaign's rounds, round 1 first. */
@@ -54,6 +58,8 @@ function useRoundWrite<T>(campaignId: number, write: (input: T) => Promise<Alloc
       queryClient.setQueryData(allocationKeys.round(view.id), view);
       void queryClient.invalidateQueries({ queryKey: allocationKeys.rounds(campaignId) });
       void queryClient.invalidateQueries({ queryKey: ['allocation', 'explanation', view.id] });
+      // A run or a publish changes the waiting queue and the seats of the next round (US-5.5).
+      void queryClient.invalidateQueries({ queryKey: allocationKeys.supplementary(campaignId) });
     },
     // A 409 means the draft moved on (another staff member, a publish): show the current one.
     onError: () => {
@@ -63,7 +69,7 @@ function useRoundWrite<T>(campaignId: number, write: (input: T) => Promise<Alloc
 }
 
 /**
- * Runs round 1, or runs a draft again (its adjustments are replaced). `rowVersion` is the draft's as
+ * Runs round 1, an opened supplementary round (US-5.5), or runs a draft again (its adjustments are replaced). `rowVersion` is the draft's as
  * the screen shows it, null when it shows none: a draft changed since is refused with a 409.
  */
 export function useRunAllocation(campaignId: number) {
@@ -136,4 +142,46 @@ export function useExtendReviewDeadline(roundId: number) {
       ),
     onSettled: () => queryClient.invalidateQueries({ queryKey: allocationKeys.deadlines(roundId) }),
   });
+}
+
+/** GĐ10 (US-5.5 AC-2): the next supplementary round, the waiting queue, seats left, closing. */
+export function useSupplementaryOverview(campaignId: number) {
+  return useQuery({
+    queryKey: allocationKeys.supplementary(campaignId),
+    queryFn: async () =>
+      SupplementaryOverviewSchema.parse(
+        unwrap(await api.GET('/api/campaigns/{id}/supplementary-rounds', { params: { path: { id: campaignId } } })),
+      ),
+  });
+}
+
+/** The campaign's phase and row version change with both writes below: read the list again. */
+function useCampaignWrite<T, R>(campaignId: number, write: (input: T) => Promise<R>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: write,
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: allocationKeys.supplementary(campaignId) });
+      void queryClient.invalidateQueries({ queryKey: allocationKeys.rounds(campaignId) });
+      void queryClient.invalidateQueries({ queryKey: campaignKeys.all, exact: true });
+    },
+  });
+}
+
+/** AC-1: opens the next supplementary round; the answer is the overview as it now stands. */
+export function useOpenSupplementaryRound(campaignId: number) {
+  return useCampaignWrite(campaignId, async () =>
+    SupplementaryOverviewSchema.parse(
+      unwrap(await api.POST('/api/campaigns/{id}/supplementary-rounds', { params: { path: { id: campaignId } } })),
+    ),
+  );
+}
+
+/** AC-7: closes the campaign at the row version the screen shows. */
+export function useCloseCampaign(campaignId: number) {
+  return useCampaignWrite(campaignId, async (rowVersion: number) =>
+    CloseCampaignResultSchema.parse(
+      unwrap(await api.POST('/api/campaigns/{id}/close', { params: { path: { id: campaignId } }, body: { rowVersion } })),
+    ),
+  );
 }

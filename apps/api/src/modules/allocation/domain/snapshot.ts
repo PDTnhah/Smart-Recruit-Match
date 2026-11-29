@@ -7,6 +7,7 @@ import { buildCompareAt, compareCodeUnits } from './compare.js';
 import type { ExclusionReason } from './eligibility.js';
 import { InvalidAllocationInputError } from './errors.js';
 import type { AllocationInput, AllocationResult, JdId, RankKey, StudentId } from './types.js';
+import type { DeclinePolicy, NominationState } from './waiting-queue.js';
 
 /** The AI result an input rests on (BR-17, AGENTS › Invariant 12). */
 export interface AiProvenance {
@@ -41,7 +42,10 @@ export interface SnapshotExclusion {
   sFinal: number | null;
 }
 
-/** C_j and what it was computed from (PRD GĐ10: ⌈(quota − accepted) × k⌉ − inProcess). */
+/**
+ * C_j and what it was computed from (PRD GĐ10: ⌈(quota − accepted) × k⌉ − inProcess); `inProcess`
+ * counts NOMINATED, INTERVIEW, PASSED and RESERVE of published rounds (CONTEXT D67), 0 in round 1.
+ */
 export interface SnapshotCapacity {
   jdId: JdId;
   capacity: number;
@@ -53,6 +57,21 @@ export interface SnapshotCapacity {
   jdStatus: string;
 }
 
+/**
+ * Who a supplementary round considered and why (US-5.5 AC-3, BR-12, BR-16); absent in round 1.
+ * Every list by student, then nomination id.
+ */
+export interface SnapshotQueue {
+  /** `campaigns.config.offer_decline_policy` as the round read it. */
+  policy: DeclinePolicy;
+  /** DEMOTE: students ranked after every other, with the nominations they declined or let expire. */
+  demoted: { studentId: StudentId; nominationIds: number[] }[];
+  /** EXCLUDE: students left out of the round, with those nominations. */
+  excluded: { studentId: StudentId; nominationIds: number[] }[];
+  /** Pairs of the round's students nominated before, which ended and are not nominated again. */
+  endedPairs: { studentId: StudentId; jdId: JdId; nominationId: number; status: NominationState }[];
+}
+
 export interface AllocationInputSnapshot {
   roundNo: number;
   /** By student, then NV rank: each student's valid preferences in order. */
@@ -61,6 +80,8 @@ export interface AllocationInputSnapshot {
   excluded: SnapshotExclusion[];
   /** By JD. */
   capacity: SnapshotCapacity[];
+  /** Rounds 2 and up (US-5.5). */
+  queue?: SnapshotQueue;
 }
 
 /** `campaigns.config` as the round read it (θ_cv, θ_test, α, β, k, N_NV…) and the system version. */
@@ -101,7 +122,21 @@ export function buildInputSnapshot(input: AllocationInputSnapshot): AllocationIn
     capacity.map((row) => row.jdId),
     'JD listed twice in capacity',
   );
-  return { roundNo: input.roundNo, pairs, excluded, capacity };
+  const queue = input.queue && {
+    policy: input.queue.policy,
+    demoted: sortedByStudent(input.queue.demoted),
+    excluded: sortedByStudent(input.queue.excluded),
+    endedPairs: input.queue.endedPairs
+      .map((pair) => ({ ...pair }))
+      .sort((a, b) => compareCodeUnits(a.studentId, b.studentId) || a.nominationId - b.nominationId),
+  };
+  return { roundNo: input.roundNo, pairs, excluded, capacity, ...(queue && { queue }) };
+}
+
+function sortedByStudent(list: readonly { studentId: StudentId; nominationIds: number[] }[]) {
+  return list
+    .map((entry) => ({ studentId: entry.studentId, nominationIds: [...entry.nominationIds].sort((a, b) => a - b) }))
+    .sort((a, b) => compareCodeUnits(a.studentId, b.studentId));
 }
 
 export function buildConfigSnapshot(config: Record<string, unknown>, systemVersion: string): AllocationConfigSnapshot {

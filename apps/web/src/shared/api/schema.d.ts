@@ -1140,6 +1140,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/campaigns/{id}/supplementary-rounds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CampaignSupplementaryController_overview"];
+        put?: never;
+        post: operations["CampaignSupplementaryController_open"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CampaignSupplementaryController_close"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/jds/{id}/nominations": {
         parameters: {
             query?: never;
@@ -2902,6 +2934,19 @@ export interface components {
                     } | null;
                     jdFilled: boolean;
                 };
+            } | {
+                id: number;
+                /** Format: date-time */
+                readAt: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** @enum {string} */
+                type: "SUPPLEMENTARY_ROUND_OPENED";
+                payload: {
+                    campaignId: number;
+                    campaignName: string;
+                    roundNo: number;
+                };
             })[];
             unreadCount: number;
             nextBefore: number | null;
@@ -4233,6 +4278,85 @@ export interface components {
                     exclusionReasons: ("HARD_FILTER" | "BELOW_THETA_CV" | "BELOW_THETA_TEST" | "TEST_NOT_TAKEN")[];
                     sFinal: number | null;
                 }[];
+            }[];
+        };
+        SupplementaryOverviewDto_Output: {
+            campaignId: number;
+            /** @enum {string} */
+            campaignStatus: "DRAFT" | "INTAKE" | "PREFERENCE_SELECTION" | "TESTING" | "ALLOCATION_REVIEW" | "SUPPLEMENTARY" | "CLOSED" | "CANCELLED";
+            campaignRowVersion: number;
+            rMax: number;
+            roundsRun: number;
+            roundsLeft: number;
+            latestRound: {
+                id: number;
+                roundNo: number;
+                /** @enum {string} */
+                status: "DRAFT" | "PUBLISHED";
+            } | null;
+            nextRound: {
+                roundNo: number;
+                opened: boolean;
+                /** Format: date-time */
+                openedAt: string | null;
+            } | null;
+            queue: {
+                students: number;
+                demoted: number;
+                excluded: number;
+            };
+            jds: {
+                jdId: number;
+                title: string;
+                companyName: string;
+                quota: number;
+                accepted: number;
+                inProcess: number;
+                capacity: number;
+                supplementRequested: boolean;
+            }[];
+            open: {
+                allowed: boolean;
+                blockers: ("CAMPAIGN_PHASE" | "LATEST_ROUND_NOT_PUBLISHED" | "ROUND_ALREADY_OPEN" | "R_MAX_REACHED" | "REVIEW_PENDING" | "QUEUE_EMPTY" | "NO_CAPACITY")[];
+                reviewPending: number;
+                /** Format: date-time */
+                reviewDueAt: string | null;
+            };
+            close: {
+                allowed: boolean;
+                blockers: ("CAMPAIGN_PHASE" | "NO_PUBLISHED_ROUND" | "DRAFT_ROUND" | "ACTIVE_NOMINATIONS")[];
+                running: {
+                    nominationId: number;
+                    roundNo: number;
+                    studentId: number;
+                    studentCode: string;
+                    fullName: string;
+                    jdId: number;
+                    jdTitle: string;
+                    /** @enum {string} */
+                    status: "NOMINATED" | "INTERVIEW" | "HR_REJECTED" | "PASSED" | "RESERVE" | "INTERVIEW_FAILED" | "ACCEPTED" | "DECLINED" | "CLOSED";
+                }[];
+                unplaced: {
+                    studentId: number;
+                    studentCode: string;
+                    fullName: string;
+                }[];
+            };
+        };
+        CloseCampaignRequestDto: {
+            rowVersion: number;
+        };
+        CloseCampaignResultDto_Output: {
+            campaignId: number;
+            /** @enum {string} */
+            status: "CLOSED";
+            /** Format: date-time */
+            closedAt: string;
+            closedPreferences: number;
+            unplaced: {
+                studentId: number;
+                studentCode: string;
+                fullName: string;
             }[];
         };
         JdNominationListDto_Output: {
@@ -6916,6 +7040,73 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MyAllocationResultsDto_Output"];
+                };
+            };
+        };
+    };
+    CampaignSupplementaryController_overview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplementaryOverviewDto_Output"];
+                };
+            };
+        };
+    };
+    CampaignSupplementaryController_open: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplementaryOverviewDto_Output"];
+                };
+            };
+        };
+    };
+    CampaignSupplementaryController_close: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CloseCampaignRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CloseCampaignResultDto_Output"];
                 };
             };
         };

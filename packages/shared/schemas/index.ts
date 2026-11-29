@@ -26,6 +26,7 @@ export * from './question-review.js';
 export * from './bank-question.js';
 export * from './manual-question.js';
 export * from './allocation.js';
+export * from './supplementary-round.js';
 export * from './review.js';
 export * from './interview.js';
 
