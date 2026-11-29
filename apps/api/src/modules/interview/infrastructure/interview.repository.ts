@@ -143,4 +143,29 @@ export class InterviewRepository {
       .where(and(eq(offers.status, 'PENDING'), lte(offers.expiresAt, now)))
       .orderBy(asc(offers.expiresAt), asc(offers.id));
   }
+
+  /**
+   * Which of `nominationIds` passed their interview and whose offer was accepted (US-6.1 funnel).
+   * A RESERVE result passed too: it meets the bar with no place left (PRD GĐ9), and HR's PASSED on a
+   * full JD is stored as RESERVE (BR-14). Every offer comes from one of these two results.
+   */
+  async outcomesAmong(
+    nominationIds: readonly number[],
+    tx: DbTx | Database = this.db,
+  ): Promise<{ passed: Set<number>; accepted: Set<number> }> {
+    if (nominationIds.length === 0) return { passed: new Set(), accepted: new Set() };
+    const ids = [...nominationIds];
+    const passedInterviews = await tx
+      .select({ nominationId: interviews.nominationId })
+      .from(interviews)
+      .where(and(inArray(interviews.nominationId, ids), inArray(interviews.result, ['PASSED', 'RESERVE'])));
+    const acceptedOffers = await tx
+      .select({ nominationId: offers.nominationId })
+      .from(offers)
+      .where(and(inArray(offers.nominationId, ids), eq(offers.status, 'ACCEPTED')));
+    return {
+      passed: new Set(passedInterviews.map((row) => row.nominationId)),
+      accepted: new Set(acceptedOffers.map((row) => row.nominationId)),
+    };
+  }
 }

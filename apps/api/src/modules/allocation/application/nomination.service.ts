@@ -33,6 +33,14 @@ export interface PublishedNomination {
 
 export type { PublishedRoundRecord as PublishedRound, ReviewGroupRecord as ReviewGroup };
 
+/** A nomination of a published round as the campaign dashboard counts it (US-6.1). */
+export interface CampaignNomination {
+  id: number;
+  studentId: number;
+  jdId: number;
+  status: NominationStatus;
+}
+
 const pairKey = (studentId: number | string, jdId: number | string) => `${studentId}:${jdId}`;
 
 /**
@@ -119,6 +127,14 @@ export class NominationService {
   async slotCounts(jdId: number, options: { tx?: DbTx } = {}): Promise<{ accepted: number; passed: number; reserve: number }> {
     const counts = await this.repository.countByStatus(options.tx ?? this.db, jdId);
     return { accepted: counts.get('ACCEPTED') ?? 0, passed: counts.get('PASSED') ?? 0, reserve: counts.get('RESERVE') ?? 0 };
+  }
+
+  /**
+   * The campaign's nominations of published rounds, by id, for the campaign dashboard (US-6.1): a
+   * draft's are left out, since running the draft again replaces them. With `tx`, read in it.
+   */
+  listPublishedOfCampaign(campaignId: number, options: { tx?: DbTx } = {}): Promise<CampaignNomination[]> {
+    return this.repository.publishedNominationsOfCampaign(campaignId, options.tx);
   }
 
   /** The student's nominations in published rounds, newest first (US-5.3 AC-6: what HR decided). */

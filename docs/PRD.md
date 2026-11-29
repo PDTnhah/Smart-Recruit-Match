@@ -930,7 +930,7 @@ Mọi thông báo đều hiện trong ứng dụng (chuông ở ba cổng, cập
 | FR-30 | HR lên lịch phỏng vấn; sinh viên xác nhận hoặc xin đổi lịch 1 lần; HR nhập kết quả Đạt / Dự bị / Không đạt / Vắng (UC-25, UC-16, BR-14, GĐ9) | P0 | 👀 review | EPIC-5 |
 | FR-31 | Lời mời thực tập: sinh viên nhận hoặc từ chối trong T_offer; Dự bị được chuyển thành Đạt khi có suất trống (UC-17, BR-15, BR-16) | P0 | 👀 review | EPIC-5 |
 | FR-32 | Vòng bổ sung: sinh viên trong hàng chờ thêm nguyện vọng, chạy lại phân bổ với sức chứa C_j(r); đóng đợt (UC-07, GĐ10) | P0 | 👀 review | EPIC-5 |
-| FR-33 | Dashboard đợt cho Trung tâm: phễu tuyển, tỷ lệ lấp đầy, heatmap NV/chỉ tiêu (UC-04) | P0 | 📋 backlog | EPIC-6 |
+| FR-33 | Dashboard đợt cho Trung tâm: phễu tuyển, tỷ lệ lấp đầy, heatmap NV/chỉ tiêu (UC-04) | P0 | 👀 review | EPIC-6 |
 | FR-34 | Xuất báo cáo khi đóng đợt (UC-08) | P1 | 📋 backlog | EPIC-6 |
 | FR-35 | Bộ đánh giá chất lượng AI trên tập dữ liệu gán nhãn theo mục *Chỉ số đánh giá hệ thống* | P1 | 📋 backlog | EPIC-6 |
 | FR-36 | Mô phỏng so sánh Deferred Acceptance với các phương án đối chứng | P1 | 📋 backlog | EPIC-6 |
@@ -1104,13 +1104,13 @@ Thuật toán phân bổ là hàm thuần, không phụ thuộc epic khác, nên
 
 **Goal**: Có dashboard, báo cáo và số liệu đánh giá cho chương thực nghiệm của đồ án.
 
-**Status**: 📋 backlog
+**Status**: 🚧 in-progress
 
 **FR**: FR-33 – FR-37 · **Lịch**: rải từ T4 đến T13 (26/10–31/12/2026) · [EPIC-6](sprints/epics/EPIC-6.md)
 
 | Story | Title | Status | Version |
 |-------|-------|--------|---------|
-| US-6.1 | Dashboard đợt | 📋 backlog | — |
+| US-6.1 | Dashboard đợt | 👀 review | 0.37.0 |
 | US-6.2 | Theo dõi chi phí LLM | 📋 backlog | — |
 | US-6.3 | Tập gán nhãn và bộ đánh giá AI | 📋 backlog | — |
 | US-6.4 | Mô phỏng phân bổ so với baseline | 📋 backlog | — |

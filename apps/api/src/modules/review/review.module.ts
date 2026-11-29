@@ -19,6 +19,7 @@ import { NominationQueryService } from './application/nomination-query.service.j
 import { ReviewDeadlineService } from './application/review-deadline.service.js';
 import { ReviewGateRegistration } from './application/review-gate.registration.js';
 import { ReviewSlaScheduler } from './application/review-sla.scheduler.js';
+import { ReviewStatsService } from './application/review-stats.service.js';
 import { SupplementRequestService } from './application/supplement-request.service.js';
 import { ReviewRepository } from './infrastructure/review.repository.js';
 
@@ -45,12 +46,13 @@ import { ReviewRepository } from './infrastructure/review.repository.js';
   providers: [
     ReviewRepository,
     ReviewDeadlineService,
+    ReviewStatsService,
     SupplementRequestService,
     NominationQueryService,
     HrDecisionService,
     ReviewSlaScheduler,
     ReviewGateRegistration,
   ],
-  exports: [ReviewDeadlineService, SupplementRequestService],
+  exports: [ReviewDeadlineService, SupplementRequestService, ReviewStatsService],
 })
 export class ReviewModule {}

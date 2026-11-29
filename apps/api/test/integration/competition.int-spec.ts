@@ -275,8 +275,8 @@ describe('GĐ4 competition level (US-3.4)', () => {
       const lines = listed.map((jd) => `- Backend Intern – ${jd.companyName}: ${jd.nvCount} nguyện vọng / ${jd.quota} chỉ tiêu`);
       expect(email.subject).toBe(`Đợt "${campaign.name}": 2 JD có ít nguyện vọng hơn chỉ tiêu`);
       // One JD per line.
-      expect(email.text).toContain(`chỉ tiêu:\n${lines.join('\n')}\n\nXem đợt thực tập tại:`);
-      expect(email.text).toContain(`http://srm.test/admin/campaigns/${campaign.id}`);
+      expect(email.text).toContain(`chỉ tiêu:\n${lines.join('\n')}\n\nXem tổng quan đợt tại:`);
+      expect(email.text).toContain(`http://srm.test/admin?campaign=${campaign.id}`);
       expect(email.html).toContain('<li><strong>Backend Intern</strong>');
 
       // The sweep runs the alert again: nobody gets it twice, a CENTER account created since gets it.

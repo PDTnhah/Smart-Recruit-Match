@@ -108,7 +108,7 @@ ${TEXT_FOOTER}`,
     html: `<p>Chào {{recipientName}},</p>
 <p>Đợt thực tập <strong>{{campaignName}}</strong> đã hết hạn chọn nguyện vọng. Các JD dưới đây có số nguyện vọng ít hơn chỉ tiêu, Trung tâm có thể liên hệ doanh nghiệp để trao đổi về yêu cầu hoặc chỉ tiêu:</p>
 <ul>{{#each jds}}<li><strong>{{title}}</strong> – {{companyName}}: {{nvCount}} nguyện vọng / {{quota}} chỉ tiêu</li>{{/each}}</ul>
-${button('Xem đợt thực tập')}`,
+${button('Xem tổng quan đợt')}`,
     text: `Chào {{recipientName}},
 
 Đợt thực tập "{{campaignName}}" đã hết hạn chọn nguyện vọng. Các JD dưới đây có số nguyện vọng ít hơn chỉ tiêu, Trung tâm có thể liên hệ doanh nghiệp để trao đổi về yêu cầu hoặc chỉ tiêu:
@@ -116,7 +116,7 @@ ${button('Xem đợt thực tập')}`,
 - {{title}} – {{companyName}}: {{nvCount}} nguyện vọng / {{quota}} chỉ tiêu
 {{/each}}
 
-Xem đợt thực tập tại: {{link}}
+Xem tổng quan đợt tại: {{link}}
 ${TEXT_FOOTER}`,
   },
   EXAM_NOT_TAKEN: {

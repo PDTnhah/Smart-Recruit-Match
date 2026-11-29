@@ -313,6 +313,21 @@ export class CvRepository {
       .orderBy(cvs.id);
   }
 
+  /**
+   * Students of the campaign with a CV, and with a version they confirmed: CONFIRMED is final and a
+   * newer version keeps the old row, so a student who confirmed once keeps counting (US-6.1 AC-1).
+   */
+  async funnelCounts(campaignId: number, tx: DbTx | Database = this.db): Promise<{ submitted: number; confirmed: number }> {
+    const [row] = await tx
+      .select({
+        submitted: sql<number>`count(distinct ${cvs.studentId})::int`,
+        confirmed: sql<number>`(count(distinct ${cvs.studentId}) filter (where ${cvs.status} = 'CONFIRMED'))::int`,
+      })
+      .from(cvs)
+      .where(eq(cvs.campaignId, campaignId));
+    return { submitted: row?.submitted ?? 0, confirmed: row?.confirmed ?? 0 };
+  }
+
   /** The student's active CVs, one per campaign, newest first. */
   async listActiveOf(studentId: number): Promise<ActiveCv[]> {
     return this.db

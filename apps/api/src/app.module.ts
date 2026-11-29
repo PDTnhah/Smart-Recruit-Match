@@ -16,6 +16,7 @@ import { AiGatewayModule } from './modules/aigateway/index.js';
 import { AllocationModule } from './modules/allocation/index.js';
 import { ReviewModule } from './modules/review/index.js';
 import { InterviewModule } from './modules/interview/index.js';
+import { ReportingModule } from './modules/reporting/index.js';
 import { AssessmentModule } from './modules/assessment/index.js';
 import { CampaignModule } from './modules/campaign/index.js';
 import { CompanyModule } from './modules/company/index.js';
@@ -65,6 +66,7 @@ import { RedisModule } from './redis/redis.module.js';
     AllocationModule,
     ReviewModule,
     InterviewModule,
+    ReportingModule,
   ],
   providers: [
     { provide: APP_PIPE, useClass: ZodRequestValidationPipe },

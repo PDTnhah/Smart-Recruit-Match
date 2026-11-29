@@ -15,6 +15,21 @@ Lịch sử phát hành của Smart Recruit Match. Mỗi commit ship code tăng 
 
 ---
 
+## [0.37.0] — 2026-11-29 — Dashboard đợt — v0.37.0
+
+US-6.1. Cán bộ Trung tâm mở trang *Tổng quan* là thấy đợt đang ở đâu: phễu tuyển, tỷ lệ lấp đầy chỉ tiêu của từng JD và cả đợt, nguyện vọng dồn vào JD nào, JD nào thiếu ([CONTEXT D68](CONTEXT.md)). Mọi số liệu đếm bằng code, không dùng LLM.
+
+### Added
+- Dashboard đợt cho Trung tâm (FR-33): phễu tuyển 8 bậc, tỷ lệ lấp đầy chỉ tiêu theo JD và toàn đợt, heatmap NV/chỉ tiêu theo thứ tự nguyện vọng, danh sách JD thiếu nguyện vọng.
+- Endpoint `GET /api/campaigns/{id}/dashboard` (chỉ vai trò `CENTER`); số liệu tính bằng code trong `reporting/domain/`, không dùng LLM. Phễu tính dồn theo số SV khác nhau (đề cử bị HR từ chối vẫn ở bậc "Đã được đề cử"), chỉ đếm đề cử của vòng đã công bố; tỷ lệ trả dạng tử số / mẫu số nguyên, `null` thay vì chia cho 0; mức cạnh tranh dùng chung hàm của US-3.4.
+- Module `reporting`; luật dependency-cruiser `reporting-no-ai-no-tables` chặn module này gọi AI gateway, RabbitMQ hay đọc bảng của module khác.
+
+### Changed
+- Trang *Tổng quan* (`/admin`) của Cán bộ Trung tâm là dashboard đợt, có bộ chọn đợt (`?campaign=`) và nút "Làm mới"; Quản trị vẫn thấy trang chào.
+- Thông báo và email "Có JD ít nguyện vọng hơn chỉ tiêu" (US-3.4) dẫn tới dashboard của đợt thay vì trang sửa đợt.
+
+---
+
 ## [0.36.0] — 2026-11-29 — Vòng bổ sung và đóng đợt — v0.36.0
 
 US-5.5. Sau vòng chính, Trung tâm mở vòng bổ sung khi HR đã phản hồi hoặc hết hạn; SV trong hàng chờ được xét lại với các nguyện vọng còn chờ, sức chứa bằng phần còn trống của từng JD; tối đa R_max vòng. Cuối cùng Trung tâm đóng đợt ([CONTEXT D67](CONTEXT.md)). SV thêm nguyện vọng mới và làm bài test ngắn ở vòng bổ sung tách sang US-5.7.

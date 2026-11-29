@@ -117,6 +117,15 @@ export class JdService implements OnModuleInit {
   }
 
   /**
+   * Every JD of the campaign the center approved, whatever happened to it since (filled, closed),
+   * with quota and company, by JD id: the rows of the campaign dashboard (US-6.1). No record scope:
+   * only CENTER reads the dashboard. With `tx`, read in it.
+   */
+  async listApprovedOfCampaign(campaignId: number, options: { tx?: DbTx } = {}): Promise<AllocationJd[]> {
+    return this.repository.listApprovedOfCampaign(campaignId, options.tx);
+  }
+
+  /**
    * A JD as its question bank sees it (US-4.1): state, current version and requirements; undefined
    * when there is no such JD. The assessment module decides from the state whether it may have a
    * bank (BR-02). No record scope: only CENTER reaches the question bank. With `tx`, the row is

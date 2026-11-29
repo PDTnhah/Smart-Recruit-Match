@@ -1428,6 +1428,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/campaigns/{id}/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DashboardController_dashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -5026,6 +5042,88 @@ export interface components {
             /** @enum {string} */
             nominationStatus: "NOMINATED" | "INTERVIEW" | "HR_REJECTED" | "PASSED" | "RESERVE" | "INTERVIEW_FAILED" | "ACCEPTED" | "DECLINED" | "CLOSED";
         };
+        CampaignDashboardDto_Output: {
+            campaign: {
+                id: number;
+                name: string;
+                /** @enum {string} */
+                status: "DRAFT" | "INTAKE" | "PREFERENCE_SELECTION" | "TESTING" | "ALLOCATION_REVIEW" | "SUPPLEMENTARY" | "CLOSED" | "CANCELLED";
+            };
+            funnel: {
+                /** @enum {string} */
+                stage: "CV_SUBMITTED" | "PROFILE_CONFIRMED" | "PREFERENCES_CHOSEN" | "TEST_SUBMITTED" | "NOMINATED" | "INTERVIEW_INVITED" | "INTERVIEW_PASSED" | "OFFER_ACCEPTED";
+                students: number;
+                conversion: {
+                    numerator: number;
+                    denominator: number;
+                } | null;
+            }[];
+            fillRates: {
+                rows: {
+                    jdId: number;
+                    title: string;
+                    companyName: string;
+                    /** @enum {string} */
+                    jdStatus: "DRAFT" | "PENDING_HR_CONFIRMATION" | "PENDING_APPROVAL" | "APPROVED" | "RECRUITING" | "FILLED" | "CLOSED";
+                    quota: number;
+                    accepted: number;
+                    inProgress: number;
+                    rate: {
+                        numerator: number;
+                        denominator: number;
+                    } | null;
+                }[];
+                total: {
+                    quota: number;
+                    accepted: number;
+                    inProgress: number;
+                    rate: {
+                        numerator: number;
+                        denominator: number;
+                    } | null;
+                };
+            };
+            preferenceHeatmap: {
+                ranks: number[];
+                rows: {
+                    jdId: number;
+                    title: string;
+                    companyName: string;
+                    /** @enum {string} */
+                    jdStatus: "DRAFT" | "PENDING_HR_CONFIRMATION" | "PENDING_APPROVAL" | "APPROVED" | "RECRUITING" | "FILLED" | "CLOSED";
+                    quota: number;
+                    cells: {
+                        rank: number;
+                        count: number;
+                        ratio: {
+                            numerator: number;
+                            denominator: number;
+                        } | null;
+                        /** @enum {string|null} */
+                        level: "LOW" | "MEDIUM" | "HIGH" | null;
+                    }[];
+                    total: {
+                        count: number;
+                        ratio: {
+                            numerator: number;
+                            denominator: number;
+                        } | null;
+                        /** @enum {string|null} */
+                        level: "LOW" | "MEDIUM" | "HIGH" | null;
+                    };
+                    underSubscribed: boolean;
+                }[];
+            };
+            underSubscribedJds: {
+                jdId: number;
+                title: string;
+                companyName: string;
+                nvCount: number;
+                quota: number;
+            }[];
+            /** Format: date-time */
+            generatedAt: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -7477,6 +7575,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OfferAnswerResponseDto_Output"];
+                };
+            };
+        };
+    };
+    DashboardController_dashboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignDashboardDto_Output"];
                 };
             };
         };

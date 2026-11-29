@@ -14,6 +14,7 @@ import { InterviewNoticeService } from './application/interview-notices.js';
 import { InterviewQueryService } from './application/interview-query.service.js';
 import { InterviewResultService } from './application/interview-result.service.js';
 import { InterviewScheduleService } from './application/interview-schedule.service.js';
+import { InterviewStatsService } from './application/interview-stats.service.js';
 import { InterviewSweepScheduler } from './application/interview-sweep.scheduler.js';
 import { OfferService } from './application/offer.service.js';
 import { SlotService } from './application/slot.service.js';
@@ -48,6 +49,8 @@ import { InterviewRepository } from './infrastructure/interview.repository.js';
     OfferService,
     InterviewQueryService,
     InterviewSweepScheduler,
+    InterviewStatsService,
   ],
+  exports: [InterviewStatsService],
 })
 export class InterviewModule {}

@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { ExamOptionLayout, ExamStoredAnswer, QuestionContent, QuestionType } from '@srm/shared';
-import { and, asc, count, eq, gt, inArray, lt, or } from 'drizzle-orm';
+import { and, asc, count, countDistinct, eq, gt, inArray, isNotNull, lt, or } from 'drizzle-orm';
 import { examAnswers, examSessions, questionBanks, questions } from '../../../db/schema/index.js';
 import { DRIZZLE } from '../../../db/tokens.js';
 import type { Database, DbTx } from '../../../db/types.js';
@@ -144,5 +144,18 @@ export class ExamSessionsRepository {
       .select({ id: questions.id, type: questions.type, content: questions.content })
       .from(questions)
       .where(inArray(questions.id, [...questionIds]));
+  }
+
+  /**
+   * Students of the campaign who handed in at least one paper: `submitted_at` is set with SUBMITTED
+   * and with EXPIRED, whose saved answers are graded (US-6.1 funnel).
+   */
+  async countSubmittedStudents(campaignId: number, tx: DbTx | Database = this.db): Promise<number> {
+    const [row] = await tx
+      .select({ students: countDistinct(examSessions.studentId) })
+      .from(examSessions)
+      .innerJoin(questionBanks, eq(questionBanks.id, examSessions.bankId))
+      .where(and(eq(questionBanks.campaignId, campaignId), isNotNull(examSessions.submittedAt)));
+    return row?.students ?? 0;
   }
 }

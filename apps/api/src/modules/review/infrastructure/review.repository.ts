@@ -103,4 +103,14 @@ export class ReviewRepository {
     }
     return latest;
   }
+
+  /** Which of `nominationIds` HR invited to an interview (US-6.1 funnel). */
+  async invitedAmong(nominationIds: readonly number[], tx: DbTx | Database = this.db): Promise<Set<number>> {
+    if (nominationIds.length === 0) return new Set();
+    const rows = await tx
+      .select({ nominationId: hrReviews.nominationId })
+      .from(hrReviews)
+      .where(and(inArray(hrReviews.nominationId, [...nominationIds]), eq(hrReviews.decision, 'INVITE')));
+    return new Set(rows.map((row) => row.nominationId));
+  }
 }

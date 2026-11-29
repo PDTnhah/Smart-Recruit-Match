@@ -74,6 +74,7 @@
 - D65 · HR duyệt đề cử: hồ sơ HR xem, tóm tắt AI tách US-5.6, SLA ngày làm việc và thông báo chỉ trong app, Q5 chốt "không", file CV qua `nomination:{id}` (US-5.3)
 - D66 · Phỏng vấn, Dự bị, lời mời: thời hạn Dự bị 7 ngày (tham số), Q4 chốt "hạ ưu tiên" (tham số), hệ thống tự đưa Dự bị lên Đạt, thông báo GĐ9 chỉ trong app (US-5.4)
 - D67 · Vòng bổ sung, đóng đợt: tách thêm NV + test ngắn sang US-5.7, "đang trong quy trình" tính cả `NOMINATED`, đóng đợt chặn khi còn hồ sơ chạy và đóng được từ `ALLOCATION_REVIEW`, hạn HR qua registry do `review` đăng ký (US-5.5)
+- D68 · Dashboard đợt: heatmap là bảng tô màu bằng token (không thêm thư viện), phễu và "đang trong quy trình" chỉ tính đề cử của vòng đã công bố, dashboard là trang *Tổng quan* của CENTER; số đếm qua service của module nguồn trong một snapshot (US-6.1)
 
 ---
 
@@ -2761,3 +2762,25 @@ Lúc điều tra còn thấy hai lỗi khác, không gây ra sự cố này:
 
 **Date**: 2026-11-29
 **Version**: 0.36.0
+
+---
+
+### D68. Dashboard đợt: cách vẽ heatmap, đề cử nào được đếm, vị trí màn, đường đọc số liệu (US-6.1) (chốt câu hỏi mở của ARCH và điểm mở của US-6.1)
+
+**Context**: ARCH › *Open architecture questions* để ngỏ heatmap NV/chỉ tiêu là bảng tô màu hay thêm thư viện (Recharts không có heatmap). Story còn hai điểm chưa rõ: đề cử của vòng dự thảo có tính vào bậc "đã được đề cử" không, và dashboard đặt ở đâu trong cổng Trung tâm. Số liệu nằm ở sáu module; Nguyên tắc 13 cấm `reporting` đọc thẳng bảng của chúng.
+
+**Decision** (người dùng chốt ba điểm ngày 2026-11-29):
+
+- Heatmap là bảng shadcn, ô tô bằng token `primary` pha 10/25/45 % theo mức cạnh tranh Thấp / Trung bình / Cao mà API trả cho từng ô (cùng hàm `competitionLevel` của US-3.4), luôn có số trong ô. Không thêm thư viện.
+- Bậc "đã được đề cử" và cột "đang trong quy trình" chỉ đếm đề cử của vòng `PUBLISHED`, như `NominationService`; chạy lại dự thảo thay các dòng của nó.
+- Dashboard là trang *Tổng quan* (`/admin?campaign=`) của CENTER; ADMIN giữ trang chào. Thông báo và email "JD ít nguyện vọng hơn chỉ tiêu" (US-3.4) dẫn tới trang này.
+- Hiện thực: mỗi module nguồn export một hàm đếm (`CvService.funnelCounts`, `PreferenceStatsService`, `ExamStatsService`, `NominationService.listPublishedOfCampaign`, `ReviewStatsService`, `InterviewStatsService`, `JdService.listApprovedOfCampaign`); `reporting` gọi chúng trong một giao dịch REPEATABLE READ chỉ đọc để các bậc của phễu cùng một thời điểm. Luật depcruise `reporting-no-ai-no-tables` chặn `aigateway`, RabbitMQ và `db/schema`.
+
+**Rationale**: Bảng tô màu đủ cho vài chục JD × N_NV cột, đọc được bằng trình đọc màn hình và không thêm phụ thuộc. Đề cử dự thảo chưa tới HR hay SV và có thể mất khi chạy lại. Trang *Tổng quan* là chỗ cán bộ mở đầu tiên.
+
+**Alternatives considered**: thêm thư viện heatmap (`@nivo/heatmap`); đếm cả đề cử dự thảo; mục menu riêng `/admin/dashboard`; một câu SQL `JOIN` từ `reporting` hoặc bảng projection (đã loại trong story).
+
+**Impact**: ARCH › *Open architecture questions* (đóng câu heatmap), *API architecture* (`GET /api/campaigns/{id}/dashboard`); DESIGN.md §2, §6, §11. US-6.5 dùng lại các hàm của `reporting/domain/`.
+
+**Date**: 2026-11-29
+**Version**: 0.37.0

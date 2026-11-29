@@ -19,6 +19,7 @@ import { MatchResultsHandler } from './application/match-results.handler.js';
 import { MatchingPhaseListener } from './application/phase-changed.listener.js';
 import { PreferenceAllocationService } from './application/preference-allocation.service.js';
 import { PreferenceReviewService } from './application/preference-review.service.js';
+import { PreferenceStatsService } from './application/preference-stats.service.js';
 import { PreferenceAutoAssignScheduler } from './application/preference-auto-assign.scheduler.js';
 import { PreferenceDeadlineReminderSource } from './application/preference-deadline.source.js';
 import { PreferenceExamService } from './application/preference-exam.service.js';
@@ -67,6 +68,7 @@ import { PreferencesRepository } from './infrastructure/preferences.repository.j
     PreferenceGradingService,
     PreferenceAllocationService,
     PreferenceReviewService,
+    PreferenceStatsService,
     AutoAssignPreferencesService,
     PreferenceAutoAssignScheduler,
     PreferenceDeadlineReminderSource,
@@ -84,6 +86,7 @@ import { PreferencesRepository } from './infrastructure/preferences.repository.j
     PreferenceGradingService,
     PreferenceAllocationService,
     PreferenceReviewService,
+    PreferenceStatsService,
   ],
 })
 export class MatchingModule {}

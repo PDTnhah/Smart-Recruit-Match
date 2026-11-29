@@ -4412,6 +4412,44 @@
           "interview"
         ]
       }
+    },
+    "/api/campaigns/{id}/dashboard": {
+      "get": {
+        "operationId": "DashboardController_dashboard",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "maximum": 9007199254740991,
+              "exclusiveMinimum": true,
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignDashboardDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "reporting"
+        ]
+      }
     }
   },
   "info": {
@@ -21036,6 +21074,466 @@
         "required": [
           "offer",
           "nominationStatus"
+        ],
+        "additionalProperties": false
+      },
+      "CampaignDashboardDto_Output": {
+        "type": "object",
+        "properties": {
+          "campaign": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991,
+                "minimum": 0
+              },
+              "name": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "DRAFT",
+                  "INTAKE",
+                  "PREFERENCE_SELECTION",
+                  "TESTING",
+                  "ALLOCATION_REVIEW",
+                  "SUPPLEMENTARY",
+                  "CLOSED",
+                  "CANCELLED"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "status"
+            ],
+            "additionalProperties": false
+          },
+          "funnel": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "stage": {
+                  "type": "string",
+                  "enum": [
+                    "CV_SUBMITTED",
+                    "PROFILE_CONFIRMED",
+                    "PREFERENCES_CHOSEN",
+                    "TEST_SUBMITTED",
+                    "NOMINATED",
+                    "INTERVIEW_INVITED",
+                    "INTERVIEW_PASSED",
+                    "OFFER_ACCEPTED"
+                  ]
+                },
+                "students": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "conversion": {
+                  "type": "object",
+                  "properties": {
+                    "numerator": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "denominator": {
+                      "type": "integer",
+                      "exclusiveMinimum": true,
+                      "maximum": 9007199254740991,
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "numerator",
+                    "denominator"
+                  ],
+                  "additionalProperties": false,
+                  "nullable": true
+                }
+              },
+              "required": [
+                "stage",
+                "students",
+                "conversion"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "fillRates": {
+            "type": "object",
+            "properties": {
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "jdId": {
+                      "type": "integer",
+                      "exclusiveMinimum": true,
+                      "maximum": 9007199254740991,
+                      "minimum": 0
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "companyName": {
+                      "type": "string"
+                    },
+                    "jdStatus": {
+                      "type": "string",
+                      "enum": [
+                        "DRAFT",
+                        "PENDING_HR_CONFIRMATION",
+                        "PENDING_APPROVAL",
+                        "APPROVED",
+                        "RECRUITING",
+                        "FILLED",
+                        "CLOSED"
+                      ]
+                    },
+                    "quota": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "accepted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "inProgress": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "rate": {
+                      "type": "object",
+                      "properties": {
+                        "numerator": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "denominator": {
+                          "type": "integer",
+                          "exclusiveMinimum": true,
+                          "maximum": 9007199254740991,
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "numerator",
+                        "denominator"
+                      ],
+                      "additionalProperties": false,
+                      "nullable": true
+                    }
+                  },
+                  "required": [
+                    "jdId",
+                    "title",
+                    "companyName",
+                    "jdStatus",
+                    "quota",
+                    "accepted",
+                    "inProgress",
+                    "rate"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "total": {
+                "type": "object",
+                "properties": {
+                  "quota": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "accepted": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "inProgress": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "rate": {
+                    "type": "object",
+                    "properties": {
+                      "numerator": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "denominator": {
+                        "type": "integer",
+                        "exclusiveMinimum": true,
+                        "maximum": 9007199254740991,
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "additionalProperties": false,
+                    "nullable": true
+                  }
+                },
+                "required": [
+                  "quota",
+                  "accepted",
+                  "inProgress",
+                  "rate"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "rows",
+              "total"
+            ],
+            "additionalProperties": false
+          },
+          "preferenceHeatmap": {
+            "type": "object",
+            "properties": {
+              "ranks": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": true,
+                  "maximum": 9007199254740991,
+                  "minimum": 0
+                }
+              },
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "jdId": {
+                      "type": "integer",
+                      "exclusiveMinimum": true,
+                      "maximum": 9007199254740991,
+                      "minimum": 0
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "companyName": {
+                      "type": "string"
+                    },
+                    "jdStatus": {
+                      "type": "string",
+                      "enum": [
+                        "DRAFT",
+                        "PENDING_HR_CONFIRMATION",
+                        "PENDING_APPROVAL",
+                        "APPROVED",
+                        "RECRUITING",
+                        "FILLED",
+                        "CLOSED"
+                      ]
+                    },
+                    "quota": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "cells": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "rank": {
+                            "type": "integer",
+                            "exclusiveMinimum": true,
+                            "maximum": 9007199254740991,
+                            "minimum": 0
+                          },
+                          "count": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "ratio": {
+                            "type": "object",
+                            "properties": {
+                              "numerator": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "denominator": {
+                                "type": "integer",
+                                "exclusiveMinimum": true,
+                                "maximum": 9007199254740991,
+                                "minimum": 0
+                              }
+                            },
+                            "required": [
+                              "numerator",
+                              "denominator"
+                            ],
+                            "additionalProperties": false,
+                            "nullable": true
+                          },
+                          "level": {
+                            "type": "string",
+                            "enum": [
+                              "LOW",
+                              "MEDIUM",
+                              "HIGH",
+                              null
+                            ],
+                            "nullable": true
+                          }
+                        },
+                        "required": [
+                          "rank",
+                          "count",
+                          "ratio",
+                          "level"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "total": {
+                      "type": "object",
+                      "properties": {
+                        "count": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "ratio": {
+                          "type": "object",
+                          "properties": {
+                            "numerator": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "denominator": {
+                              "type": "integer",
+                              "exclusiveMinimum": true,
+                              "maximum": 9007199254740991,
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "additionalProperties": false,
+                          "nullable": true
+                        },
+                        "level": {
+                          "type": "string",
+                          "enum": [
+                            "LOW",
+                            "MEDIUM",
+                            "HIGH",
+                            null
+                          ],
+                          "nullable": true
+                        }
+                      },
+                      "required": [
+                        "count",
+                        "ratio",
+                        "level"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "underSubscribed": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "jdId",
+                    "title",
+                    "companyName",
+                    "jdStatus",
+                    "quota",
+                    "cells",
+                    "total",
+                    "underSubscribed"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "ranks",
+              "rows"
+            ],
+            "additionalProperties": false
+          },
+          "underSubscribedJds": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "jdId": {
+                  "type": "integer",
+                  "exclusiveMinimum": true,
+                  "maximum": 9007199254740991,
+                  "minimum": 0
+                },
+                "title": {
+                  "type": "string"
+                },
+                "companyName": {
+                  "type": "string"
+                },
+                "nvCount": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "quota": {
+                  "type": "integer",
+                  "exclusiveMinimum": true,
+                  "maximum": 9007199254740991,
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "jdId",
+                "title",
+                "companyName",
+                "nvCount",
+                "quota"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          }
+        },
+        "required": [
+          "campaign",
+          "funnel",
+          "fillRates",
+          "preferenceHeatmap",
+          "underSubscribedJds",
+          "generatedAt"
         ],
         "additionalProperties": false
       }
