@@ -248,6 +248,23 @@ export class JdRepository {
       .orderBy(jobDescriptions.id);
   }
 
+  /** Every JD of the campaign the center approved, filled and closed ones too, by JD id (US-6.1). */
+  async listApprovedOfCampaign(campaignId: number, tx: DbTx | Database = this.db): Promise<AllocationJd[]> {
+    return tx
+      .select({
+        jdId: jobDescriptions.id,
+        title: jobDescriptions.title,
+        companyId: jobDescriptions.companyId,
+        companyName: companies.name,
+        quota: jobDescriptions.quota,
+        status: jobDescriptions.status,
+      })
+      .from(jobDescriptions)
+      .innerJoin(companies, eq(companies.id, jobDescriptions.companyId))
+      .where(and(eq(jobDescriptions.campaignId, campaignId), inArray(jobDescriptions.status, [...SCORED_JD_STATES])))
+      .orderBy(jobDescriptions.id);
+  }
+
   /**
    * Companies with a JD in the campaign, whatever its status, by id: whose HR hear of a moved
    * deadline or a cancelled campaign (US-1.10 AC-5, AC-8).

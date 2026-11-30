@@ -329,6 +329,19 @@ export class AllocationRoundRepository {
     return rows.map(published);
   }
 
+  /** Every nomination of the campaign's published rounds, by id: who, to which JD, where it is (US-6.1). */
+  async publishedNominationsOfCampaign(
+    campaignId: number,
+    tx: DbTx | Database = this.db,
+  ): Promise<{ id: number; studentId: number; jdId: number; status: NominationStatus }[]> {
+    return tx
+      .select({ id: nominations.id, studentId: nominations.studentId, jdId: nominations.jdId, status: nominations.status })
+      .from(nominations)
+      .innerJoin(allocationRounds, eq(allocationRounds.id, nominations.roundId))
+      .where(and(eq(nominations.campaignId, campaignId), eq(allocationRounds.status, 'PUBLISHED')))
+      .orderBy(asc(nominations.id));
+  }
+
   /** Nominations of the JD per status, in published rounds (US-5.4, BR-14). */
   async countByStatus(tx: DbTx | Database, jdId: number): Promise<Map<NominationStatus, number>> {
     const rows = await tx

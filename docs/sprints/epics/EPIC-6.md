@@ -1,7 +1,7 @@
 ---
 id: EPIC-6
 title: "Báo cáo, đánh giá và thực nghiệm"
-status: backlog
+status: in-progress
 prd_ref:
   - FR-33
   - FR-34
@@ -9,7 +9,7 @@ prd_ref:
   - FR-36
   - FR-37
 created: 2026-10-07
-updated: 2026-10-07
+updated: 2026-11-29
 ---
 
 ## Goal
@@ -53,7 +53,7 @@ Các story ở đây nằm rải theo lịch, không dồn cuối kỳ. Mô ph�
 
 | FR | Story | Status |
 |----|-------|--------|
-| FR-33 | US-6.1 | 📋 backlog |
+| FR-33 | US-6.1 | 👀 review |
 | FR-34 | US-6.5 | 📋 backlog |
 | FR-35 | US-6.3 | 📋 backlog |
 | FR-36 | US-6.4 | 📋 backlog |
@@ -65,7 +65,7 @@ Các story ở đây nằm rải theo lịch, không dồn cuối kỳ. Mô ph�
 
 | ID | Title | Goal | Status | Version |
 |---|---|---|---|---|
-| US-6.1 | Dashboard đợt | Trung tâm thấy phễu tuyển, tỷ lệ lấp đầy, heatmap NV/chỉ tiêu | 📋 backlog | — |
+| US-6.1 | Dashboard đợt | Trung tâm thấy phễu tuyển, tỷ lệ lấp đầy, heatmap NV/chỉ tiêu | 👀 review | 0.37.0 |
 | US-6.2 | Theo dõi chi phí LLM | Quản trị thấy token, chi phí theo agent và theo đợt | 📋 backlog | — |
 | US-6.3 | Tập gán nhãn và bộ đánh giá AI | Có số liệu chất lượng của từng agent trên tập gán nhãn | 📋 backlog | — |
 | US-6.4 | Mô phỏng phân bổ so với baseline | Có số liệu chứng minh DA tốt hơn các phương án đối chứng | 📋 backlog | — |

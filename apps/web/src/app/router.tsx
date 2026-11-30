@@ -14,6 +14,7 @@ import { CampaignCreatePage, CampaignEditPage } from '@/features/center/campaign
 import { CompanyListPage } from '@/features/center/companies/company-list-page';
 import { CompanyCreatePage, CompanyDetailPage } from '@/features/center/companies/company-pages';
 import { CvAttentionPage } from '@/features/center/cvs/cv-attention-page';
+import { CenterHomePage } from '@/features/center/dashboard/dashboard-page';
 import { GradingQueuePage } from '@/features/center/grading/grading-queue-page';
 import { JdApprovalDetailPage } from '@/features/center/jd-approval/jd-approval-detail-page';
 import { JdApprovalListPage } from '@/features/center/jd-approval/jd-approval-list-page';
@@ -115,6 +116,7 @@ export const router = createBrowserRouter([
     { path: 'allocation', element: centerOnly(<AllocationPage />) },
     // US-2.5: review of the new skills the AI found.
     { path: 'skills', element: adminOnly(<SkillReviewPage />) },
-  ]),
+    // US-6.1: the campaign dashboard is the home of CENTER; ADMIN keeps the welcome page.
+  ], <CenterHomePage />),
   { path: '*', element: <Navigate to="/" replace /> },
 ]);

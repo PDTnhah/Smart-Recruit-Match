@@ -28,6 +28,7 @@ import { EssayResultsHandler } from './application/essay-results.handler.js';
 import { ExamResultService } from './application/exam-result.service.js';
 import { ExamScheduler } from './application/exam-scheduler.js';
 import { ExamSessionService } from './application/exam-session.service.js';
+import { ExamStatsService } from './application/exam-stats.service.js';
 import { ManualQuestionsService } from './application/manual-questions.service.js';
 import { GradingScheduler } from './application/grading.scheduler.js';
 import { GradingService } from './application/grading.service.js';
@@ -98,6 +99,7 @@ import { QuestionReviewsRepository } from './infrastructure/question-reviews.rep
     QuestionReviewsRepository,
     DrawableBankCache,
     ExamSessionService,
+    ExamStatsService,
     ExamScheduler,
     ExamSessionsRepository,
     ExamAnswerStore,
@@ -121,6 +123,13 @@ import { QuestionReviewsRepository } from './infrastructure/question-reviews.rep
     // US-4.6 replaces it to hold back sessions with an open appeal.
     { provide: THRESHOLD_HOLDS, useValue: NO_THRESHOLD_HOLDS },
   ],
-  exports: [QuestionBankService, GradingService, CvTrustService, AllocationResultsService, ReviewResultsService],
+  exports: [
+    QuestionBankService,
+    GradingService,
+    CvTrustService,
+    AllocationResultsService,
+    ReviewResultsService,
+    ExamStatsService,
+  ],
 })
 export class AssessmentModule {}

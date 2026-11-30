@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { ApplicationStatus, PreferenceItem } from '@srm/shared';
-import { and, asc, count, desc, eq, inArray } from 'drizzle-orm';
+import { and, asc, count, desc, eq, inArray, sql } from 'drizzle-orm';
 import { ADVISORY_LOCK_KEYS, lockEntityInTx } from '../../../common/scheduling/advisory-lock.js';
 import { preferences } from '../../../db/schema/index.js';
 import { DRIZZLE } from '../../../db/tokens.js';
@@ -84,6 +84,25 @@ export class PreferencesRepository {
       )
       .groupBy(preferences.jdId);
     return new Map(rows.map((row) => [row.jdId, row.nvCount]));
+  }
+
+  /** Preferences of the campaign per JD and rank (US-6.1 heatmap); a pair nobody chose is missing. */
+  async countByJdRank(campaignId: number, tx: DbTx | Database = this.db): Promise<{ jdId: number; rank: number; count: number }[]> {
+    return tx
+      .select({ jdId: preferences.jdId, rank: preferences.rank, count: count() })
+      .from(preferences)
+      .where(eq(preferences.campaignId, campaignId))
+      .groupBy(preferences.jdId, preferences.rank)
+      .orderBy(asc(preferences.jdId), asc(preferences.rank));
+  }
+
+  /** How many students of the campaign have at least one preference (US-6.1 funnel). */
+  async countStudentsWithAny(campaignId: number, tx: DbTx | Database = this.db): Promise<number> {
+    const [row] = await tx
+      .select({ students: sql<number>`count(distinct ${preferences.studentId})::int` })
+      .from(preferences)
+      .where(eq(preferences.campaignId, campaignId));
+    return row?.students ?? 0;
   }
 
   /** Students of the campaign with at least one preference. */

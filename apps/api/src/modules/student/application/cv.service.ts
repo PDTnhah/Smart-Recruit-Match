@@ -26,7 +26,7 @@ import {
   type UploadedFileLike,
 } from '../../../common/storage/index.js';
 import { DRIZZLE } from '../../../db/tokens.js';
-import type { Database } from '../../../db/types.js';
+import type { Database, DbTx } from '../../../db/types.js';
 import { AuditService, userActor } from '../../audit/index.js';
 import { CampaignService } from '../../campaign/index.js';
 import { STUDENT_AUDIT_ACTIONS } from '../domain/audit-actions.js';
@@ -165,6 +165,14 @@ export class CvService implements OnModuleInit {
    */
   async listConfirmedKeys(campaignId: number): Promise<ConfirmedCvKey[]> {
     return this.repository.listConfirmedActiveKeys(campaignId);
+  }
+
+  /**
+   * The first two stages of the campaign dashboard's funnel (US-6.1): students with a CV, and with
+   * a version they confirmed. With `tx`, read in it.
+   */
+  funnelCounts(campaignId: number, options: { tx?: DbTx } = {}): Promise<{ submitted: number; confirmed: number }> {
+    return this.repository.funnelCounts(campaignId, options.tx);
   }
 
   /**

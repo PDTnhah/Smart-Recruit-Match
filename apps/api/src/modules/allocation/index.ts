@@ -4,6 +4,7 @@ export { AllocationRoundService, type ReplayReport } from './application/allocat
 export { AllocationViewService } from './application/allocation-view.service.js';
 // Nominations of published rounds, read and moved by HR review (US-5.3, CONTEXT D64).
 export {
+  type CampaignNomination,
   NominationService,
   type PublishedNomination,
   type PublishedRound,

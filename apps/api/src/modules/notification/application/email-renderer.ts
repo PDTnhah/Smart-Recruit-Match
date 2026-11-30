@@ -23,8 +23,8 @@ const DEADLINE_TASKS: Record<CampaignDeadlineKey, { task: string; path: string }
 /** "Hồ sơ" of the campaign named: without `?campaign=` it opens the one holding the CV (US-1.8). */
 const profilePath = (campaignId: number) => `${DEADLINE_TASKS.intake_end.path}?campaign=${campaignId}`;
 
-/** The campaign page of the center portal; `/{campaignId}` follows (apps/web router). */
-const CENTER_CAMPAIGN_PATH = '/admin/campaigns';
+/** The campaign dashboard, home of the center portal (apps/web router, US-6.1); `?campaign=` names the campaign (LESSONS §46). */
+const centerDashboardPath = (campaignId: number) => `/admin?campaign=${campaignId}`;
 
 /** Home of each portal, and the JD list of the HR portal (apps/web router). */
 const STUDENT_HOME_PATH = '/sv';
@@ -153,7 +153,7 @@ export class EmailRenderer {
             nvCount: String(jd.nvCount),
             quota: String(jd.quota),
           })),
-          link: `${this.webOrigin}${CENTER_CAMPAIGN_PATH}/${content.payload.campaignId}`,
+          link: `${this.webOrigin}${centerDashboardPath(content.payload.campaignId)}`,
         };
       case 'EXAM_NOT_TAKEN':
         return {

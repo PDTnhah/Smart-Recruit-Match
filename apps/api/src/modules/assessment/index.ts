@@ -20,6 +20,8 @@ export { NO_THRESHOLD_HOLDS, THRESHOLD_HOLDS, type ThresholdHolds } from './appl
 export { type AllocationSessionResult, AllocationResultsService } from './application/allocation-results.service.js';
 // Tests and the CV trust index of a nomination, for HR review (US-5.3).
 export { ReviewResultsService, type ReviewTestResult } from './application/review-results.service.js';
+// Counts for the campaign dashboard (US-6.1).
+export { ExamStatsService } from './application/exam-stats.service.js';
 export type { DrawableBank, DrawableQuestion, RetiredQuestion } from './domain/drawable-bank.js';
 // Pure blueprint and question helpers, for the locked question bank seed (US-4.2 AC-9).
 export { type BlueprintCellRef, buildDefaultBlueprint, cellsOf } from './domain/blueprint.js';

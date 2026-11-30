@@ -5,7 +5,7 @@ import {
   type CampaignNoticeAudience,
   type Notification,
 } from '@srm/shared';
-import { campaignPath } from '@/features/center/campaigns/paths';
+import { dashboardPath } from '@/features/center/dashboard/paths';
 import { examResultPath } from '@/features/exam/paths';
 import { centerCvsPath } from '@/features/center/cvs/paths';
 import { jdApprovalPath } from '@/features/center/jd-approval/paths';
@@ -287,8 +287,8 @@ export function describeNotification(notification: Notification): NotificationVi
       const { campaignId, campaignName, jds } = notification.payload;
       return {
         title: 'Có JD ít nguyện vọng hơn chỉ tiêu',
-        body: `Đợt "${campaignName}" có ${jds.length} JD có số nguyện vọng ít hơn chỉ tiêu. Xem email để có danh sách và liên hệ doanh nghiệp.`,
-        href: campaignPath(campaignId),
+        body: `Đợt "${campaignName}" có ${jds.length} JD có số nguyện vọng ít hơn chỉ tiêu. Xem danh sách ở Tổng quan đợt rồi liên hệ doanh nghiệp.`,
+        href: dashboardPath(campaignId),
       };
     }
   }
