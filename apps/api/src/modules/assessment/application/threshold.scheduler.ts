@@ -9,8 +9,9 @@ import { ADVISORY_LOCK_KEYS, withAdvisoryLock } from '../../../common/scheduling
 import { DRIZZLE, PG_POOL } from '../../../db/tokens.js';
 import type { Database } from '../../../db/types.js';
 import { type CampaignSettings, CampaignService } from '../../campaign/index.js';
-import { type GradingPreference, PreferenceGradingService } from '../../matching/index.js';
+import { PreferenceGradingService } from '../../matching/index.js';
 import { ExamGradingRepository, type PublishedSessionRow } from '../infrastructure/exam-grading.repository.js';
+import { ExamSessionsRepository } from '../infrastructure/exam-sessions.repository.js';
 import { THRESHOLD_HOLDS, type ThresholdHolds } from './threshold-holds.js';
 
 const HOUR_MS = 60 * 60_000;
@@ -32,8 +33,10 @@ const pairKey = (studentId: number, jdId: number) => `${studentId}:${jdId}`;
  * results have been published for `appeal_window_hours` (by `Clock`), its preference still
  * TEST_GRADED with S_test below θ_test moves to BELOW_THRESHOLD, a final state. Earlier the
  * student may still appeal (US-4.6), which THRESHOLD_HOLDS can hold back. Scores compare as whole
- * hundredths (AGENTS › Invariant 9). Each preference in its own transaction, under its row lock;
- * one that fails is tried again next run. Under an advisory lock; off when SCHEDULER_ENABLED is
+ * hundredths (AGENTS › Invariant 9). Each preference in its own transaction, under the session's
+ * row lock, then the preference's, as publishing and regrading take them: S_test and the holds are
+ * read again there, so a regrade or an appeal committed since the listing counts (LESSONS §38).
+ * One that fails is tried again next run. Under an advisory lock; off when SCHEDULER_ENABLED is
  * false (tests call `runOnce()`).
  */
 @Injectable()
@@ -46,6 +49,7 @@ export class ThresholdScheduler {
     @Inject(DRIZZLE) private readonly db: Database,
     private readonly clock: Clock,
     private readonly grading: ExamGradingRepository,
+    private readonly sessions: ExamSessionsRepository,
     private readonly preferences: PreferenceGradingService,
     private readonly campaigns: CampaignService,
     @Inject(THRESHOLD_HOLDS) private readonly holds: ThresholdHolds,
@@ -99,7 +103,7 @@ export class ThresholdScheduler {
       if (held.has(session.sessionId)) continue;
       const preference = graded.get(pairKey(session.studentId, session.jdId))!;
       try {
-        if (await this.moveBelow(session, preference)) below.push(preference.id);
+        if (await this.moveBelow(session, thetaX100)) below.push(preference.id);
       } catch (error) {
         if (error instanceof RowVersionConflictError) {
           this.logger.log(`preference ${preference.id}: changed since listed; the next sweep sees it again`);
@@ -111,12 +115,18 @@ export class ThresholdScheduler {
     return below;
   }
 
-  /** False when the preference left TEST_GRADED since it was listed. */
-  private async moveBelow(session: PublishedSessionRow, listed: GradingPreference): Promise<boolean> {
+  /**
+   * False when the preference left TEST_GRADED since it was listed, its S_test was regraded to θ_test
+   * or above, or the session is held now.
+   */
+  private async moveBelow(session: PublishedSessionRow, thetaX100: number): Promise<boolean> {
     return this.db.transaction(async (tx) => {
+      const current = await this.sessions.lock(tx, session.sessionId);
+      if (!current || current.sTest === null || toHundredths(current.sTest) >= thetaX100) return false;
       const locked = await this.preferences.lockForGrading(session.studentId, session.jdId, { tx });
       if (locked?.status !== 'TEST_GRADED') return false;
-      await this.preferences.markBelowThreshold(locked.id, listed.rowVersion, { tx });
+      if ((await this.holds.heldSessionIds([session.sessionId], { tx })).has(session.sessionId)) return false;
+      await this.preferences.markBelowThreshold(locked.id, locked.rowVersion, { tx });
       return true;
     });
   }

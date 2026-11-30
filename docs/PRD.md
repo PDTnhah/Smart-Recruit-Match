@@ -866,7 +866,8 @@ Mọi thông báo đều hiện trong ứng dụng (chuông ở ba cổng, cập
 | Mốc của đợt thay đổi; đợt bị hủy | Sinh viên thuộc đối tượng, HR có JD trong đợt | Trong app + email ([CONTEXT D56](CONTEXT.md)) |
 | Hệ thống tự gán NV cho sinh viên không chọn (Q6) | Sinh viên | Trong app + email ([CONTEXT D47](CONTEXT.md)) |
 | Hết hạn chọn NV: danh sách JD có số NV ít hơn chỉ tiêu | Cán bộ Trung tâm | Trong app + email ([CONTEXT D48](CONTEXT.md)) |
-| Có kết quả test, kết quả phúc khảo | Sinh viên | |
+| Có kết quả test | Sinh viên | Trong app + email |
+| Kết quả phúc khảo, báo lỗi câu hỏi; bài được chấm lại sau khi loại câu | Sinh viên | Chỉ trong app ([CONTEXT D69](CONTEXT.md)) |
 | Công bố đề cử | Sinh viên, HR | Chỉ trong app ([CONTEXT D64](CONTEXT.md)) |
 | Nhắc hạn duyệt hồ sơ (HR); quá SLA (HR, Cán bộ Trung tâm) | HR, Cán bộ Trung tâm | Chỉ trong app ([CONTEXT D65](CONTEXT.md)) |
 | HR yêu cầu bổ sung hồ sơ | Cán bộ Trung tâm | Chỉ trong app ([CONTEXT D65](CONTEXT.md)) |
@@ -921,7 +922,7 @@ Mọi thông báo đều hiện trong ứng dụng (chuông ở ba cổng, cập
 | FR-21 | Ghi nhận tín hiệu gian lận (chuyển tab, thoát toàn màn hình, copy/paste, bài tự luận tương đồng), chỉ dùng để cảnh báo | P1 | 📋 backlog | EPIC-4 |
 | FR-22 | Chấm trắc nghiệm tự động; AI chấm tự luận theo rubric 2 lần độc lập và chuyển người chấm khi cần; tính S_test, bản đồ năng lực và S_final (UC-33, GĐ6) | P0 | 🚧 in-progress | EPIC-4 |
 | FR-23 | Cán bộ Trung tâm hoặc giảng viên chấm tay các câu tự luận được chuyển (UC-06); giảng viên dùng tài khoản `CENTER` do Trung tâm cấp ([CONTEXT D54](CONTEXT.md)) | P0 | 🚧 in-progress | EPIC-4 |
-| FR-24 | Sinh viên xem điểm, phúc khảo phần tự luận trong 48 giờ và báo lỗi câu hỏi; câu sai bị loại và các bài liên quan được chấm lại (UC-15, UC-06) | P1 | 📋 backlog | EPIC-4 |
+| FR-24 | Sinh viên xem điểm, phúc khảo phần tự luận trong 48 giờ và báo lỗi câu hỏi; câu sai bị loại và các bài liên quan được chấm lại (UC-15, UC-06; [CONTEXT D69](CONTEXT.md)) | P1 | 🚧 in-progress | EPIC-4 |
 | FR-25 | Câu hỏi xác minh CV (phần C) và chỉ số tin cậy CV cho HR tham khảo | P1 | 🚧 in-progress | EPIC-4 |
 | FR-26 | Chạy phân bổ Deferred Acceptance có sức chứa, kết quả ở trạng thái dự thảo; kiểm tra tính ổn định; lưu snapshot đầu vào và cấu hình (UC-34, BR-07, BR-09, BR-17, GĐ7) | P0 | 🚧 in-progress | EPIC-5 |
 | FR-27 | Cán bộ Trung tâm xem dự thảo, điều chỉnh thủ công có ghi lý do và công bố danh sách đề cử (UC-05, BR-10) | P0 | 📋 backlog | EPIC-5 |
@@ -1071,7 +1072,7 @@ Mỗi epic tương ứng một giai đoạn trong [ARCHITECTURE.md › Implement
 | US-4.3 | Phòng thi | 👀 review | 0.22.0 |
 | US-4.4 | Chấm bài, S_test và S_final | 👀 review | 0.23.0 |
 | US-4.5 | Chấm tay câu tự luận được chuyển | 👀 review | 0.24.0 |
-| US-4.6 | Phúc khảo và báo lỗi câu hỏi | 📋 backlog | — |
+| US-4.6 | Phúc khảo và báo lỗi câu hỏi | 👀 review | 0.38.0 |
 | US-4.7 | Tín hiệu gian lận | 📋 backlog | — |
 | US-4.8 | Câu hỏi xác minh CV và chỉ số tin cậy | 👀 review | 0.26.0 |
 | US-4.9 | Duyệt mẫu ngân hàng câu hỏi | 👀 review | 0.29.0 |

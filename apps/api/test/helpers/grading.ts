@@ -15,6 +15,7 @@ import { essayGradingRuns, examAnswers, examSessions } from '../../src/db/schema
 import type { AiResultEvent } from '../../src/modules/aigateway/index.js';
 import { api, type AuthTestApp } from './auth.js';
 import { createExamFixture, type ExamFixture, type ExamFixtureOptions, sessionRow } from './exam.js';
+import { createPreference } from './factories.js';
 import { createConfirmedCv, scorePair } from './shortlist.js';
 
 export const GRADER_MODEL = 'claude-opus-5-5';
@@ -38,6 +39,25 @@ export async function createGradingFixture(t: AuthTestApp, options: GradingFixtu
     );
   }
   return exam;
+}
+
+/**
+ * Another student with a PENDING_TEST preference for the same JD, so a paper of the same bank, and
+ * a CV scored against it (US-4.6: a retired question regrades every paper that has it).
+ */
+export async function addStudentForJd(t: AuthTestApp, exam: ExamFixture, sCv = 70): Promise<ExamFixture> {
+  const student = await t.loginAs('STUDENT');
+  const studentId = student.user.studentId!;
+  const preference = await createPreference(t.db, {
+    campaignId: exam.campaignId,
+    studentId,
+    jdId: exam.jdId,
+    rank: 1,
+    status: 'PENDING_TEST',
+  });
+  const cv = await createConfirmedCv(t.db, studentId, exam.campaignId);
+  await scorePair(t.db, { id: cv.id, version: cv.version, studentId, campaignId: exam.campaignId }, { id: exam.jdId, version: 1 }, sCv);
+  return { ...exam, preferenceId: preference.id, student, studentId };
 }
 
 export interface TakenExam {

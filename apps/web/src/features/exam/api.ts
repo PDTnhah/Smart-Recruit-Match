@@ -1,10 +1,14 @@
 import {
+  type AppealRequest,
+  ExamAppealSchema,
   type ExamPaper,
   ExamPaperSchema,
   ExamResultSchema,
   type ExamSubmission,
   ExamSubmissionSchema,
   MyExamsResponseSchema,
+  MyQuestionReportSchema,
+  type QuestionReportRequest,
   type SaveExamAnswersRequest,
   type SaveExamAnswersResult,
   SaveExamAnswersResultSchema,
@@ -120,5 +124,31 @@ export function useSubmitExam(sessionId: number) {
         unwrap(await api.POST('/api/exam-sessions/{id}/submit', { params: { path: { id: sessionId } } })),
       ),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: examKeys.mine }),
+  });
+}
+
+/** `POST /api/exam-answers/{id}/appeal` (US-4.6 AC-1): the result page reads again with the appeal. */
+export function useAppealEssay(sessionId: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ answerId, body }: { answerId: number; body: AppealRequest }) =>
+      ExamAppealSchema.parse(unwrap(await api.POST('/api/exam-answers/{id}/appeal', { params: { path: { id: answerId } }, body }))),
+    // A 409 (already appealed, window closed) means the page is out of date too.
+    onSettled: () => void queryClient.invalidateQueries({ queryKey: examKeys.result(sessionId) }),
+  });
+}
+
+/**
+ * `POST /api/questions/{id}/reports` (US-4.6 AC-4), from the room or the result page. The room keeps
+ * its paper as it is (`useExamSession`) and marks the question itself.
+ */
+export function useReportQuestion(sessionId: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ questionId, body }: { questionId: number; body: QuestionReportRequest }) =>
+      MyQuestionReportSchema.parse(
+        unwrap(await api.POST('/api/questions/{id}/reports', { params: { path: { id: questionId } }, body })),
+      ),
+    onSettled: () => void queryClient.invalidateQueries({ queryKey: examKeys.result(sessionId) }),
   });
 }

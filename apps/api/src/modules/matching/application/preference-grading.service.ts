@@ -4,10 +4,10 @@ import { StateTransitionService } from '../../../common/state/index.js';
 import { applicationLifecycle } from '../../../db/lifecycles.js';
 import { DRIZZLE } from '../../../db/tokens.js';
 import type { Database, DbTx } from '../../../db/types.js';
-import { SYSTEM_ACTOR } from '../../audit/index.js';
+import { type Actor, AuditService, SYSTEM_ACTOR } from '../../audit/index.js';
 import { JdService } from '../../company/index.js';
 import { CvService } from '../../student/index.js';
-import { BELOW_THETA_TEST_REASON, TEST_GRADED_REASON } from '../domain/audit-actions.js';
+import { BELOW_THETA_TEST_REASON, MATCHING_AUDIT_ACTIONS, TEST_GRADED_REASON } from '../domain/audit-actions.js';
 import { RULES_VERSION } from '../domain/rules-version.js';
 import { MatchResultsRepository } from '../infrastructure/match-results.repository.js';
 import { type PreferenceRow, PreferencesRepository } from '../infrastructure/preferences.repository.js';
@@ -30,6 +30,7 @@ export class PreferenceGradingService {
     private readonly cvs: CvService,
     private readonly jds: JdService,
     private readonly transitions: StateTransitionService,
+    private readonly audit: AuditService,
   ) {}
 
   /** The student's preference for the JD, read without a lock: for a result page only. */
@@ -116,5 +117,32 @@ export class PreferenceGradingService {
       expectedRowVersion: rowVersion,
       tx: options.tx,
     });
+  }
+
+  /**
+   * US-4.6 AC-3, AC-6: S_final of a TEST_GRADED preference from its stored S_cv and a new S_test,
+   * written with its audit entry in `tx`. The caller holds the preference's row lock
+   * (`lockForGrading`); a preference that moved on keeps its S_final: null then.
+   */
+  async updateSFinal(
+    preference: GradingPreference,
+    sFinalX100: number,
+    actor: Actor,
+    reason: string,
+    options: { tx: DbTx },
+  ): Promise<number | null> {
+    if (preference.status !== 'TEST_GRADED') return null;
+    const rowVersion = await this.repository.writeSFinal(options.tx, preference.id, preference.rowVersion, sFinalX100 / 100);
+    if (rowVersion === null) return null;
+    await this.audit.record(options.tx, {
+      actor,
+      action: MATCHING_AUDIT_ACTIONS.S_FINAL_RECOMPUTED,
+      entity: applicationLifecycle.machine.name,
+      entityId: preference.id,
+      before: { sFinal: preference.sFinal, rowVersion: preference.rowVersion },
+      after: { sFinal: sFinalX100 / 100, rowVersion },
+      reason,
+    });
+    return sFinalX100;
   }
 }

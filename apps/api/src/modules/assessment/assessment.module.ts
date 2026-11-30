@@ -8,6 +8,7 @@ import { IamModule } from '../iam/index.js';
 import { MatchingModule } from '../matching/index.js';
 import { NotificationModule } from '../notification/index.js';
 import { StudentModule } from '../student/index.js';
+import { AppealController } from './api/appeal.controller.js';
 import { BlueprintController } from './api/blueprint.controller.js';
 import { CvTrustController } from './api/cv-trust.controller.js';
 import { EssayGradingController } from './api/essay-grading.controller.js';
@@ -17,6 +18,8 @@ import { ManualQuestionsController } from './api/manual-questions.controller.js'
 import { QuestionBankController } from './api/question-bank.controller.js';
 import { QuestionController } from './api/question.controller.js';
 import { ReviewSampleController } from './api/review-sample.controller.js';
+import { AppealHolds } from './application/appeal-holds.js';
+import { AppealService } from './application/appeal.service.js';
 import { BankQuestionsService } from './application/bank-questions.service.js';
 import { BlueprintService } from './application/blueprint.service.js';
 import { CvTrustService } from './application/cv-trust.service.js';
@@ -35,12 +38,16 @@ import { GradingService } from './application/grading.service.js';
 import { ManualGradingService } from './application/manual-grading.service.js';
 import { McqGrader } from './application/mcq-grader.js';
 import { QuestionBankService } from './application/question-bank.service.js';
+import { QuestionReportService } from './application/question-report.service.js';
 import { QuestionResultsHandler } from './application/question-results.handler.js';
+import { RegradeScheduler } from './application/regrade.scheduler.js';
+import { RegradeService } from './application/regrade.service.js';
 import { ReviewSampleService } from './application/review-sample.service.js';
 import { AllocationResultsService } from './application/allocation-results.service.js';
 import { ReviewResultsService } from './application/review-results.service.js';
-import { NO_THRESHOLD_HOLDS, THRESHOLD_HOLDS } from './application/threshold-holds.js';
+import { THRESHOLD_HOLDS } from './application/threshold-holds.js';
 import { ThresholdScheduler } from './application/threshold.scheduler.js';
+import { AppealsRepository } from './infrastructure/appeals.repository.js';
 import { CvVerificationsRepository } from './infrastructure/cv-verifications.repository.js';
 import { EssayGradingRunsRepository } from './infrastructure/essay-grading-runs.repository.js';
 import { ExamAnswerStore } from './infrastructure/exam-answer-store.js';
@@ -58,7 +65,8 @@ import { QuestionReviewsRepository } from './infrastructure/question-reviews.rep
  * choice by code, essays by the Grader, S_test and S_final, the grading and threshold sweeps; and
  * manual grading of the essays the Grader handed over (US-4.5); part C, the CV verification
  * questions and their trust index (US-4.8); the sample review of a bank by HR or CENTER (US-4.9);
- * every question of a bank, and CENTER rejecting one by hand (US-4.11).
+ * every question of a bank, and CENTER rejecting one by hand (US-4.11); appeals, reports of wrong
+ * questions and the regrade of the papers with a retired question (US-4.6).
  * Reads JDs, campaigns, preferences and CVs through the services those modules export, finds
  * students' accounts through IamModule and notifies through NotificationModule; sends jobs through
  * AiGatewayModule. Relies on
@@ -86,6 +94,7 @@ import { QuestionReviewsRepository } from './infrastructure/question-reviews.rep
     EssayGradingController,
     ManualGradingController,
     CvTrustController,
+    AppealController,
   ],
   providers: [
     QuestionBankService,
@@ -120,8 +129,14 @@ import { QuestionReviewsRepository } from './infrastructure/question-reviews.rep
     CvTrustService,
     AllocationResultsService,
     ReviewResultsService,
-    // US-4.6 replaces it to hold back sessions with an open appeal.
-    { provide: THRESHOLD_HOLDS, useValue: NO_THRESHOLD_HOLDS },
+    AppealsRepository,
+    AppealService,
+    QuestionReportService,
+    RegradeService,
+    RegradeScheduler,
+    AppealHolds,
+    // US-4.6: sessions with an open appeal or report, a retired question not regraded, an empty part.
+    { provide: THRESHOLD_HOLDS, useExisting: AppealHolds },
   ],
   exports: [
     QuestionBankService,

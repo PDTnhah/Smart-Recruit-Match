@@ -2,9 +2,13 @@ import { EXAM_GRADING_REASONS, ExamResultSchema } from '../exam-result.js';
 
 const scores = {
   publishedAt: '2026-11-12T03:00:00.000Z',
+  appealDeadline: '2026-11-14T03:00:00.000Z',
+  appealOpen: true,
   sTest: 72.5,
   partA: 80,
   partB: 61.25,
+  uncountedPart: null,
+  awaitingReview: false,
   skills: [
     { skill: 'SQL', score: 72.5 },
     { skill: 'Git', score: null },
@@ -18,7 +22,14 @@ const scores = {
       points: 3.5,
       maxPoints: 5,
       criteria: [{ no: 1, points: 3.5, maxPoints: 5, reason: 'Nêu đúng khái niệm, thiếu ví dụ.' }],
+      answerId: 90,
+      counted: true,
+      appeal: null,
     },
+  ],
+  questions: [
+    { questionId: 12, no: 1, part: 'A', type: 'MCQ', skill: 'SQL', counted: false, report: null },
+    { questionId: 40, no: 11, part: 'B', type: 'ESSAY', skill: 'SQL', counted: true, report: null },
   ],
 };
 
@@ -39,11 +50,13 @@ describe('US-4.4 AC-12: the result a student sees is a whitelist (Invariant 8)',
       scores: {
         ...scores,
         essays: [{ ...scores.essays[0], rubric: [{ criterion: 'Nêu khái niệm', max_points: 5 }], sampleAnswer: 'x' }],
+        // US-4.6 (CONTEXT D69): a multiple-choice question shows its number, type and skill only.
+        questions: [{ ...scores.questions[0], stem: 'Câu hỏi', options: ['a', 'b'], correctOption: 1 }, scores.questions[1]],
       },
     };
     const parsed = ExamResultSchema.parse(leaked);
     expect(parsed).toEqual(published);
-    expect(JSON.stringify(parsed)).not.toMatch(/answerKey|rubric|sampleAnswer|correct_option/);
+    expect(JSON.stringify(parsed)).not.toMatch(/answerKey|rubric|sampleAnswer|correct_option|correctOption|options|"stem":"Câu hỏi"/);
   });
 
   it('GĐ6 a session still being graded shows no score', () => {

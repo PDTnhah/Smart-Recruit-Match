@@ -290,7 +290,15 @@ describe('GĐ6 grading (US-4.4)', () => {
       .from(auditLogs)
       .where(and(eq(auditLogs.entity, 'exam_session'), eq(auditLogs.entityId, a.sessionId), eq(auditLogs.action, 'EXAM_RESULTS_PUBLISHED')));
     expect(published.map((entry) => entry.after)).toEqual([
-      { scoreA: 100, scoreB: 82.5, sTest: 93, preferenceId: agreeing.preferenceId, sFinal: 83.8 },
+      {
+        scoreA: 100,
+        scoreB: 82.5,
+        sTest: 93,
+        excludedQuestionIds: [],
+        emptyPart: null,
+        preferenceId: agreeing.preferenceId,
+        sFinal: 83.8,
+      },
     ]);
     const notices = await notificationsOfType(t.db, 'EXAM_RESULT_PUBLISHED', agreeing.student.user.id);
     expect(notices.map((notice) => [notice.payload, notice.channels])).toEqual([

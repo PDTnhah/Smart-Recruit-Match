@@ -1,5 +1,5 @@
 import { APPLICATION_STATUS_LABELS, type ExamResult, type ExamResultEssay, type ExamResultScores } from '@srm/shared';
-import { ArrowLeft, CircleAlert, Hourglass } from 'lucide-react';
+import { ArrowLeft, CircleAlert, Hourglass, TriangleAlert } from 'lucide-react';
 import { Fragment } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
 import { Alert, AlertAction, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -14,6 +14,8 @@ import { formatDateTime } from '@/lib/format';
 import { apiErrorMessage } from '@/shared/api/errors';
 import { useExamResult } from './api';
 import { EXAMS_PATH } from './paths';
+import { EssayAppeal, QuestionReportsCard, UncountedBadge } from './result-appeals';
+import { useTimeLeft } from './server-clock';
 
 /** A score or a number of points as the API gives it (two decimals at most): 72,5 and 8. */
 function scoreText(value: number): string {
@@ -57,6 +59,8 @@ function Figure({ label, value, hint }: { label: string; value: string; hint?: s
 }
 
 function ScoresCard({ scores }: { scores: ExamResultScores }) {
+  const timeLeft = useTimeLeft(scores.appealDeadline);
+  const partValue = (part: 'A' | 'B', value: number) => (scores.uncountedPart === part ? 'Không tính' : scoreText(value));
   return (
     <Card>
       <CardHeader>
@@ -68,13 +72,30 @@ function ScoresCard({ scores }: { scores: ExamResultScores }) {
       <CardContent className="flex flex-col gap-4">
         <dl className="grid grid-cols-3 gap-4">
           <Figure label="Điểm test" value={scoreText(scores.sTest)} />
-          <Figure label="Phần A" value={scoreText(scores.partA)} hint="Trắc nghiệm" />
-          <Figure label="Phần B" value={scoreText(scores.partB)} hint="Tự luận" />
+          <Figure label="Phần A" value={partValue('A', scores.partA)} hint="Trắc nghiệm" />
+          <Figure label="Phần B" value={partValue('B', scores.partB)} hint="Tự luận" />
         </dl>
         <p className="text-sm text-muted-foreground">
-          Điểm test cộng điểm hai phần theo tỷ trọng của đề. Đáp án câu trắc nghiệm không được công bố vì sinh viên khác
-          có thể gặp cùng câu.
+          {scores.uncountedPart
+            ? `Mọi câu phần ${scores.uncountedPart} đã bị loại khỏi đề, nên điểm test chỉ tính phần còn lại.`
+            : 'Điểm test cộng điểm hai phần theo tỷ trọng của đề.'}{' '}
+          Đáp án câu trắc nghiệm không được công bố vì sinh viên khác có thể gặp cùng câu.
         </p>
+        <p className="text-sm">
+          {scores.appealOpen
+            ? `Phúc khảo câu tự luận và báo lỗi câu hỏi tới ${formatDateTime(scores.appealDeadline)}${timeLeft ? ` (${timeLeft})` : ''}.`
+            : `Hạn phúc khảo và báo lỗi câu hỏi đã qua (${formatDateTime(scores.appealDeadline)}).`}
+        </p>
+        {scores.awaitingReview && (
+          <Alert>
+            <TriangleAlert />
+            <AlertTitle>Trung tâm đang xem lại điểm</AlertTitle>
+            <AlertDescription>
+              Một phần của đề không còn câu tính điểm vì các câu đã bị loại. Điểm trên giữ nguyên cho tới khi Trung tâm tính
+              lại; hệ thống sẽ gửi thông báo.
+            </AlertDescription>
+          </Alert>
+        )}
       </CardContent>
     </Card>
   );
@@ -133,14 +154,15 @@ function SkillsCard({ skills }: { skills: ExamResultScores['skills'] }) {
   );
 }
 
-function EssayResult({ essay }: { essay: ExamResultEssay }) {
+function EssayResult({ essay, scores, sessionId }: { essay: ExamResultEssay; scores: ExamResultScores; sessionId: number }) {
   return (
     <section className="flex flex-col gap-4" aria-labelledby={`essay-${essay.questionId}`}>
       <div className="flex items-baseline justify-between gap-4">
         <h3 id={`essay-${essay.questionId}`} className="font-medium">
           Câu {essay.no}
         </h3>
-        <span className="shrink-0 text-sm font-medium tabular-nums">
+        <span className="flex shrink-0 flex-wrap items-center justify-end gap-2 text-sm font-medium tabular-nums">
+          {!essay.counted && <UncountedBadge />}
           {scoreText(essay.points)} / {essay.maxPoints} điểm
         </span>
       </div>
@@ -160,13 +182,17 @@ function EssayResult({ essay }: { essay: ExamResultEssay }) {
           ))}
         </ol>
       ) : (
-        <p className="text-sm text-muted-foreground">Không có nhận xét theo tiêu chí: câu bỏ trống hoặc do cán bộ chấm.</p>
+        <p className="text-sm text-muted-foreground">
+          Không có nhận xét theo tiêu chí: câu bỏ trống, do cán bộ chấm hoặc đã chấm lại khi phúc khảo.
+        </p>
       )}
+      <EssayAppeal sessionId={sessionId} essay={essay} open={scores.appealOpen} deadline={scores.appealDeadline} />
     </section>
   );
 }
 
-function EssaysCard({ essays }: { essays: ExamResultEssay[] }) {
+function EssaysCard({ scores, sessionId }: { scores: ExamResultScores; sessionId: number }) {
+  const { essays } = scores;
   if (essays.length === 0) return null;
   return (
     <Card>
@@ -183,7 +209,7 @@ function EssaysCard({ essays }: { essays: ExamResultEssay[] }) {
         {essays.map((essay, index) => (
           <Fragment key={essay.questionId}>
             {index > 0 && <Separator />}
-            <EssayResult essay={essay} />
+            <EssayResult essay={essay} scores={scores} sessionId={sessionId} />
           </Fragment>
         ))}
       </CardContent>
@@ -213,7 +239,13 @@ function ResultBody({ result }: { result: ExamResult }) {
           <ScoresCard scores={result.scores} />
           <PreferenceCard preference={result.scores.preference} />
           <SkillsCard skills={result.scores.skills} />
-          <EssaysCard essays={result.scores.essays} />
+          <EssaysCard scores={result.scores} sessionId={result.sessionId} />
+          <QuestionReportsCard
+            sessionId={result.sessionId}
+            questions={result.scores.questions}
+            open={result.scores.appealOpen}
+            deadline={result.scores.appealDeadline}
+          />
         </>
       )}
     </>
@@ -252,8 +284,9 @@ function ResultView({ sessionId }: { sessionId: number }) {
  * `/sv/exams/:sessionId/result` (US-4.4 AC-12): the student's own results once published: S_test,
  * the two parts, the skill map, the preference's S_cv and S_final, and each essay's points with
  * the Grader's reasons by criterion number; until then, that the test is being graded. Nothing of
- * the answer key or the rubric reaches the page (the API leaves them out). Four states of
- * DESIGN.md §7; one column at 360 px (§5).
+ * the answer key or the rubric reaches the page (the API leaves them out). US-4.6 AC-8: an appeal
+ * per essay and a report per question until the appeal deadline. Four states of DESIGN.md §7; one
+ * column at 360 px (§5).
  */
 export function ExamResultPage() {
   const sessionId = Number(useParams().sessionId);

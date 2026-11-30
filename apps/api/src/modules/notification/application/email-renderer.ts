@@ -210,6 +210,9 @@ export class EmailRenderer {
       case 'RESERVE_CLOSED':
       case 'OFFER_ANSWERED':
       case 'SUPPLEMENTARY_ROUND_OPENED':
+      case 'APPEAL_RESOLVED':
+      case 'QUESTION_REPORT_RESOLVED':
+      case 'EXAM_REGRADED':
         throw new Error(`${content.type} is shown in the app only, never emailed`);
     }
   }

@@ -1,6 +1,9 @@
 import { z } from 'zod';
 import type { GradingFlag, GradingResult } from '../contracts/essay-grade.js';
+import { EXAM_PARTS, QUESTION_TYPES } from '../contracts/exam-blueprint.js';
+import { APPEAL_STATES } from '../states/appeal.js';
 import { APPLICATION_STATES } from '../states/application.js';
+import { QUESTION_REPORT_STATES } from '../states/question-report.js';
 
 // Grading of an exam session and its results (US-4.4, FR-22, GĐ6, CONTEXT D53). Code grades the
 // multiple-choice questions and computes every score (AD-2); the Grader grades each essay twice.
@@ -122,15 +125,50 @@ export const ExamResultCriterionSchema = z.object({
 
 export type ExamResultCriterion = z.output<typeof ExamResultCriterionSchema>;
 
+/** An appeal as its student sees it (US-4.6): CENTER's criteria stay with staff, its note is for the student. */
+export const ExamAppealSchema = z.object({
+  appealId: id,
+  status: z.enum(APPEAL_STATES),
+  reason: z.string(),
+  requestedAt: instant,
+  /** The answer's score when the student appealed. */
+  oldScore: z.number().min(0),
+  /** Null while REQUESTED. */
+  newScore: z.number().min(0).nullable(),
+  note: z.string().nullable(),
+  resolvedAt: instant.nullable(),
+});
+
+export type ExamAppeal = z.output<typeof ExamAppealSchema>;
+
+/** A report of a question as its student sees it (US-4.6); nothing of the question's answer. */
+export const MyQuestionReportSchema = z.object({
+  reportId: id,
+  questionId: id,
+  status: z.enum(QUESTION_REPORT_STATES),
+  reason: z.string(),
+  createdAt: instant,
+  /** CENTER's note; always there with REJECTED. */
+  resolutionNote: z.string().nullable(),
+  resolvedAt: instant.nullable(),
+});
+
+export type MyQuestionReport = z.output<typeof MyQuestionReportSchema>;
+
 export const ExamResultEssaySchema = z.object({
   questionId: id,
+  /** `exam_answers.id` to appeal; null for a blank answer, which has nothing to appeal. */
+  answerId: id.nullable(),
   /** Number of the question in the paper, from 1 across both parts. */
   no: z.number().int().positive(),
   stem: z.string(),
   points: z.number().min(0),
   maxPoints: z.number().int().positive(),
-  /** Empty for a blank answer, or one graded by staff. */
+  /** Empty for a blank answer, one graded by staff, or one graded again on appeal. */
   criteria: z.array(ExamResultCriterionSchema),
+  /** False once the question is retired: it no longer counts (US-4.6, CONTEXT D69). */
+  counted: z.boolean(),
+  appeal: ExamAppealSchema.nullable(),
 });
 
 export type ExamResultEssay = z.output<typeof ExamResultEssaySchema>;
@@ -149,16 +187,43 @@ export const ExamResultPreferenceSchema = z.object({
 
 export type ExamResultPreference = z.output<typeof ExamResultPreferenceSchema>;
 
+/**
+ * One question of the paper on the result page, by number (US-4.6 AC-8): an MCQ shows its type and
+ * skill only, since other students draw the same questions (CONTEXT D69). `counted` is false once
+ * it is retired.
+ */
+export const ExamResultQuestionSchema = z.object({
+  questionId: id,
+  no: z.number().int().positive(),
+  part: z.enum(EXAM_PARTS),
+  type: z.enum(QUESTION_TYPES),
+  skill: z.string(),
+  counted: z.boolean(),
+  report: MyQuestionReportSchema.nullable(),
+});
+
+export type ExamResultQuestion = z.output<typeof ExamResultQuestionSchema>;
+
 /** What a published result shows. */
 export const ExamResultScoresSchema = z.object({
   publishedAt: instant,
+  /** `results_published_at` + `appeal_window_hours`: the last moment to appeal or report (US-4.6). */
+  appealDeadline: instant,
+  /** The deadline has not passed by the server's clock. */
+  appealOpen: z.boolean(),
   sTest: score(),
   partA: score(),
   partB: score(),
+  /** A part left out of S_test: every question of it was retired and CENTER scored the other alone. */
+  uncountedPart: z.enum(EXAM_PARTS).nullable(),
+  /** A part lost every question; the scores shown stand until CENTER scores the paper again. */
+  awaitingReview: z.boolean(),
   skills: z.array(ExamResultSkillSchema),
   /** Null when the student has no preference for the JD any more. */
   preference: ExamResultPreferenceSchema.nullable(),
   essays: z.array(ExamResultEssaySchema),
+  /** Every question of parts A and B, in paper order. */
+  questions: z.array(ExamResultQuestionSchema),
 });
 
 export type ExamResultScores = z.output<typeof ExamResultScoresSchema>;

@@ -15,7 +15,7 @@ import { CvTrustSection } from './cv-trust-section';
 import { CONFIDENCE_LABELS, FLAG_LABELS, GRADING_REASON_DESCRIPTIONS, GRADING_REASON_LABELS } from './labels';
 import { ManualGradeForm } from './manual-grade-form';
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+export function Section({ title, children }: { title: string; children: ReactNode }) {
   const id = useId();
   return (
     <section aria-labelledby={id} className="flex min-w-0 flex-col gap-2">
@@ -28,7 +28,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 /** Text written by others (stem, answer, sample answer): plain text, line breaks kept (Invariant 6). */
-function PlainText({ text }: { text: string }) {
+export function PlainText({ text }: { text: string }) {
   return <p className="text-sm whitespace-pre-wrap break-words">{text}</p>;
 }
 
@@ -72,20 +72,25 @@ function AiPass({ pass, detail }: { pass: ManualGradingAiPass; detail: ManualGra
   );
 }
 
-/** What the grader reads before grading (AC-2): no student identity, only the paper (BR-03). */
-function AnswerSections({ detail }: { detail: ManualGradingDetail }) {
+/**
+ * What the grader reads before grading (AC-2): no student identity, only the paper (BR-03). Also
+ * the pane of an appeal (US-4.6), whose answer may never have gone to a human grader: no reasons.
+ */
+export function AnswerSections({ detail }: { detail: ManualGradingDetail }) {
   return (
     <>
-      <Section title="Lý do chuyển chấm tay">
-        <ul className="flex flex-col gap-2 text-sm">
-          {detail.reasons.map((reason) => (
-            <li key={reason} className="flex flex-col items-start gap-1">
-              <Badge variant="outline">{GRADING_REASON_LABELS[reason]}</Badge>
-              <span className="text-muted-foreground">{GRADING_REASON_DESCRIPTIONS[reason]}</span>
-            </li>
-          ))}
-        </ul>
-      </Section>
+      {detail.reasons.length > 0 && (
+        <Section title="Lý do chuyển chấm tay">
+          <ul className="flex flex-col gap-2 text-sm">
+            {detail.reasons.map((reason) => (
+              <li key={reason} className="flex flex-col items-start gap-1">
+                <Badge variant="outline">{GRADING_REASON_LABELS[reason]}</Badge>
+                <span className="text-muted-foreground">{GRADING_REASON_DESCRIPTIONS[reason]}</span>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
       <Section title="Đề bài">
         <PlainText text={detail.stem} />
       </Section>
@@ -142,7 +147,7 @@ function GradedSummary({ detail }: { detail: ManualGradingDetail }) {
   );
 }
 
-function CloseFooter() {
+export function CloseFooter() {
   return (
     <SheetFooter className="pb-[max(1rem,env(safe-area-inset-bottom))]">
       <SheetClose asChild>

@@ -51,6 +51,10 @@ export const NOTIFICATION_TYPES = [
   'OFFER_ANSWERED',
   // A supplementary round was opened (US-5.5, GĐ10, CONTEXT D67): in the app only.
   'SUPPLEMENTARY_ROUND_OPENED',
+  // Appeals, question reports and papers graded again (US-4.6, GĐ6, CONTEXT D69): in the app only.
+  'APPEAL_RESOLVED',
+  'QUESTION_REPORT_RESOLVED',
+  'EXAM_REGRADED',
 ] as const;
 
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
@@ -78,6 +82,9 @@ export const IN_APP_ONLY_NOTIFICATION_TYPES = [
   'RESERVE_CLOSED',
   'OFFER_ANSWERED',
   'SUPPLEMENTARY_ROUND_OPENED',
+  'APPEAL_RESOLVED',
+  'QUESTION_REPORT_RESOLVED',
+  'EXAM_REGRADED',
 ] as const satisfies readonly NotificationType[];
 
 /** Types that may be sent by email, each with a template in the notification module. */
@@ -397,6 +404,34 @@ export const SupplementaryRoundOpenedPayloadSchema = z.object({
   roundNo: z.number().int().min(2),
 });
 
+/** The exam whose result a notice of US-4.6 is about: the student opens `/sv/exams/{sessionId}/result`. */
+const ExamNoticeSchema = z.object({
+  campaignId: id,
+  sessionId: id,
+  jdTitle: z.string().min(1),
+  companyName: z.string(),
+});
+
+/** GĐ6 (US-4.6 AC-3): CENTER graded an appealed essay again; its old and new points. */
+export const AppealResolvedPayloadSchema = ExamNoticeSchema.extend({
+  questionNo: z.number().int().positive(),
+  maxPoints: z.number().int().positive(),
+  oldScore: z.number().min(0),
+  newScore: z.number().min(0),
+});
+
+/** GĐ6 (US-4.6 AC-5): CENTER decided on a report; ACCEPTED retired the question. */
+export const QuestionReportResolvedPayloadSchema = ExamNoticeSchema.extend({
+  questionNo: z.number().int().positive(),
+  accepted: z.boolean(),
+});
+
+/** GĐ6 (US-4.6 AC-6): the paper was graded again after a question was retired; S_test before and after. */
+export const ExamRegradedPayloadSchema = ExamNoticeSchema.extend({
+  oldSTest: z.number().min(0).max(100),
+  newSTest: z.number().min(0).max(100),
+});
+
 /** `type` and the `payload` that goes with it. */
 export const NotificationContentSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('CAMPAIGN_OPENED'), payload: CampaignOpenedPayloadSchema }),
@@ -425,6 +460,9 @@ export const NotificationContentSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('RESERVE_CLOSED'), payload: ReserveClosedPayloadSchema }),
   z.object({ type: z.literal('OFFER_ANSWERED'), payload: OfferAnsweredPayloadSchema }),
   z.object({ type: z.literal('SUPPLEMENTARY_ROUND_OPENED'), payload: SupplementaryRoundOpenedPayloadSchema }),
+  z.object({ type: z.literal('APPEAL_RESOLVED'), payload: AppealResolvedPayloadSchema }),
+  z.object({ type: z.literal('QUESTION_REPORT_RESOLVED'), payload: QuestionReportResolvedPayloadSchema }),
+  z.object({ type: z.literal('EXAM_REGRADED'), payload: ExamRegradedPayloadSchema }),
 ]);
 
 export type NotificationContent = z.output<typeof NotificationContentSchema>;

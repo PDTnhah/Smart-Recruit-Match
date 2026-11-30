@@ -4,7 +4,8 @@ import {
   type GradingConfidence,
   type GradingFlag,
 } from '@srm/shared';
-import { computeSTest, type FinalScoresX100, type PartWeights, type ScoredQuestion } from './scoring.js';
+import { scoresToPublish } from './regrade.js';
+import type { FinalScoresX100, PartWeights, ScoredQuestion } from './scoring.js';
 
 // Which essay answers go to a human grader (US-4.4 AC-6, ARCHITECTURE › Pipeline › Grader, AGENTS ›
 // Invariant 1, CONTEXT D53). Code decides from the Grader's two passes; the LLM never does. Pure.
@@ -30,6 +31,11 @@ export interface EssayToDecide {
 
 export interface NeedsHumanInput {
   paper: readonly ScoredQuestion[];
+  /**
+   * Questions of the paper retired by now (US-4.6, CONTEXT D69): S_test leaves them out as the
+   * published one will, and a retired essay is never sent to a human (it no longer counts).
+   */
+  retiredIds?: ReadonlySet<number>;
   weights: PartWeights;
   /** Scores already final × 100: the MCQ grades, and essays graded before (by staff, US-4.5). */
   settled: FinalScoresX100;
@@ -78,24 +84,32 @@ function judge(essay: EssayToDecide): { reasons: Set<ExamGradingReason>; aiScore
  * - LOW_CONFIDENCE: a pass is LOW; FLAGGED: a pass has a flag; AI_FAILED: a pass has no grade;
  * - NEAR_THRESHOLD: once every essay has both passes graded, S_test with those scores within 5
  *   points of θ_test (|sTestX100 − θ × 100| ≤ 500) sends every essay of the session to a human.
- * A blank essay has no row, scores 0 and is never sent (the caller leaves it out of `essays`).
+ *   That S_test is the one to be published: without the retired questions (`scoresToPublish`).
+ * A blank essay has no row, scores 0 and is never sent (the caller leaves it out of `essays`). A
+ * retired essay is never sent either: it keeps its AI score when both passes graded it.
  */
 export function decideNeedsHuman(input: NeedsHumanInput): NeedsHumanDecision {
   const waiting = input.essays.filter((essay) => essay.passes.some((pass) => pass === null));
   if (waiting.length > 0) return { kind: 'WAITING', questionIds: waiting.map((essay) => essay.questionId) };
 
+  const retiredIds = input.retiredIds ?? new Set<number>();
   const judged = input.essays.map((essay) => ({ essay, ...judge(essay) }));
-  if (judged.length > 0 && judged.every(({ aiScoreX100 }) => aiScoreX100 !== null)) {
+  const counted = judged.filter(({ essay }) => !retiredIds.has(essay.questionId));
+  if (counted.length > 0 && counted.every(({ aiScoreX100 }) => aiScoreX100 !== null)) {
     const provisional = new Map(input.settled);
-    for (const { essay, aiScoreX100 } of judged) provisional.set(essay.questionId, aiScoreX100!);
-    const sTestX100 = computeSTest(input.paper, input.weights, provisional);
+    for (const { essay, aiScoreX100 } of counted) provisional.set(essay.questionId, aiScoreX100!);
+    const { sTestX100 } = scoresToPublish({ paper: input.paper, retiredIds, weights: input.weights, scores: provisional });
     if (Math.abs(sTestX100 - input.thetaTestX100) <= NEAR_THRESHOLD_X100) {
-      for (const { reasons } of judged) reasons.add('NEAR_THRESHOLD');
+      for (const { reasons } of counted) reasons.add('NEAR_THRESHOLD');
     }
   }
 
   const decision: Extract<NeedsHumanDecision, { kind: 'DECIDED' }> = { kind: 'DECIDED', scores: [], handoffs: [] };
   for (const { essay, reasons, aiScoreX100 } of judged) {
+    if (retiredIds.has(essay.questionId)) {
+      if (aiScoreX100 !== null) decision.scores.push({ questionId: essay.questionId, finalScoreX100: aiScoreX100 });
+      continue;
+    }
     if (reasons.size > 0) {
       decision.handoffs.push({
         questionId: essay.questionId,

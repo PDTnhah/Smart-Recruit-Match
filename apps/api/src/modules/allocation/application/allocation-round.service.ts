@@ -354,7 +354,8 @@ export class AllocationRoundService {
         continue;
       }
       const until = session.resultsPublishedAt.getTime() + windowMs;
-      if (now < until) pending.push({ kind: 'APPEAL_WINDOW_OPEN', ...item, until: new Date(until).toISOString() });
+      // Open up to and including `until`, as an appeal is accepted (US-4.6 `isAppealOpen`).
+      if (now <= until) pending.push({ kind: 'APPEAL_WINDOW_OPEN', ...item, until: new Date(until).toISOString() });
       else settled.push({ item, sessionId: session.sessionId });
     }
     const held = await this.results.heldSessionIds(settled.map((entry) => entry.sessionId));

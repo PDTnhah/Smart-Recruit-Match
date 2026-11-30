@@ -19,12 +19,15 @@ const run = (points: [number, number], reasons: [string, string]): StoredGrading
   points: points[0] + points[1],
 });
 
-const input = (answer: ResultEssayInput['answer']): ResultEssayInput => ({
+const input = (answer: Omit<NonNullable<ResultEssayInput['answer']>, 'answerId'> | null, extra: Partial<ResultEssayInput> = {}): ResultEssayInput => ({
   questionId: 12,
   no: 3,
   stem: 'Giải thích interface.',
   rubric: RUBRIC,
-  answer,
+  answer: answer === null ? null : { answerId: 40, ...answer },
+  counted: true,
+  appeal: null,
+  ...extra,
 });
 
 describe('US-4.4 AC-12: a graded essay as the student sees it', () => {
@@ -38,6 +41,7 @@ describe('US-4.4 AC-12: a graded essay as the student sees it', () => {
     );
     expect(essay).toEqual({
       questionId: 12,
+      answerId: 40,
       no: 3,
       stem: 'Giải thích interface.',
       points: 8.5,
@@ -46,6 +50,8 @@ describe('US-4.4 AC-12: a graded essay as the student sees it', () => {
         { no: 1, points: 5, maxPoints: 6, reason: 'Đủ ý.' },
         { no: 2, points: 3.5, maxPoints: 4, reason: 'Ví dụ tốt.' },
       ],
+      counted: true,
+      appeal: null,
     });
     expect(ExamResultEssaySchema.parse(essay)).toEqual(essay);
     expect(JSON.stringify(essay)).not.toContain('không gửi cho SV');
@@ -64,6 +70,30 @@ describe('US-4.4 AC-12: a graded essay as the student sees it', () => {
       }),
     );
     expect(essay).toMatchObject({ points: 7, criteria: [] });
+  });
+
+  it('GĐ6 an essay graded again on appeal shows the new score without the AI reasons (US-4.6)', () => {
+    const appeal = {
+      appealId: 5,
+      status: 'RESOLVED' as const,
+      reason: 'Tiêu chí 2 chấm thiếu.',
+      requestedAt: '2026-11-30T01:00:00.000Z',
+      oldScore: 8.5,
+      newScore: 6,
+      note: 'Ví dụ chưa đúng yêu cầu.',
+      resolvedAt: '2026-11-30T03:00:00.000Z',
+    };
+    const essay = resultEssayOf(
+      input(
+        {
+          finalScore: 6,
+          needsHuman: false,
+          aiGrading: { runs: { '1': run([5, 4], ['a', 'b']), '2': run([5, 3], ['c', 'd']) }, failures: {} },
+        },
+        { appeal },
+      ),
+    );
+    expect(essay).toMatchObject({ answerId: 40, points: 6, criteria: [], appeal });
   });
 
   it('GĐ6 skill scores on the 0–100 scale', () => {

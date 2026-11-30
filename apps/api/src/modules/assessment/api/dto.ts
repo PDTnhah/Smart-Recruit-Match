@@ -1,5 +1,21 @@
 import {
+  AcceptQuestionReportRequestSchema,
+  AppealDetailSchema,
+  AppealQueueQuerySchema,
+  AppealQueueSchema,
+  AppealRequestSchema,
+  AppealResolutionRequestSchema,
+  AppealResolutionResultSchema,
   BankQuestionListSchema,
+  ExamAppealSchema,
+  MyQuestionReportSchema,
+  QuestionReportDecisionSchema,
+  QuestionReportQueueQuerySchema,
+  QuestionReportQueueSchema,
+  QuestionReportRequestSchema,
+  RejectQuestionReportRequestSchema,
+  ScoreRemainingPartRequestSchema,
+  ScoreRemainingPartResultSchema,
   CvTrustViewSchema,
   EssayGradingDispatchSchema,
   ExamBlueprintViewSchema,
@@ -98,3 +114,37 @@ export class ManualGradeResultDto extends createZodDto(ManualGradeResultSchema) 
 // Part C (US-4.8): staff only, never the student.
 
 export class CvTrustViewDto extends createZodDto(CvTrustViewSchema) {}
+
+// Appeals and question reports (US-4.6, CONTEXT D69).
+
+export class AppealRequestDto extends createZodDto(AppealRequestSchema) {}
+
+export class ExamAppealDto extends createZodDto(ExamAppealSchema) {}
+
+export class QuestionReportRequestDto extends createZodDto(QuestionReportRequestSchema) {}
+
+export class MyQuestionReportDto extends createZodDto(MyQuestionReportSchema) {}
+
+export class AppealQueueQueryDto extends createZodDto(AppealQueueQuerySchema) {}
+
+export class AppealQueueDto extends createZodDto(AppealQueueSchema) {}
+
+export class AppealDetailDto extends createZodDto(AppealDetailSchema) {}
+
+export class AppealResolutionRequestDto extends createZodDto(AppealResolutionRequestSchema) {}
+
+export class AppealResolutionResultDto extends createZodDto(AppealResolutionResultSchema) {}
+
+export class QuestionReportQueueQueryDto extends createZodDto(QuestionReportQueueQuerySchema) {}
+
+export class QuestionReportQueueDto extends createZodDto(QuestionReportQueueSchema) {}
+
+export class RejectQuestionReportRequestDto extends createZodDto(RejectQuestionReportRequestSchema) {}
+
+export class AcceptQuestionReportRequestDto extends createZodDto(AcceptQuestionReportRequestSchema) {}
+
+export class QuestionReportDecisionDto extends createZodDto(QuestionReportDecisionSchema) {}
+
+export class ScoreRemainingPartRequestDto extends createZodDto(ScoreRemainingPartRequestSchema) {}
+
+export class ScoreRemainingPartResultDto extends createZodDto(ScoreRemainingPartResultSchema) {}

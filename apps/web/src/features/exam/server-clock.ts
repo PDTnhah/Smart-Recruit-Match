@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { formatMinutes } from '@/lib/format';
 
 // The exam clock counts from the server's time, never the device's (AGENTS › Invariant 8, US-4.3
 // AC-13): every exam response carries `serverNow`, and the room keeps how far the device's clock is
@@ -35,4 +36,15 @@ export function useNow(intervalMs: number): number {
 export function useCountdown(deadlineAt: string, offsetMs: number): number {
   const now = useNow(250);
   return Math.max(0, Date.parse(deadlineAt) - (now + offsetMs));
+}
+
+/**
+ * "còn 3 giờ 20 phút" until `deadline` by the browser's clock, read every 30 s; null once it passed
+ * (US-4.6). For display only: whether the window is open is the server's `appealOpen`, since the
+ * device's clock may be wrong (AGENTS › Invariant 8).
+ */
+export function useTimeLeft(deadline: string): string | null {
+  const now = useNow(30_000);
+  const left = Date.parse(deadline) - now;
+  return left > 0 ? `còn ${formatMinutes(Math.ceil(left / 60_000))}` : null;
 }

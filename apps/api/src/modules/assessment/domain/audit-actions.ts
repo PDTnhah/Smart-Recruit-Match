@@ -45,7 +45,36 @@ export const ASSESSMENT_AUDIT_ACTIONS = {
    * criteria, note, rowVersion }`.
    */
   EXAM_ANSWER_GRADED_MANUALLY: 'EXAM_ANSWER_GRADED_MANUALLY',
+  /**
+   * A student appealed an essay (US-4.6 AC-1); entity the appeal, after is `{ answerId, sessionId,
+   * questionId, oldScore, reason }`. Its resolution is the appeal's TRANSITION entry.
+   */
+  APPEAL_REQUESTED: 'APPEAL_REQUESTED',
+  /**
+   * CENTER graded an appealed essay again (US-4.6 AC-2); entity the answer, before is `{ finalScore,
+   * rowVersion }`, after is `{ appealId, finalScore, criteria, note, rowVersion }`.
+   */
+  EXAM_ANSWER_REGRADED_ON_APPEAL: 'EXAM_ANSWER_REGRADED_ON_APPEAL',
+  /** A student reported a question (US-4.6 AC-4); entity the report, after is `{ questionId, sessionId, reason }`. */
+  QUESTION_REPORTED: 'QUESTION_REPORTED',
+  /**
+   * The published scores of a session were computed again (US-4.6 AC-3, AC-6): after an appeal, a
+   * retired question, or CENTER scoring one part alone; entity the session, before and after are
+   * `{ scoreA, scoreB, sTest, excludedQuestionIds, uncountedPart, sFinal }`, `reason` the cause.
+   */
+  EXAM_REGRADED: 'EXAM_REGRADED',
+  /**
+   * Retired questions left a part of the paper that weighs something without a question (US-4.6
+   * AC-6); entity the session, after is `{ emptyPart, retiredQuestionIds }`. The scores stand.
+   */
+  EXAM_REGRADE_HELD: 'EXAM_REGRADE_HELD',
 } as const;
+
+/** Audit entity of an appeal, its `entity_id` the appeal id; also `appealMachine.name`. */
+export const APPEAL_ENTITY = 'exam_appeal';
+
+/** Audit entity of a question report, its `entity_id` the report id; also `questionReportMachine.name`. */
+export const QUESTION_REPORT_ENTITY = 'question_report';
 
 /** Audit entity of a question bank, its `entity_id` the bank id; also `questionBankMachine.name`. */
 export const QUESTION_BANK_ENTITY = 'question_bank';

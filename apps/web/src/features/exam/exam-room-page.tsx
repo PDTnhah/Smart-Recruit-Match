@@ -1,6 +1,7 @@
-import type { ExamPaper, ExamSubmission } from '@srm/shared';
+import { CV_VERIFICATION_PART, type ExamPaper, type ExamSubmission } from '@srm/shared';
 import { ChevronLeft, ChevronRight, CircleAlert, Send, TimerOff } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { toast } from 'sonner';
 import { Link, useBeforeUnload, useBlocker, useParams, useSearchParams } from 'react-router';
 import { Alert, AlertAction, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -10,12 +11,13 @@ import { Spinner } from '@/components/ui/spinner';
 import { ConfirmActionDialog } from '@/features/student/profile/confirm-action-dialog';
 import { formatDateTime } from '@/lib/format';
 import { ApiRequestError, apiErrorMessage } from '@/shared/api/errors';
-import { type TimedPaper, useExamSession, useMyExams, useSubmitExam } from './api';
+import { type TimedPaper, useExamSession, useMyExams, useReportQuestion, useSubmitExam } from './api';
 import { Countdown } from './countdown';
 import { ExamLayout } from './exam-layout';
 import { EXAMS_PATH } from './paths';
 import { QuestionGrid } from './question-grid';
 import { QuestionView } from './question-view';
+import { ReasonDialog } from './reason-dialog';
 import { SaveIndicator } from './save-indicator';
 import { isAnswered, useExamAutosave } from './use-exam-autosave';
 
@@ -141,6 +143,10 @@ function ExamRoom({ view }: { view: TimedPaper }) {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
   const submit = useSubmitExam(paper.sessionId);
+  // US-4.6 AC-4: questions reported from here; the paper the room holds is not read again.
+  const [reported, setReported] = useState(() => new Set(paper.reportedQuestionIds));
+  const [reporting, setReporting] = useState<number | null>(null);
+  const reportQuestion = useReportQuestion(paper.sessionId);
   const exam = useMyExams().data?.items.find((item) => item.sessionId === paper.sessionId);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const finishing = useRef(false);
@@ -310,8 +316,34 @@ function ExamRoom({ view }: { view: TimedPaper }) {
           locked={locked}
           onAnswer={(answer) => autosave.setAnswer(question.questionId, answer)}
           headingRef={headingRef}
+          report={
+            question.part === CV_VERIFICATION_PART
+              ? undefined
+              : { reported: reported.has(question.questionId), onReport: () => setReporting(question.questionId) }
+          }
         />
       )}
+      <ReasonDialog
+        id="exam-room-report"
+        open={reporting !== null}
+        onClose={() => setReporting(null)}
+        title="Báo lỗi câu hỏi?"
+        description="Báo khi đề sai, đáp án không có phương án đúng hoặc có nhiều phương án đúng. Trung tâm xác nhận lỗi thì câu bị loại và bài được chấm lại không tính câu đó."
+        actionLabel="Gửi báo lỗi"
+        errorTitle="Chưa gửi được báo lỗi"
+        placeholder="Ví dụ: phương án B và C cùng đúng"
+        hint="Cán bộ Trung tâm đọc lý do này. Mỗi câu chỉ báo được một lần."
+        pending={reportQuestion.isPending}
+        onSubmit={(reason) => reportQuestion.mutateAsync({ questionId: reporting!, body: { reason } })}
+        onDone={(conflict) => {
+          const questionId = reporting;
+          // Marked only when a report of it exists: sent now, or sent before (from another tab).
+          const reportedNow = !conflict || conflict.body?.code === 'QUESTION_ALREADY_REPORTED';
+          if (questionId !== null && reportedNow) setReported((current) => new Set(current).add(questionId));
+          if (conflict) toast.error(apiErrorMessage(conflict));
+          else toast.success('Đã gửi báo lỗi câu hỏi');
+        }}
+      />
 
       <nav aria-label="Chuyển câu" className="flex gap-2">
         <Button variant="outline" className="flex-1 sm:flex-none" disabled={index === 0} onClick={() => goTo(index - 1)}>

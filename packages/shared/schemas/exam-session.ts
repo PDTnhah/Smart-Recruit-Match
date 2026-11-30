@@ -104,6 +104,8 @@ export const ExamPaperSchema = z.object({
   serverNow: instant,
   questions: z.array(ExamQuestionSchema),
   answers: z.array(ExamSavedAnswerSchema),
+  /** Questions of parts A and B the student has reported as wrong (US-4.6 AC-4). */
+  reportedQuestionIds: z.array(id),
 });
 
 export type ExamPaper = z.output<typeof ExamPaperSchema>;

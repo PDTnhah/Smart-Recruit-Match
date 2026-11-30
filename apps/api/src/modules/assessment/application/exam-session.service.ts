@@ -50,6 +50,7 @@ import { EXAM_SESSION_CLOSED, type ExamSessionClosedEvent } from '../domain/even
 import { CvVerificationsRepository } from '../infrastructure/cv-verifications.repository.js';
 import { ExamAnswerStore } from '../infrastructure/exam-answer-store.js';
 import { type ExamSessionRecord, ExamSessionsRepository } from '../infrastructure/exam-sessions.repository.js';
+import { AppealsRepository } from '../infrastructure/appeals.repository.js';
 import { QuestionBanksRepository } from '../infrastructure/question-banks.repository.js';
 import { DrawableBankCache } from './drawable-bank-cache.js';
 import { McqGrader } from './mcq-grader.js';
@@ -112,6 +113,7 @@ export class ExamSessionService {
     private readonly transitions: StateTransitionService,
     private readonly audit: AuditService,
     private readonly events: EventEmitter2,
+    private readonly appeals: AppealsRepository,
   ) {}
 
   /**
@@ -453,13 +455,14 @@ export class ExamSessionService {
       submittedAt: session.submittedAt?.toISOString() ?? null,
       serverNow: now.toISOString(),
     };
-    if (session.status !== 'IN_PROGRESS') return { ...base, questions: [], answers: [] };
+    if (session.status !== 'IN_PROGRESS') return { ...base, questions: [], answers: [], reportedQuestionIds: [] };
     // Rebuilt first when Redis lost it, so the saves that follow find the session.
     await this.store.create(session, now, { closed: false });
-    const [questions, stems, answers] = await Promise.all([
+    const [questions, stems, answers, reports] = await Promise.all([
       this.sessions.displayOf(session.questionIds),
       this.verifications.stemsOf(session.verificationQuestionIds),
       this.store.read(session.id),
+      this.appeals.reportsOfSession(session.id, session.studentId),
     ]);
     return {
       ...base,
@@ -472,6 +475,7 @@ export class ExamSessionService {
         ...verificationQuestionsOf(session.verificationQuestionIds, stems, session.questionIds.length),
       ],
       answers: savedAnswersOf([...session.questionIds, ...session.verificationQuestionIds], answers),
+      reportedQuestionIds: reports.map((report) => report.questionId),
     };
   }
 

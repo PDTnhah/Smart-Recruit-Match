@@ -167,6 +167,34 @@ export function computeSkillScores(
     }));
 }
 
+/**
+ * Scores of a paper whose other part lost every question (US-4.6 AC-6, CONTEXT D69): S_test is the
+ * mean r_q of `questions` × 100, which are all of one part and so weigh the same, and each skill
+ * scores the mean r_q of its questions. Grouped and sorted as {@link computeSkillScores}.
+ */
+export function computeSinglePart(
+  questions: readonly ScoredQuestion[],
+  scores: FinalScoresX100,
+): { scoreX100: number; skillScores: StoredSkillScore[] } {
+  if (questions.length === 0) throw new Error('scoring: no question left to score');
+  const sum = questions.reduce((acc, question) => add(acc, successRate(question, scores)), ZERO);
+  const bySkill = new Map<string, { skill: string; sum: Ratio; count: number }>();
+  for (const question of questions) {
+    const key = skillKey(question.skill);
+    const acc = bySkill.get(key) ?? { skill: question.skill, sum: ZERO, count: 0 };
+    bySkill.set(key, { skill: acc.skill, sum: add(acc.sum, successRate(question, scores)), count: acc.count + 1 });
+  }
+  return {
+    scoreX100: roundHalfUp(over(times(sum, SCALE_X100), BigInt(questions.length))),
+    skillScores: [...bySkill.values()]
+      .sort((a, b) => byText(a.skill, b.skill))
+      .map(({ skill, sum: skillSum, count }) => ({
+        skill,
+        scoreX100: roundHalfUp(over(times(skillSum, SCALE_X100), BigInt(count))),
+      })),
+  };
+}
+
 /** α and β × 100, from `campaigns.config` through `toHundredths`. */
 export interface FinalWeights {
   alphaX100: number;

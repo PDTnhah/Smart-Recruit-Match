@@ -3,6 +3,8 @@
 import {
   type AllocationRoundStatus,
   allocationRoundMachine,
+  type AppealStatus,
+  appealMachine,
   type ApplicationStatus,
   applicationMachine,
   type CampaignStatus,
@@ -21,6 +23,8 @@ import {
   offerMachine,
   type QuestionBankStatus,
   questionBankMachine,
+  type QuestionReportStatus,
+  questionReportMachine,
   type QuestionStatus,
   questionMachine,
   type SkillStatus,
@@ -33,6 +37,7 @@ import {
   allocationRounds,
   campaigns,
   cvs,
+  examAppeals,
   examSessions,
   interviews,
   jobDescriptions,
@@ -40,6 +45,7 @@ import {
   offers,
   preferences,
   questionBanks,
+  questionReports,
   questions,
   skills,
 } from './schema/index.js';
@@ -96,3 +102,12 @@ export const interviewLifecycle: Lifecycle<InterviewStatus> = { table: interview
 
 /** The offer of a PASSED nomination: accepted, declined or expired (US-5.4). */
 export const offerLifecycle: Lifecycle<OfferStatus> = { table: offers, machine: offerMachine };
+
+/** An appeal of an essay's score: CENTER resolves it once (US-4.6, CONTEXT D69). */
+export const appealLifecycle: Lifecycle<AppealStatus> = { table: examAppeals, machine: appealMachine };
+
+/** A report of a wrong question: CENTER rejects or accepts it once (US-4.6, CONTEXT D69). */
+export const questionReportLifecycle: Lifecycle<QuestionReportStatus> = {
+  table: questionReports,
+  machine: questionReportMachine,
+};

@@ -1,16 +1,32 @@
+// US-4.6 AC-1–AC-6 (FR-24, CONTEXT D69) follow: appeals, reports of wrong questions, the regrade.
 // US-4.5 AC-1–AC-5, AC-7 (FR-23, BR-03, BR-13, AD-2, AD-8, CONTEXT D53, D54, LESSONS §12, §22, §34):
 // the queue of essays the Grader handed over, the anonymous grading pane, the grade per rubric
 // criterion added by code with its audit entry, the optimistic lock, and the publication through
 // `finalizeIfReady` once the last answer of a session is graded. Its clock is in March 2002, away
 // from every other file's campaigns (test/helpers/fake-clock.ts); it never calls a sweep's runOnce().
 import type { TestingModuleBuilder } from '@nestjs/testing';
-import { ApiErrorSchema, type GradingResult, ManualGradeResultSchema } from '@srm/shared';
-import { eq } from 'drizzle-orm';
+import {
+  ApiErrorSchema,
+  AppealDetailSchema,
+  AppealQueueSchema,
+  AppealResolutionResultSchema,
+  ExamAppealSchema,
+  ExamPaperSchema,
+  ExamResultSchema,
+  type GradingResult,
+  ManualGradeResultSchema,
+  MyQuestionReportSchema,
+  QuestionReportDecisionSchema,
+  QuestionReportQueueSchema,
+  ScoreRemainingPartResultSchema,
+} from '@srm/shared';
+import { eq, inArray } from 'drizzle-orm';
 import { Clock } from '../../src/common/clock/index.js';
 import { RowVersionConflictError } from '../../src/common/errors/index.js';
-import { essayGradingRuns, preferences, students } from '../../src/db/schema/index.js';
+import { essayGradingRuns, preferences, questionBanks, questions, students } from '../../src/db/schema/index.js';
 import { AiGatewayService } from '../../src/modules/aigateway/index.js';
-import { EssayResultsHandler, GradingService } from '../../src/modules/assessment/index.js';
+import { AppealHolds } from '../../src/modules/assessment/application/appeal-holds.js';
+import { EssayResultsHandler, GradingService, RegradeService } from '../../src/modules/assessment/index.js';
 import { ManualGradingRepository } from '../../src/modules/assessment/infrastructure/manual-grading.repository.js';
 import { PreferenceGradingService } from '../../src/modules/matching/index.js';
 import { api, type AuthTestApp, createAuthTestApp, type LoggedIn } from '../helpers/auth.js';
@@ -18,6 +34,7 @@ import type { ExamFixture } from '../helpers/exam.js';
 import { minutesAfter, sessionRow } from '../helpers/exam.js';
 import { FakeClock } from '../helpers/fake-clock.js';
 import {
+  addStudentForJd,
   answersOf,
   createGradingFixture,
   essayResult,
@@ -28,6 +45,7 @@ import {
   takeExam,
 } from '../helpers/grading.js';
 import { notificationsOfType } from '../helpers/notifications.js';
+import { essay, mcq, verdict } from '../helpers/question-bank.js';
 import { auditEntries } from '../helpers/state.js';
 
 const START = '2002-03-04T08:00:00.000Z';
@@ -551,5 +569,325 @@ describe('GĐ6 manual grading (US-4.5)', () => {
       dispatch.mockRestore();
     }
     expect(await runsOfCampaign()).toEqual(runs);
+  });
+
+  // --- US-4.6: appeals and reports of wrong questions (FR-24, CONTEXT D69) ------------------------------
+
+  describe('US-4.6 appeals and question reports', () => {
+    const HOUR = 60 * 60_000;
+    const codeOf = (response: { body: unknown }) => ApiErrorSchema.parse(response.body).code;
+    const appeal = (answerId: number, as: LoggedIn, reason = 'Tiêu chí 2 chấm thiếu ý.') =>
+      as.agent.post(api(`exam-answers/${answerId}/appeal`)).send({ reason });
+    const report = (questionId: number, as: LoggedIn, reason = 'Hai phương án cùng đúng.') =>
+      as.agent.post(api(`questions/${questionId}/reports`)).send({ reason });
+    const resultOf = async (exam: ExamFixture, sessionId: number) =>
+      ExamResultSchema.parse((await exam.student.agent.get(api(`exam-sessions/${sessionId}/result`)).expect(200)).body);
+    /** 2 of 10 twice: the Grader agrees on a low score. */
+    const LOW_AGREE: [Pass, Pass] = [
+      [1, 1],
+      [1, 1],
+    ];
+    /** A bank of exactly one MCQ and two essays: every paper of it holds the same three questions. */
+    const sameQuestions = () => [mcq('Java', 'EASY', verdict()), essay('SQL', verdict()), essay('SQL', verdict())];
+    // BR-03: what CENTER sees of an appeal; nothing of the student.
+    const APPEAL_KEYS = [
+      ...DETAIL_KEYS,
+      'items',
+      'total',
+      'sessionsToScore',
+      'appealId',
+      'status',
+      'appealReason',
+      'requestedAt',
+      'oldScore',
+      'newScore',
+      'resolution',
+      'resolvedAt',
+      'emptyPart',
+      'sTest',
+      'sFinal',
+      'detail',
+      'session',
+    ];
+
+    /** A published session: the MCQ right or wrong, two essays graded by the Grader, past testing_end. */
+    const published = async (
+      exam: ExamFixture,
+      taken: TakenExam,
+      after: Date,
+      passes: [[Pass, Pass], [Pass, Pass]] = [AGREE, AGREE],
+    ) => {
+      await handOver(exam.campaignId, [{ taken, passes }]);
+      clock.set(after);
+      expect(await t.app.get(GradingService).finalizeIfReady(taken.sessionId)).toMatchObject({ kind: 'PUBLISHED' });
+      return (await sessionRow(t.db, taken.sessionId)).resultsPublishedAt!;
+    };
+
+    it('GĐ6 appeal essay within 48h; 400 for MC; 409 after window or duplicate; IDOR 404; role 403', async () => {
+      const { testingEnd, after } = window();
+      const exam = await fixture({ testingEnd });
+      const taken = await takeExam(t, exam, { mcq: 'RIGHT', essays: ['Bài 1', 'Bài 2'] });
+      const [first, second] = await essayAnswerIds(taken);
+      // No result yet: nothing to appeal.
+      expect(codeOf(await appeal(first, exam.student).expect(409))).toBe('APPEAL_WINDOW_CLOSED');
+      const publishedAt = await published(exam, taken, after);
+
+      const mcqAnswer = (await answersOf(t, taken.sessionId)).get(taken.mcqId)!.id;
+      expect(codeOf(await appeal(mcqAnswer, exam.student).expect(400))).toBe('APPEAL_NOT_ESSAY');
+      await appeal(first, await t.loginAs('STUDENT')).expect(404);
+      await appeal(first, center).expect(403);
+      await appeal(first, await t.loginAs('HR')).expect(403);
+      await appeal(first, exam.student, '  ').expect(400);
+
+      // 47:59 after the results: open; 48:01: closed (FakeClock, appeal_window_hours 48).
+      clock.set(new Date(publishedAt.getTime() + 48 * HOUR - 60_000));
+      const created = ExamAppealSchema.parse((await appeal(first, exam.student).expect(201)).body);
+      expect(created).toMatchObject({ status: 'REQUESTED', oldScore: 7, newScore: null, note: null });
+      expect(codeOf(await appeal(first, exam.student).expect(409))).toBe('APPEAL_ALREADY_REQUESTED');
+      clock.set(new Date(publishedAt.getTime() + 48 * HOUR + 60_000));
+      expect(codeOf(await appeal(second, exam.student).expect(409))).toBe('APPEAL_WINDOW_CLOSED');
+
+      expect(await auditEntries(t.db, 'exam_appeal', created.appealId)).toEqual([
+        expect.objectContaining({ action: 'APPEAL_REQUESTED', actorKind: 'USER', actorId: exam.student.user.id }),
+      ]);
+      const essay = (await resultOf(exam, taken.sessionId)).scores!.essays.find((entry) => entry.answerId === first);
+      expect(essay?.appeal).toMatchObject({ appealId: created.appealId, status: 'REQUESTED' });
+    });
+
+    it('GĐ6 CENTER resolves appeal by criteria with audit old/new; no identity fields; 409 stale row_version; recomputes S_test, S_final and notifies student', async () => {
+      const { testingEnd, after } = window();
+      const exam = await fixture({ testingEnd });
+      const taken = await takeExam(t, exam, { mcq: 'RIGHT', essays: ['Bài 1', 'Bài 2'] });
+      const [first] = await essayAnswerIds(taken);
+      await published(exam, taken, after);
+      const { appealId } = ExamAppealSchema.parse((await appeal(first, exam.student).expect(201)).body);
+
+      const queue = AppealQueueSchema.parse(
+        (await center.agent.get(api(`campaigns/${exam.campaignId}/appeals`)).expect(200)).body,
+      );
+      expect(queue).toEqual({
+        items: [
+          expect.objectContaining({
+            appealId,
+            answerId: first,
+            sessionId: taken.sessionId,
+            questionNo: await questionNo(taken, taken.essayIds[0]),
+            maxPoints: 10,
+            status: 'REQUESTED',
+            oldScore: 7,
+            newScore: null,
+          }),
+        ],
+        total: 1,
+        sessionsToScore: [],
+      });
+      await (await t.loginAs('HR')).agent.get(api(`campaigns/${exam.campaignId}/appeals`)).expect(403);
+      const detailBody = (await center.agent.get(api(`exam-answers/${first}/appeal`)).expect(200)).body as unknown;
+      const detail = AppealDetailSchema.parse(detailBody);
+      expect(detail).toMatchObject({ appealId, status: 'REQUESTED', oldScore: 7, resolution: null, reasons: [] });
+      const [student] = await t.db.select().from(students).where(eq(students.id, exam.studentId));
+      for (const body of [queue, detailBody]) {
+        expect([...keysOf(body)].filter((key) => !APPEAL_KEYS.includes(key))).toEqual([]);
+        expect(JSON.stringify(body)).not.toContain(student!.fullName);
+      }
+
+      const resolve = (rowVersion: number) =>
+        center.agent.post(api(`exam-answers/${first}/appeal/resolution`)).send({
+          rowVersion,
+          criteria: [
+            { index: 0, points: 4 },
+            { index: 1, points: 6 },
+          ],
+          note: 'Đã xem lại tiêu chí 2.',
+        });
+      expect(codeOf(await resolve(detail.rowVersion + 1).expect(409))).toBe('ROW_VERSION_CONFLICT');
+      const resolved = AppealResolutionResultSchema.parse((await resolve(detail.rowVersion).expect(200)).body);
+      // Essay 10 of 10 and 7 of 10: B = 85, S_test = 60 + 0.4 × 85 = 94; S_final = 0.4 × 70 + 0.6 × 94.
+      expect(resolved.session).toEqual({ sTest: 94, sFinal: 84.4 });
+      expect(resolved.detail).toMatchObject({ status: 'RESOLVED', resolution: { newScore: 10, note: 'Đã xem lại tiêu chí 2.' } });
+      expect(codeOf(await resolve(resolved.detail.rowVersion).expect(409))).toBe('APPEAL_ALREADY_RESOLVED');
+
+      expect((await answersOf(t, taken.sessionId)).get(taken.essayIds[0])!.finalScore).toBe(10);
+      expect(await sessionRow(t.db, taken.sessionId)).toMatchObject({ sTest: 94, scoreB: 85 });
+      expect(await preferenceRow(exam.preferenceId)).toMatchObject({ status: 'TEST_GRADED', sFinal: 84.4 });
+      const [regraded] = (await auditEntries(t.db, 'exam_answer', first)).filter(
+        (entry) => entry.action === 'EXAM_ANSWER_REGRADED_ON_APPEAL',
+      );
+      expect(regraded).toMatchObject({ before: { finalScore: 7 }, after: { appealId, finalScore: 10 } });
+      expect((await auditEntries(t.db, 'exam_session', taken.sessionId)).find((entry) => entry.action === 'EXAM_REGRADED')).toMatchObject({
+        action: 'EXAM_REGRADED',
+        reason: 'APPEAL_RESOLVED',
+        before: { sTest: 88 },
+        after: { sTest: 94, sFinal: 84.4 },
+      });
+      const [notice] = await notificationsOfType(t.db, 'APPEAL_RESOLVED', exam.student.user.id);
+      expect(notice).toMatchObject({ channels: ['IN_APP'], payload: { sessionId: taken.sessionId, oldScore: 7, newScore: 10, maxPoints: 10 } });
+
+      const essay = (await resultOf(exam, taken.sessionId)).scores!.essays.find((entry) => entry.answerId === first);
+      expect(essay).toMatchObject({ points: 10, criteria: [], appeal: { status: 'RESOLVED', newScore: 10, note: 'Đã xem lại tiêu chí 2.' } });
+    });
+
+    it('GĐ6 student reports own question once; 404 for foreign question; no answer key in response', async () => {
+      const exam = await fixture();
+      const taken = await takeExam(t, exam, { mcq: 'RIGHT', essays: ['Bài 1', null] }, { submit: false });
+      const other = await fixture();
+      const foreign = await takeExam(t, other, { mcq: null, essays: [null, null] }, { submit: false });
+
+      // While taking the test.
+      const body = (await report(taken.mcqId, exam.student).expect(201)).body as unknown;
+      expect(MyQuestionReportSchema.parse(body)).toMatchObject({ questionId: taken.mcqId, status: 'OPEN', resolutionNote: null });
+      expect([...keysOf(body)].filter((key) => /answer|correct|rubric|explanation|sample/i.test(key))).toEqual([]);
+      expect(codeOf(await report(taken.mcqId, exam.student).expect(409))).toBe('QUESTION_ALREADY_REPORTED');
+      await report(foreign.mcqId, exam.student).expect(404);
+      await report(taken.mcqId, await t.loginAs('STUDENT')).expect(404);
+      await report(taken.mcqId, center).expect(403);
+      await report(taken.essayIds[0], exam.student, '').expect(400);
+
+      const paper = ExamPaperSchema.parse((await exam.student.agent.get(api(`exam-sessions/${taken.sessionId}`)).expect(200)).body);
+      expect(paper.reportedQuestionIds).toEqual([taken.mcqId]);
+    });
+
+    it('GĐ6 reject closes report; accept retires question, bumps bank version, closes open reports; regrade all affected sessions idempotent with notifications', async () => {
+      const { testingEnd, after } = window();
+      const firstExam = await fixture({ testingEnd, drafts: sameQuestions() });
+      const secondExam = await addStudentForJd(t, firstExam);
+      const a = await takeExam(t, firstExam, { mcq: 'RIGHT', essays: ['Bài 1', 'Bài 2'] });
+      const b = await takeExam(t, secondExam, { mcq: 'WRONG', essays: ['Bài 3', 'Bài 4'] });
+      const [low] = a.essayIds;
+      // Both papers hold the same questions, maybe in another order.
+      expect(new Set(b.essayIds)).toEqual(new Set(a.essayIds));
+      const lowOf = (taken: TakenExam): [[Pass, Pass], [Pass, Pass]] =>
+        taken.essayIds.indexOf(low) === 0 ? [LOW_AGREE, AGREE] : [AGREE, LOW_AGREE];
+      await handOver(firstExam.campaignId, [
+        { taken: a, passes: lowOf(a) },
+        { taken: b, passes: lowOf(b) },
+      ]);
+      clock.set(after);
+      for (const taken of [a, b]) {
+        expect(await t.app.get(GradingService).finalizeIfReady(taken.sessionId)).toMatchObject({ kind: 'PUBLISHED' });
+      }
+      // Essays 2 and 7 of 10: B = 45; S_test 60 + 18 = 78 with the MCQ right, 18 without.
+      expect((await sessionRow(t.db, a.sessionId)).sTest).toBe(78);
+      expect((await sessionRow(t.db, b.sessionId)).sTest).toBe(18);
+
+      const r1 = MyQuestionReportSchema.parse((await report(a.mcqId, firstExam.student).expect(201)).body);
+      const r3 = MyQuestionReportSchema.parse((await report(low, secondExam.student).expect(201)).body);
+      await report(low, firstExam.student).expect(201);
+      const queue = QuestionReportQueueSchema.parse(
+        (await center.agent.get(api(`campaigns/${firstExam.campaignId}/question-reports`)).expect(200)).body,
+      );
+      expect(queue.items.map((item) => [item.id, item.openCount])).toEqual([
+        [low, 2],
+        [a.mcqId, 1],
+      ]);
+      expect(queue.items[1]).toMatchObject({ type: 'MCQ', correctOption: 1 });
+      expect(JSON.stringify(queue)).not.toMatch(/studentId|fullName|studentCode/);
+      const rowVersionOf = (reportId: number) =>
+        queue.items.flatMap((item) => item.reports).find((entry) => entry.reportId === reportId)!.rowVersion;
+
+      // Rejected with a note for the student.
+      const reject = (note: string) =>
+        center.agent.post(api(`question-reports/${r1.reportId}/reject`)).send({ rowVersion: rowVersionOf(r1.reportId), note });
+      await reject('').expect(400);
+      expect(QuestionReportDecisionSchema.parse((await reject('Đáp án B là đáp án duy nhất đúng.').expect(200)).body)).toMatchObject({
+        status: 'REJECTED',
+        questionStatus: 'VALIDATED',
+        closedReports: 1,
+      });
+      expect(codeOf(await reject('Lần hai').expect(409))).toBe('QUESTION_REPORT_ALREADY_RESOLVED');
+      const [rejectedNotice] = await notificationsOfType(t.db, 'QUESTION_REPORT_RESOLVED', firstExam.student.user.id);
+      expect(rejectedNotice).toMatchObject({ payload: { sessionId: a.sessionId, accepted: false } });
+
+      // Accepted: the question is retired, both open reports close, both papers are graded again.
+      const [bankBefore] = await t.db.select().from(questionBanks).where(eq(questionBanks.id, firstExam.bankId!));
+      const accepted = QuestionReportDecisionSchema.parse(
+        (await center.agent.post(api(`question-reports/${r3.reportId}/accept`)).send({ rowVersion: rowVersionOf(r3.reportId) }).expect(200))
+          .body,
+      );
+      expect(accepted).toEqual({
+        reportId: r3.reportId,
+        status: 'ACCEPTED',
+        questionId: low,
+        questionStatus: 'RETIRED',
+        bankVersion: bankBefore!.version + 1,
+        closedReports: 2,
+        regradedSessions: 2,
+      });
+      expect(
+        (await auditEntries(t.db, 'question_bank', firstExam.bankId!)).filter((entry) => entry.action === 'QUESTION_BANK_VERSIONED'),
+      ).toHaveLength(1);
+      // B is the other essay alone, 7 of 10: S_test 60 + 28 = 88 and 28; S_final 0.4 × 70 + 0.6 × S_test.
+      expect(await sessionRow(t.db, a.sessionId)).toMatchObject({ sTest: 88, scoreB: 70, excludedQuestionIds: [low] });
+      expect(await sessionRow(t.db, b.sessionId)).toMatchObject({ sTest: 28, excludedQuestionIds: [low] });
+      expect(await preferenceRow(firstExam.preferenceId)).toMatchObject({ sFinal: 80.8 });
+      expect(await preferenceRow(secondExam.preferenceId)).toMatchObject({ sFinal: 44.8 });
+
+      // Run again: nothing changes, nobody is told twice.
+      expect(await t.app.get(RegradeService).regradeQuestion(low)).toBe(0);
+      expect(await t.app.get(RegradeService).regradeSession(a.sessionId)).toBe('UNCHANGED');
+      for (const [exam, oldSTest, newSTest] of [
+        [firstExam, 78, 88],
+        [secondExam, 18, 28],
+      ] as const) {
+        const notices = await notificationsOfType(t.db, 'EXAM_REGRADED', exam.student.user.id);
+        expect(notices.map((notice) => notice.payload)).toEqual([expect.objectContaining({ oldSTest, newSTest })]);
+        const decided = await notificationsOfType(t.db, 'QUESTION_REPORT_RESOLVED', exam.student.user.id);
+        expect(decided.map((notice) => (notice.payload as { accepted: boolean }).accepted)).toContain(true);
+      }
+      const result = await resultOf(firstExam, a.sessionId);
+      expect(result.scores).toMatchObject({ sTest: 88, uncountedPart: null, awaitingReview: false });
+      expect(result.scores!.questions.find((question) => question.questionId === low)).toMatchObject({
+        counted: false,
+        report: { status: 'ACCEPTED' },
+      });
+    });
+
+    it('GĐ6 empty part flagged for CENTER, held, then scored by the other part alone', async () => {
+      const { testingEnd, after } = window();
+      const exam = await fixture({ testingEnd });
+      const taken = await takeExam(t, exam, { mcq: 'RIGHT', essays: ['Bài 1', 'Bài 2'] });
+      await published(exam, taken, after);
+      const filed = MyQuestionReportSchema.parse((await report(taken.mcqId, exam.student).expect(201)).body);
+      const holds = t.app.get(AppealHolds);
+      // An open report holds the session back (AC-7).
+      expect(await holds.heldSessionIds([taken.sessionId])).toEqual(new Set([taken.sessionId]));
+      const [row] = (
+        QuestionReportQueueSchema.parse((await center.agent.get(api(`campaigns/${exam.campaignId}/question-reports`)).expect(200)).body)
+      ).items;
+      await center.agent
+        .post(api(`question-reports/${filed.reportId}/accept`))
+        .send({ rowVersion: row!.reports[0]!.rowVersion })
+        .expect(200);
+
+      // Part A held its only question: the scores stand, the session waits for CENTER.
+      expect(await sessionRow(t.db, taken.sessionId)).toMatchObject({ sTest: 88, emptyPart: 'A', emptyPartResolvedAt: null });
+      expect(await holds.heldSessionIds([taken.sessionId])).toEqual(new Set([taken.sessionId]));
+      expect(await t.app.get(RegradeService).regradeSession(taken.sessionId)).toBe('UNCHANGED');
+      const queue = AppealQueueSchema.parse((await center.agent.get(api(`campaigns/${exam.campaignId}/appeals`)).expect(200)).body);
+      expect(queue.sessionsToScore).toEqual([expect.objectContaining({ sessionId: taken.sessionId, emptyPart: 'A', sTest: 88 })]);
+      expect((await resultOf(exam, taken.sessionId)).scores).toMatchObject({ awaitingReview: true, uncountedPart: null });
+
+      const score = (rowVersion: number) =>
+        center.agent.post(api(`exam-sessions/${taken.sessionId}/score-remaining-part`)).send({ rowVersion });
+      const { rowVersion } = queue.sessionsToScore[0]!;
+      expect(codeOf(await score(rowVersion + 1).expect(409))).toBe('ROW_VERSION_CONFLICT');
+      // Part B alone: 7 and 7 of 10, S_test 70; S_final 0.4 × 70 + 0.6 × 70.
+      expect(ScoreRemainingPartResultSchema.parse((await score(rowVersion).expect(200)).body)).toEqual({
+        sessionId: taken.sessionId,
+        sTest: 70,
+        sFinal: 70,
+      });
+      const current = await sessionRow(t.db, taken.sessionId);
+      expect(codeOf(await score(current.rowVersion).expect(409))).toBe('EXAM_NOTHING_TO_SCORE');
+      expect(await holds.heldSessionIds([taken.sessionId])).toEqual(new Set());
+      expect((await resultOf(exam, taken.sessionId)).scores).toMatchObject({ sTest: 70, partA: 0, uncountedPart: 'A', awaitingReview: false });
+
+      // Then part B loses its questions too: nothing is left to count, so the scores stand and
+      // nothing holds the session (it used to wait on part B for good, CENTER unable to clear it).
+      await t.db.update(questions).set({ status: 'RETIRED' }).where(inArray(questions.id, taken.essayIds));
+      expect(await t.app.get(RegradeService).regradeAll()).toEqual([]);
+      expect(await holds.heldSessionIds([taken.sessionId])).toEqual(new Set());
+      expect(await sessionRow(t.db, taken.sessionId)).toMatchObject({ sTest: 70, emptyPart: 'A' });
+    });
   });
 });

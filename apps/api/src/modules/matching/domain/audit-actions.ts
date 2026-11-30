@@ -4,6 +4,11 @@ export const MATCHING_AUDIT_ACTIONS = {
   PREFERENCES_REPLACED: 'PREFERENCES_REPLACED',
   /** The system gave preferences to a student who chose none by the deadline (Q6). */
   PREFERENCES_AUTO_ASSIGNED: 'PREFERENCES_AUTO_ASSIGNED',
+  /**
+   * S_final of a TEST_GRADED preference computed again after its test was (US-4.6 AC-3, AC-6);
+   * entity `application`, before and after are `{ sFinal, rowVersion }`, `reason` the cause.
+   */
+  S_FINAL_RECOMPUTED: 'S_FINAL_RECOMPUTED',
 } as const;
 
 /** Audit entity of a whole preference list; its `entity_id` is the student id. */

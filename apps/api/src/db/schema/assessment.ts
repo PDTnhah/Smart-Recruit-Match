@@ -1,6 +1,8 @@
 import {
   ACTOR_KINDS,
   type ActorKind,
+  APPEAL_STATES,
+  type AppealStatus,
   CV_EVALUATION_STATUSES,
   CV_TRUST_LEVELS,
   CV_VERIFICATION_STATUSES,
@@ -10,8 +12,10 @@ import {
   type CvVerificationStatus,
   ESSAY_GRADING_RUN_STATUSES,
   EXAM_GRADING_REASONS,
+  EXAM_PARTS,
   EXAM_SESSION_STATES,
   type EssayGradingRunStatus,
+  type ExamPart,
   type ExamAnswerAiGrading,
   type ExamBlueprint,
   type ExamGradingReason,
@@ -25,6 +29,7 @@ import {
   QUESTION_BANK_STATES,
   QUESTION_DIFFICULTIES,
   QUESTION_GENERATION_RUN_STATUSES,
+  QUESTION_REPORT_STATES,
   QUESTION_STATES,
   QUESTION_TYPES,
   type QuestionAnswerKey,
@@ -33,6 +38,7 @@ import {
   type QuestionContent,
   type QuestionDifficulty,
   type QuestionGenerationRunStatus,
+  type QuestionReportStatus,
   QUESTION_REVIEW_VERDICTS,
   type QuestionReviewVerdict,
   type QuestionRubric,
@@ -279,6 +285,12 @@ export const questionReviews = core.table(
  * once, so a second dispatch never grades it again. `score_a`, `score_b`, `s_test` (0–100) and
  * `skill_scores` are computed by code in the transaction that publishes the results, with
  * `results_published_at`; an appeal (US-4.6) may change the scores, never unpublish them.
+ *
+ * Retired questions (US-4.6 AC-6, CONTEXT D69): `excluded_question_ids` are the questions of the
+ * paper the scores leave out, each RETIRED; the regrade sweep adds those retired since. When a part
+ * that weighs something would have no question left, `empty_part` names it and the scores stand as
+ * they were until CENTER scores the paper by the other part alone, which sets
+ * `empty_part_resolved_at`. Until then the session holds its preference back (THRESHOLD_HOLDS).
  */
 export const examSessions = core.table(
   'exam_sessions',
@@ -317,6 +329,12 @@ export const examSessions = core.table(
     /** Warnings for staff (Invariant 8): the Grader's flags here, the cheating signals in US-4.7. */
     flags: jsonb('flags').$type<ExamSessionFlag[]>().notNull().default([]),
     resultsPublishedAt: timestamptz('results_published_at'),
+    excludedQuestionIds: bigint('excluded_question_ids', { mode: 'number' })
+      .array()
+      .notNull()
+      .default(sql`'{}'::bigint[]`),
+    emptyPart: text('empty_part').$type<ExamPart>(),
+    emptyPartResolvedAt: timestamptz('empty_part_resolved_at'),
     rowVersion: rowVersion(),
     ...timestamps(),
   },
@@ -343,6 +361,16 @@ export const examSessions = core.table(
     ),
     check('exam_sessions_results_closed_check', sql`${t.resultsPublishedAt} is null or ${t.status} <> 'IN_PROGRESS'`),
     check('exam_sessions_flags_check', sql`jsonb_typeof(${t.flags}) = 'array'`),
+    // US-4.6 AC-6: questions are left out of published scores only, and only questions of the paper.
+    check(
+      'exam_sessions_excluded_check',
+      sql`cardinality(${t.excludedQuestionIds}) = 0 or (${t.resultsPublishedAt} is not null and ${t.excludedQuestionIds} <@ ${t.questionIds})`,
+    ),
+    oneOf('exam_sessions_empty_part_check', t.emptyPart, EXAM_PARTS),
+    check(
+      'exam_sessions_empty_part_published_check',
+      sql`(${t.emptyPart} is null or ${t.resultsPublishedAt} is not null) and (${t.emptyPartResolvedAt} is null or ${t.emptyPart} is not null)`,
+    ),
     // The grading sweep reads the sessions of a bank still waiting for their results.
     index('exam_sessions_unpublished_bank_idx')
       .on(t.bankId)
@@ -409,6 +437,94 @@ export const examAnswers = core.table(
       'exam_answers_manual_final_check',
       sql`${t.manualGrading} is null or (${t.needsHuman} and ${t.finalScore} is not null)`,
     ),
+  ],
+);
+
+/**
+ * Appeals of an essay's score (FR-24, US-4.6, CONTEXT D69): one per answer (Invariant 11), asked by
+ * the session's student within `appeal_window_hours` of the results. REQUESTED until CENTER grades
+ * the answer again by the rubric's criteria: `resolution` keeps them and the note, `new_score` their
+ * sum, which becomes the answer's `final_score` in the same transaction (AD-2). `old_score` is the
+ * answer's score when the student appealed. The lifecycle goes through `transitionTo` (AD-8).
+ */
+export const examAppeals = core.table(
+  'exam_appeals',
+  {
+    id: id(),
+    answerId: bigint('answer_id', { mode: 'number' })
+      .notNull()
+      .references(() => examAnswers.id),
+    sessionId: ref('session_id')
+      .notNull()
+      .references(() => examSessions.id),
+    studentId: ref('student_id')
+      .notNull()
+      .references(() => students.id),
+    reason: text('reason').notNull(),
+    status: text('status').$type<AppealStatus>().notNull().default('REQUESTED'),
+    oldScore: numeric('old_score', { precision: 6, scale: 2, mode: 'number' }).notNull(),
+    newScore: numeric('new_score', { precision: 6, scale: 2, mode: 'number' }),
+    resolution: jsonb('resolution').$type<StoredManualGrading>(),
+    resolvedBy: ref('resolved_by').references(() => users.id),
+    resolvedAt: timestamptz('resolved_at'),
+    requestedAt: timestamptz('requested_at').notNull(),
+    rowVersion: rowVersion(),
+    ...timestamps(),
+  },
+  (t) => [
+    unique('exam_appeals_answer_id_key').on(t.answerId),
+    oneOf('exam_appeals_status_check', t.status, APPEAL_STATES),
+    check('exam_appeals_reason_check', sql`btrim(${t.reason}) <> ''`),
+    check('exam_appeals_scores_check', sql`${t.oldScore} >= 0 and ${t.newScore} >= 0`),
+    // A resolution is written whole, with RESOLVED.
+    check(
+      'exam_appeals_resolution_check',
+      sql`(${t.status} = 'RESOLVED') = (${t.newScore} is not null) and (${t.status} = 'RESOLVED') = (${t.resolution} is not null) and (${t.status} = 'RESOLVED') = (${t.resolvedBy} is not null) and (${t.status} = 'RESOLVED') = (${t.resolvedAt} is not null)`,
+    ),
+    index('exam_appeals_session_id_idx').on(t.sessionId),
+  ],
+);
+
+/**
+ * Reports of a wrong question by a student whose paper holds it (FR-24, US-4.6 AC-4, CONTEXT D69):
+ * once per student and question (Invariant 11). OPEN until CENTER rejects it, with a note for the
+ * student, or accepts it, which retires the question and closes every open report of it. An open
+ * report holds back every session whose paper has the question (THRESHOLD_HOLDS).
+ */
+export const questionReports = core.table(
+  'question_reports',
+  {
+    id: id(),
+    questionId: ref('question_id')
+      .notNull()
+      .references(() => questions.id),
+    sessionId: ref('session_id')
+      .notNull()
+      .references(() => examSessions.id),
+    studentId: ref('student_id')
+      .notNull()
+      .references(() => students.id),
+    reason: text('reason').notNull(),
+    status: text('status').$type<QuestionReportStatus>().notNull().default('OPEN'),
+    resolvedBy: ref('resolved_by').references(() => users.id),
+    resolutionNote: text('resolution_note'),
+    resolvedAt: timestamptz('resolved_at'),
+    rowVersion: rowVersion(),
+    ...timestamps(),
+  },
+  (t) => [
+    unique('question_reports_student_question_key').on(t.studentId, t.questionId),
+    oneOf('question_reports_status_check', t.status, QUESTION_REPORT_STATES),
+    check('question_reports_reason_check', sql`btrim(${t.reason}) <> ''`),
+    check(
+      'question_reports_resolution_check',
+      sql`(${t.status} = 'OPEN') = (${t.resolvedBy} is null) and (${t.status} = 'OPEN') = (${t.resolvedAt} is null) and (${t.status} <> 'REJECTED' or btrim(coalesce(${t.resolutionNote}, '')) <> '')`,
+    ),
+    // The holds of the threshold sweep look up the questions with an open report.
+    index('question_reports_open_idx')
+      .on(t.questionId)
+      .where(sql`${t.status} = 'OPEN'`),
+    index('question_reports_session_id_idx').on(t.sessionId),
   ],
 );
 

@@ -5,10 +5,11 @@ import {
   type ExamOption,
   type ExamQuestion,
 } from '@srm/shared';
+import { Flag, FlagOff } from 'lucide-react';
 import type { Ref } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Field, FieldContent, FieldDescription, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Textarea } from '@/components/ui/textarea';
@@ -25,10 +26,12 @@ interface QuestionViewProps {
   onAnswer: (answer: AnswerChange) => void;
   /** The heading, focused when the student moves to another question. */
   headingRef?: Ref<HTMLHeadingElement>;
+  /** Reporting the question as wrong (US-4.6 AC-4); parts A and B only. */
+  report?: { reported: boolean; onReport: () => void };
 }
 
 /** One question of the paper: its stem, then the options or the essay box. */
-export function QuestionView({ question, total, answer, locked, onAnswer, headingRef }: QuestionViewProps) {
+export function QuestionView({ question, total, answer, locked, onAnswer, headingRef, report }: QuestionViewProps) {
   const stemId = `question-${question.questionId}-stem`;
   return (
     <Card>
@@ -68,6 +71,21 @@ export function QuestionView({ question, total, answer, locked, onAnswer, headin
           />
         )}
       </CardContent>
+      {report && (
+        <CardFooter>
+          {report.reported ? (
+            <p className="flex items-center gap-2 text-sm text-muted-foreground">
+              <FlagOff className="size-4 shrink-0" aria-hidden="true" />
+              Đã báo lỗi câu này. Trung tâm sẽ xem và trả lời sau khi có kết quả.
+            </p>
+          ) : (
+            <Button variant="ghost" size="sm" className="-ml-2" onClick={report.onReport}>
+              <Flag data-icon="inline-start" />
+              Báo lỗi câu hỏi
+            </Button>
+          )}
+        </CardFooter>
+      )}
     </Card>
   );
 }

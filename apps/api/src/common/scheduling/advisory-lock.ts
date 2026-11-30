@@ -55,6 +55,8 @@ export const ADVISORY_LOCK_KEYS = {
    * dispatch of a campaign (US-4.4 AC-2): the sweep and CENTER's button never pick the same sessions.
    */
   ESSAY_GRADING: 4_403,
+  /** Sweep of regrading (US-4.6 AC-6): published papers with a retired question not left out yet. */
+  EXAM_REGRADE: 4_601,
   /** Sweep of part C (US-4.8, CONTEXT D57): drafting and checking jobs, stale rows. */
   CV_VERIFICATION_SWEEP: 4_801,
   /** HR's review deadline: reminders and overdue notices (US-5.3 AC-10). */
