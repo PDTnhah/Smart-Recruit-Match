@@ -10,7 +10,7 @@ version_shipped: 0.38.0
 prd_ref: [FR-24]
 depends_on: [US-4.4, US-4.5]
 assignee:
-commit:
+commit: d3342fb
 created: 2026-10-07
 updated: 2026-11-30
 ---
@@ -108,7 +108,7 @@ ARCH › *Các bảng chính* có cột `exam_answers.appeal_status`. ARCH › *
 - Sinh viên báo lỗi câu hỏi; Trung tâm xác nhận thì câu bị loại khỏi ngân hàng (tăng phiên bản) và mọi bài có câu đó được chấm lại.
 - NV có phúc khảo hoặc báo lỗi đang mở chưa bị chuyển sang *Không đạt ngưỡng* cho đến khi mục đó được xử lý.
 
-**Commit**:
+**Commit**: `d3342fb`
 
 ## Implementation notes
 
