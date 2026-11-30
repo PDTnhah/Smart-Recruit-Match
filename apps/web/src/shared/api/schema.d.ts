@@ -1044,6 +1044,134 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/exam-answers/{id}/appeal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AppealController_detail"];
+        put?: never;
+        post: operations["AppealController_appeal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/questions/{id}/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AppealController_report"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{id}/appeals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AppealController_queue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/exam-answers/{id}/appeal/resolution": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AppealController_resolve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{id}/question-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AppealController_reportQueue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/question-reports/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AppealController_reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/question-reports/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AppealController_accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/exam-sessions/{id}/score-remaining-part": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AppealController_scoreRemainingPart"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/campaigns/{id}/allocation-rounds": {
         parameters: {
             query?: never;
@@ -2963,6 +3091,56 @@ export interface components {
                     campaignName: string;
                     roundNo: number;
                 };
+            } | {
+                id: number;
+                /** Format: date-time */
+                readAt: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** @enum {string} */
+                type: "APPEAL_RESOLVED";
+                payload: {
+                    campaignId: number;
+                    sessionId: number;
+                    jdTitle: string;
+                    companyName: string;
+                    questionNo: number;
+                    maxPoints: number;
+                    oldScore: number;
+                    newScore: number;
+                };
+            } | {
+                id: number;
+                /** Format: date-time */
+                readAt: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** @enum {string} */
+                type: "QUESTION_REPORT_RESOLVED";
+                payload: {
+                    campaignId: number;
+                    sessionId: number;
+                    jdTitle: string;
+                    companyName: string;
+                    questionNo: number;
+                    accepted: boolean;
+                };
+            } | {
+                id: number;
+                /** Format: date-time */
+                readAt: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** @enum {string} */
+                type: "EXAM_REGRADED";
+                payload: {
+                    campaignId: number;
+                    sessionId: number;
+                    jdTitle: string;
+                    companyName: string;
+                    oldSTest: number;
+                    newSTest: number;
+                };
             })[];
             unreadCount: number;
             nextBefore: number | null;
@@ -3923,6 +4101,7 @@ export interface components {
                     text: string;
                 };
             }[];
+            reportedQuestionIds: number[];
         };
         SaveExamAnswersRequestDto: {
             answers: {
@@ -3951,9 +4130,15 @@ export interface components {
             scores: {
                 /** Format: date-time */
                 publishedAt: string;
+                /** Format: date-time */
+                appealDeadline: string;
+                appealOpen: boolean;
                 sTest: number;
                 partA: number;
                 partB: number;
+                /** @enum {string|null} */
+                uncountedPart: "A" | "B" | null;
+                awaitingReview: boolean;
                 skills: {
                     skill: string;
                     score: number | null;
@@ -3968,6 +4153,7 @@ export interface components {
                 } | null;
                 essays: {
                     questionId: number;
+                    answerId: number | null;
                     no: number;
                     stem: string;
                     points: number;
@@ -3978,6 +4164,42 @@ export interface components {
                         maxPoints: number;
                         reason: string;
                     }[];
+                    counted: boolean;
+                    appeal: {
+                        appealId: number;
+                        /** @enum {string} */
+                        status: "REQUESTED" | "RESOLVED";
+                        reason: string;
+                        /** Format: date-time */
+                        requestedAt: string;
+                        oldScore: number;
+                        newScore: number | null;
+                        note: string | null;
+                        /** Format: date-time */
+                        resolvedAt: string | null;
+                    } | null;
+                }[];
+                questions: {
+                    questionId: number;
+                    no: number;
+                    /** @enum {string} */
+                    part: "A" | "B";
+                    /** @enum {string} */
+                    type: "MCQ" | "ESSAY";
+                    skill: string;
+                    counted: boolean;
+                    report: {
+                        reportId: number;
+                        questionId: number;
+                        /** @enum {string} */
+                        status: "OPEN" | "REJECTED" | "ACCEPTED";
+                        reason: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                        resolutionNote: string | null;
+                        /** Format: date-time */
+                        resolvedAt: string | null;
+                    } | null;
                 }[];
             } | null;
         };
@@ -4130,6 +4352,266 @@ export interface components {
                 quote: string | null;
                 reason: string | null;
             }[];
+        };
+        AppealRequestDto: {
+            reason: string;
+        };
+        ExamAppealDto_Output: {
+            appealId: number;
+            /** @enum {string} */
+            status: "REQUESTED" | "RESOLVED";
+            reason: string;
+            /** Format: date-time */
+            requestedAt: string;
+            oldScore: number;
+            newScore: number | null;
+            note: string[];
+            /** Format: date-time */
+            resolvedAt: string | null;
+        };
+        QuestionReportRequestDto: {
+            reason: string;
+        };
+        MyQuestionReportDto_Output: {
+            reportId: number;
+            questionId: number;
+            /** @enum {string} */
+            status: "OPEN" | "REJECTED" | "ACCEPTED";
+            reason: string;
+            /** Format: date-time */
+            createdAt: string;
+            resolutionNote: string[];
+            /** Format: date-time */
+            resolvedAt: string | null;
+        };
+        AppealQueueDto_Output: {
+            items: {
+                appealId: number;
+                answerId: number;
+                sessionId: number;
+                jdTitle: string;
+                companyName: string;
+                questionNo: number;
+                skill: string;
+                maxPoints: number;
+                /** @enum {string} */
+                status: "REQUESTED" | "RESOLVED";
+                reason: string;
+                /** Format: date-time */
+                requestedAt: string;
+                oldScore: number;
+                newScore: number | null;
+                /** Format: date-time */
+                resolvedAt: string | null;
+            }[];
+            total: number;
+            sessionsToScore: {
+                sessionId: number;
+                rowVersion: number;
+                jdTitle: string;
+                companyName: string;
+                /** @enum {string} */
+                emptyPart: "A" | "B";
+                sTest: number;
+            }[];
+        };
+        AppealDetailDto_Output: {
+            answerId: number;
+            sessionId: number;
+            rowVersion: number;
+            jdTitle: string;
+            companyName: string;
+            questionNo: number;
+            skill: string;
+            stem: string;
+            rubric: {
+                criterion: string;
+                maxPoints: number;
+            }[];
+            maxPoints: number;
+            sampleAnswer: string[];
+            answerText: string;
+            reasons: ("RUNS_DIVERGE" | "LOW_CONFIDENCE" | "FLAGGED" | "AI_FAILED" | "NEAR_THRESHOLD")[];
+            aiPasses: {
+                passNo: number;
+                points: number | null;
+                /** @enum {string|null} */
+                confidence: "LOW" | "MEDIUM" | "HIGH" | null;
+                flags: "INSTRUCTION_IN_ANSWER"[];
+                criteria: {
+                    index: number;
+                    points: number;
+                    reason: string;
+                }[];
+                failureCode: string | null;
+            }[];
+            manualGrade: {
+                criteria: {
+                    index: number;
+                    points: number;
+                }[];
+                note: string | null;
+                finalScore: number;
+                /** Format: date-time */
+                gradedAt: string;
+            } | null;
+            appealId: number;
+            /** @enum {string} */
+            status: "REQUESTED" | "RESOLVED";
+            appealReason: string;
+            /** Format: date-time */
+            requestedAt: string;
+            oldScore: number;
+            resolution: {
+                criteria: {
+                    index: number;
+                    points: number;
+                }[];
+                note: string | null;
+                newScore: number;
+                /** Format: date-time */
+                resolvedAt: string;
+            } | null;
+        };
+        AppealResolutionRequestDto: {
+            rowVersion: number;
+            criteria: {
+                index: number;
+                points: number;
+            }[];
+            note?: string | null;
+        };
+        AppealResolutionResultDto_Output: {
+            detail: {
+                answerId: number;
+                sessionId: number;
+                rowVersion: number;
+                jdTitle: string;
+                companyName: string;
+                questionNo: number;
+                skill: string;
+                stem: string;
+                rubric: {
+                    criterion: string;
+                    maxPoints: number;
+                }[];
+                maxPoints: number;
+                sampleAnswer: string | null;
+                answerText: string;
+                reasons: ("RUNS_DIVERGE" | "LOW_CONFIDENCE" | "FLAGGED" | "AI_FAILED" | "NEAR_THRESHOLD")[];
+                aiPasses: {
+                    passNo: number;
+                    points: number | null;
+                    /** @enum {string|null} */
+                    confidence: "LOW" | "MEDIUM" | "HIGH" | null;
+                    flags: "INSTRUCTION_IN_ANSWER"[];
+                    criteria: {
+                        index: number;
+                        points: number;
+                        reason: string;
+                    }[];
+                    failureCode: string | null;
+                }[];
+                manualGrade: {
+                    criteria: {
+                        index: number;
+                        points: number;
+                    }[];
+                    note: string | null;
+                    finalScore: number;
+                    /** Format: date-time */
+                    gradedAt: string;
+                } | null;
+                appealId: number;
+                /** @enum {string} */
+                status: "REQUESTED" | "RESOLVED";
+                appealReason: string;
+                /** Format: date-time */
+                requestedAt: string;
+                oldScore: number;
+                resolution: {
+                    criteria: {
+                        index: number;
+                        points: number;
+                    }[];
+                    note: string | null;
+                    newScore: number;
+                    /** Format: date-time */
+                    resolvedAt: string;
+                } | null;
+            };
+            session: {
+                sTest: number;
+                sFinal: number | null;
+            };
+        };
+        QuestionReportQueueDto_Output: {
+            items: {
+                id: number;
+                /** @enum {string} */
+                status: "DRAFT" | "VALIDATED" | "REJECTED" | "RETIRED";
+                /** @enum {string} */
+                part: "A" | "B";
+                /** @enum {string} */
+                type: "MCQ" | "ESSAY";
+                skill: string;
+                /** @enum {string} */
+                difficulty: "EASY" | "MEDIUM" | "HARD";
+                stem: string;
+                options: string[] | null;
+                correctOption: number | null;
+                explanation: string;
+                sampleAnswer: string | null;
+                rubric: {
+                    /** @description What the grader looks for */
+                    criterion: string;
+                    /** @description Points this criterion is worth at most */
+                    max_points: number;
+                }[] | null;
+                jdId: number;
+                jdTitle: string;
+                companyName: string;
+                openCount: number;
+                reports: {
+                    reportId: number;
+                    rowVersion: number;
+                    /** @enum {string} */
+                    status: "OPEN" | "REJECTED" | "ACCEPTED";
+                    reason: string;
+                    /** Format: date-time */
+                    createdAt: string;
+                    resolutionNote: string | null;
+                    /** Format: date-time */
+                    resolvedAt: string | null;
+                }[];
+            }[];
+        };
+        RejectQuestionReportRequestDto: {
+            rowVersion: number;
+            note: string;
+        };
+        QuestionReportDecisionDto_Output: {
+            reportId: number;
+            /** @enum {string} */
+            status: "OPEN" | "REJECTED" | "ACCEPTED";
+            questionId: number;
+            /** @enum {string} */
+            questionStatus: "DRAFT" | "VALIDATED" | "REJECTED" | "RETIRED";
+            bankVersion: number;
+            closedReports: number;
+            regradedSessions: number | null;
+        };
+        AcceptQuestionReportRequestDto: {
+            rowVersion: number;
+            note?: string | null;
+        };
+        ScoreRemainingPartRequestDto: {
+            rowVersion: number;
+        };
+        ScoreRemainingPartResultDto_Output: {
+            sessionId: number;
+            sTest: number;
+            sFinal: number | null;
         };
         RunAllocationRequestDto: {
             rowVersion: number | null;
@@ -6980,6 +7462,225 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CvTrustViewDto_Output"];
+                };
+            };
+        };
+    };
+    AppealController_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppealDetailDto_Output"];
+                };
+            };
+        };
+    };
+    AppealController_appeal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppealRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamAppealDto_Output"];
+                };
+            };
+        };
+    };
+    AppealController_report: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuestionReportRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyQuestionReportDto_Output"];
+                };
+            };
+        };
+    };
+    AppealController_queue: {
+        parameters: {
+            query?: {
+                status?: "REQUESTED" | "ALL";
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppealQueueDto_Output"];
+                };
+            };
+        };
+    };
+    AppealController_resolve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppealResolutionRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppealResolutionResultDto_Output"];
+                };
+            };
+        };
+    };
+    AppealController_reportQueue: {
+        parameters: {
+            query?: {
+                status?: "OPEN" | "ALL";
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionReportQueueDto_Output"];
+                };
+            };
+        };
+    };
+    AppealController_reject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RejectQuestionReportRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionReportDecisionDto_Output"];
+                };
+            };
+        };
+    };
+    AppealController_accept: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptQuestionReportRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionReportDecisionDto_Output"];
+                };
+            };
+        };
+    };
+    AppealController_scoreRemainingPart: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScoreRemainingPartRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoreRemainingPartResultDto_Output"];
                 };
             };
         };

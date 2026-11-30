@@ -39,6 +39,24 @@ const input = (essays: EssayToDecide[], overrides: Partial<NeedsHumanInput> = {}
 });
 
 describe('GĐ6 handoff rules and boundaries (US-4.4 AC-6)', () => {
+  it('GĐ6 retired questions (US-4.6): NEAR_THRESHOLD on the S_test to be published; a retired essay never goes to a human', () => {
+    // MCQ 1 right, 2–4 wrong; both essays 3 / 10, essay 12 with a LOW pass.
+    const settled = new Map([1, 2, 3, 4].map((questionId): [number, number] => [questionId, questionId === 1 ? 100 : 0]));
+    const essays = [essay(11, graded(3), graded(3)), essay(12, graded(3, 'LOW'), graded(3))];
+    // The whole paper: 15 + 6 + 6 = 27, far from θ 40.
+    expect(decideNeedsHuman(input(essays, { settled }))).toEqual({
+      kind: 'DECIDED',
+      scores: [{ questionId: 11, finalScoreX100: 300 }],
+      handoffs: [{ questionId: 12, reasons: ['LOW_CONFIDENCE'] }],
+    });
+    // Without MCQ 2, 3 and essay 12: A 1 of 2 → 30, B essay 11 alone → 12; 42 is near θ.
+    expect(decideNeedsHuman(input(essays, { settled, retiredIds: new Set([2, 3, 12]) }))).toEqual({
+      kind: 'DECIDED',
+      scores: [{ questionId: 12, finalScoreX100: 300 }],
+      handoffs: [{ questionId: 11, reasons: ['NEAR_THRESHOLD'] }],
+    });
+  });
+
   it('GĐ6 two close, sure, clean passes: the final score is their mean', () => {
     const decision = decideNeedsHuman(input([essay(11, graded(6), graded(7)), essay(12, graded(8), graded(8))]));
     expect(decision).toEqual({

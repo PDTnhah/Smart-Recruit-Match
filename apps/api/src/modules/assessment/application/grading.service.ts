@@ -13,16 +13,9 @@ import { DEDUPE_KEYS, NotificationService, type PendingNotifications } from '../
 import { ASSESSMENT_AUDIT_ACTIONS, EXAM_SESSION_ENTITY } from '../domain/audit-actions.js';
 import { passOutcomes, rubricPoints, withGraderFlags } from '../domain/essay-pass.js';
 import { decideNeedsHuman, type EssayToDecide } from '../domain/needs-human.js';
-import {
-  computeParts,
-  computeSFinal,
-  computeSkillScores,
-  computeSTest,
-  MCQ_POINTS,
-  type PartWeights,
-  type ScoredQuestion,
-} from '../domain/scoring.js';
-import { ExamGradingRepository, type PaperQuestionRow } from '../infrastructure/exam-grading.repository.js';
+import { scoresToPublish } from '../domain/regrade.js';
+import { computeSFinal, type FinalScoresX100, MCQ_POINTS, type PartWeights, type ScoredQuestion } from '../domain/scoring.js';
+import { ExamGradingRepository, type PaperQuestionRow, type SessionResults } from '../infrastructure/exam-grading.repository.js';
 import { type ExamSessionRecord, ExamSessionsRepository } from '../infrastructure/exam-sessions.repository.js';
 import { QuestionBanksRepository } from '../infrastructure/question-banks.repository.js';
 import { McqGrader } from './mcq-grader.js';
@@ -79,7 +72,8 @@ export class GradingService {
    *    handoff, and the Grader's flags; a handoff keeps the preference PENDING_TEST;
    * 3. before the campaign's `testing_end`, stops there: a published result, the Grader's reasons
    *    above all, would tell students who have not taken the same essays yet what it looks for;
-   * 4. computes S_test, the parts and the skill scores;
+   * 4. computes S_test, the parts and the skill scores, without the retired questions of the paper
+   *    (US-4.6, CONTEXT D69);
    * 5. locks the preference, reads its S_cv `FOR SHARE`, computes S_final and moves it
    *    PENDING_TEST → TEST_GRADED with both;
    * 6. writes the scores with `results_published_at` and notifies the student.
@@ -138,8 +132,12 @@ export class GradingService {
     const questions = await this.grading.paperQuestions(session.questionIds, tx);
     const answers = await this.grading.answersOf(sessionId, tx);
     const paper = paperOf(session, questions);
+    const retiredIds = retiredIdsOf(questions);
     const essays = answers.filter((answer) => answer.type === 'ESSAY');
-    if (essays.some((answer) => answer.finalScore === null && answer.needsHuman)) return quiet('NEEDS_HUMAN');
+    // A retired essay no longer counts (US-4.6): it never waits for a human grader.
+    if (essays.some((answer) => answer.finalScore === null && answer.needsHuman && !retiredIds.has(answer.questionId))) {
+      return quiet('NEEDS_HUMAN');
+    }
 
     const maxPointsOf = new Map(paper.map((question) => [question.questionId, question.maxPoints]));
     const settled = new Map(
@@ -148,6 +146,7 @@ export class GradingService {
     const undecided = essays.filter((answer) => answer.finalScore === null);
     const decision = decideNeedsHuman({
       paper,
+      retiredIds,
       weights: context.weights,
       settled,
       essays: undecided.map((answer): EssayToDecide => ({
@@ -172,28 +171,24 @@ export class GradingService {
 
     const scores = new Map(settled);
     for (const { questionId, finalScoreX100 } of decision.scores) scores.set(questionId, finalScoreX100);
-    const sTestX100 = computeSTest(paper, context.weights, scores);
-    const parts = computeParts(paper, scores);
-    const skillScores = computeSkillScores(paper, context.weights, scores);
+    const results = publishedScores(paper, questions, context.weights, scores);
+    const { sTestX100 } = results;
 
     const preference = await this.preferences.lockForGrading(session.studentId, context.jdId, { tx });
     const sFinalX100 = await this.moveToTestGraded(tx, session, preference, sTestX100, context.campaign);
     const publishedAt = this.clock.now();
-    await this.grading.publish(tx, sessionId, rowVersion, {
-      ...parts,
-      sTestX100,
-      skillScores,
-      publishedAt,
-    });
+    await this.grading.publish(tx, sessionId, rowVersion, { ...results, publishedAt });
     await this.audit.record(tx, {
       actor: SYSTEM_ACTOR,
       action: ASSESSMENT_AUDIT_ACTIONS.EXAM_RESULTS_PUBLISHED,
       entity: EXAM_SESSION_ENTITY,
       entityId: sessionId,
       after: {
-        scoreA: parts.scoreAX100 / 100,
-        scoreB: parts.scoreBX100 / 100,
+        scoreA: results.scoreAX100 / 100,
+        scoreB: results.scoreBX100 / 100,
         sTest: sTestX100 / 100,
+        excludedQuestionIds: results.excludedQuestionIds,
+        emptyPart: results.emptyPart,
         preferenceId: preference?.id ?? null,
         sFinal: sFinalX100 === null ? null : sFinalX100 / 100,
       },
@@ -289,6 +284,26 @@ export function canPublishResults(campaign: Pick<CampaignSettings, 'status' | 'p
 export function isPastTestingEnd(campaign: Pick<CampaignSettings, 'phaseDeadlines'>, now: Date): boolean {
   const testingEnd = campaign.phaseDeadlines.testing_end;
   return testingEnd !== undefined && Date.parse(testingEnd) <= now.getTime();
+}
+
+/**
+ * US-4.6 AC-6 (CONTEXT D69): the scores to publish, without the retired questions of the paper.
+ * When a part that weighs something would have none left, the scores of the paper as drawn, with
+ * the part named: the preference waits until CENTER scores the paper by its other part.
+ */
+function publishedScores(
+  paper: readonly ScoredQuestion[],
+  rows: readonly PaperQuestionRow[],
+  weights: PartWeights,
+  scores: FinalScoresX100,
+): Omit<SessionResults, 'publishedAt'> {
+  const { excludedIds, ...published } = scoresToPublish({ paper, retiredIds: retiredIdsOf(rows), weights, scores });
+  return { ...published, excludedQuestionIds: excludedIds };
+}
+
+/** The questions among `rows` retired by now. */
+export function retiredIdsOf(rows: readonly PaperQuestionRow[]): Set<number> {
+  return new Set(rows.filter((row) => row.status === 'RETIRED').map((row) => row.id));
 }
 
 /** `weight_percent` of each part of the bank's blueprint. */

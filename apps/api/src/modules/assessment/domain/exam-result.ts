@@ -1,5 +1,6 @@
 import type {
   ExamAnswerAiGrading,
+  ExamAppeal,
   ExamResultCriterion,
   ExamResultEssay,
   ExamResultSkill,
@@ -19,23 +20,35 @@ export interface ResultEssayInput {
   no: number;
   stem: string;
   rubric: QuestionRubric;
-  answer: { finalScore: number | null; needsHuman: boolean; aiGrading: ExamAnswerAiGrading | null } | null;
+  answer: { answerId: number; finalScore: number | null; needsHuman: boolean; aiGrading: ExamAnswerAiGrading | null } | null;
+  /** False once the question is retired (US-4.6). */
+  counted: boolean;
+  appeal: ExamAppeal | null;
 }
 
 /**
  * One essay of the result. The criteria are shown only when the Grader's two passes are the final
  * score: each criterion's points are the mean of the two passes, its reason the first pass's. A
- * blank answer scores 0; one graded by staff (US-4.5) shows its score without criteria.
+ * blank answer scores 0; one graded by staff (US-4.5), or again on appeal (US-4.6), shows its score
+ * without criteria.
  */
 export function resultEssayOf(input: ResultEssayInput): ExamResultEssay {
   const maxPoints = rubricPoints(input.rubric);
-  const base = { questionId: input.questionId, no: input.no, stem: input.stem, maxPoints };
   const { answer } = input;
+  const base = {
+    questionId: input.questionId,
+    answerId: answer?.answerId ?? null,
+    no: input.no,
+    stem: input.stem,
+    maxPoints,
+    counted: input.counted,
+    appeal: input.appeal,
+  };
   if (!answer) return { ...base, points: 0, criteria: [] };
   const points = answer.finalScore ?? 0;
   const first = answer.aiGrading?.runs['1'];
   const second = answer.aiGrading?.runs['2'];
-  if (answer.needsHuman || !first || !second) return { ...base, points, criteria: [] };
+  if (answer.needsHuman || input.appeal?.status === 'RESOLVED' || !first || !second) return { ...base, points, criteria: [] };
   const criteria = input.rubric.map((criterion, index): ExamResultCriterion => {
     const one = first.grading.criteria.find((graded) => graded.index === index);
     const two = second.grading.criteria.find((graded) => graded.index === index);

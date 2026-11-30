@@ -9,6 +9,7 @@ import { ComingSoonPage, PortalHomePage } from '@/app/pages/portal-pages';
 import { AcceptInvitationPage } from '@/features/auth/accept-invitation-page';
 import { LoginPage } from '@/features/auth/login-page';
 import { AllocationPage } from '@/features/center/allocation/allocation-page';
+import { AppealsPage } from '@/features/center/appeals/appeals-page';
 import { CampaignListPage } from '@/features/center/campaigns/campaign-list-page';
 import { CampaignCreatePage, CampaignEditPage } from '@/features/center/campaigns/campaign-pages';
 import { CompanyListPage } from '@/features/center/companies/company-list-page';
@@ -112,6 +113,8 @@ export const router = createBrowserRouter([
     // US-2.4: CVs whose analysis failed or whose file hid text.
     { path: 'cvs', element: centerOnly(<CvAttentionPage />) },
     { path: 'grading', element: centerOnly(<GradingQueuePage />) },
+    // US-4.6: appeals, reports of wrong questions, papers to score by one part.
+    { path: 'appeals', element: centerOnly(<AppealsPage />) },
     // US-5.2: allocation rounds: run, draft, adjustments, publish.
     { path: 'allocation', element: centerOnly(<AllocationPage />) },
     // US-2.5: review of the new skills the AI found.

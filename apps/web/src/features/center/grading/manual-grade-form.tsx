@@ -1,5 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { type ManualGradeResult, manualGradeFormSchemaFor, type ManualGradingDetail, MANUAL_GRADE_NOTE_MAX } from '@srm/shared';
+import {
+  type ManualGradeRequest,
+  type ManualGradeResult,
+  manualGradeFormSchemaFor,
+  type ManualGradingDetail,
+  MANUAL_GRADE_NOTE_MAX,
+} from '@srm/shared';
 import { CircleAlert, Save } from 'lucide-react';
 import { type ReactNode, useMemo, useState } from 'react';
 import { Controller, type Path, type UseFormSetError, useForm, useWatch } from 'react-hook-form';
@@ -52,25 +58,35 @@ function totalOf(criteria: readonly { points?: number }[] | undefined): number {
   }, 0);
 }
 
-/**
- * The grade of one answer (US-4.5 AC-3, AC-6, CONTEXT D54): a whole number for every rubric
- * criterion, checked by the shared schema the API uses, and an optional note. Code adds the points;
- * the total below is only shown. Saving asks first, since the score is final: a change after that
- * goes through an appeal. The row version sent is that of the detail the form was filled from
- * (LESSONS §25); a 409 closes the dialog and reloads the answer. `children` are the answer's
- * sections, shown above the inputs in the same scrolling area; `after`, below them.
- */
-export function ManualGradeForm({
-  detail,
-  onSaved,
-  children,
-  after,
-}: {
-  detail: ManualGradingDetail;
-  onSaved: (result: ManualGradeResult) => void;
+/** What differs between grading an answer (US-4.5) and grading it again on appeal (US-4.6). */
+export interface CriteriaGradeTexts {
+  noteLabel: string;
+  noteDescription: string;
+  confirmTitle: string;
+  /** The confirm dialog's sentence for `total` of `maxPoints` points. */
+  confirmDescription: (total: string, maxPoints: string) => string;
+}
+
+interface CriteriaGradeFormProps<R> {
+  /** The answer's id and rubric, and the row version the grade is sent with. */
+  detail: Pick<ManualGradingDetail, 'answerId' | 'rubric' | 'maxPoints' | 'rowVersion'>;
+  texts: CriteriaGradeTexts;
+  save: (body: ManualGradeRequest) => Promise<R>;
+  pending: boolean;
+  onSaved: (result: R) => void;
   children: ReactNode;
   after?: ReactNode;
-}) {
+}
+
+/**
+ * A grade per rubric criterion (US-4.5 AC-3, AC-6, US-4.6 AC-9, CONTEXT D54, DESIGN.md §8): a whole
+ * number for every rubric criterion, checked by the shared schema the API uses, and an optional
+ * note. Code adds the points; the total below is only shown. Saving asks first, since the score is
+ * final. The row version sent is that of the detail the form was filled from (LESSONS §25); a 409
+ * closes the dialog and reloads. `children` are the answer's sections, shown above the inputs in
+ * the same scrolling area; `after`, below them.
+ */
+export function CriteriaGradeForm<R>({ detail, texts, save, pending, onSaved, children, after }: CriteriaGradeFormProps<R>) {
   const schema = useMemo(
     () => manualGradeFormSchemaFor(detail.rubric.map((criterion) => ({ criterion: criterion.criterion, max_points: criterion.maxPoints }))),
     [detail.rubric],
@@ -84,17 +100,15 @@ export function ManualGradeForm({
     },
     mode: 'onTouched',
   });
-  const grade = useManualGrade(detail.answerId);
   const [confirming, setConfirming] = useState<FormOutput | null>(null);
   const [error, setError] = useState<string | null>(null);
   const criteria = useWatch({ control: form.control, name: 'criteria' });
   const total = totalOf(criteria);
-  const pending = grade.isPending;
 
   async function confirm(values: FormOutput) {
     setError(null);
     try {
-      const result = await grade.mutateAsync({
+      const result = await save({
         rowVersion,
         criteria: values.criteria.map(({ index, points }) => ({ index, points })),
         note: values.note ?? null,
@@ -176,7 +190,7 @@ export function ManualGradeForm({
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor={`grade-${detail.answerId}-note`}>Ghi chú (không bắt buộc)</FieldLabel>
+                  <FieldLabel htmlFor={`grade-${detail.answerId}-note`}>{texts.noteLabel}</FieldLabel>
                   <Textarea
                     id={`grade-${detail.answerId}-note`}
                     {...field}
@@ -186,7 +200,7 @@ export function ManualGradeForm({
                     aria-invalid={fieldState.invalid}
                     disabled={pending}
                   />
-                  <FieldDescription>Chỉ cán bộ Trung tâm xem được; sinh viên chỉ thấy tổng điểm của câu.</FieldDescription>
+                  <FieldDescription>{texts.noteDescription}</FieldDescription>
                   {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                 </Field>
               )}
@@ -216,10 +230,9 @@ export function ManualGradeForm({
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Lưu điểm câu này?</AlertDialogTitle>
+            <AlertDialogTitle>{texts.confirmTitle}</AlertDialogTitle>
             <AlertDialogDescription>
-              Câu được {formatNumber(totalOf(confirming?.criteria))} / {formatNumber(detail.maxPoints)} điểm. Đây là điểm
-              cuối cùng của câu; sau khi lưu, điểm chỉ sửa được qua phúc khảo.
+              {texts.confirmDescription(formatNumber(totalOf(confirming?.criteria)), formatNumber(detail.maxPoints))}
             </AlertDialogDescription>
           </AlertDialogHeader>
           {error && (
@@ -239,5 +252,40 @@ export function ManualGradeForm({
         </AlertDialogContent>
       </AlertDialog>
     </form>
+  );
+}
+
+const MANUAL_GRADE_TEXTS: CriteriaGradeTexts = {
+  noteLabel: 'Ghi chú (không bắt buộc)',
+  noteDescription: 'Chỉ cán bộ Trung tâm xem được; sinh viên chỉ thấy tổng điểm của câu.',
+  confirmTitle: 'Lưu điểm câu này?',
+  confirmDescription: (total, maxPoints) =>
+    `Câu được ${total} / ${maxPoints} điểm. Đây là điểm cuối cùng của câu; sau khi lưu, điểm chỉ sửa được qua phúc khảo.`,
+};
+
+/** The grade of an essay the Grader handed over (US-4.5 AC-3, AC-6). */
+export function ManualGradeForm({
+  detail,
+  onSaved,
+  children,
+  after,
+}: {
+  detail: ManualGradingDetail;
+  onSaved: (result: ManualGradeResult) => void;
+  children: ReactNode;
+  after?: ReactNode;
+}) {
+  const grade = useManualGrade(detail.answerId);
+  return (
+    <CriteriaGradeForm
+      detail={detail}
+      texts={MANUAL_GRADE_TEXTS}
+      save={(body) => grade.mutateAsync(body)}
+      pending={grade.isPending}
+      onSaved={onSaved}
+      after={after}
+    >
+      {children}
+    </CriteriaGradeForm>
   );
 }

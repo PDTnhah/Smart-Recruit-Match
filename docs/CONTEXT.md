@@ -75,6 +75,7 @@
 - D66 · Phỏng vấn, Dự bị, lời mời: thời hạn Dự bị 7 ngày (tham số), Q4 chốt "hạ ưu tiên" (tham số), hệ thống tự đưa Dự bị lên Đạt, thông báo GĐ9 chỉ trong app (US-5.4)
 - D67 · Vòng bổ sung, đóng đợt: tách thêm NV + test ngắn sang US-5.7, "đang trong quy trình" tính cả `NOMINATED`, đóng đợt chặn khi còn hồ sơ chạy và đóng được từ `ALLOCATION_REVIEW`, hạn HR qua registry do `review` đăng ký (US-5.5)
 - D68 · Dashboard đợt: heatmap là bảng tô màu bằng token (không thêm thư viện), phễu và "đang trong quy trình" chỉ tính đề cử của vòng đã công bố, dashboard là trang *Tổng quan* của CENTER; số đếm qua service của module nguồn trong một snapshot (US-6.1)
+- D69 · Phúc khảo, báo lỗi câu hỏi: câu bị loại bỏ khỏi tử và mẫu của phần, phần rỗng chờ Trung tâm "tính theo phần còn lại", phúc khảo được giảm điểm, trắc nghiệm báo lỗi theo số câu; bảng `exam_appeals` thay cột `appeal_status`; mọi câu `RETIRED` bị bỏ khỏi điểm; điều kiện giữ NV khỏi `BELOW_THRESHOLD` (US-4.6)
 
 ---
 
@@ -2784,3 +2785,25 @@ Lúc điều tra còn thấy hai lỗi khác, không gây ra sự cố này:
 
 **Date**: 2026-11-29
 **Version**: 0.37.0
+
+### D69. Phúc khảo và báo lỗi câu hỏi: cách chấm lại, phần rỗng, nơi lưu phúc khảo, điều kiện giữ NV (US-4.6) (chốt điểm mở của US-4.6; khác ARCH › `exam_answers.appeal_status`)
+
+**Context**: PRD GĐ6 bước 5 chỉ ghi "câu hỏi sai bị loại và toàn bộ bài liên quan được chấm lại". Story để ngỏ cách chấm lại, phần không còn câu, phúc khảo có giảm điểm không, và cách SV báo lỗi câu trắc nghiệm khi màn kết quả không hiện câu trắc nghiệm (US-4.4). ARCH đặt phúc khảo ở cột `exam_answers.appeal_status`, nhưng `transitionTo` cần bảng có cột `status`.
+
+**Decision** (người dùng chốt bốn điểm ngày 2026-11-30, theo đề xuất):
+
+- Câu bị loại được bỏ khỏi cả tử và mẫu của phần chứa nó; mọi câu `RETIRED` trên đề (qua báo lỗi, duyệt mẫu US-4.9 hay loại tay US-4.11) đều không tính, ngay lúc công bố và qua tác vụ chấm lại (`exam_sessions.excluded_question_ids`).
+- Phần có tỷ trọng mà không còn câu: giữ điểm cũ, đánh dấu `empty_part`; Trung tâm bấm "Tính theo phần còn lại" (phần còn lại chiếm 100% S_test). Phần tỷ trọng 0 rỗng thì tự bỏ. Đề không còn câu nào (cả hai phần hết câu): điểm giữ nguyên, không giữ NV, vì Trung tâm không còn gì để chọn.
+- Phúc khảo được làm giảm điểm: điểm chấm lại theo tiêu chí là điểm cuối. Chỉ `CENTER` chấm lại.
+- Câu trắc nghiệm: báo lỗi trong phòng thi; sau khi thi, màn kết quả liệt kê câu theo số (loại, kỹ năng), không hiện nội dung.
+- Phúc khảo là bảng `exam_appeals` (`REQUESTED → RESOLVED`, unique `answer_id`); báo lỗi là `question_reports` (`OPEN → REJECTED | ACCEPTED`, unique `(student_id, question_id)`). Chấp nhận một báo lỗi đóng mọi báo lỗi mở của câu.
+- NV chưa chuyển `BELOW_THRESHOLD` (và vòng phân bổ chờ) khi phiên có phúc khảo `REQUESTED`, báo lỗi `OPEN` của ai đó cho một câu trên đề, câu `RETIRED` chưa chấm lại, hoặc phần rỗng chờ Trung tâm. Thông báo kết quả phúc khảo, báo lỗi, chấm lại chỉ trong app.
+
+**Rationale**: Bỏ câu khỏi tử và mẫu giữ đúng ý nghĩa "phần trăm câu làm đúng" của phần; cho điểm tối đa làm lệch điểm của mọi người. Tự tính phần còn lại khi phần có tỷ trọng biến mất là một quyết định về công bằng, nên để người bấm. Một câu sai làm hỏng điểm mọi phiên có nó, nên báo lỗi giữ cả các phiên đó.
+
+**Alternatives considered**: điểm tối đa cho câu bị loại; tự tính phần còn lại; giữ điểm cao hơn khi phúc khảo; hiện nội dung câu trắc nghiệm sau khi thi; cột `appeal_status` trên `exam_answers`.
+
+**Impact**: ARCH › *Các bảng chính* (`exam_appeals`, `question_reports`, cột mới của `exam_sessions`), *API architecture*, *Tác vụ định kỳ* (tác vụ chấm lại); `GradingService.finalizeIfReady` bỏ câu `RETIRED`, quyết định NEAR_THRESHOLD trên đúng S_test sẽ công bố, và không chờ người chấm cho câu tự luận đã loại; tác vụ chấm lại chỉ chạy cho đợt chưa đóng/hủy. Giới hạn: NV đã rời `TEST_GRADED` (ví dụ đã `BELOW_THRESHOLD`) chỉ đổi điểm phiên, S_final không đổi.
+
+**Date**: 2026-11-30
+**Version**: 0.38.0

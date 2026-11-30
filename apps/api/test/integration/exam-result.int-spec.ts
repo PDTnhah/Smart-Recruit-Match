@@ -99,9 +99,13 @@ describe('GĐ6 exam results (US-4.4)', () => {
       submittedAt,
       scores: {
         publishedAt: expect.any(String) as unknown,
+        appealDeadline: expect.any(String) as unknown,
+        appealOpen: true,
         sTest: 75,
         partA: 100,
         partB: 37.5,
+        uncountedPart: null,
+        awaitingReview: false,
         skills: [
           { skill: 'Java', score: 100 },
           { skill: 'SQL', score: 37.5 },
@@ -111,6 +115,7 @@ describe('GĐ6 exam results (US-4.4)', () => {
         essays: [
           {
             questionId: essay,
+            answerId: expect.any(Number) as unknown,
             no: paper.indexOf(essay) + 1,
             stem: expect.any(String) as unknown,
             points: 7.5,
@@ -119,9 +124,31 @@ describe('GĐ6 exam results (US-4.4)', () => {
               { no: 1, points: 3, maxPoints: 4, reason: 'Tiêu chí 1: 3 điểm.' },
               { no: 2, points: 4.5, maxPoints: 6, reason: 'Tiêu chí 2: 5 điểm.' },
             ],
+            counted: true,
+            appeal: null,
           },
-          { questionId: blank, no: paper.indexOf(blank) + 1, stem: expect.any(String) as unknown, points: 0, maxPoints: 10, criteria: [] },
+          {
+            questionId: blank,
+            answerId: null,
+            no: paper.indexOf(blank) + 1,
+            stem: expect.any(String) as unknown,
+            points: 0,
+            maxPoints: 10,
+            criteria: [],
+            counted: true,
+            appeal: null,
+          },
         ].sort((a, b) => a.no - b.no),
+        // US-4.6: every question by number; an MCQ without its stem or options.
+        questions: paper.map((questionId, index) => ({
+          questionId,
+          no: index + 1,
+          part: questionId === taken.mcqId ? 'A' : 'B',
+          type: questionId === taken.mcqId ? 'MCQ' : 'ESSAY',
+          skill: expect.any(String) as unknown,
+          counted: true,
+          report: null,
+        })),
       },
     });
     // The raw body, not only what the schema keeps: nothing of the answer key or the rubric.

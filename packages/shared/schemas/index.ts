@@ -21,6 +21,7 @@ export * from './exam-blueprint.js';
 export * from './exam-session.js';
 export * from './exam-result.js';
 export * from './manual-grading.js';
+export * from './appeal.js';
 export * from './cv-trust.js';
 export * from './question-review.js';
 export * from './bank-question.js';

@@ -38,6 +38,7 @@ goal: 'Sửa lỗi tìm kỹ năng khi ô tìm còn trống (US-2.8, v0.25.1); �
 | US-5.4 | Phỏng vấn, Dự bị và lời mời thực tập | EPIC-5 | P0 | 8 | 👀 review | new | [stories/US-5.4-interviews-reserve-and-offers.md](stories/US-5.4-interviews-reserve-and-offers.md) |
 | US-5.5 | Vòng bổ sung và đóng đợt | EPIC-5 | P0 | 8 | 👀 review | new | [stories/US-5.5-supplementary-rounds-and-campaign-close.md](stories/US-5.5-supplementary-rounds-and-campaign-close.md) |
 | US-6.1 | Dashboard đợt | EPIC-6 | P0 | 5 | 👀 review | new | [stories/US-6.1-campaign-dashboard.md](stories/US-6.1-campaign-dashboard.md) |
+| US-4.6 | Phúc khảo và báo lỗi câu hỏi | EPIC-4 | P1 | 8 | 👀 review | new | [stories/US-4.6-appeals-and-question-error-reports.md](stories/US-4.6-appeals-and-question-error-reports.md) |
 
 > **Convention**: AC + Tasks live inside each story file. This sprint file lists planned
 > stories at a glance only. Design + decision docs cross-linked at the bottom.
@@ -61,6 +62,7 @@ Ngày 2026-11-16, người dùng bắt đầu US-2.8 (1 điểm, sửa lỗi tá
 9. **US-5.4** (2026-11-29, người dùng chọn, một phiên): lịch phỏng vấn, kết quả, Dự bị, lời mời có hạn, nhận / từ chối / quá hạn; xong 0.35.0, `review`. Người dùng chốt bốn điểm ([CONTEXT D66](../CONTEXT.md): hạn Dự bị 7 ngày, Q4 hạ ưu tiên, hệ thống tự đưa Dự bị lên Đạt, thông báo chỉ trong app). Chờ `db:migrate` `0049` và kiểm tay AC-12.
 10. **US-5.5** (2026-11-29, người dùng chọn, một phiên): mở vòng bổ sung, chạy vòng r với hàng chờ và C_j(r), BR-12 ở DB, BR-16, R_max, đóng đợt; xong 0.36.0, `review`. Người dùng chốt bốn điểm ([CONTEXT D67](../CONTEXT.md)): tách thêm NV + test ngắn thành [US-5.7](stories/US-5.7-supplementary-preferences-and-tests.md) (`backlog`), "đang trong quy trình" tính cả đề cử chờ HR, đóng đợt chặn khi còn hồ sơ chạy và đóng được từ *Phân bổ & HR duyệt*. Chờ `db:migrate` `0050` và kiểm tay AC-9.
 11. **US-6.1** (2026-11-29, người dùng chọn, một phiên): dashboard đợt ở trang *Tổng quan* của CENTER (phễu 8 bậc, tỷ lệ lấp đầy, heatmap NV/chỉ tiêu, JD thiếu nguyện vọng); xong 0.37.0, `review`. Người dùng chốt ba điểm ([CONTEXT D68](../CONTEXT.md)): heatmap là bảng tô màu bằng token, chỉ đếm đề cử của vòng đã công bố, dashboard là trang *Tổng quan*. Không có migration; chờ kiểm tay AC-10.
+12. **US-4.6** (2026-11-30, người dùng chọn, một phiên): phúc khảo câu tự luận, báo lỗi câu hỏi, loại câu và chấm lại mọi bài có câu đó, giữ NV khỏi *Không đạt ngưỡng* khi còn mục mở; xong 0.38.0, `review`. Người dùng chốt bốn điểm theo đề xuất ([CONTEXT D69](../CONTEXT.md)). Migration `0051`; chờ `db:migrate`, kiểm tay AC-8, AC-9.
 
 ## Parked / deferred from W45, W46
 

@@ -54,6 +54,11 @@ export const DEDUPE_KEYS = {
   offerAnswered: (offerId: number) => `offer_answered:${offerId}`,
   /** Each student hears once that a supplementary round opened (US-5.5 AC-1). */
   supplementaryRoundOpened: (campaignId: number, roundNo: number) => `supplementary_round_opened:${campaignId}:${roundNo}`,
+  /** An appeal is resolved once (US-4.6 AC-3); a report decided once (AC-5). */
+  appealResolved: (appealId: number) => `appeal_resolved:${appealId}`,
+  questionReportResolved: (reportId: number) => `question_report_resolved:${reportId}`,
+  /** One notice per regrade of a session: its row version before the regrade (US-4.6 AC-6). */
+  examRegraded: (sessionId: number, rowVersion: number) => `exam_regraded:${sessionId}:${rowVersion}`,
   /**
    * One notice per CV version and outcome (US-2.4, CONTEXT D37): a redelivered result is quiet, a
    * profile after a failed dispatch is still announced, and a retry by command that fails again

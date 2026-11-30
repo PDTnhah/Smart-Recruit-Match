@@ -180,4 +180,17 @@ export class PreferencesRepository {
       .where(and(eq(preferences.campaignId, campaignId), eq(preferences.status, status)))
       .orderBy(asc(preferences.id));
   }
+
+  /**
+   * US-4.6 AC-3, AC-6: a new S_final of a preference still TEST_GRADED, with a new row version; the
+   * status is not touched, so no `transitionTo`. Null when the row changed or moved on meanwhile.
+   */
+  async writeSFinal(tx: DbTx, id: number, rowVersion: number, sFinal: number): Promise<number | null> {
+    const [row] = await tx
+      .update(preferences)
+      .set({ sFinal, rowVersion: rowVersion + 1 })
+      .where(and(eq(preferences.id, id), eq(preferences.rowVersion, rowVersion), eq(preferences.status, 'TEST_GRADED')))
+      .returning({ rowVersion: preferences.rowVersion });
+    return row?.rowVersion ?? null;
+  }
 }

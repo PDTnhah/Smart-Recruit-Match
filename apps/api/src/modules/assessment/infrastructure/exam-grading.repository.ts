@@ -2,13 +2,15 @@ import { Inject, Injectable } from '@nestjs/common';
 import type {
   ExamAnswerAiGrading,
   ExamGradingReason,
+  ExamPart,
   ExamSessionFlag,
   ExamStoredAnswer,
   QuestionRubric,
+  QuestionStatus,
   QuestionType,
   StoredSkillScore,
 } from '@srm/shared';
-import { and, asc, eq, gt, inArray, isNull, lt, ne, type SQL, sql } from 'drizzle-orm';
+import { and, asc, eq, gt, inArray, isNotNull, isNull, lt, ne, type SQL, sql } from 'drizzle-orm';
 import { RowVersionConflictError } from '../../../common/errors/index.js';
 import { examAnswers, examSessions, questionBanks, questions } from '../../../db/schema/index.js';
 import { DRIZZLE } from '../../../db/tokens.js';
@@ -23,10 +25,14 @@ export interface PaperQuestionRow {
   skill: string;
   rubric: QuestionRubric | null;
   stem: string;
+  /** RETIRED questions are left out of the scores (US-4.6, CONTEXT D69). */
+  status: QuestionStatus;
 }
 
 /** An answer of a session with its question's type and what grading stored. */
 export interface GradedAnswerRow {
+  /** `exam_answers.id`, which names the answer in the API (US-4.5). */
+  answerId: number;
   questionId: number;
   type: QuestionType;
   answer: ExamStoredAnswer;
@@ -69,12 +75,20 @@ export interface AllocationSessionRow {
   resultsPublishedAt: Date | null;
 }
 
-export interface SessionResults {
+/** Scores of a session as they are stored (CHECK `exam_sessions_results_check`). */
+export interface SessionScores {
   scoreAX100: number;
   scoreBX100: number;
   sTestX100: number;
   skillScores: StoredSkillScore[];
+  /** Retired questions of the paper left out of the scores (US-4.6). */
+  excludedQuestionIds: number[];
+}
+
+export interface SessionResults extends SessionScores {
   publishedAt: Date;
+  /** A part with no question left; the scores are those of the paper as drawn (US-4.6 AC-6). */
+  emptyPart: ExamPart | null;
 }
 
 /** Rows read or written per statement. */
@@ -117,6 +131,14 @@ const incompleteOfRun = (runId: number): SQL | undefined =>
     sql`not ${hasBothPasses(sql`${examAnswers.aiGrading}`)}`,
   );
 
+/**
+ * A published session with a retired question of its paper not left out of its scores yet, and a
+ * question still to count: `RegradeService` would change it (US-4.6 AC-6, CONTEXT D69).
+ */
+export const hasRetiredToExclude: SQL = sql`(${examSessions.resultsPublishedAt} is not null
+  and exists (select 1 from ${questions} q where q.id = any(${examSessions.questionIds}) and q.status = 'RETIRED' and not (q.id = any(${examSessions.excludedQuestionIds})))
+  and exists (select 1 from ${questions} q where q.id = any(${examSessions.questionIds}) and q.status <> 'RETIRED'))`;
+
 /** `ai_grading` of the answer `a` of `essayWithoutScore`. */
 const answerAiGrading = sql.raw('a.ai_grading');
 
@@ -143,6 +165,7 @@ export class ExamGradingRepository {
         skill: questions.skill,
         rubric: questions.rubric,
         stem: sql<string>`${questions.content} ->> 'stem'`,
+        status: questions.status,
       })
       .from(questions)
       .where(inArray(questions.id, [...questionIds]));
@@ -151,6 +174,7 @@ export class ExamGradingRepository {
   async answersOf(sessionId: number, tx: DbTx | Database = this.db): Promise<GradedAnswerRow[]> {
     return tx
       .select({
+        answerId: examAnswers.id,
         questionId: examAnswers.questionId,
         type: questions.type,
         answer: examAnswers.answer,
@@ -237,12 +261,83 @@ export class ExamGradingRepository {
         scoreB: results.scoreBX100 / 100,
         sTest: results.sTestX100 / 100,
         skillScores: results.skillScores,
+        excludedQuestionIds: results.excludedQuestionIds,
+        emptyPart: results.emptyPart,
         resultsPublishedAt: results.publishedAt,
         rowVersion: rowVersion + 1,
       })
       .where(and(eq(examSessions.id, sessionId), eq(examSessions.rowVersion, rowVersion)))
       .returning({ id: examSessions.id });
     if (!row) throw new RowVersionConflictError(EXAM_SESSION_ENTITY, sessionId, rowVersion);
+  }
+
+  // --- Regrading (US-4.6, CONTEXT D69) ---------------------------------------------------------------
+
+  /**
+   * AC-3, AC-6: new scores of a published session, with the retired questions they leave out; an
+   * empty part CENTER scored without stays as it is. Returns the new row version.
+   */
+  async writeScores(tx: DbTx, sessionId: number, rowVersion: number, scores: SessionScores): Promise<number> {
+    const [row] = await tx
+      .update(examSessions)
+      .set({
+        scoreA: scores.scoreAX100 / 100,
+        scoreB: scores.scoreBX100 / 100,
+        sTest: scores.sTestX100 / 100,
+        skillScores: scores.skillScores,
+        excludedQuestionIds: scores.excludedQuestionIds,
+        rowVersion: rowVersion + 1,
+      })
+      .where(and(eq(examSessions.id, sessionId), eq(examSessions.rowVersion, rowVersion), isNotNull(examSessions.resultsPublishedAt)))
+      .returning({ rowVersion: examSessions.rowVersion });
+    if (!row) throw new RowVersionConflictError(EXAM_SESSION_ENTITY, sessionId, rowVersion);
+    return row.rowVersion;
+  }
+
+  /**
+   * AC-6: `empty_part` set (and its resolution cleared) or resolved at `resolvedAt`; the scores are
+   * left as they are. Returns the new row version.
+   */
+  async writeEmptyPart(
+    tx: DbTx,
+    sessionId: number,
+    rowVersion: number,
+    value: { emptyPart: ExamPart; resolvedAt: Date | null },
+  ): Promise<number> {
+    const [row] = await tx
+      .update(examSessions)
+      .set({ emptyPart: value.emptyPart, emptyPartResolvedAt: value.resolvedAt, rowVersion: rowVersion + 1 })
+      .where(and(eq(examSessions.id, sessionId), eq(examSessions.rowVersion, rowVersion)))
+      .returning({ rowVersion: examSessions.rowVersion });
+    if (!row) throw new RowVersionConflictError(EXAM_SESSION_ENTITY, sessionId, rowVersion);
+    return row.rowVersion;
+  }
+
+  /**
+   * AC-6: published sessions with a retired question of the paper not left out of the scores yet,
+   * by id, at most `limit`; only those of `campaignId`, or of `questionId`'s paper, when given.
+   * Left out: those whose empty part waits for CENTER (nothing changes until CENTER decides), and
+   * those with no question left to count (their scores stand, `scoreSession`).
+   */
+  async listToRegrade(
+    limit: number,
+    options: { afterId?: number; questionId?: number; campaignId?: number } = {},
+  ): Promise<number[]> {
+    const rows = await this.db
+      .select({ id: examSessions.id })
+      .from(examSessions)
+      .where(
+        and(
+          sql`not (${examSessions.emptyPart} is not null and ${examSessions.emptyPartResolvedAt} is null)`,
+          hasRetiredToExclude,
+          options.questionId === undefined ? undefined : sql`${options.questionId}::bigint = any(${examSessions.questionIds})`,
+          options.campaignId === undefined ? undefined : ofCampaign(options.campaignId),
+          options.afterId === undefined ? undefined : gt(examSessions.id, options.afterId),
+        ),
+      )
+      .orderBy(asc(examSessions.id))
+      .limit(limit);
+    return rows.map((row) => row.id);
   }
 
   // --- The grading sweep and the essay dispatch ----------------------------------------------------
@@ -263,7 +358,8 @@ export class ExamGradingRepository {
         and(
           isClosed,
           isNull(examSessions.resultsPublishedAt),
-          sql`not ${essayWithoutScore(sql`a.needs_human or not ${hasBothPasses(answerAiGrading)}`)}`,
+          // A retired essay waiting for a human no longer holds its paper (US-4.6).
+          sql`not ${essayWithoutScore(sql`(a.needs_human and q.status <> 'RETIRED') or not ${hasBothPasses(answerAiGrading)}`)}`,
           options.afterId === undefined ? undefined : gt(examSessions.id, options.afterId),
           options.campaignId === undefined ? undefined : ofCampaign(options.campaignId),
           options.exceptCampaignIds?.length ? sql`not ${ofCampaigns(options.exceptCampaignIds)}` : undefined,

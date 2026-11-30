@@ -1,11 +1,14 @@
+import type { DbTx } from '../../../db/types.js';
+
 /**
  * A hook of the threshold sweep (US-4.4 AC-14, CONTEXT D53): sessions whose preference must not
- * turn BELOW_THRESHOLD yet, e.g. while an appeal of US-4.6 is open. US-4.6 provides its own; until
- * then nothing is held.
+ * turn BELOW_THRESHOLD yet. US-4.6 provides `AppealHolds` (CONTEXT D69): an open appeal, an open
+ * report of a question of the paper, a retired question not regraded yet, an empty part waiting for
+ * CENTER. The allocation round waits for them too (US-5.2 AC-6).
  */
 export interface ThresholdHolds {
-  /** The sessions among `sessionIds` to leave as they are on this run. */
-  heldSessionIds(sessionIds: readonly number[]): Promise<Set<number>>;
+  /** The sessions among `sessionIds` to leave as they are on this run; read in `tx` when given. */
+  heldSessionIds(sessionIds: readonly number[], options?: { tx?: DbTx }): Promise<Set<number>>;
 }
 
 /** Injection token of ThresholdHolds. */

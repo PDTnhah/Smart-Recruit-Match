@@ -12,3 +12,5 @@ export * from './allocation-round.js';
 export * from './nomination.js';
 export * from './interview.js';
 export * from './offer.js';
+export * from './appeal.js';
+export * from './question-report.js';

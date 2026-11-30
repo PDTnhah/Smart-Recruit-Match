@@ -1,19 +1,18 @@
 # Sprint Status
 
 > **AUTO-GENERATED** by `koni-docs status`. Do not hand-edit (RULE-5).
-> Last generated: 2026-11-29 14:32:25 UTC
+> Last generated: 2026-11-30 04:15:40 UTC
 > Total stories: 51
 
 ## ⏰ Deadlines (0)
 
 _No stories carry an explicit deadline._
 
-## 📋 Backlog (10)
+## 📋 Backlog (9)
 
 | ID | Title | Epic | Pri | Points | Sprint | Assignee |
 |---|---|---|---|---|---|---|
 | US-1.9 | Phiên đăng nhập nhất quán giữa các tab | EPIC-1 | P0 | 3 | — | — |
-| US-4.6 | Phúc khảo và báo lỗi câu hỏi | EPIC-4 | P1 | 5 | — | — |
 | US-4.7 | Tín hiệu gian lận | EPIC-4 | P1 | 3 | — | — |
 | US-5.6 | Tóm tắt hồ sơ đề cử bằng AI cho HR | EPIC-5 | P2 | 5 | — | — |
 | US-5.7 | Thêm nguyện vọng và bài test ngắn ở vòng bổ sung | EPIC-5 | P1 | 8 | — | — |
@@ -31,7 +30,7 @@ _No stories_
 
 _No stories_
 
-## 👀 Review (28)
+## 👀 Review (29)
 
 | ID | Title | Epic | Pri | Points | Sprint | Assignee |
 |---|---|---|---|---|---|---|
@@ -51,6 +50,7 @@ _No stories_
 | US-4.3 | Phòng thi | EPIC-4 | P0 | 8 | sprint-2026-W45 | — |
 | US-4.4 | Chấm bài, S_test và S_final | EPIC-4 | P0 | 13 | sprint-2026-W45 | — |
 | US-4.5 | Chấm tay câu tự luận được chuyển | EPIC-4 | P0 | 5 | sprint-2026-W45 | — |
+| US-4.6 | Phúc khảo và báo lỗi câu hỏi | EPIC-4 | P1 | 8 | sprint-2026-W47 | — |
 | US-4.8 | Câu hỏi xác minh CV và chỉ số tin cậy | EPIC-4 | P1 | 8 | sprint-2026-W47 | — |
 | US-4.9 | Duyệt mẫu ngân hàng câu hỏi | EPIC-4 | P2 | 2 | sprint-2026-W47 | PDTnhah |
 | US-4.10 | Tách Validator khỏi job sinh câu: AI kiểm câu khi Trung tâm yêu cầu | EPIC-4 | P0 | 8 | sprint-2026-W47 | PDTnhah |
@@ -94,10 +94,10 @@ _No stories_
 
 ## Summary
 
-- 📋 **Backlog**: 10
+- 📋 **Backlog**: 9
 - 🟢 **Ready**: 0
 - 🟡 **In Progress**: 0
-- 👀 **Review**: 28
+- 👀 **Review**: 29
 - ✅ **Done**: 13
 - 🚫 **Blocked**: 0
 - 🗑️ **Deprecated**: 0

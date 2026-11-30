@@ -16,6 +16,9 @@ export { CvVerificationScheduler, type CvVerificationSweepReport } from './appli
 export { CvVerificationResultsHandler } from './application/cv-verification-results.handler.js';
 export { ThresholdScheduler, type ThresholdSweepReport } from './application/threshold.scheduler.js';
 export { NO_THRESHOLD_HOLDS, THRESHOLD_HOLDS, type ThresholdHolds } from './application/threshold-holds.js';
+// Appeals and reports (US-4.6): the regrade sweep for tests.
+export { RegradeScheduler, type RegradeSweepReport } from './application/regrade.scheduler.js';
+export { RegradeService } from './application/regrade.service.js';
 // Tests of the campaign for an allocation round (US-5.2).
 export { type AllocationSessionResult, AllocationResultsService } from './application/allocation-results.service.js';
 // Tests and the CV trust index of a nomination, for HR review (US-5.3).

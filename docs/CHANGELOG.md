@@ -15,6 +15,24 @@ Lịch sử phát hành của Smart Recruit Match. Mỗi commit ship code tăng 
 
 ---
 
+## [0.38.0] — 2026-11-30 — Phúc khảo và báo lỗi câu hỏi — v0.38.0
+
+US-4.6. Sinh viên không phải chấp nhận một điểm tự luận mà họ cho là sai, và báo được câu hỏi sai; câu sai bị loại và mọi bài có câu đó được chấm lại ([CONTEXT D69](CONTEXT.md)). Code cộng điểm và tính lại, không gọi lại AI.
+
+### Added
+- Sinh viên phúc khảo từng câu tự luận trong `appeal_window_hours` (48 giờ) sau khi có kết quả, kèm lý do (FR-24); Cán bộ Trung tâm chấm lại theo tiêu chí trong màn *Phúc khảo* bằng form chấm tay của US-4.5. Điểm chấm lại là điểm cuối, có thể thấp hơn; S_test, điểm kỹ năng và S_final được tính lại trong cùng giao dịch, audit lưu điểm cũ và mới, sinh viên nhận thông báo trong app.
+- Sinh viên báo lỗi một câu của đề mình (trong lúc làm bài hoặc trong hạn phúc khảo), mỗi câu một lần; câu trắc nghiệm chỉ hiện theo số câu ở màn kết quả. Trung tâm thấy số sinh viên cùng báo một câu, từ chối kèm ghi chú hoặc xác nhận lỗi: câu bị loại qua `retireQuestion()` (phiên bản ngân hàng tăng 1) và mọi báo lỗi mở của câu được đóng.
+- Chấm lại khi loại câu: câu bị loại không tính ở cả tử và mẫu của phần chứa nó, ngay lúc công bố và qua tác vụ chấm lại mỗi 10 phút (cả câu loại qua duyệt mẫu US-4.9 hay loại tay US-4.11); chạy lại không đổi kết quả. Phần có tỷ trọng mà hết câu thì giữ điểm cũ, Trung tâm bấm "Tính theo phần còn lại"; đề hết sạch câu thì điểm giữ nguyên. Chỉ chấm lại bài của đợt chưa đóng hay hủy.
+- Endpoint: `POST /api/exam-answers/{id}/appeal`, `POST /api/questions/{id}/reports` (sinh viên); `GET /api/campaigns/{id}/appeals`, `GET /api/exam-answers/{id}/appeal`, `POST /api/exam-answers/{id}/appeal/resolution`, `GET /api/campaigns/{id}/question-reports`, `POST /api/question-reports/{id}/reject|accept`, `POST /api/exam-sessions/{id}/score-remaining-part` (Trung tâm). Mã lỗi mới `APPEAL_WINDOW_CLOSED`, `APPEAL_NOT_ESSAY`, `APPEAL_ALREADY_REQUESTED`, `APPEAL_ALREADY_RESOLVED`, `QUESTION_ALREADY_REPORTED`, `QUESTION_REPORT_ALREADY_RESOLVED`, `QUESTION_NOT_COUNTED`, `EXAM_NOTHING_TO_SCORE`.
+- Migration `0051_appeals_question_reports`: bảng `exam_appeals`, `question_reports`; cột `exam_sessions.excluded_question_ids`, `empty_part`, `empty_part_resolved_at`; thông báo `APPEAL_RESOLVED`, `QUESTION_REPORT_RESOLVED`, `EXAM_REGRADED` (chỉ trong app).
+
+### Changed
+- NV có phúc khảo đang chờ, báo lỗi đang mở cho một câu của đề, câu bị loại chưa chấm lại, hoặc phần rỗng chờ Trung tâm chưa bị chuyển *Không đạt ngưỡng*, và vòng phân bổ chờ các bài này. Tác vụ chuyển dưới ngưỡng đọc lại S_test và điều kiện giữ dưới khóa của phiên; phúc khảo và báo lỗi được nhận dưới cùng khóa đó, và vòng phân bổ coi hạn phúc khảo mở tới hết đúng mốc hạn.
+- Khi công bố kết quả, việc chuyển bài tự luận cho người chấm vì gần ngưỡng dựa trên S_test không tính câu đã loại; câu tự luận đã loại không chờ người chấm.
+- Màn kết quả bài test hiện hạn phúc khảo còn lại, trạng thái phúc khảo từng câu, danh sách câu để báo lỗi; câu bị loại ghi "Đã loại, không tính điểm". Phòng thi có nút "Báo lỗi câu hỏi" ở phần A và B.
+
+---
+
 ## [0.37.0] — 2026-11-29 — Dashboard đợt — v0.37.0
 
 US-6.1. Cán bộ Trung tâm mở trang *Tổng quan* là thấy đợt đang ở đâu: phễu tuyển, tỷ lệ lấp đầy chỉ tiêu của từng JD và cả đợt, nguyện vọng dồn vào JD nào, JD nào thiếu ([CONTEXT D68](CONTEXT.md)). Mọi số liệu đếm bằng code, không dùng LLM.

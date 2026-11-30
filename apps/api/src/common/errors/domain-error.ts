@@ -642,6 +642,98 @@ export class ExamAnswerAlreadyGradedError extends DomainError {
   }
 }
 
+// Appeals and question reports (US-4.6, CONTEXT D69).
+
+/**
+ * An appeal or a report outside its window (AC-1, AC-4): `NOT_PUBLISHED` before the results of an
+ * appeal are out, `PASSED` after `results_published_at + appeal_window_hours`.
+ */
+export class AppealWindowClosedError extends DomainError {
+  readonly code = 'APPEAL_WINDOW_CLOSED';
+  readonly httpStatus = 409;
+
+  constructor(sessionId: number, reason: 'NOT_PUBLISHED' | 'PASSED', deadline: Date | null) {
+    super(`exam session ${sessionId}: no appeal or report now (${reason})`, {
+      sessionId,
+      reason,
+      deadline: deadline?.toISOString() ?? null,
+    });
+  }
+}
+
+/** Only an essay may be appealed (AC-1): a multiple-choice grade is the code's. */
+export class AppealNotEssayError extends DomainError {
+  readonly code = 'APPEAL_NOT_ESSAY';
+  readonly httpStatus = 400;
+
+  constructor(answerId: number) {
+    super(`exam answer ${answerId} is not an essay`, { answerId });
+  }
+}
+
+/** The answer was appealed already (AC-1): one appeal per answer. */
+export class AppealAlreadyRequestedError extends DomainError {
+  readonly code = 'APPEAL_ALREADY_REQUESTED';
+  readonly httpStatus = 409;
+
+  constructor(answerId: number) {
+    super(`exam answer ${answerId} was appealed already`, { answerId });
+  }
+}
+
+/** The appeal was resolved already (AC-2): someone graded it first. */
+export class AppealAlreadyResolvedError extends DomainError {
+  readonly code = 'APPEAL_ALREADY_RESOLVED';
+  readonly httpStatus = 409;
+
+  constructor(appealId: number) {
+    super(`appeal ${appealId} is resolved already`, { appealId });
+  }
+}
+
+/** The student reported this question already (AC-4): once per student and question. */
+export class QuestionAlreadyReportedError extends DomainError {
+  readonly code = 'QUESTION_ALREADY_REPORTED';
+  readonly httpStatus = 409;
+
+  constructor(questionId: number) {
+    super(`question ${questionId} was reported already by this student`, { questionId });
+  }
+}
+
+/** The report was decided already (AC-5), by CENTER or by the acceptance of another report. */
+export class QuestionReportAlreadyResolvedError extends DomainError {
+  readonly code = 'QUESTION_REPORT_ALREADY_RESOLVED';
+  readonly httpStatus = 409;
+
+  constructor(reportId: number, status: string) {
+    super(`question report ${reportId} is ${status}`, { reportId, status });
+  }
+}
+
+/** The question was retired: it no longer counts, so there is nothing to appeal or report. */
+export class QuestionNotCountedError extends DomainError {
+  readonly code = 'QUESTION_NOT_COUNTED';
+  readonly httpStatus = 409;
+
+  constructor(questionId: number) {
+    super(`question ${questionId} is retired and no longer counts`, { questionId });
+  }
+}
+
+/**
+ * AC-6: the session is not waiting for CENTER to score it by one part, or its other part has no
+ * question left either.
+ */
+export class ExamNothingToScoreError extends DomainError {
+  readonly code = 'EXAM_NOTHING_TO_SCORE';
+  readonly httpStatus = 409;
+
+  constructor(sessionId: number, reason: 'NOT_WAITING' | 'NO_QUESTION_LEFT') {
+    super(`exam session ${sessionId}: nothing to score by the other part (${reason})`, { sessionId, reason });
+  }
+}
+
 /** Too many calls of one route by one user within the window (AC-12); `Retry-After` says when to retry. */
 export class RateLimitedError extends DomainError {
   readonly code = 'RATE_LIMITED';

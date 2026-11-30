@@ -12,6 +12,7 @@ import { jdApprovalPath } from '@/features/center/jd-approval/paths';
 import { allocationPath } from '@/features/center/allocation/paths';
 import { HR_JDS_PATH, hrJdInterviewsPath, hrJdNominationsPath, hrJdPath } from '@/features/hr/jds/paths';
 import { STUDENT_RESULTS_PATH } from '@/features/student/results/paths';
+import { formatX100 } from '@/features/student/preferences/labels';
 import { formatDateTime } from '@/lib/format';
 
 // What each notification type says in the bell (DESIGN.md §9, §10). A type added in
@@ -35,6 +36,9 @@ const profileOf = (campaignId: number) => `${DEADLINES.intake_end.href}?campaign
 
 /** Home of each portal: a cancelled campaign has no page left to open (US-1.10 AC-8). */
 const HOME_OF: Record<CampaignNoticeAudience, string> = { STUDENT: '/sv', HR: '/hr' };
+
+/** A score or points as the API gives them, two decimals at most: 72,5 and 8. */
+const points = (value: number) => formatX100(Math.round(value * 100));
 
 export function describeNotification(notification: Notification): NotificationView {
   switch (notification.type) {
@@ -130,6 +134,32 @@ export function describeNotification(notification: Notification): NotificationVi
       return {
         title: `Đã có kết quả test nguyện vọng ${rank}`,
         body: `Bài test cho "${jdTitle}" đã được chấm. Xem điểm và nhận xét từng câu tự luận.`,
+        href: examResultPath(sessionId),
+      };
+    }
+    case 'APPEAL_RESOLVED': {
+      const { jdTitle, sessionId, questionNo, oldScore, newScore, maxPoints } = notification.payload;
+      return {
+        title: 'Có kết quả phúc khảo',
+        body: `Câu ${questionNo} của bài test "${jdTitle}": ${points(oldScore)} → ${points(newScore)} / ${maxPoints} điểm. Điểm test đã được tính lại.`,
+        href: examResultPath(sessionId),
+      };
+    }
+    case 'QUESTION_REPORT_RESOLVED': {
+      const { jdTitle, sessionId, questionNo, accepted } = notification.payload;
+      return {
+        title: accepted ? 'Báo lỗi câu hỏi được xác nhận' : 'Báo lỗi câu hỏi không được xác nhận',
+        body: accepted
+          ? `Câu ${questionNo} của bài test "${jdTitle}" bị loại khỏi đề và không còn tính điểm.`
+          : `Trung tâm đã xem câu ${questionNo} của bài test "${jdTitle}" và giữ nguyên câu hỏi. Xem ghi chú ở trang kết quả.`,
+        href: examResultPath(sessionId),
+      };
+    }
+    case 'EXAM_REGRADED': {
+      const { jdTitle, sessionId, oldSTest, newSTest } = notification.payload;
+      return {
+        title: 'Bài test được chấm lại',
+        body: `Bài test "${jdTitle}" được tính lại sau khi Trung tâm loại câu sai: điểm test ${points(oldSTest)} → ${points(newSTest)}.`,
         href: examResultPath(sessionId),
       };
     }
