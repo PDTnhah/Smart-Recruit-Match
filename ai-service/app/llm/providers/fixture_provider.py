@@ -7,7 +7,8 @@ key). Any change to the
 prompt or the data needs a new fixture. A file holds a list of replies, served in order to the
 attempts of one `generate` call, so a test can script "invalid twice, then valid"; the next call
 starts again from the first reply. A missing fixture raises FixtureMissingError: there is no
-fallback to a real API.
+fallback to a real API. A reply `{"error": {...}}` is a failed call recorded by the evaluation
+runner (RecordingProvider): it raises the same ProviderCallError again.
 """
 
 import hashlib
@@ -19,7 +20,7 @@ from typing import Any
 
 from app.consumers.errors import PermanentError
 from app.llm.render import dumps_sorted
-from app.llm.types import Document, LLMRequest, Provider, ProviderResponse
+from app.llm.types import Document, LLMRequest, Provider, ProviderCallError, ProviderResponse
 
 KEY_FIELDS = (
     "agent",
@@ -109,4 +110,13 @@ class FixtureProvider:
                 f"{path} holds {len(responses)} replies; attempt {index + 1} needs another"
             )
         self._served[str(path)] += 1
-        return ProviderResponse.model_validate(responses[index])
+        return served_reply(responses[index])
+
+
+def served_reply(reply: dict[str, Any]) -> ProviderResponse:
+    if "error" in reply:
+        error = reply["error"]
+        raise ProviderCallError(
+            error["message"], retryable=error["retryable"], status=error["status"]
+        )
+    return ProviderResponse.model_validate(reply)

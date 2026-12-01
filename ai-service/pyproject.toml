@@ -67,6 +67,8 @@ select = ["E", "F", "I", "B", "UP"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# tests/evals imports the evaluation package next to app/ (US-6.3).
+pythonpath = ["."]
 # `slow` runs the real bge-m3 from the local cache: `pytest -m slow` after installing the
 # `embedding` extra and downloading the model once (US-2.5, LESSONS §19).
 markers = ["slow: needs the embedding extra and the cached BAAI/bge-m3 model"]

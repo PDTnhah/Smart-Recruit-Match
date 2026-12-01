@@ -1,0 +1,21 @@
+{
+  "must_have": [
+    "Java",
+    "Spring Boot"
+  ],
+  "nice_to_have": [
+    "Docker",
+    "PostgreSQL"
+  ],
+  "majors": [
+    "Công nghệ thông tin",
+    "Hệ thống thông tin"
+  ],
+  "required_languages": [
+    "Tiếng Anh"
+  ],
+  "preferred_languages": [],
+  "min_gpa": 2.5,
+  "min_study_year": null,
+  "position_group": "BACKEND"
+}

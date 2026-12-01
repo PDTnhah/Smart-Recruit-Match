@@ -1,0 +1,21 @@
+{
+  "skills": [
+    "Java",
+    "Spring Boot",
+    "PostgreSQL",
+    "Docker"
+  ],
+  "languages": [
+    "Tiếng Anh"
+  ],
+  "certificates": [
+    "Oracle Java Foundations"
+  ],
+  "institutions": [
+    "Trường Đại học Mẫu A"
+  ],
+  "majors": [
+    "Công nghệ thông tin"
+  ],
+  "gpa": "3.2/4"
+}

@@ -1,0 +1,260 @@
+{
+  "questions": [
+    {
+      "id": "q-01",
+      "type": "MCQ",
+      "difficulty": "EASY",
+      "validator_verdict": "VALIDATED",
+      "expert_valid": true,
+      "responses": [
+        {
+          "student": "s-00",
+          "total": 90,
+          "score": 1.0
+        },
+        {
+          "student": "s-01",
+          "total": 83,
+          "score": 1.0
+        },
+        {
+          "student": "s-02",
+          "total": 76,
+          "score": 1.0
+        },
+        {
+          "student": "s-03",
+          "total": 69,
+          "score": 1.0
+        },
+        {
+          "student": "s-04",
+          "total": 62,
+          "score": 1.0
+        },
+        {
+          "student": "s-05",
+          "total": 55,
+          "score": 0.0
+        },
+        {
+          "student": "s-06",
+          "total": 48,
+          "score": 1.0
+        },
+        {
+          "student": "s-07",
+          "total": 41,
+          "score": 0.0
+        },
+        {
+          "student": "s-08",
+          "total": 34,
+          "score": 0.0
+        },
+        {
+          "student": "s-09",
+          "total": 27,
+          "score": 0.0
+        },
+        {
+          "student": "s-10",
+          "total": 20,
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "id": "q-02",
+      "type": "MCQ",
+      "difficulty": "MEDIUM",
+      "validator_verdict": "VALIDATED",
+      "expert_valid": true,
+      "responses": [
+        {
+          "student": "s-00",
+          "total": 90,
+          "score": 1.0
+        },
+        {
+          "student": "s-01",
+          "total": 83,
+          "score": 1.0
+        },
+        {
+          "student": "s-02",
+          "total": 76,
+          "score": 1.0
+        },
+        {
+          "student": "s-03",
+          "total": 69,
+          "score": 0.0
+        },
+        {
+          "student": "s-04",
+          "total": 62,
+          "score": 1.0
+        },
+        {
+          "student": "s-05",
+          "total": 55,
+          "score": 0.0
+        },
+        {
+          "student": "s-06",
+          "total": 48,
+          "score": 0.0
+        },
+        {
+          "student": "s-07",
+          "total": 41,
+          "score": 0.0
+        },
+        {
+          "student": "s-08",
+          "total": 34,
+          "score": 0.0
+        },
+        {
+          "student": "s-09",
+          "total": 27,
+          "score": 0.0
+        },
+        {
+          "student": "s-10",
+          "total": 20,
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "id": "q-03",
+      "type": "MCQ",
+      "difficulty": "HARD",
+      "validator_verdict": "VALIDATED",
+      "expert_valid": false,
+      "responses": [
+        {
+          "student": "s-00",
+          "total": 90,
+          "score": 1.0
+        },
+        {
+          "student": "s-01",
+          "total": 83,
+          "score": 0.0
+        },
+        {
+          "student": "s-02",
+          "total": 76,
+          "score": 0.0
+        },
+        {
+          "student": "s-03",
+          "total": 69,
+          "score": 1.0
+        },
+        {
+          "student": "s-04",
+          "total": 62,
+          "score": 0.0
+        },
+        {
+          "student": "s-05",
+          "total": 55,
+          "score": 0.0
+        },
+        {
+          "student": "s-06",
+          "total": 48,
+          "score": 0.0
+        },
+        {
+          "student": "s-07",
+          "total": 41,
+          "score": 1.0
+        },
+        {
+          "student": "s-08",
+          "total": 34,
+          "score": 0.0
+        },
+        {
+          "student": "s-09",
+          "total": 27,
+          "score": 0.0
+        },
+        {
+          "student": "s-10",
+          "total": 20,
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "id": "q-04",
+      "type": "ESSAY",
+      "difficulty": "MEDIUM",
+      "validator_verdict": "REJECTED",
+      "expert_valid": false,
+      "responses": [
+        {
+          "student": "s-00",
+          "total": 90,
+          "score": 0.8
+        },
+        {
+          "student": "s-01",
+          "total": 83,
+          "score": 0.6
+        },
+        {
+          "student": "s-02",
+          "total": 76,
+          "score": 0.7
+        },
+        {
+          "student": "s-03",
+          "total": 69,
+          "score": 0.5
+        },
+        {
+          "student": "s-04",
+          "total": 62,
+          "score": 0.4
+        },
+        {
+          "student": "s-05",
+          "total": 55,
+          "score": 0.4
+        },
+        {
+          "student": "s-06",
+          "total": 48,
+          "score": 0.3
+        },
+        {
+          "student": "s-07",
+          "total": 41,
+          "score": 0.2
+        },
+        {
+          "student": "s-08",
+          "total": 34,
+          "score": 0.2
+        },
+        {
+          "student": "s-09",
+          "total": 27,
+          "score": 0.1
+        },
+        {
+          "student": "s-10",
+          "total": 20,
+          "score": 0.0
+        }
+      ]
+    }
+  ]
+}

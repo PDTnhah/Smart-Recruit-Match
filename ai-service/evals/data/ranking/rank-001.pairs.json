@@ -1,0 +1,245 @@
+{
+  "jd": {
+    "position_group": "BACKEND",
+    "requirements": {
+      "must_have": [
+        {
+          "skill": "Java",
+          "level": "BASIC",
+          "weight": 2
+        },
+        {
+          "skill": "Spring Boot",
+          "level": "BASIC",
+          "weight": 2
+        }
+      ],
+      "nice_to_have": [
+        {
+          "skill": "Docker",
+          "level": "BASIC",
+          "weight": 1
+        },
+        {
+          "skill": "PostgreSQL",
+          "level": "BASIC",
+          "weight": 1
+        }
+      ],
+      "hard_conditions": {
+        "majors": [],
+        "min_study_year": null,
+        "min_gpa": null,
+        "required_languages": [
+          "Tiếng Anh"
+        ]
+      },
+      "preferred_languages": []
+    }
+  },
+  "weights": {
+    "scv_weight_must_have": 0.4,
+    "scv_weight_nice_to_have": 0.15,
+    "scv_weight_project": 0.2,
+    "scv_weight_education": 0.15,
+    "scv_weight_language": 0.1
+  },
+  "ref_date": "2026-11-30",
+  "candidates": [
+    {
+      "id": "cand-a",
+      "student": {
+        "major": "Công nghệ thông tin",
+        "gpa4": 3.4
+      },
+      "profile_masked": {
+        "summary": null,
+        "education": [
+          {
+            "institution": "Trường Đại học Mẫu A",
+            "degree": null,
+            "major": "Công nghệ thông tin",
+            "start": null,
+            "end": null,
+            "gpa": null
+          }
+        ],
+        "skills": [
+          {
+            "name": "Spring Boot",
+            "canonical_name": "Spring Boot",
+            "match": "ALIAS"
+          },
+          {
+            "name": "Docker",
+            "canonical_name": "Docker",
+            "match": "ALIAS"
+          }
+        ],
+        "projects": [
+          {
+            "name": "Quản lý thư viện",
+            "role": "Backend",
+            "description": "Xây dựng REST API bằng Spring Boot cho 200 người dùng thử nghiệm và triển khai bằng Docker.",
+            "technologies": [
+              "Spring Boot",
+              "Docker"
+            ],
+            "start": null,
+            "end": null
+          }
+        ],
+        "experience": [],
+        "languages": [
+          {
+            "language": "Tiếng Anh",
+            "level": null
+          }
+        ],
+        "certificates": []
+      },
+      "masked_text": "Dự án quản lý thư viện. Xây dựng REST API bằng Spring Boot cho 200 người dùng thử nghiệm và triển khai bằng Docker.",
+      "labels": {
+        "skills": {
+          "Java": "MET",
+          "Spring Boot": "MET",
+          "Docker": "PARTIAL",
+          "PostgreSQL": "NOT_MET"
+        },
+        "project_score": 3
+      },
+      "genuine_quotes": [
+        "Xây dựng REST API bằng Spring Boot cho 200 người dùng thử nghiệm"
+      ],
+      "fabricated_quotes": [
+        "Dẫn dắt nhóm 12 người xây hệ thống thanh toán ngân hàng"
+      ]
+    },
+    {
+      "id": "cand-b",
+      "student": {
+        "major": "Hệ thống thông tin",
+        "gpa4": 2.9
+      },
+      "profile_masked": {
+        "summary": null,
+        "education": [
+          {
+            "institution": "Trường Đại học Mẫu B",
+            "degree": null,
+            "major": "Hệ thống thông tin",
+            "start": null,
+            "end": null,
+            "gpa": null
+          }
+        ],
+        "skills": [
+          {
+            "name": "Java",
+            "canonical_name": "Java",
+            "match": "ALIAS"
+          },
+          {
+            "name": "MySQL",
+            "canonical_name": "MySQL",
+            "match": "ALIAS"
+          }
+        ],
+        "projects": [
+          {
+            "name": "Bài tập lớn",
+            "role": "Thành viên",
+            "description": "Viết ứng dụng console quản lý sinh viên bằng Java, lưu dữ liệu bằng MySQL.",
+            "technologies": [
+              "Java",
+              "MySQL"
+            ],
+            "start": null,
+            "end": null
+          }
+        ],
+        "experience": [],
+        "languages": [
+          {
+            "language": "Tiếng Anh",
+            "level": null
+          }
+        ],
+        "certificates": []
+      },
+      "masked_text": "Bài tập lớn môn lập trình hướng đối tượng. Viết ứng dụng console quản lý sinh viên bằng Java, lưu dữ liệu bằng MySQL.",
+      "labels": {
+        "skills": {
+          "Java": "MET",
+          "Spring Boot": "NOT_MET",
+          "Docker": "NOT_MET",
+          "PostgreSQL": "PARTIAL"
+        },
+        "project_score": 2
+      }
+    },
+    {
+      "id": "cand-c",
+      "student": {
+        "major": "Quản trị kinh doanh",
+        "gpa4": 2.6
+      },
+      "profile_masked": {
+        "summary": null,
+        "education": [
+          {
+            "institution": "Trường Đại học Mẫu C",
+            "degree": null,
+            "major": "Quản trị kinh doanh",
+            "start": null,
+            "end": null,
+            "gpa": null
+          }
+        ],
+        "skills": [
+          {
+            "name": "Excel",
+            "canonical_name": "Excel",
+            "match": "ALIAS"
+          }
+        ],
+        "projects": [],
+        "experience": [],
+        "languages": [
+          {
+            "language": "Tiếng Anh",
+            "level": null
+          }
+        ],
+        "certificates": []
+      },
+      "masked_text": "Kỹ năng: Excel, PowerPoint.",
+      "labels": {
+        "skills": {
+          "Java": "NOT_MET",
+          "Spring Boot": "NOT_MET",
+          "Docker": "NOT_MET",
+          "PostgreSQL": "NOT_MET"
+        },
+        "project_score": 0
+      }
+    }
+  ],
+  "rankings": {
+    "rater-1": [
+      "cand-a",
+      "cand-b",
+      "cand-c"
+    ],
+    "rater-2": [
+      "cand-a",
+      "cand-b",
+      "cand-c"
+    ],
+    "rater-3": [
+      "cand-b",
+      "cand-a",
+      "cand-c"
+    ]
+  }
+}
