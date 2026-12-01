@@ -934,7 +934,7 @@ Mọi thông báo đều hiện trong ứng dụng (chuông ở ba cổng, cập
 | FR-33 | Dashboard đợt cho Trung tâm: phễu tuyển, tỷ lệ lấp đầy, heatmap NV/chỉ tiêu (UC-04) | P0 | 👀 review | EPIC-6 |
 | FR-34 | Xuất báo cáo khi đóng đợt (UC-08) | P1 | 📋 backlog | EPIC-6 |
 | FR-35 | Bộ đánh giá chất lượng AI trên tập dữ liệu gán nhãn theo mục *Chỉ số đánh giá hệ thống* | P1 | 📋 backlog | EPIC-6 |
-| FR-36 | Mô phỏng so sánh Deferred Acceptance với các phương án đối chứng | P1 | 📋 backlog | EPIC-6 |
+| FR-36 | Mô phỏng so sánh Deferred Acceptance với các phương án đối chứng | P1 | 👀 review | EPIC-6 |
 | FR-37 | Theo dõi token và chi phí LLM theo agent và theo đợt | P1 | 📋 backlog | EPIC-6 |
 | FR-38 | Cán bộ Trung tâm xem kết quả chấm phù hợp theo JD: CV phù hợp sắp theo S_cv, tỷ lệ CV phù hợp / chỉ tiêu, số cặp bị lọc sơ bộ; ngay sau GĐ3 hệ thống báo các JD có tỷ lệ < 1. HR không xem được (UC-09, BR-11, GĐ3) | P1 | 📋 backlog | EPIC-3 |
 | FR-39 | Danh mục kỹ năng có vùng, họ (nhóm kỹ năng thay thế được cho nhau) và quan hệ kéo theo; kỹ năng mềm quy về bộ năng lực chuẩn; Quản trị gán và sửa khi duyệt kỹ năng (GĐ2, FR-13, [CONTEXT D42](CONTEXT.md)) | P0 | 🚧 In progress | EPIC-2 |
@@ -1114,6 +1114,6 @@ Thuật toán phân bổ là hàm thuần, không phụ thuộc epic khác, nên
 | US-6.1 | Dashboard đợt | 👀 review | 0.37.0 |
 | US-6.2 | Theo dõi chi phí LLM | 📋 backlog | — |
 | US-6.3 | Tập gán nhãn và bộ đánh giá AI | 📋 backlog | — |
-| US-6.4 | Mô phỏng phân bổ so với baseline | 📋 backlog | — |
+| US-6.4 | Mô phỏng phân bổ so với baseline | 👀 review | 0.40.0 |
 | US-6.5 | Xuất báo cáo đóng đợt | 📋 backlog | — |
 | US-6.6 | Dữ liệu demo, E2E, kiểm thử tải | 📋 backlog | — |

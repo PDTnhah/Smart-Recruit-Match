@@ -2,18 +2,27 @@
 id: US-6.4
 title: "Mô phỏng phân bổ so với baseline"
 epic: EPIC-6
-status: backlog
+status: review
 priority: P1
 points: 5
-sprint: sprint-2026-W44
-version_shipped:
+sprint: sprint-2026-W47
+version_shipped: 0.40.0
 prd_ref: [FR-36]
 depends_on: [US-5.1]
 assignee:
 commit:
 created: 2026-10-07
-updated: 2026-10-07
+updated: 2026-12-01
 ---
+
+## Story refresh — 2026-12-01 (CONTEXT D70)
+
+Người dùng chốt bốn điểm mở theo đề xuất; chi tiết ở D70:
+
+- `simulation/` có `pyproject.toml` và `.venv` riêng. Code Python nằm trong gói `simulation/allocsim/`, nên đường dẫn thật khác tên file đề xuất ở Tasks.
+- Cầu nối Python ↔ TS dùng cách của US-6.3: runner Node đọc bản build của `apps/api`. Runner chạy `checkStability` cho kết quả của cả bốn phương án.
+- Baseline 1: hồ sơ nộp theo tham số `apply_to`, `all` (mặc định) hoặc `nv1`. AC-9 dùng `nv1`, vì ví dụ PRD ghi "tự do ứng tuyển theo NV1".
+- Báo cả hai tỷ lệ lấp đầy: theo C_j và theo chỉ tiêu.
 
 ## Goal
 
@@ -33,43 +42,43 @@ CONTEXT D7 giữ tham lam theo cặp và ILP làm phương án đối chứng, k
 
 Epic đặt hai invariant cho story: mô phỏng dùng đúng engine của [US-5.1](US-5.1-allocation-engine-property-tests.md), không viết lại DA; mỗi số liệu ghi phiên bản dữ liệu và cấu hình. Story làm ở T4 (W44), làn B, ngay sau engine (T2). CONTEXT D20 đưa nó lên sớm vì không phụ thuộc DB hay AI.
 
-**Lessons applied**: none — LESSONS.md mới có §1 (Claude Code chỉ nạp skill từ `.claude/skills`), không liên quan nội dung story này; đọc lại khi bắt đầu story.
+**Lessons applied**: §47 (CRLF: kịch bản và kết quả ghi bằng byte với LF, `.gitattributes` đặt `eol=lf` để chạy lại cho cùng byte), §2 (không chạy `docs:sync`; sửa tay PRD, EPIC-6, W47), §49 (đối chiếu *Files modified* với `git status` trước khi commit).
 
 ## Acceptance criteria
 
-- [ ] **AC-1** — **Given** bộ tham số kịch bản (số SV, số JD, phân bố chỉ tiêu, `N_NV`, `k`, mức lệch về công ty "hot", phân bố điểm, `seed`), **When** chạy bộ sinh dữ liệu, **Then** ra file kịch bản JSON chứa nguyện vọng có thứ tự, S_final của từng cặp NV dạng số nguyên (×100), các trường phá hòa (S_test, S_cv, GPA, thời điểm nộp bài, mã SV) và sức chứa `C_j = ⌈chỉ tiêu_j × k⌉` **And** cùng tham số và `seed` cho file giống hệt từng byte.
-- [ ] **AC-2** — **Given** hai kịch bản chỉ khác mức lệch, **When** sinh dữ liệu với cùng `seed`, **Then** kịch bản có mức lệch lớn hơn có tỷ lệ NV1 rơi vào nhóm JD "hot" lớn hơn **And** mức lệch 0 cho NV1 phân bố đều giữa các JD; tỷ lệ thực tế được in trong báo cáo kịch bản.
-- [ ] **AC-3** — **Given** một file kịch bản, **When** chạy DA, **Then** kết quả lấy từ `deferredAcceptance` và hàm dựng `compareAt` do US-5.1 export, qua một runner Node đọc JSON và ghi JSON **And** `checkStability()` chạy sau mỗi kịch bản và qua **And** `simulation/` không chứa bản cài đặt DA thứ hai.
-- [ ] **AC-4** — Runner ở AC-3 xuất thêm thứ tự xếp hạng của các SV tại mỗi JD theo `compareAt` của US-5.1. Baseline 2, ILP và phép đếm cặp bất ổn định dùng thứ tự này; `simulation/` không viết lại quy tắc phá hòa.
-- [ ] **AC-5** — **Given** một kịch bản, **When** chạy Baseline 1, **Then** mỗi SV gửi hồ sơ tới mọi NV; mỗi JD nhận hồ sơ và chọn theo giả định mô hình hóa ghi ở Dev notes (đề xuất) **And** giả định đó được in trong báo cáo cùng số liệu.
-- [ ] **AC-6** — **Given** một kịch bản, **When** chạy Baseline 2, **Then** mọi cặp (SV, JD) trong tập NV được sắp theo S_final giảm dần (hòa thì theo thứ tự ở AC-4), lần lượt gán nếu SV chưa có đề cử và JD còn sức chứa, đúng định nghĩa của PRD.
-- [ ] **AC-7** — **Given** một kịch bản, **When** chạy phương án tối ưu toàn cục, **Then** lời giải tối đa hóa `Σ S_final · x_ij` với `Σ_j x_ij ≤ 1` và `Σ_i x_ij ≤ C_j` trên tập cặp NV **And** tham số `m_j` (ràng buộc mềm, mặc định tắt) bật được **And** trạng thái bộ giải (tối ưu / không tối ưu / hết giờ) được ghi; lời giải không tối ưu bị đánh dấu trong báo cáo **And** cùng kịch bản cho cùng lời giải.
-- [ ] **AC-8** — Cả bốn phương án được đo bằng cùng một hàm cho từng chỉ số: tỷ lệ lấp đầy, tỷ lệ SV có đề cử, tỷ lệ vào NV1 và top-3 (trên tổng số SV), độ lệch chuẩn của (số hồ sơ JD nhận / chỉ tiêu) giữa các JD, số cặp bất ổn định **And** DA luôn có 0 cặp bất ổn định, khớp với `checkStability()`.
-- [ ] **AC-9** — Ví dụ minh họa của PRD là một kịch bản cố định (4 SV, 3 JD, k = 1): DA cho **A – Bình; B – Chi, An; C – Dũng**; Baseline 1 cho A nhận 3 hồ sơ cho 1 suất, B nhận 1 hồ sơ cho 2 suất, C không có hồ sơ.
-- [ ] **AC-10** — Mỗi lần chạy ghi `simulation/results/<scenario_id>/` gồm tham số kịch bản, hash cấu hình, phiên bản bộ sinh dữ liệu, `seed`, commit git của engine, tham số từng phương án, số liệu (JSON/CSV) và biểu đồ **And** chạy lại cùng cấu hình cho cùng số liệu **And** mỗi biểu đồ ghi `scenario_id` và hash cấu hình trong chú thích.
-- [ ] **AC-11** — Notebook trong `simulation/` vẽ biểu đồ so sánh bốn phương án cho từng chỉ số ở AC-8 theo các mức lệch **And** có một kịch bản quy mô 500 SV × 50 JD, ghi thời gian chạy của engine để đối chiếu với ngân sách của US-5.1.
+- [x] **AC-1** — **Given** bộ tham số kịch bản (số SV, số JD, phân bố chỉ tiêu, `N_NV`, `k`, mức lệch về công ty "hot", phân bố điểm, `seed`), **When** chạy bộ sinh dữ liệu, **Then** ra file kịch bản JSON chứa nguyện vọng có thứ tự, S_final của từng cặp NV dạng số nguyên (×100), các trường phá hòa (S_test, S_cv, GPA, thời điểm nộp bài, mã SV) và sức chứa `C_j = ⌈chỉ tiêu_j × k⌉` **And** cùng tham số và `seed` cho file giống hệt từng byte.
+- [x] **AC-2** — **Given** hai kịch bản chỉ khác mức lệch, **When** sinh dữ liệu với cùng `seed`, **Then** kịch bản có mức lệch lớn hơn có tỷ lệ NV1 rơi vào nhóm JD "hot" lớn hơn **And** mức lệch 0 cho NV1 phân bố đều giữa các JD; tỷ lệ thực tế được in trong báo cáo kịch bản.
+- [x] **AC-3** — **Given** một file kịch bản, **When** chạy DA, **Then** kết quả lấy từ `deferredAcceptance` và hàm dựng `compareAt` do US-5.1 export, qua một runner Node đọc JSON và ghi JSON **And** `checkStability()` chạy sau mỗi kịch bản và qua **And** `simulation/` không chứa bản cài đặt DA thứ hai.
+- [x] **AC-4** — Runner ở AC-3 xuất thêm thứ tự xếp hạng của các SV tại mỗi JD theo `compareAt` của US-5.1. Baseline 2, ILP và phép đếm cặp bất ổn định dùng thứ tự này; `simulation/` không viết lại quy tắc phá hòa.
+- [x] **AC-5** — **Given** một kịch bản, **When** chạy Baseline 1, **Then** mỗi SV gửi hồ sơ tới mọi NV; mỗi JD nhận hồ sơ và chọn theo giả định mô hình hóa ghi ở Dev notes (đề xuất) **And** giả định đó được in trong báo cáo cùng số liệu.
+- [x] **AC-6** — **Given** một kịch bản, **When** chạy Baseline 2, **Then** mọi cặp (SV, JD) trong tập NV được sắp theo S_final giảm dần (hòa thì theo thứ tự ở AC-4), lần lượt gán nếu SV chưa có đề cử và JD còn sức chứa, đúng định nghĩa của PRD.
+- [x] **AC-7** — **Given** một kịch bản, **When** chạy phương án tối ưu toàn cục, **Then** lời giải tối đa hóa `Σ S_final · x_ij` với `Σ_j x_ij ≤ 1` và `Σ_i x_ij ≤ C_j` trên tập cặp NV **And** tham số `m_j` (ràng buộc mềm, mặc định tắt) bật được **And** trạng thái bộ giải (tối ưu / không tối ưu / hết giờ) được ghi; lời giải không tối ưu bị đánh dấu trong báo cáo **And** cùng kịch bản cho cùng lời giải.
+- [x] **AC-8** — Cả bốn phương án được đo bằng cùng một hàm cho từng chỉ số: tỷ lệ lấp đầy, tỷ lệ SV có đề cử, tỷ lệ vào NV1 và top-3 (trên tổng số SV), độ lệch chuẩn của (số hồ sơ JD nhận / chỉ tiêu) giữa các JD, số cặp bất ổn định **And** DA luôn có 0 cặp bất ổn định, khớp với `checkStability()`.
+- [x] **AC-9** — Ví dụ minh họa của PRD là một kịch bản cố định (4 SV, 3 JD, k = 1): DA cho **A – Bình; B – Chi, An; C – Dũng**; Baseline 1 nộp theo NV1 (`apply_to=nv1`, D70) cho A nhận 3 hồ sơ cho 1 suất, B nhận 1 hồ sơ cho 2 suất, C không có hồ sơ.
+- [x] **AC-10** — Mỗi lần chạy ghi `simulation/results/<scenario_id>/` gồm tham số kịch bản, hash cấu hình, phiên bản bộ sinh dữ liệu, `seed`, commit git của engine, tham số từng phương án, số liệu (JSON/CSV) và biểu đồ **And** chạy lại cùng cấu hình cho cùng số liệu **And** mỗi biểu đồ ghi `scenario_id` và hash cấu hình trong chú thích.
+- [x] **AC-11** — Notebook trong `simulation/` vẽ biểu đồ so sánh bốn phương án cho từng chỉ số ở AC-8 theo các mức lệch **And** có một kịch bản quy mô 500 SV × 50 JD, ghi thời gian chạy của engine để đối chiếu với ngân sách của US-5.1.
 
 ## Tasks
 
-- [ ] **TASK-6.4.1** — Hỏi người dùng về thư viện và cách đóng gói Python của `simulation/` trước khi cài; ghi mục D mới vào `docs/CONTEXT.md` nếu được duyệt (AC: 7, 10, 11)
-  - [ ] Subtask 6.4.1.1 — Jupyter, numpy/pandas, matplotlib, OR-Tools không có trong ARCH › Tech stack hay *Thư viện chính* (OR-Tools chỉ được nhắc ở *Allocation Engine*).
-- [ ] **TASK-6.4.2** — Runner Node gọi engine của US-5.1 (AC: 3, 4, 11)
-  - [ ] Subtask 6.4.2.1 — Đề xuất `simulation/engine_runner/run_da.mjs`: đọc file kịch bản, dựng `AllocationInput`, gọi `deferredAcceptance`, `checkStability`, ghi đề cử và thứ tự xếp hạng tại mỗi JD ra JSON. Chạy trên bản build của `apps/api` theo script build của US-1.1; không thêm công cụ chạy TS mới khi chưa hỏi.
-  - [ ] Subtask 6.4.2.2 — Ghi thời gian chạy của `deferredAcceptance` vào JSON đầu ra.
-- [ ] **TASK-6.4.3** — Bộ sinh dữ liệu (AC: 1, 2, 9)
-  - [ ] Subtask 6.4.3.1 — `simulation/generator.py`: tham số kịch bản, `seed`, mức lệch "hot", xuất JSON sắp khóa (`sort_keys`) để file tất định.
-  - [ ] Subtask 6.4.3.2 — `simulation/scenarios/prd_example.json`: ví dụ minh họa của PRD.
-- [ ] **TASK-6.4.4** — Ba phương án đối chứng (AC: 5, 6, 7)
-  - [ ] Subtask 6.4.4.1 — `simulation/baselines/free_application.py` theo giả định ở Dev notes.
-  - [ ] Subtask 6.4.4.2 — `simulation/baselines/greedy_pairs.py`.
-  - [ ] Subtask 6.4.4.3 — `simulation/baselines/global_optimum.py`: OR-Tools; seed cố định và một luồng giải để kết quả tất định.
-- [ ] **TASK-6.4.5** — Hàm đo chỉ số dùng chung cho mọi phương án (AC: 8)
-  - [ ] Subtask 6.4.5.1 — `simulation/metrics.py`: năm chỉ số ở AC-8; định nghĩa từng chỉ số ghi ở docstring và in vào báo cáo.
-- [ ] **TASK-6.4.6** — Notebook, thư mục kết quả, biểu đồ (AC: 10, 11)
-  - [ ] Subtask 6.4.6.1 — `simulation/notebooks/compare_allocation.ipynb`: quét mức lệch, gọi bộ sinh dữ liệu, runner, baseline, `metrics.py`; vẽ biểu đồ.
-  - [ ] Subtask 6.4.6.2 — Ghi `simulation/results/<scenario_id>/` kèm siêu dữ liệu ở AC-10.
-- [ ] **TASK-6.4.7** — Test (AC: 1, 2, 3, 4, 6, 8, 9)
-  - [ ] Subtask 6.4.7.1 — `simulation/tests/test_generator.py`, `test_baselines.py`, `test_metrics.py`, `test_prd_example.py`.
+- [x] **TASK-6.4.1** — Hỏi người dùng về thư viện và cách đóng gói Python của `simulation/` trước khi cài; ghi mục D mới vào `docs/CONTEXT.md` nếu được duyệt (AC: 7, 10, 11). Chốt ở D70.
+  - [x] Subtask 6.4.1.1 — Jupyter, numpy/pandas, matplotlib, OR-Tools không có trong ARCH › Tech stack hay *Thư viện chính* (OR-Tools chỉ được nhắc ở *Allocation Engine*).
+- [x] **TASK-6.4.2** — Runner Node gọi engine của US-5.1 (AC: 3, 4, 11)
+  - [x] Subtask 6.4.2.1 — Đề xuất `simulation/engine_runner/run_da.mjs`: đọc file kịch bản, dựng `AllocationInput`, gọi `deferredAcceptance`, `checkStability`, ghi đề cử và thứ tự xếp hạng tại mỗi JD ra JSON. Chạy trên bản build của `apps/api` theo script build của US-1.1; không thêm công cụ chạy TS mới khi chưa hỏi.
+  - [x] Subtask 6.4.2.2 — Ghi thời gian chạy của `deferredAcceptance` vào JSON đầu ra.
+- [x] **TASK-6.4.3** — Bộ sinh dữ liệu (AC: 1, 2, 9)
+  - [x] Subtask 6.4.3.1 — `simulation/allocsim/generator.py`: tham số kịch bản, `seed`, mức lệch "hot", xuất JSON sắp khóa (`sort_keys`) để file tất định.
+  - [x] Subtask 6.4.3.2 — `simulation/scenarios/prd_example.json`: ví dụ minh họa của PRD.
+- [x] **TASK-6.4.4** — Ba phương án đối chứng (AC: 5, 6, 7)
+  - [x] Subtask 6.4.4.1 — `simulation/allocsim/baselines/free_application.py` theo giả định ở Dev notes.
+  - [x] Subtask 6.4.4.2 — `simulation/allocsim/baselines/greedy_pairs.py`.
+  - [x] Subtask 6.4.4.3 — `simulation/allocsim/baselines/global_optimum.py`: OR-Tools; seed cố định và một luồng giải để kết quả tất định.
+- [x] **TASK-6.4.5** — Hàm đo chỉ số dùng chung cho mọi phương án (AC: 8)
+  - [x] Subtask 6.4.5.1 — `simulation/allocsim/metrics.py`: năm chỉ số ở AC-8; định nghĩa từng chỉ số ghi ở docstring và in vào báo cáo.
+- [x] **TASK-6.4.6** — Notebook, thư mục kết quả, biểu đồ (AC: 10, 11)
+  - [x] Subtask 6.4.6.1 — `simulation/notebooks/compare_allocation.ipynb`: quét mức lệch, gọi bộ sinh dữ liệu, runner, baseline, `metrics.py`; vẽ biểu đồ.
+  - [x] Subtask 6.4.6.2 — Ghi `simulation/results/<scenario_id>/` kèm siêu dữ liệu ở AC-10.
+- [x] **TASK-6.4.7** — Test (AC: 1, 2, 3, 4, 6, 8, 9)
+  - [x] Subtask 6.4.7.1 — `simulation/tests/test_generator.py`, `test_baselines.py`, `test_metrics.py`, `test_prd_example.py`.
 
 ## Dev notes
 
@@ -77,12 +86,8 @@ Epic đặt hai invariant cho story: mô phỏng dùng đúng engine của [US-5
 
 - [AD-7](../../ARCHITECTURE.md#architecture-decisions): DA phía sinh viên đề xuất là hàm TS thuần trong `apps/api/src/modules/allocation/domain/`. Mô phỏng gọi đúng hàm đó (invariant của EPIC-6). Phương án bị loại: viết lại DA bằng Python cho tiện notebook — hai bản có thể lệch, và số liệu thực nghiệm sẽ không phản ánh hệ thống thật.
 - AGENTS › Nguyên tắc 9: điểm quy về số nguyên (×100) trước khi so sánh; hàm so sánh luôn chặt. Bộ sinh dữ liệu xuất S_final dạng số nguyên ngay từ đầu; thứ tự tại mỗi JD lấy từ `compareAt` của US-5.1 (AC-4), nên baseline và phép đếm cặp bất ổn định không cần quy tắc phá hòa riêng.
-- ARCH › *Allocation Engine*: ILP đặt trong `simulation/`, Python + OR-Tools, chỉ để so sánh. Khi không bật `m_j`, bài toán là luồng chi phí nhỏ nhất và giải chính xác được; khi bật `m_j` thì dùng bộ giải ILP. Tên file `global_optimum.py` là đề xuất.
-- **Điểm cần hỏi — cầu nối Python ↔ TypeScript.** ARCH đặt mô phỏng trong notebook Python nhưng engine viết bằng TS, và không nói hai bên nối với nhau thế nào. Đề xuất: trao đổi bằng file JSON qua runner Node ở TASK-6.4.2. [US-6.3](US-6.3-labeled-dataset-and-ai-evals.md) cũng cần cách này để gọi hàm S_cv.
-- **Điểm cần hỏi — giả định mô hình hóa Baseline 1.** PRD chỉ ghi "HR tự lọc". Đề xuất: mỗi JD chọn tối đa `C_j` hồ sơ có thứ hạng cao nhất trong số hồ sơ nhận được, chọn một lần, không biết SV đó có được JD khác chọn không; SV được nhiều JD chọn giữ JD có thứ tự NV cao nhất; suất bị bỏ không được lấp lại. Giả định này là tham số và được in trong báo cáo.
-- **Điểm cần hỏi — mẫu số của tỷ lệ lấp đầy.** PRD gọi là "tỷ lệ lấp đầy chỉ tiêu", nhưng ở bước phân bổ mỗi JD nhận tới `C_j = ⌈chỉ tiêu × k⌉` đề cử. Đề xuất: báo cả hai, Σ min(đề cử_j, C_j) / Σ C_j và Σ min(đề cử_j, chỉ tiêu_j) / Σ chỉ tiêu_j.
-- **Điểm cần hỏi — thư viện.** Xem TASK-6.4.1. AGENTS cấm thêm thư viện ngoài danh sách khi chưa hỏi.
-- Chạm Q1 và Q3: tạm dùng Đề xuất (`N_NV` = 3, `k` = 1,5) làm giá trị mặc định của kịch bản, cùng tên với khóa trong `campaigns.config` mà US-1.4 định nghĩa; quét thêm các giá trị khác khi cần. Hỏi trước khi chốt.
+- ARCH › *Allocation Engine*: ILP đặt trong `simulation/`, Python + OR-Tools, chỉ để so sánh. Cả khi tắt và khi bật `m_j` đều giải bằng CP-SAT; với cỡ bài này CP-SAT chứng minh được lời giải tối ưu.
+- Bốn điểm cần hỏi (cầu nối Python ↔ TS, giả định Baseline 1, mẫu số của tỷ lệ lấp đầy, thư viện) đã chốt ở D70, xem *Story refresh*. Q1 đã chốt (D47, `N_NV` = 3); Q3 chưa chốt, kịch bản tạm dùng `k` = 1,5 và để `k` là tham số.
 - Không dùng LLM, không chạm DB hay RabbitMQ.
 - Story này không thêm AD mới.
 
@@ -114,21 +119,21 @@ Epic đặt hai invariant cho story: mô phỏng dùng đúng engine của [US-5
 
 ## Verification commands
 
-Lệnh chạy cụ thể sẽ điền khi US-1.1 tạo script (AGENTS › Lệnh). Bảng dưới ghi file test và tên case.
+Chạy trong `simulation/` sau `pnpm --filter @srm/api build` (Windows: `.venv/Scripts/`). `pytest` chạy cả bốn file test, 11 ca.
 
 | AC | Command |
 |---|---|
-| AC-1 | `simulation/tests/test_generator.py` › `test_same_params_and_seed_give_identical_bytes` |
-| AC-2 | `simulation/tests/test_generator.py` › `test_p1_higher_skew_concentrates_nv1_on_hot_jds` |
-| AC-3 | `simulation/tests/test_prd_example.py` › `test_gd7_da_via_engine_runner_passes_check_stability`; `rg -n -i "def .*deferred\|gale.?shapley" simulation --glob '*.py'` không trả dòng nào |
-| AC-4 | `simulation/tests/test_baselines.py` › `test_baselines_use_ts_rank_order_for_ties` |
-| AC-5 | `simulation/tests/test_baselines.py` › `test_free_application_follows_documented_assumption` |
-| AC-6 | `simulation/tests/test_baselines.py` › `test_greedy_pairs_ignores_preference_order` |
-| AC-7 | `simulation/tests/test_baselines.py` › `test_global_optimum_maximizes_total_score_and_is_deterministic` |
-| AC-8 | `simulation/tests/test_metrics.py` › `test_gd7_da_has_zero_blocking_pairs`; `test_metrics_same_definition_for_all_methods` |
-| AC-9 | `simulation/tests/test_prd_example.py` › `test_gd7_prd_example_a_binh_b_chi_an_c_dung`; `test_free_application_prd_example_overloads_a` |
-| AC-10 | Chạy notebook hai lần với cùng cấu hình; `diff -r` hai thư mục `simulation/results/<scenario_id>/` chỉ khác thời điểm chạy |
-| AC-11 | Notebook chạy hết không lỗi; thư mục kết quả có biểu đồ cho cả năm chỉ số và kịch bản 500 SV × 50 JD |
+| AC-1 | `test_generator.py` › `test_same_params_and_seed_give_identical_bytes` |
+| AC-2 | `test_generator.py` › `test_p1_higher_skew_concentrates_nv1_on_hot_jds`; bảng *Nguyện vọng thực tế theo mức lệch* trong `results/skew-sweep-*/report.md` |
+| AC-3 | `test_prd_example.py` › `test_gd7_da_via_engine_runner_passes_check_stability` (kiểm cả việc không có hàm DA nào trong mã Python của `simulation/`) |
+| AC-4 | `test_baselines.py` › `test_baselines_use_ts_rank_order_for_ties` |
+| AC-5 | `test_baselines.py` › `test_free_application_follows_documented_assumption` |
+| AC-6 | `test_baselines.py` › `test_greedy_pairs_ignores_preference_order` |
+| AC-7 | `test_baselines.py` › `test_global_optimum_maximizes_total_score_and_is_deterministic` (so với vét cạn, bật `m_j`) |
+| AC-8 | `test_metrics.py` › `test_gd7_da_has_zero_blocking_pairs`; `test_metrics_same_definition_for_all_methods` |
+| AC-9 | `test_prd_example.py` › `test_gd7_prd_example_a_binh_b_chi_an_c_dung`; `test_free_application_prd_example_overloads_a` |
+| AC-10 | `python -m allocsim.experiment all --results-dir <thư mục khác>` rồi `diff -r -x run.json results <thư mục khác>`: không khác byte nào, kể cả PNG |
+| AC-11 | `python -m allocsim.notebook`: 7 ô chạy không lỗi; `results/skew-sweep-*/charts/` có biểu đồ cho mọi chỉ số; thời gian engine ở `run.json` |
 
 ## Changelog entry
 
@@ -141,16 +146,25 @@ Lệnh chạy cụ thể sẽ điền khi US-1.1 tạo script (AGENTS › Lệnh
 
 ## Implementation notes
 
-_Chưa bắt đầu._
+- **Luồng chạy** (`allocsim/experiment.py`): sinh kịch bản → runner `allocate` (DA, `checkStability`, thứ tự xếp hạng tại mỗi JD; DA đo 3 lần) → ba baseline trên thứ tự đó → runner `check` (`checkStability` cho kết quả của cả bốn phương án) → `measure`. Runner tự tính lại C_j bằng `computeCapacity` và dừng nếu lệch với file kịch bản.
+- **Bộ sinh dữ liệu**: `skew` ∈ [0, 1). Một lượt rút rơi vào nhóm JD hot với xác suất h + skew · (1 − h), h là tỷ lệ JD hot. Điểm của cặp = năng lực SV (ρ = 0,7) + nhiễu, kẹp vào [θ, 100]. S_final = α·S_cv + β·S_test, làm tròn half-up. Mọi trường là số nguyên ×100.
+- **Tối ưu toàn cục**: chỉ dùng CP-SAT, cả khi `m_j` tắt; bài toán gán 1 500 biến giải tối ưu trong khoảng 0,2 giây. Giới hạn là `max_deterministic_time`, không theo giờ máy, nên kết quả không phụ thuộc tốc độ máy. Thời gian giải thật ghi ở `run.json`.
+- **Chỉ số thêm** ngoài AC-8: `total_s_final`, tổng S_final của các cặp được xếp (mục tiêu của ILP). Nó cho thấy ILP đổi tính ổn định và NV1 lấy tổng điểm.
+- **Kết quả tham chiếu** (commit cùng story): `results/prd-example-5d7e5b18/`, `results/skew-sweep-2d01e054/` (500 SV × 50 JD, skew 0–0,8, 5 seed mỗi mức). DA luôn có 0 cặp bất ổn định và tỷ lệ vào NV1 cao nhất (65% → 22%; các phương án khác ≤ 32%). So với tự do ứng tuyển, DA có độ lệch hồ sơ/chỉ tiêu 0,13–0,47 (tự do ứng tuyển: 3,7–16,8) và tỷ lệ SV có đề cử cao hơn ở mọi mức lệch (90% so với 55% khi skew = 0). ILP lấp đầy nhiều hơn DA 4–11 điểm %, nhưng có 55–300 cặp bất ổn định. Báo cáo cần nêu rõ đánh đổi này, không chỉ ghi "DA tốt hơn mọi phương án".
+- **Thời gian engine** (500 SV × 50 JD): `deferredAcceptance` tốt nhất 0,5–3,9 ms mỗi kịch bản, trong ngân sách < 1 giây của US-5.1 (NFR-8).
+- Kịch bản sinh ra không lưu thành file. Mỗi dòng của `metrics.csv` ghi `scenario_sha256`, và sinh lại từ `config.json` + seed cho đúng các byte đó.
+
+Lessons: none new — các bẫy gặp trong story (JSON notebook, dòng dài của ruff) là lỗi thường, đã sửa ngay; tính tất định của file kết quả theo §47.
 
 ## Files modified
 
-_Chưa bắt đầu._
+- `simulation/` (mới): `pyproject.toml`; `allocsim/` (bộ sinh dữ liệu, cầu nối engine, ba baseline, chỉ số, thực nghiệm, biểu đồ, chạy notebook); `engine_runner/run_da.mjs`; `scenarios/prd_example.json`; `notebooks/compare_allocation.ipynb`; `tests/`; `results/` (hai kết quả tham chiếu).
+- Tài liệu, cấu hình: story này, CONTEXT D70, ARCH › Tech stack, SETUP, AGENTS (*Lệnh*, *Mẫu có sẵn*), PRD, EPIC-6, W47, CHANGELOG, VERSION, `package.json`; `.gitattributes`.
 
 ## Cross-references
 
 - [PRD FR-36](../../PRD.md#functional-requirements)
 - [Epic EPIC-6](../epics/EPIC-6.md)
 - [CHANGELOG](../../CHANGELOG.md)
-- [CONTEXT D7, D20](../../CONTEXT.md)
+- [CONTEXT D7, D20, D70](../../CONTEXT.md)
 - [US-5.1 — Allocation Engine và property-based test](US-5.1-allocation-engine-property-tests.md)

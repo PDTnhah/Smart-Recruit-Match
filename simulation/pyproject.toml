@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "srm-simulation"
+version = "0.1.0"
+description = "Smart Recruit Match: allocation simulation, Deferred Acceptance against three baselines (US-6.4)"
+requires-python = ">=3.12"
+# Exact pins, each released at least two weeks before it was added (CONTEXT D33, D70).
+dependencies = [
+  # The global optimum baseline: CP-SAT, one worker and a fixed seed (ARCHITECTURE › Allocation Engine).
+  "ortools==9.15.6755",
+  "matplotlib==3.11.2",
+]
+
+[project.optional-dependencies]
+# Opening the notebook in an editor, and running it headless (`python -m allocsim.notebook`).
+notebook = [
+  "ipykernel==7.4.0",
+  "nbclient==0.11.0",
+]
+dev = [
+  "pytest>=9,<10",
+  "ruff==0.16.10",  # same pin as ai-service
+]
+
+[tool.setuptools.packages.find]
+include = ["allocsim*"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

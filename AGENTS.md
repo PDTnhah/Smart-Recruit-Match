@@ -44,6 +44,7 @@ Code đã có các mẫu sau. Dùng lại thay vì dò code hay viết mới:
 | Số liệu của một đợt cho dashboard, báo cáo (không LLM) | Module `reporting` gọi hàm đếm do module nguồn export: `CvService.funnelCounts`, `PreferenceStatsService.ofCampaign`, `ExamStatsService.submittedStudents`, `NominationService.listPublishedOfCampaign` (chỉ vòng `PUBLISHED`), `ReviewStatsService.invitedAmong`, `InterviewStatsService.outcomesAmong`, `JdService.listApprovedOfCampaign`, cùng một giao dịch REPEATABLE READ chỉ đọc (`DashboardService.read`); dựng số bằng hàm thuần ở `reporting/domain/` (`buildFunnel`, `computeFillRates`, `buildPreferenceHeatmap`). Luật depcruise `reporting-no-ai-no-tables` ([CONTEXT D68](docs/CONTEXT.md)) |
 | Đổi trạng thái kèm cột khác của cùng dòng | `transitionTo({ ..., set: { lockedAt } })`: cột ghi trong cùng lệnh UPDATE với `status`, nên CHECK giữa hai cột luôn đúng |
 | Đo chất lượng agent trên tập gán nhãn; đổi prompt hay model | `ai-service/evals/`: `python -m evals.run --live` (tay, không chạy trong CI) rồi `--replay <run_id>` để tính lại chỉ số không tốn API. Dữ liệu qua `dataset.load_dataset` (hash, đồng ý, PII); chỉ số ở `evals/metrics.py`; verdict code của cặp (`judgePair`), S_cv và luật chuyển người chấm gọi code TS qua `evals/domain_bridge.py` (cần `pnpm --filter @srm/api build`); ghi/phát lại phản hồi bằng `RecordingProvider` + `FixtureProvider` ([CONTEXT D10, D12](docs/CONTEXT.md)) |
+| Gọi hàm domain TS từ Python (đánh giá, mô phỏng) | Script `.mjs` nạp bản build `apps/api/dist/modules/...` (cần `pnpm --filter @srm/api build`), đọc yêu cầu JSON trên stdin, ghi kết quả JSON ra stdout; phía Python gọi một tiến trình Node cho cả lô: `ai-service/evals/domain_bridge.py`, `simulation/allocsim/engine.py`. Không viết lại luật bằng Python ([CONTEXT D70](docs/CONTEXT.md)) |
 
 ## Tài liệu
 
@@ -109,6 +110,7 @@ pnpm --filter @srm/api db:generate     # sinh migration SQL từ src/db/schema; 
 pnpm --filter @srm/api db:migrate      # áp migration lên DATABASE_URL (API ngoài Docker cần biến này)
 pnpm contracts:gen                     # Zod → JSON Schema → Pydantic sau khi sửa packages/shared/contracts; commit cả output (CONTEXT D33)
 ai-service/.venv/bin/ruff check ai-service && ai-service/.venv/bin/pytest ai-service   # Windows: .venv/Scripts/
+cd simulation && .venv/bin/ruff check . && .venv/bin/pytest   # mô phỏng phân bổ, cần build @srm/api (SETUP, CONTEXT D70)
 docker compose -f deploy/docker-compose.yml up -d --build --wait   # cả hệ thống, web ở :8080
 sh .koni-harness/gate-runner.sh --phase release-commit            # cổng trước commit ship version
 pnpm docs:sync && pnpm docs:status && pnpm docs:validate          # koni-docs (đọc LESSONS §2)

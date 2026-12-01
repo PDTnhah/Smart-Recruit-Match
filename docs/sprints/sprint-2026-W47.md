@@ -25,7 +25,7 @@ goal: 'Sửa lỗi tìm kỹ năng khi ô tìm còn trống (US-2.8, v0.25.1); �
 | US-4.4  | Chấm bài, S_test và S_final                                         | EPIC-4 | P0  | 13     | 👀 review  | from W45 | [stories/US-4.4-grading-stest-sfinal.md](stories/US-4.4-grading-stest-sfinal.md)                                   |
 | US-4.5  | Chấm tay câu tự luận được chuyển                                    | EPIC-4 | P0  | 5      | 👀 review  | from W45 | [stories/US-4.5-manual-essay-grading.md](stories/US-4.5-manual-essay-grading.md)                                   |
 | US-5.1  | Allocation Engine và property-based test                            | EPIC-5 | P0  | 5      | 👀 review  | from W42 | [stories/US-5.1-allocation-engine-property-tests.md](stories/US-5.1-allocation-engine-property-tests.md)           |
-| US-6.4  | Mô phỏng phân bổ so với baseline                                    | EPIC-6 | P1  | 5      | 📋 backlog | from W44 | [stories/US-6.4-allocation-simulation-vs-baselines.md](stories/US-6.4-allocation-simulation-vs-baselines.md)       |
+| US-6.4  | Mô phỏng phân bổ so với baseline                                    | EPIC-6 | P1  | 5      | 👀 review   | from W44 | [stories/US-6.4-allocation-simulation-vs-baselines.md](stories/US-6.4-allocation-simulation-vs-baselines.md)       |
 | US-4.8  | Câu hỏi xác minh CV và chỉ số tin cậy                               | EPIC-4 | P1  | 8      | 👀 review  | new      | [stories/US-4.8-cv-verification-questions-trust-score.md](stories/US-4.8-cv-verification-questions-trust-score.md) |
 | US-2.9  | Thêm nhà cung cấp LLM OpenAI và DeepSeek                            | EPIC-2 | P1  | 5      | 👀 review  | new      | [stories/US-2.9-openai-deepseek-llm-providers.md](stories/US-2.9-openai-deepseek-llm-providers.md)                 |
 | US-4.12 | Sửa giao diện ngân hàng câu hỏi: ô độ phủ và đổi phần D thành C     | EPIC-4 | P1  | 3      | 👀 review  | new      | [stories/US-4.12-question-bank-ui-fixes-part-c.md](stories/US-4.12-question-bank-ui-fixes-part-c.md)               |
@@ -63,18 +63,18 @@ Ngày 2026-11-16, người dùng bắt đầu US-2.8 (1 điểm, sửa lỗi tá
 10. **US-5.5** (2026-11-29, người dùng chọn, một phiên): mở vòng bổ sung, chạy vòng r với hàng chờ và C_j(r), BR-12 ở DB, BR-16, R_max, đóng đợt; xong 0.36.0, `review`. Người dùng chốt bốn điểm ([CONTEXT D67](../CONTEXT.md)): tách thêm NV + test ngắn thành [US-5.7](stories/US-5.7-supplementary-preferences-and-tests.md) (`backlog`), "đang trong quy trình" tính cả đề cử chờ HR, đóng đợt chặn khi còn hồ sơ chạy và đóng được từ *Phân bổ & HR duyệt*. Chờ `db:migrate` `0050` và kiểm tay AC-9.
 11. **US-6.1** (2026-11-29, người dùng chọn, một phiên): dashboard đợt ở trang *Tổng quan* của CENTER (phễu 8 bậc, tỷ lệ lấp đầy, heatmap NV/chỉ tiêu, JD thiếu nguyện vọng); xong 0.37.0, `review`. Người dùng chốt ba điểm ([CONTEXT D68](../CONTEXT.md)): heatmap là bảng tô màu bằng token, chỉ đếm đề cử của vòng đã công bố, dashboard là trang *Tổng quan*. Không có migration; chờ kiểm tay AC-10.
 12. **US-4.6** (2026-11-30, người dùng chọn, một phiên): phúc khảo câu tự luận, báo lỗi câu hỏi, loại câu và chấm lại mọi bài có câu đó, giữ NV khỏi *Không đạt ngưỡng* khi còn mục mở; xong 0.38.0, `review`. Người dùng chốt bốn điểm theo đề xuất ([CONTEXT D69](../CONTEXT.md)). Migration `0051`; chờ `db:migrate`, kiểm tay AC-8, AC-9.
+13. **US-6.4** (2026-12-01, người dùng chọn, một phiên): mô phỏng DA so với tự do ứng tuyển, tham lam theo cặp và tối ưu toàn cục (OR-Tools) trên 500 SV × 50 JD, quét mức lệch về JD hot; xong 0.40.0, `review`. Người dùng chốt bốn điểm ([CONTEXT D70](../CONTEXT.md)): venv riêng ở `simulation/`, HR chọn một lần C_j hồ sơ, hồ sơ nộp theo tham số `apply_to`, báo hai tỷ lệ lấp đầy. Kết quả tham chiếu ở `simulation/results/`.
 
 ## Parked / deferred from W45, W46
 
 - ✅ **Closed**: [W45](sprint-2026-W45.md) (11 story, 0.14.0–0.24.0), [W46](sprint-2026-W46.md) (US-1.8 0.24.1, US-1.10 0.25.0), đóng ngày 2026-11-16.
 - 🚧 **Carried into W47**: 14 story `review` (bảng trên).
-- ⏭️ **Not started**: US-6.4 (dùng engine của US-5.1).
+- ⏭️ **Not started**: không còn (US-6.4 xong 0.40.0 ngày 2026-12-01).
 - 📋 **Backlog**: US-1.9 (phiên giữa các tab). US-4.13 (lập ngày 2026-11-21, [CONTEXT D62](../CONTEXT.md)) xếp vào W47 ngày 2026-11-23, 0.31.0 `review`.
 
 ## Risks & dependencies
 
 - **14 story `review` chờ người dùng** — *Impact*: chưa story nào chuyển `done`. US-4.1…US-4.5 và US-1.10 cần migration `0028`…`0039`; kiểm tay trên DB chưa migrate sẽ lỗi. *Mitigation*: chạy `db:migrate` một lần trước khi kiểm tay; làm theo bảng carry-over của W45, W46. *Owner*: @PDTnhah.
-- **Mốc M1 còn thiếu US-6.4** — *Impact*: chưa có số liệu mô phỏng phân bổ cho báo cáo. *Mitigation*: engine của US-5.1 (0.32.0) đã có; US-6.4 chỉ cần runner và các phương án đối chứng. *Owner*: @PDTnhah.
 
 ## Per-Epic Retrospective
 
@@ -85,7 +85,7 @@ Ngày 2026-11-16, người dùng bắt đầu US-2.8 (1 điểm, sửa lỗi tá
 | EPIC-3 | optional     | US-3.1…US-3.6 chờ kiểm tay hoặc key thật     |
 | EPIC-4 | optional     | US-4.1…US-4.5 chờ `db:migrate`, kiểm tay     |
 | EPIC-5 | optional     | US-5.1 0.32.0, US-5.2 0.33.0 `review`        |
-| EPIC-6 | optional     | US-6.4 chưa bắt đầu                          |
+| EPIC-6 | optional     | US-6.1, US-6.3, US-6.4 `review`              |
 
 ## Retrospective
 

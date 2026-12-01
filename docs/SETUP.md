@@ -72,6 +72,18 @@ HF_HUB_OFFLINE=1 .venv/bin/pytest -m slow
 
 `pnpm contracts:gen` cần venv này: nó gọi `datamodel-code-generator` để sinh model Pydantic. Script tìm Python theo thứ tự `$AI_SERVICE_PYTHON`, `ai-service/.venv`, rồi `python3`/`python` trên PATH.
 
+Mô phỏng phân bổ (`simulation/`, US-6.4) dùng venv riêng, cũng Python 3.12. Nó gọi engine phân bổ qua bản build của `apps/api`, nên cần build trước ([CONTEXT D70](CONTEXT.md)):
+
+```bash
+pnpm --filter @srm/api build
+cd simulation
+python3.12 -m venv .venv
+.venv/bin/pip install -e ".[dev,notebook]"
+.venv/bin/pytest                                # test nhỏ, có gọi engine qua Node
+.venv/bin/python -m allocsim.experiment all     # ghi simulation/results/<scenario_id>/
+.venv/bin/python -m allocsim.notebook           # chạy notebook không cần mở Jupyter
+```
+
 ### 5. Cổng commit koni-harness
 
 `.koni-harness/` đã được commit, nhưng hook git nằm trong `.git/hooks` nên mỗi bản clone phải tự cài:
