@@ -10,7 +10,7 @@ version_shipped: 0.39.0
 prd_ref: [FR-35]
 depends_on: [US-2.3, US-2.4, US-3.2, US-3.5, US-4.2, US-4.4]
 assignee:
-commit:
+commit: 7c0186a
 created: 2026-10-07
 updated: 2026-11-30
 external_deps: [labeled_dataset, anthropic_api]
@@ -176,7 +176,7 @@ Lệnh chạy cụ thể sẽ điền khi US-1.1 tạo script (AGENTS › Lệnh
 - Tập dữ liệu gán nhãn có manifest, phiên bản và hash; loader chặn CV thật chưa có đồng ý hoặc chưa ẩn danh.
 - Báo cáo mỗi lần chạy ghi `model`, `prompt_version`, phiên bản tập dữ liệu và chi phí; chạy lại ở chế độ replay không gọi API. Chế độ gọi API thật chỉ chạy thủ công, bị chặn trong CI.
 
-**Commit**: _chưa commit_
+**Commit**: `7c0186a`
 
 ## Implementation notes
 
