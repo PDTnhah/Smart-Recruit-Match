@@ -76,6 +76,7 @@
 - D67 · Vòng bổ sung, đóng đợt: tách thêm NV + test ngắn sang US-5.7, "đang trong quy trình" tính cả `NOMINATED`, đóng đợt chặn khi còn hồ sơ chạy và đóng được từ `ALLOCATION_REVIEW`, hạn HR qua registry do `review` đăng ký (US-5.5)
 - D68 · Dashboard đợt: heatmap là bảng tô màu bằng token (không thêm thư viện), phễu và "đang trong quy trình" chỉ tính đề cử của vòng đã công bố, dashboard là trang *Tổng quan* của CENTER; số đếm qua service của module nguồn trong một snapshot (US-6.1)
 - D69 · Phúc khảo, báo lỗi câu hỏi: câu bị loại bỏ khỏi tử và mẫu của phần, phần rỗng chờ Trung tâm "tính theo phần còn lại", phúc khảo được giảm điểm, trắc nghiệm báo lỗi theo số câu; bảng `exam_appeals` thay cột `appeal_status`; mọi câu `RETIRED` bị bỏ khỏi điểm; điều kiện giữ NV khỏi `BELOW_THRESHOLD` (US-4.6)
+- D70 · Mô phỏng phân bổ (US-6.4): venv riêng ở `simulation/` với OR-Tools, matplotlib, notebook; tự do ứng tuyển chọn một lần C_j hồ sơ, nộp mọi NV (tham số `apply_to`), báo hai tỷ lệ lấp đầy
 
 ---
 
@@ -2807,3 +2808,23 @@ Lúc điều tra còn thấy hai lỗi khác, không gây ra sự cố này:
 
 **Date**: 2026-11-30
 **Version**: 0.38.0
+
+### D70. Mô phỏng phân bổ: venv riêng, OR-Tools + matplotlib, mô hình tự do ứng tuyển, hai mẫu số lấp đầy (US-6.4) (chốt điểm mở của US-6.4; thêm thư viện ngoài ARCH › Tech stack)
+
+**Context**: US-6.4 cần bộ giải ILP, biểu đồ và notebook, mà ARCH › Tech stack chưa có thư viện Python nào cho việc này. PRD chỉ ghi Baseline 1 là "HR tự lọc", và hai chỗ của PRD nói khác nhau về hồ sơ được nộp: mục *Phương án đối chứng* ghi nộp cho mọi NV, còn *Ví dụ minh họa* ghi nộp theo NV1. Mỗi JD nhận tới C_j = ⌈chỉ tiêu × k⌉ đề cử, nên "tỷ lệ lấp đầy chỉ tiêu" có hai mẫu số.
+
+**Decision** (người dùng chốt bốn điểm ngày 2026-12-01, theo đề xuất):
+
+- `simulation/` có `pyproject.toml` và `.venv` riêng (Python 3.12): `ortools==9.15.6755` (CP-SAT), `matplotlib==3.11.2`; extra `notebook`: `ipykernel==7.4.0`, `nbclient==0.11.0`. Không dùng pandas. DA, thứ tự xếp hạng tại JD và `checkStability` gọi engine TS qua runner Node đọc bản build của `apps/api` (cách của US-6.3).
+- Baseline 1: mỗi JD chọn một lần C_j hồ sơ xếp hạng cao nhất theo `compareAt`. SV được nhiều JD chọn giữ NV cao nhất, và suất bị bỏ không được lấp lại.
+- Hồ sơ nộp là tham số `apply_to`: mặc định `all` (mọi NV) cho so sánh chính; ví dụ PRD (AC-9) dùng `nv1`.
+- Báo cả hai tỷ lệ lấp đầy: theo C_j và theo chỉ tiêu.
+
+**Rationale**: venv riêng giữ công cụ thực nghiệm ngoài image AI Service. Chọn một lần, không lấp lại, là cách mô tả đúng vấn đề P1: các JD hot cùng chọn một nhóm SV giỏi. Một mô hình nhiều vòng sẽ tiến dần tới DA phía doanh nghiệp, nên khác biệt giữa hai phương án sẽ bị xóa mờ. Giữ cả hai biến thể nộp hồ sơ thì không phải sửa PRD, mà ví dụ minh họa vẫn tái hiện được.
+
+**Alternatives considered**: chỉ dùng script, không dùng notebook; thêm thư viện vào venv của ai-service; HR chọn theo chỉ tiêu; HR mời nhiều vòng; Baseline 1 chỉ nộp NV1.
+
+**Impact**: ARCH › Tech stack (dòng *Mô phỏng*), SETUP (venv của `simulation/`), AGENTS › Lệnh, *Mẫu có sẵn*. Kết quả ghi vào `simulation/results/<scenario_id>/`; mọi file trừ `run.json` tất định.
+
+**Date**: 2026-12-01
+**Version**: 0.40.0

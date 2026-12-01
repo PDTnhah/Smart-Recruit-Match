@@ -15,6 +15,18 @@ Lịch sử phát hành của Smart Recruit Match. Mỗi commit ship code tăng 
 
 ---
 
+## [0.40.0] — 2026-12-01 — Mô phỏng phân bổ so với baseline — v0.40.0
+
+US-6.4 (FR-36). Có số liệu và biểu đồ cho chương thực nghiệm: Deferred Acceptance so với ba phương án đối chứng trên dữ liệu giả lập có nguyện vọng dồn vào vài JD "hot" ([CONTEXT D70](CONTEXT.md)). Không đổi gì trong sản phẩm.
+
+### Added
+- Mô phỏng phân bổ trong `simulation/` (Python 3.12, venv riêng): bộ sinh dữ liệu giả lập có tham số mức lệch về JD hot, so sánh Deferred Acceptance với tự do ứng tuyển, tham lam theo cặp và tối ưu toàn cục (OR-Tools CP-SAT, bật được ràng buộc mềm "mỗi JD tối thiểu m_j hồ sơ"). Cùng tham số và seed cho cùng từng byte.
+- Runner Node `simulation/engine_runner/run_da.mjs` gọi đúng engine phân bổ của `allocation/domain/` (`deferredAcceptance`, `buildCompareAt`, `computeCapacity`, `checkStability`). Baseline dùng thứ tự xếp hạng của engine; số cặp bất ổn định của mọi phương án đếm bằng `checkStability`.
+- Tám chỉ số đo bằng một hàm cho cả bốn phương án: tỷ lệ lấp đầy theo C_j và theo chỉ tiêu, tỷ lệ SV có đề cử, tỷ lệ vào NV1 và top-3, độ lệch chuẩn hồ sơ/chỉ tiêu, số cặp bất ổn định, tổng S_final.
+- Mỗi lần chạy ghi `simulation/results/<scenario_id>/` (tham số, hash cấu hình, phiên bản bộ sinh dữ liệu, seed, số liệu JSON/CSV, `report.md`, biểu đồ PNG; commit của engine và thời gian chạy ở `run.json`). Notebook `compare_allocation.ipynb` chạy được không cần mở Jupyter (`python -m allocsim.notebook`). Kèm hai kết quả tham chiếu: ví dụ minh họa của PRD và quét mức lệch 500 SV × 50 JD.
+
+---
+
 ## [0.39.0] — 2026-11-30 — Tập gán nhãn và bộ đánh giá AI — v0.39.0
 
 US-6.3 (FR-35), phần code. Có số liệu chất lượng của từng agent trên tập gán nhãn để làm chương thực nghiệm, và là cổng chạy trước khi đổi prompt hay model. Chạy thật (TASK-6.3.8) chờ tập dữ liệu của Track B và API key, chưa làm.

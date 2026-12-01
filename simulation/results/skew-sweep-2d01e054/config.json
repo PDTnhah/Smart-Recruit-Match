@@ -1,0 +1,51 @@
+{
+ "config_hash": "2d01e054c47f",
+ "experiment": {
+  "base": {
+   "ability_weight": 0.7,
+   "alpha": 0.4,
+   "beta": 0.6,
+   "cv_mean": 70.0,
+   "cv_sd": 12.0,
+   "gpa_missing_rate": 0.05,
+   "hot_fraction": 0.1,
+   "jds": 50,
+   "k": 1.5,
+   "n_nv": 3,
+   "quota_max": 10,
+   "quota_min": 2,
+   "skew": 0.0,
+   "students": 500,
+   "test_mean": 65.0,
+   "test_sd": 15.0,
+   "theta_cv": 50.0,
+   "theta_test": 40.0
+  },
+  "description": "500 SV × 50 JD, 10% JD hot, N_NV = 3, k = 1,5; quét mức lệch NV về JD hot, 5 seed mỗi mức (AC-11).",
+  "free_application_apply_to": "all",
+  "global_optimum": {
+   "max_deterministic_time": 60.0,
+   "min_per_jd": 0,
+   "random_seed": 0,
+   "shortfall_penalty_x100": 10000
+  },
+  "name": "skew-sweep",
+  "scenario_file": null,
+  "seeds": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "skews": [
+   0.0,
+   0.2,
+   0.4,
+   0.6,
+   0.8
+  ],
+  "timing_repeat": 3
+ },
+ "generator_version": "allocsim-generator/1"
+}
