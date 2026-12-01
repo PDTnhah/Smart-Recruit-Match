@@ -6,7 +6,7 @@
 
 **Mục lục** (chủ đề → mục)
 
-- Claude Code, skill, hook, koni-docs: §1 skill phải nằm ở `.claude/skills` · §2 `docs:sync` định dạng lại PRD, đổi ngày · §3 snippet hook của koni-harness không chặn commit
+- Claude Code, skill, hook, koni-docs: §1 skill phải nằm ở `.claude/skills` · §2 `docs:sync` định dạng lại PRD, đổi ngày · §3 snippet hook của koni-harness không chặn commit · §49 rewind xóa file tạo bằng Write nhưng giữ file tạo bằng Bash, story chưa commit còn một nửa
 - Git, Windows: §47 `core.autocrlf=false` trên working tree CRLF, sửa file nào là cả file thành thay đổi
 - Điều hướng, link: §46 đổi lựa chọn mặc định của một màn làm link thông báo, email tới màn đó mở sai đợt
 - Docker, compose, image: §4 `minio/minio` không còn trên Docker Hub · §14 compose truyền biến chưa đặt thành `""` · §15 hết RAM khi chạy test (compose, số worker Jest, commit memory của Windows) · §18 testcontainers build image không cache, Jest treo · §27 nginx trả `.mjs` là `octet-stream`, worker pdf.js không nạp
@@ -714,3 +714,16 @@ See [US-1.8](sprints/stories/US-1.8-profile-default-campaign.md).
 - Mỗi chỗ sửa có một test dựng đúng tình huống mà bất biến cũ loại trừ (đợt hủy mới hơn đợt đang chạy; trọng số đổi giữa hai lần đọc).
 
 See [US-1.10](sprints/stories/US-1.10-campaign-edit-cancel-delete.md), [CONTEXT D56](CONTEXT.md).
+
+## 49. Rewind của Claude Code xóa file tạo bằng Write nhưng giữ file tạo bằng Bash: story chưa commit còn một nửa
+
+**What happened (0.39.0)**: Phiên 2 của US-6.3 tạo 17 file trong `ai-service/evals/` và `tests/evals/`, test xanh, chuyển story sang `review` nhưng chưa commit. Sau một lần rewind (khôi phục checkpoint), phiên sau thấy mất mọi file tạo bằng công cụ Write, còn file tạo bằng heredoc hay script Python trong Bash (`questions.py`, `test_metrics.py`, dữ liệu mẫu) và các sửa tài liệu thì vẫn còn. Story, CHANGELOG ghi "đã xong" trong khi code chỉ còn một phần.
+
+**Why**: Checkpoint của Claude Code chỉ theo dõi Write/Edit; thay đổi do lệnh shell không được hoàn tác.
+
+**How to avoid**:
+- Tiếp tục một story `review` chưa commit: so *Files modified* với `git status` trước khi làm gì khác.
+- Khôi phục: transcript `~/.claude/projects/<repo>/<session>.jsonl` giữ nội dung mọi lệnh Write và Bash. Phát lại theo thứ tự trong một bản sao (`git ls-files` + `tar`), dùng đúng Python và ruff của repo, rồi đối chiếu với file còn sót và với `.pyc` trong `__pycache__` (kích thước nguồn ở byte 12–16 của header).
+- Cuối phiên 2, hỏi người dùng có commit tạm (`wip:`) lên nhánh story không; gộp lại khi commit thật.
+
+See [US-6.3](sprints/stories/US-6.3-labeled-dataset-and-ai-evals.md).

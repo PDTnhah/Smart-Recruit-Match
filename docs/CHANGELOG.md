@@ -15,6 +15,18 @@ Lịch sử phát hành của Smart Recruit Match. Mỗi commit ship code tăng 
 
 ---
 
+## [0.39.0] — 2026-11-30 — Tập gán nhãn và bộ đánh giá AI — v0.39.0
+
+US-6.3 (FR-35), phần code. Có số liệu chất lượng của từng agent trên tập gán nhãn để làm chương thực nghiệm, và là cổng chạy trước khi đổi prompt hay model. Chạy thật (TASK-6.3.8) chờ tập dữ liệu của Track B và API key, chưa làm.
+
+### Added
+- Bộ đánh giá `ai-service/evals/` (`python -m evals.run`): P/R/F1 từng trường cho CV Parser và JD Analyzer; verdict kỹ năng của code so với nhãn chuyên gia (accuracy, kappa ba mức, tách theo `EXACT`/`IMPLIED`/`FAMILY`) và điểm dự án của Matching Agent so với nhãn 0–4 (MAE, kappa có trọng số); Spearman, NDCG@k của xếp hạng S_cv với từng người đánh giá, với người trung bình và giữa các người đánh giá với nhau; tỷ lệ bằng chứng bịa bị hạ và đúng bị hạ nhầm; tỷ lệ câu hợp lệ, độ đồng thuận của Validator, độ khó thực tế, độ phân biệt của ngân hàng câu hỏi; MAE, kappa có trọng số, độ lệch hai lần chấm và tỷ lệ chuyển người chấm của Grader. Hàm chỉ số tự viết, có test trên giá trị biết trước.
+- Tập dữ liệu có `manifest.json` (phiên bản, `sha256` từng file, nguồn, đồng ý, đã ẩn danh). Loader dừng khi file đổi mà phiên bản không đổi, khi mục thật thiếu đồng ý hoặc chưa ẩn danh, và khi mục đã ẩn danh còn email hay số điện thoại. Kèm bộ mẫu tổng hợp `sample-synthetic.2`. Thư mục `recording/` của báo cáo (trích văn bản CV) nằm trong `.gitignore`.
+- Verdict code của cặp CV–JD (`judgePair`: điều kiện cứng, kỹ năng theo taxonomy, ngành, ngoại ngữ), S_cv và luật chuyển người chấm lấy từ code TypeScript của US-3.1, US-3.2 và US-4.4 qua cầu nối Node, không viết lại bằng Python. Báo cáo ghi phiên bản luật code (`matching-rules`, `language-cefr`).
+- Mỗi lần chạy ghi `evals/reports/<run_id>/` (`report.json`, `summary.md`) kèm `dataset_version`, `model`, `prompt_version`, `effort`, commit, tham số, token và chi phí. Chế độ `--live` chỉ chạy khi gõ cờ này, có key, và không có biến `CI`; phản hồi được ghi lại (`RecordingProvider`) để `--replay <run_id>` ra đúng số liệu cũ mà không gọi API.
+
+---
+
 ## [0.38.0] — 2026-11-30 — Phúc khảo và báo lỗi câu hỏi — v0.38.0
 
 US-4.6. Sinh viên không phải chấp nhận một điểm tự luận mà họ cho là sai, và báo được câu hỏi sai; câu sai bị loại và mọi bài có câu đó được chấm lại ([CONTEXT D69](CONTEXT.md)). Code cộng điểm và tính lại, không gọi lại AI.

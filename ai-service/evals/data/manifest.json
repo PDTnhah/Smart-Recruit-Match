@@ -1,0 +1,116 @@
+{
+  "dataset_version": "sample-synthetic.2",
+  "catalogue": {
+    "path": "skill-catalogue.json",
+    "sha256": "df510fedd47b2d6b21b537bc98bad26262cea8e81c5fdd67bf557d709c711587"
+  },
+  "items": [
+    {
+      "id": "cv-001",
+      "kind": "cv",
+      "source": "synthetic",
+      "consent": null,
+      "anonymized": true,
+      "files": {
+        "text": {
+          "path": "cv/cv-001.txt",
+          "sha256": "2100aafe0d834b99436a5d53d77dac19cbf92e755c36cc19861a8d619b9d4059"
+        },
+        "labels": {
+          "path": "cv/cv-001.labels.json",
+          "sha256": "2d7574cbbd531087dc40849578a3aa706353aaeca65631e2a9ed97d7490d627a"
+        }
+      }
+    },
+    {
+      "id": "cv-002",
+      "kind": "cv",
+      "source": "synthetic",
+      "consent": null,
+      "anonymized": true,
+      "files": {
+        "text": {
+          "path": "cv/cv-002.txt",
+          "sha256": "471a607b1728e64d06c10af35d56c161f50318b996fb8c3d233478b1f30c64f6"
+        },
+        "labels": {
+          "path": "cv/cv-002.labels.json",
+          "sha256": "74c530eb17c016d11bdbb70a5dc760ee5ed1936a5d1dcc34d2712b9b8b02ee35"
+        }
+      }
+    },
+    {
+      "id": "jd-001",
+      "kind": "jd",
+      "source": "synthetic",
+      "consent": null,
+      "anonymized": true,
+      "files": {
+        "source": {
+          "path": "jd/jd-001.source.json",
+          "sha256": "f1031ec53d1f0a1e866ea7e7adde28af30d110e29fa5bec90844029e0a1091a2"
+        },
+        "labels": {
+          "path": "jd/jd-001.labels.json",
+          "sha256": "34f206eb6ffe1f12174dbf9a92aeef71b85d00844802639cdcd81acf44d6d1d3"
+        }
+      }
+    },
+    {
+      "id": "jd-002",
+      "kind": "jd",
+      "source": "synthetic",
+      "consent": null,
+      "anonymized": true,
+      "files": {
+        "source": {
+          "path": "jd/jd-002.source.json",
+          "sha256": "e719ec95b5d8dbf317ea2fab1c84ff038e343e6ff367701a640529316b5ec6c0"
+        },
+        "labels": {
+          "path": "jd/jd-002.labels.json",
+          "sha256": "d5ae5d73567970640dcc0f78f580c09f370c48016a0751ba9f796661703a9622"
+        }
+      }
+    },
+    {
+      "id": "rank-001",
+      "kind": "cv_jd_ranking",
+      "source": "synthetic",
+      "consent": null,
+      "anonymized": true,
+      "files": {
+        "pairs": {
+          "path": "ranking/rank-001.pairs.json",
+          "sha256": "5a886b9336ccd8799c893624df5f96953f1f4aadf94d32189d183722738c1f94"
+        }
+      }
+    },
+    {
+      "id": "essay-001",
+      "kind": "essay",
+      "source": "synthetic",
+      "consent": null,
+      "anonymized": true,
+      "files": {
+        "answers": {
+          "path": "essay/essay-001.answers.json",
+          "sha256": "80f50dbfb76ecccc7453251b2b9942bafc21e4d9d31320892d8c13cea5e0becf"
+        }
+      }
+    },
+    {
+      "id": "review-001",
+      "kind": "question_review",
+      "source": "synthetic",
+      "consent": null,
+      "anonymized": true,
+      "files": {
+        "review": {
+          "path": "questions/review-001.review.json",
+          "sha256": "a0fe42f5e5ed9ce16a1a8c272efcfec7c987d3db7dc7d3d6e10053ad093794d0"
+        }
+      }
+    }
+  ]
+}

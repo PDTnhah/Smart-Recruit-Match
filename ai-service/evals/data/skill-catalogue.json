@@ -1,0 +1,62 @@
+[
+  {
+    "name": "Java",
+    "aliases": [],
+    "group": "LANGUAGE",
+    "family": "MANAGED_LANGUAGE"
+  },
+  {
+    "name": "Spring Boot",
+    "aliases": [
+      "SpringBoot"
+    ],
+    "group": "FRAMEWORK",
+    "family": "BACKEND_FRAMEWORK",
+    "implies": [
+      "Java"
+    ]
+  },
+  {
+    "name": "PostgreSQL",
+    "aliases": [
+      "Postgres"
+    ],
+    "group": "DATABASE",
+    "family": "RELATIONAL_DB"
+  },
+  {
+    "name": "MySQL",
+    "aliases": [],
+    "group": "DATABASE",
+    "family": "RELATIONAL_DB"
+  },
+  {
+    "name": "Docker",
+    "aliases": [],
+    "group": "CLOUD_DEVOPS",
+    "family": "CONTAINERIZATION"
+  },
+  {
+    "name": "React",
+    "aliases": [
+      "ReactJS",
+      "React.js"
+    ],
+    "group": "FRAMEWORK",
+    "family": "SPA_FRAMEWORK"
+  },
+  {
+    "name": "TypeScript",
+    "aliases": [
+      "TS"
+    ],
+    "group": "LANGUAGE",
+    "family": "JS_TS"
+  },
+  {
+    "name": "Python",
+    "aliases": [],
+    "group": "LANGUAGE",
+    "family": "SCRIPTING_LANGUAGE"
+  }
+]
