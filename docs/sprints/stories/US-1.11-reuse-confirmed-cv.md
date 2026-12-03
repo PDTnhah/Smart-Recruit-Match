@@ -11,7 +11,7 @@ prd_ref: [FR-6, FR-12]
 arch_ref: [AD-4, AD-8]
 depends_on: [US-1.6, US-2.6]
 assignee: PDTnhah
-commit:
+commit: 88f2a0b
 created: 2026-12-03
 updated: 2026-12-03
 ---
@@ -78,6 +78,8 @@ pnpm --filter @srm/api test:unit
 
 ### Added
 - Sinh viên dùng lại CV đã xác nhận ở đợt khác khi nộp vào đợt đang nhận CV: hệ thống chép file và hồ sơ đã phân tích sang đợt mới, không chạy lại CV Parser. SV xác nhận lại trước khi CV được chấm (US-1.11, [CONTEXT D72](CONTEXT.md)).
+
+**Commit**: `88f2a0b`
 
 ## Implementation notes
 
