@@ -24,4 +24,12 @@ export class PreferenceStatsService {
     const byJdRank = await this.repository.countByJdRank(campaignId, options.tx);
     return { students, byJdRank };
   }
+
+  /**
+   * Each student's preferences as (JD, rank), by student then rank: which NV a student's place was
+   * (US-6.5 AC-2, AC-3). With `tx`, read in it.
+   */
+  ranksOfCampaign(campaignId: number, options: { tx?: DbTx } = {}): Promise<{ studentId: number; jdId: number; rank: number }[]> {
+    return this.repository.ranksOfCampaign(campaignId, options.tx);
+  }
 }

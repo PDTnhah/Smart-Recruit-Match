@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./rejection_summarize_job.json",
+  "type": "object",
+  "properties": {
+    "job_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Unique id of this job; the AI Service processes each job_id once (AD-5)"
+    },
+    "campaign_id": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991,
+      "description": "core.campaigns.id of the closed campaign; its rejections are read from core.v_ai_hr_rejections"
+    }
+  },
+  "required": [
+    "job_id",
+    "campaign_id"
+  ],
+  "additionalProperties": false,
+  "title": "RejectionSummarizeJob",
+  "description": "Job on ai.report.summarize: summarise the reasons HR gave for rejecting a campaign's nominations"
+}

@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { CvVerifyEvaluateJobSchema, CvVerifyGenerateJobSchema } from './cv-verification.js';
 import { EssayGradeJobSchema } from './essay-grade.js';
 import { QUESTION_BANK_MAX_DRAFTS } from './questions.js';
+import { RejectionSummarizeJobSchema } from './rejection-summary.js';
 import { SKILL_NORMALIZE_BATCH } from './skills.js';
 
 /**
@@ -18,6 +19,7 @@ export const AI_JOB_TYPES = [
   'ESSAY_GRADE',
   'CV_VERIFY_GENERATE',
   'CV_VERIFY_EVALUATE',
+  'REJECTION_SUMMARIZE',
 ] as const;
 
 export type AiJobType = (typeof AI_JOB_TYPES)[number];
@@ -144,6 +146,7 @@ export const AI_JOB_SCHEMAS = {
   ESSAY_GRADE: EssayGradeJobSchema,
   CV_VERIFY_GENERATE: CvVerifyGenerateJobSchema,
   CV_VERIFY_EVALUATE: CvVerifyEvaluateJobSchema,
+  REJECTION_SUMMARIZE: RejectionSummarizeJobSchema,
 } as const satisfies Record<AiJobType, z.ZodType>;
 
 export type AiJobPayload<T extends AiJobType> = z.infer<(typeof AI_JOB_SCHEMAS)[T]>;

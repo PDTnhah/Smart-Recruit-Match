@@ -28,6 +28,7 @@ from app.agents.cv_verification import (
 from app.agents.grader import EssayGrader, GraderCompletion, PostgresEssayAnswerRepo
 from app.agents.jd_analyzer import JdAnalyzer, PostgresJdSourceRepo
 from app.agents.matching import MatchCompletion, MatchingAgent, PostgresMatchSourceRepo
+from app.agents.rejection_summary import PostgresRejectionSourceRepo, RejectionSummarizer
 from app.agents.skill_normalizer import SkillNormalizerAgent
 from app.agents.test_generator import (
     PostgresBankSourceRepo,
@@ -169,6 +170,9 @@ def create_app() -> FastStream:
         ),
         cv_verify_evaluate=CvVerificationEvaluator(
             sources=cv_verification_sources, llm=llm, prompts=prompts
+        ),
+        rejection_summary=RejectionSummarizer(
+            sources=PostgresRejectionSourceRepo(pool), llm=llm, prompts=prompts
         ),
         fake_file_keys=settings.fake_file_keys,
     )

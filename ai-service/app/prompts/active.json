@@ -5,6 +5,7 @@
   "grader": "grader/v1",
   "jd_analyzer": "jd_analyzer/v2",
   "matching": "matching/v1",
+  "rejection_summary": "rejection_summary/v1",
   "skill_normalizer": "skill_normalizer/v1",
   "test_generator": "test_generator/v4",
   "validator": "validator/v1"

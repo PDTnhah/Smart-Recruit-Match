@@ -1,7 +1,7 @@
 // Public entry of the allocation module (CONTEXT D22): other code imports only from here.
 export { AllocationModule } from './allocation.module.js';
 export { AllocationRoundService, type ReplayReport } from './application/allocation-round.service.js';
-export { AllocationViewService } from './application/allocation-view.service.js';
+export { AllocationViewService, type PublishedRoundFacts } from './application/allocation-view.service.js';
 // Nominations of published rounds, read and moved by HR review (US-5.3, CONTEXT D64).
 export {
   type CampaignNomination,

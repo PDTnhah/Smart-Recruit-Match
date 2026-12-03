@@ -28,6 +28,9 @@
     },
     {
       "$ref": "./cv_verify_evaluate_result.json"
+    },
+    {
+      "$ref": "./rejection_summarize_result.json"
     }
   ],
   "title": "AiResultMessage",

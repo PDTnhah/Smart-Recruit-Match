@@ -39,6 +39,7 @@ goal: 'Sửa lỗi tìm kỹ năng khi ô tìm còn trống (US-2.8, v0.25.1); �
 | US-5.5 | Vòng bổ sung và đóng đợt | EPIC-5 | P0 | 8 | 👀 review | new | [stories/US-5.5-supplementary-rounds-and-campaign-close.md](stories/US-5.5-supplementary-rounds-and-campaign-close.md) |
 | US-6.1 | Dashboard đợt | EPIC-6 | P0 | 5 | 👀 review | new | [stories/US-6.1-campaign-dashboard.md](stories/US-6.1-campaign-dashboard.md) |
 | US-4.6 | Phúc khảo và báo lỗi câu hỏi | EPIC-4 | P1 | 8 | 👀 review | new | [stories/US-4.6-appeals-and-question-error-reports.md](stories/US-4.6-appeals-and-question-error-reports.md) |
+| US-6.5 | Xuất báo cáo đóng đợt | EPIC-6 | P1 | 3 | 👀 review | new | [stories/US-6.5-campaign-close-report-export.md](stories/US-6.5-campaign-close-report-export.md) |
 
 > **Convention**: AC + Tasks live inside each story file. This sprint file lists planned
 > stories at a glance only. Design + decision docs cross-linked at the bottom.
@@ -64,6 +65,7 @@ Ngày 2026-11-16, người dùng bắt đầu US-2.8 (1 điểm, sửa lỗi tá
 11. **US-6.1** (2026-11-29, người dùng chọn, một phiên): dashboard đợt ở trang *Tổng quan* của CENTER (phễu 8 bậc, tỷ lệ lấp đầy, heatmap NV/chỉ tiêu, JD thiếu nguyện vọng); xong 0.37.0, `review`. Người dùng chốt ba điểm ([CONTEXT D68](../CONTEXT.md)): heatmap là bảng tô màu bằng token, chỉ đếm đề cử của vòng đã công bố, dashboard là trang *Tổng quan*. Không có migration; chờ kiểm tay AC-10.
 12. **US-4.6** (2026-11-30, người dùng chọn, một phiên): phúc khảo câu tự luận, báo lỗi câu hỏi, loại câu và chấm lại mọi bài có câu đó, giữ NV khỏi *Không đạt ngưỡng* khi còn mục mở; xong 0.38.0, `review`. Người dùng chốt bốn điểm theo đề xuất ([CONTEXT D69](../CONTEXT.md)). Migration `0051`; chờ `db:migrate`, kiểm tay AC-8, AC-9.
 13. **US-6.4** (2026-12-01, người dùng chọn, một phiên): mô phỏng DA so với tự do ứng tuyển, tham lam theo cặp và tối ưu toàn cục (OR-Tools) trên 500 SV × 50 JD, quét mức lệch về JD hot; xong 0.40.0, `review`. Người dùng chốt bốn điểm ([CONTEXT D70](../CONTEXT.md)): venv riêng ở `simulation/`, HR chọn một lần C_j hồ sơ, hồ sơ nộp theo tham số `apply_to`, báo hai tỷ lệ lấp đầy. Kết quả tham chiếu ở `simulation/results/`.
+14. **US-6.5** (2026-12-02, người dùng chọn, một phiên): báo cáo đóng đợt Excel/PDF (tổng quan và tham số, chỉ số GĐ10, theo JD, theo SV, lý do HR từ chối) và job LLM tổng hợp lý do từ chối; xong 0.41.0, `review`. Người dùng chốt bốn điểm theo đề xuất ([CONTEXT D71](../CONTEXT.md)): mẫu số của các tỷ lệ, view thay tên và MSSV trong ghi chú bằng `[SV]`, bucket `reports` mã hóa và không tự xóa, chỉ đợt `CLOSED` xuất được. Migration `0052`; chờ `db:migrate` và kiểm tay qua API (chưa có giao diện).
 
 ## Parked / deferred from W45, W46
 
@@ -85,7 +87,7 @@ Ngày 2026-11-16, người dùng bắt đầu US-2.8 (1 điểm, sửa lỗi tá
 | EPIC-3 | optional     | US-3.1…US-3.6 chờ kiểm tay hoặc key thật     |
 | EPIC-4 | optional     | US-4.1…US-4.5 chờ `db:migrate`, kiểm tay     |
 | EPIC-5 | optional     | US-5.1 0.32.0, US-5.2 0.33.0 `review`        |
-| EPIC-6 | optional     | US-6.1, US-6.3, US-6.4 `review`              |
+| EPIC-6 | optional     | US-6.1, US-6.3, US-6.4, US-6.5 `review`      |
 
 ## Retrospective
 

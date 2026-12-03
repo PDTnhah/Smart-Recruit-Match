@@ -96,6 +96,15 @@ export class PreferencesRepository {
       .orderBy(asc(preferences.jdId), asc(preferences.rank));
   }
 
+  /** Every preference of the campaign as (student, JD, rank), by student then rank (US-6.5). */
+  async ranksOfCampaign(campaignId: number, tx: DbTx | Database = this.db): Promise<{ studentId: number; jdId: number; rank: number }[]> {
+    return tx
+      .select({ studentId: preferences.studentId, jdId: preferences.jdId, rank: preferences.rank })
+      .from(preferences)
+      .where(eq(preferences.campaignId, campaignId))
+      .orderBy(asc(preferences.studentId), asc(preferences.rank));
+  }
+
   /** How many students of the campaign have at least one preference (US-6.1 funnel). */
   async countStudentsWithAny(campaignId: number, tx: DbTx | Database = this.db): Promise<number> {
     const [row] = await tx

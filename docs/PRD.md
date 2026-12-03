@@ -932,7 +932,7 @@ Mọi thông báo đều hiện trong ứng dụng (chuông ở ba cổng, cập
 | FR-31 | Lời mời thực tập: sinh viên nhận hoặc từ chối trong T_offer; Dự bị được chuyển thành Đạt khi có suất trống (UC-17, BR-15, BR-16) | P0 | 👀 review | EPIC-5 |
 | FR-32 | Vòng bổ sung: sinh viên trong hàng chờ thêm nguyện vọng, chạy lại phân bổ với sức chứa C_j(r); đóng đợt (UC-07, GĐ10) | P0 | 👀 review | EPIC-5 |
 | FR-33 | Dashboard đợt cho Trung tâm: phễu tuyển, tỷ lệ lấp đầy, heatmap NV/chỉ tiêu (UC-04) | P0 | 👀 review | EPIC-6 |
-| FR-34 | Xuất báo cáo khi đóng đợt (UC-08) | P1 | 📋 backlog | EPIC-6 |
+| FR-34 | Xuất báo cáo khi đóng đợt (UC-08) | P1 | 👀 review | EPIC-6 |
 | FR-35 | Bộ đánh giá chất lượng AI trên tập dữ liệu gán nhãn theo mục *Chỉ số đánh giá hệ thống* | P1 | 📋 backlog | EPIC-6 |
 | FR-36 | Mô phỏng so sánh Deferred Acceptance với các phương án đối chứng | P1 | 👀 review | EPIC-6 |
 | FR-37 | Theo dõi token và chi phí LLM theo agent và theo đợt | P1 | 📋 backlog | EPIC-6 |
@@ -1115,5 +1115,5 @@ Thuật toán phân bổ là hàm thuần, không phụ thuộc epic khác, nên
 | US-6.2 | Theo dõi chi phí LLM | 📋 backlog | — |
 | US-6.3 | Tập gán nhãn và bộ đánh giá AI | 📋 backlog | — |
 | US-6.4 | Mô phỏng phân bổ so với baseline | 👀 review | 0.40.0 |
-| US-6.5 | Xuất báo cáo đóng đợt | 📋 backlog | — |
+| US-6.5 | Xuất báo cáo đóng đợt | 👀 review | 0.41.0 |
 | US-6.6 | Dữ liệu demo, E2E, kiểm thử tải | 📋 backlog | — |

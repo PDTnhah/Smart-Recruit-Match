@@ -8,6 +8,7 @@ export * from './exam-blueprint.js';
 export * from './questions.js';
 export * from './essay-grade.js';
 export * from './cv-verification.js';
+export * from './rejection-summary.js';
 export * from './cv.js';
 export * from './skills.js';
 export * from './envelope.js';

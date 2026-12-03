@@ -27,6 +27,7 @@ import {
   QUESTION_BANK_MAX_DRAFTS,
   QuestionVerdictSchema,
 } from './questions.js';
+import { RejectionSummarizeJobSchema, RejectionSummarizeOutputSchema } from './rejection-summary.js';
 import { SKILL_NORMALIZE_BATCH, SkillSuggestionSchema } from './skills.js';
 
 /** Outcome of a job as reported on `ai.results` (ARCHITECTURE › Hàng đợi). */
@@ -302,6 +303,15 @@ export const CvVerifyEvaluateResultSchema = resultMessage(
   description: 'Message on ai.results for a CV_VERIFY_EVALUATE job',
 });
 
+export const RejectionSummarizeResultSchema = resultMessage(
+  'REJECTION_SUMMARIZE',
+  RejectionSummarizeJobSchema,
+  RejectionSummarizeOutputSchema,
+).meta({
+  title: 'RejectionSummarizeResult',
+  description: 'Message on ai.results for a REJECTION_SUMMARIZE job',
+});
+
 /**
  * A message on `ai.results`. The status/result/error checks live here only: `z.toJSONSchema` drops
  * refinements, so the AI Service builds the message in one place and tests it (CONTEXT D33).
@@ -317,6 +327,7 @@ export const AiResultMessageSchema = z
     EssayGradeResultSchema,
     CvVerifyGenerateResultSchema,
     CvVerifyEvaluateResultSchema,
+    RejectionSummarizeResultSchema,
   ])
   .superRefine((msg, ctx) => {
     if (msg.job.job_id !== msg.job_id) {

@@ -15,6 +15,7 @@ from . import (
     match_run_result,
     questions_generate_result,
     questions_validate_result,
+    rejection_summarize_result,
     skill_normalize_result,
 )
 
@@ -30,10 +31,11 @@ class AiResultMessage(
         | essay_grade_result.EssayGradeResult
         | cv_verify_generate_result.CvVerifyGenerateResult
         | cv_verify_evaluate_result.CvVerifyEvaluateResult
+        | rejection_summarize_result.RejectionSummarizeResult
     ]
 ):
     root: Annotated[
-        cv_parse_result.CvParseResult | jd_analyze_result.JdAnalyzeResult | skill_normalize_result.SkillNormalizeResult | match_run_result.MatchRunResult | questions_generate_result.QuestionsGenerateResult | questions_validate_result.QuestionsValidateResult | essay_grade_result.EssayGradeResult | cv_verify_generate_result.CvVerifyGenerateResult | cv_verify_evaluate_result.CvVerifyEvaluateResult,
+        cv_parse_result.CvParseResult | jd_analyze_result.JdAnalyzeResult | skill_normalize_result.SkillNormalizeResult | match_run_result.MatchRunResult | questions_generate_result.QuestionsGenerateResult | questions_validate_result.QuestionsValidateResult | essay_grade_result.EssayGradeResult | cv_verify_generate_result.CvVerifyGenerateResult | cv_verify_evaluate_result.CvVerifyEvaluateResult | rejection_summarize_result.RejectionSummarizeResult,
         Field(title='AiResultMessage'),
     ]
     """
