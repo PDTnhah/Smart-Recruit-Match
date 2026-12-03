@@ -10,7 +10,7 @@ version_shipped: 0.41.0
 prd_ref: [FR-34]
 depends_on: [US-5.5]
 assignee: PDTnhah
-commit:
+commit: 90fca2f
 created: 2026-10-07
 updated: 2026-12-03
 ---
@@ -107,7 +107,7 @@ API: `pnpm --filter @srm/api exec jest --testPathPatterns '(close-report|round-r
 - Job tổng hợp lý do từ chối bằng LLM (effort `low`), chỉ viết đoạn văn; số đếm theo lý do do code tính. Báo cáo vẫn xuất được khi chưa có bản tổng hợp.
 - Thẻ *Báo cáo đóng đợt* trên trang *Tổng quan đợt* của Trung tâm: xuất Excel, PDF và tải lại các file đã xuất.
 
-**Commit**:
+**Commit**: `90fca2f`
 
 ## Implementation notes
 
