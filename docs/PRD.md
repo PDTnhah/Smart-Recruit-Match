@@ -329,6 +329,7 @@ Quy tắc: JD chỉ được dùng để chấm phù hợp khi đã được duy
 3. **CV Parser Agent** trích xuất hồ sơ năng lực theo schema, chuẩn hóa tên kỹ năng theo danh mục (VD: "ReactJS", "React.js" → `React`).
 4. Sinh viên xem lại, sửa chỗ trích xuất sai và **xác nhận**. Chỉ hồ sơ đã xác nhận mới được chấm.
 5. Sinh viên có thể cập nhật CV trước hạn; mỗi lần cập nhật tạo phiên bản mới và được chấm lại.
+6. Sinh viên đã có CV được xác nhận ở đợt khác có thể dùng lại CV đó thay cho bước 2–3: hệ thống chép file và hồ sơ đã phân tích sang đợt này, không gọi AI. Sinh viên vẫn xem lại và xác nhận ở bước 4 ([CONTEXT D72](CONTEXT.md)).
 
 Quy tắc: mỗi sinh viên có 1 CV hiệu lực trong một đợt. Thông tin nhạy cảm (ảnh, giới tính, ngày sinh, quê quán, tôn giáo, tình trạng hôn nhân) được tách riêng và **không** đưa vào bất kỳ bước chấm điểm nào.
 
@@ -904,7 +905,7 @@ Mọi thông báo đều hiện trong ứng dụng (chuông ở ba cổng, cập
 | FR-3 | Quản lý doanh nghiệp tham gia đợt, mời và cấp tài khoản HR (UC-02) | P0 | ✅ done | EPIC-1 |
 | FR-4 | HR đăng JD theo form hoặc file PDF/DOCX, kèm vị trí, chỉ tiêu, địa điểm, hình thức, thời gian, phụ cấp (UC-20, GĐ1) | P0 | ✅ done | EPIC-1 |
 | FR-5 | Cán bộ Trung tâm duyệt JD (UC-03, BR-02) | P0 | ✅ done | EPIC-1 |
-| FR-6 | Sinh viên đồng ý điều khoản xử lý dữ liệu cá nhân; nộp và cập nhật CV (PDF/DOCX), mỗi lần cập nhật tạo phiên bản mới, tối đa 1 CV hiệu lực mỗi đợt (UC-10, BR-01, GĐ2) | P0 | ✅ done | EPIC-1 |
+| FR-6 | Sinh viên đồng ý điều khoản xử lý dữ liệu cá nhân; nộp và cập nhật CV (PDF/DOCX), mỗi lần cập nhật tạo phiên bản mới, tối đa 1 CV hiệu lực mỗi đợt; dùng lại CV đã xác nhận ở đợt khác mà không phân tích lại (UC-10, BR-01, GĐ2, [CONTEXT D72](CONTEXT.md)) | P0 | ✅ done | EPIC-1 |
 | FR-7 | Nhật ký thao tác chỉ ghi thêm cho mọi thay đổi trạng thái và điều chỉnh thủ công (BR-10) | P0 | ✅ done | EPIC-1 |
 | FR-8 | Thông báo trong ứng dụng và email theo sự kiện nghiệp vụ, nhắc hạn tự động (UC-35, mục *Thông báo*) | P1 | ✅ done | EPIC-1 |
 | FR-9 | AI phân tích JD thành yêu cầu chuẩn hóa: kỹ năng bắt buộc/bổ trợ có mức độ và trọng số, điều kiện cứng, nhóm vị trí (UC-30, GĐ1) | P0 | ✅ done | EPIC-2 |
@@ -997,7 +998,7 @@ Priority: `P0` = bắt buộc cho MVP, `P1` = nên có, `P2` = tùy chọn, `P3`
 
 ## Epics & User Stories
 
-Mỗi epic tương ứng một giai đoạn trong [ARCHITECTURE.md › Implementation roadmap](ARCHITECTURE.md#implementation-roadmap). Chi tiết epic ở `docs/sprints/epics/EPIC-N.md`; file story của cả 49 story nằm ở `docs/sprints/stories/` ([CONTEXT D21](CONTEXT.md); US-2.7, US-3.5, US-3.6 thêm theo [CONTEXT D42](CONTEXT.md); US-1.8, US-1.9, US-2.8 thêm theo [CONTEXT D55](CONTEXT.md); US-1.10 theo [CONTEXT D56](CONTEXT.md); US-2.9 theo [CONTEXT D58](CONTEXT.md); US-4.10, US-4.11, US-4.12 theo [CONTEXT D60](CONTEXT.md); US-4.13 theo [CONTEXT D62](CONTEXT.md)). Lịch theo tuần và thứ tự làm ở [sprints/README › Lộ trình](sprints/README.md#lộ-trình) ([CONTEXT D20](CONTEXT.md)).
+Mỗi epic tương ứng một giai đoạn trong [ARCHITECTURE.md › Implementation roadmap](ARCHITECTURE.md#implementation-roadmap). Chi tiết epic ở `docs/sprints/epics/EPIC-N.md`; file story của cả 52 story nằm ở `docs/sprints/stories/` ([CONTEXT D21](CONTEXT.md); US-2.7, US-3.5, US-3.6 thêm theo [CONTEXT D42](CONTEXT.md); US-1.8, US-1.9, US-2.8 thêm theo [CONTEXT D55](CONTEXT.md); US-1.10 theo [CONTEXT D56](CONTEXT.md); US-2.9 theo [CONTEXT D58](CONTEXT.md); US-4.10, US-4.11, US-4.12 theo [CONTEXT D60](CONTEXT.md); US-4.13 theo [CONTEXT D62](CONTEXT.md); US-1.11 theo [CONTEXT D72](CONTEXT.md)). Lịch theo tuần và thứ tự làm ở [sprints/README › Lộ trình](sprints/README.md#lộ-trình) ([CONTEXT D20](CONTEXT.md)).
 
 ### EPIC-1: Nền tảng, tài khoản và đợt thực tập
 
@@ -1019,6 +1020,7 @@ Mỗi epic tương ứng một giai đoạn trong [ARCHITECTURE.md › Implement
 | US-1.8 | Màn Hồ sơ mở đúng đợt khi sinh viên thấy nhiều đợt | 👀 review | 0.24.1 |
 | US-1.9 | Phiên đăng nhập nhất quán giữa các tab | 📋 backlog | — |
 | US-1.10 | Sửa, hủy và xóa đợt sau khi mở | 👀 review | 0.25.0 |
+| US-1.11 | Dùng lại CV đã xác nhận ở đợt trước | 👀 review | 0.42.0 |
 
 ### EPIC-2: Phân tích CV và JD bằng AI
 

@@ -306,6 +306,19 @@ export class CvProfileNotEditableError extends DomainError {
   }
 }
 
+/**
+ * A CV can be reused in a campaign only if its student confirmed it in another campaign (US-1.11
+ * AC-4, CONTEXT D72): one awaiting analysis or confirmation, or one of the same campaign, is not.
+ */
+export class CvNotReusableError extends DomainError {
+  readonly code = 'CV_NOT_REUSABLE';
+  readonly httpStatus = 409;
+
+  constructor(id: number, status: string, campaignId: number) {
+    super(`cv ${id} (${status}) cannot be reused in campaign ${campaignId}`, { id, status, campaignId });
+  }
+}
+
 // Skill catalogue review (US-2.5, CONTEXT D39).
 
 /**

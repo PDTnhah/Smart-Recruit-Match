@@ -46,6 +46,7 @@ const MESSAGES: Record<ApiErrorCode, string> = {
   SKILL_IMPLICATION_CYCLE: 'Quan hệ kéo theo này tạo thành vòng lặp. Bỏ kỹ năng gây vòng lặp rồi lưu lại.',
   SKILL_NOT_APPROVED: 'Kỹ năng này hoặc kỹ năng được kéo theo chưa được duyệt. Tải lại trang rồi chọn lại.',
   CV_PROFILE_NOT_EDITABLE: 'Hồ sơ của phiên bản CV này hiện không sửa được. Tải lại trang để xem phiên bản mới nhất.',
+  CV_NOT_REUSABLE: 'CV này không dùng lại được cho đợt đang xem. Chọn một CV đã xác nhận ở đợt khác.',
   MATCHING_RUN_IN_PROGRESS: 'Đợt này đang có một lượt chấm phù hợp chưa xong. Chờ lượt đó xong rồi chạy lại.',
   MATCHING_RUN_TOO_LARGE:
     'Lượt chấm này có quá nhiều cặp CV – JD cần AI chấm. Giảm "Số JD AI chấm cho mỗi CV (M)" trong cấu hình đợt rồi chạy lại.',

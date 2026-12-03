@@ -78,6 +78,7 @@
 - D69 · Phúc khảo, báo lỗi câu hỏi: câu bị loại bỏ khỏi tử và mẫu của phần, phần rỗng chờ Trung tâm "tính theo phần còn lại", phúc khảo được giảm điểm, trắc nghiệm báo lỗi theo số câu; bảng `exam_appeals` thay cột `appeal_status`; mọi câu `RETIRED` bị bỏ khỏi điểm; điều kiện giữ NV khỏi `BELOW_THRESHOLD` (US-4.6)
 - D70 · Mô phỏng phân bổ (US-6.4): venv riêng ở `simulation/` với OR-Tools, matplotlib, notebook; tự do ứng tuyển chọn một lần C_j hồ sơ, nộp mọi NV (tham số `apply_to`), báo hai tỷ lệ lấp đầy
 - D71 · Báo cáo đóng đợt (US-6.5): mẫu số các tỷ lệ, view che tên SV trong ghi chú HR, bucket `reports` SSE-S3 không tự xóa, chỉ đợt `CLOSED`, job tổng hợp ở `review`, `pdfmake` 0.2
+- D72 · Dùng lại CV đã xác nhận ở đợt khác (US-1.11): chép thành phiên bản mới của đợt mới như D40, không gọi AI, SV xác nhận lại
 
 ---
 
@@ -2854,3 +2855,22 @@ Lúc điều tra còn thấy hai lỗi khác, không gây ra sự cố này:
 
 **Date**: 2026-12-02
 **Version**: 0.41.0
+
+### D72. Sinh viên dùng lại CV đã xác nhận ở đợt khác, không phân tích lại (US-1.11) (thêm story; mở rộng FR-6)
+
+**Context**: CV gắn với đợt (D30), nên mỗi đợt SV phải tải CV lên lại, và CV Parser (LLM) chạy lại dù file không đổi. Người dùng muốn SV dùng lại CV hoặc có một kho CV cá nhân để nộp vào bất kỳ đợt nào mà không sinh lại kỹ năng.
+
+**Decision** (người dùng chốt ngày 2026-12-03, theo đề xuất):
+
+- Thêm US-1.11 (EPIC-1, 3 điểm). Ở đợt đang nhận CV, SV chọn một CV `CONFIRMED` của mình ở đợt khác. Hệ thống chép CV đó sang đợt mới thành phiên bản mới, như "Sửa lại" của D40: file, hồ sơ, `pii` (không giải mã), `masked_text`, model và prompt của lần phân tích. Không gửi job AI.
+- Bản chép ở `PENDING_CONFIRMATION`, SV xác nhận lại trong đợt mới. BR-01 giữ nguyên nghĩa: chỉ CV SV đã xác nhận trong đợt mới được chấm. Lưu nháp và xác nhận chuẩn hóa lại kỹ năng theo danh mục hiện tại.
+- Điều kiện như lần tải lên: đợt mới ở `INTAKE` trước `intake_end`, SV đã đồng ý điều khoản hiện hành của đợt mới (D30).
+
+**Rationale**: Không đổi bảng `cvs`, index BR-01, hợp đồng với AI Service hay module nào khác. Các module đọc CV theo `cv_id` của đợt, và matching không dùng embedding CV (D42). Thời hạn lưu vẫn tính theo đợt chứa bản chép, đúng điều khoản hiện hành.
+
+**Alternatives considered**: Kho CV cá nhân không gắn đợt: loại vì cần điều khoản mới (thời hạn lưu không còn tính theo ngày đóng đợt), sửa bảng `cvs` và index BR-01, giới hạn chi phí LLM cho lượt tải ngoài đợt, khoảng 8 điểm. Bản chép vào thẳng `CONFIRMED`: loại vì hồ sơ có thể đã cũ và lệch danh mục kỹ năng.
+
+**Impact**: PRD FR-6, GĐ2; ARCH › luồng nộp CV, API của SV. Không có migration. Job xóa dữ liệu hết hạn (NFR-2) sau này: một `file_key` có thể được dòng của nhiều đợt tham chiếu (mở rộng lưu ý của D40).
+
+**Date**: 2026-12-03
+**Version**: 0.42.0

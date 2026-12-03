@@ -8,6 +8,8 @@ import {
   CvProfileViewSchema,
   CvSchema,
   type ReopenCvProfileRequest,
+  ReusableCvListSchema,
+  type ReuseCvRequest,
   type SaveCvProfileRequest,
 } from '@srm/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -23,6 +25,8 @@ export const profileKeys = {
   cvs: ['cvs', 'me'] as const,
   /** Under `cvs`, so what refreshes the CV list (SSE `cv.analysis`, an upload) refreshes it too. */
   profile: (campaignId: number) => ['cvs', 'me', 'profile', campaignId] as const,
+  /** Under `cvs` too: a confirmation elsewhere changes what can be reused (US-1.11). */
+  reusable: (campaignId: number) => ['cvs', 'me', 'reusable', campaignId] as const,
 };
 
 export function useConsents() {
@@ -66,6 +70,26 @@ export function useSubmitCv() {
       form.append('file', file);
       return CvSchema.parse(await postFormWithProgress(`/${API_PREFIX}/cvs`, form, onProgress));
     },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: profileKeys.cvs }),
+  });
+}
+
+/** CVs the student confirmed in other campaigns, to reuse in `campaignId` (US-1.11 AC-2). */
+export function useReusableCvs(campaignId: number) {
+  return useQuery({
+    queryKey: profileKeys.reusable(campaignId),
+    queryFn: async () =>
+      ReusableCvListSchema.parse(
+        unwrap(await api.GET('/api/cvs/me/reusable', { params: { query: { campaignId } } })),
+      ).items,
+  });
+}
+
+/** `POST /api/cvs/reuse`: the chosen CV is copied into the campaign, to be confirmed there (US-1.11 AC-1). */
+export function useReuseCv() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: ReuseCvRequest) => CvSchema.parse(unwrap(await api.POST('/api/cvs/reuse', { body }))),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: profileKeys.cvs }),
   });
 }

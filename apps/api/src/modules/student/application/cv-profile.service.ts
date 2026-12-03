@@ -116,7 +116,7 @@ export class CvProfileService {
         before: { active: true, version: cv.version },
         after: { active: false, supersededByVersion: version },
       });
-      const row = await this.repository.insertReopened(tx, cv.id, version);
+      const row = await this.repository.insertCopy(tx, cv.id, { campaignId: cv.campaignId, version });
       await this.transitions.transitionTo<CvStatus>({
         lifecycle: cvLifecycle,
         id: row.id,

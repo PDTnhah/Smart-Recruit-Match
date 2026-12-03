@@ -25,6 +25,7 @@ import { useServerEvent } from '@/shared/notifications/server-events';
 import { profileKeys, useConsents, useMyCvs } from './api';
 import { CvAnalysisAlert } from './cv-analysis-alert';
 import { CvHistory } from './cv-history';
+import { CvReuseCard } from './cv-reuse-card';
 import { CvUploadCard } from './cv-upload-card';
 import { ProfileReview } from './profile-review';
 import { hasCurrentConsent } from './intake';
@@ -102,7 +103,8 @@ function CvElsewhereAlert({
  * version history, per campaign the student takes part in. Since US-2.4 it also shows where the
  * analysis of the CV that counts stands, refreshed over SSE; once analysed, the student reviews
  * and confirms the profile here (US-2.6). Without `?campaign=` it opens the campaign holding the
- * student's CV first (US-1.8). Mobile first (DESIGN.md §5).
+ * student's CV first (US-1.8). A CV confirmed in another campaign can be reused instead of an
+ * upload (US-1.11). Mobile first (DESIGN.md §5).
  */
 export function CvPage() {
   const campaigns = useCampaigns();
@@ -226,7 +228,10 @@ export function CvPage() {
           </AlertDescription>
         </Alert>
       ) : accepted ? (
-        <CvUploadCard key={selected.id} campaign={selected} hasCv={versions.length > 0} />
+        <>
+          <CvReuseCard key={`reuse-${selected.id}`} campaign={selected} hasCv={current !== undefined} />
+          <CvUploadCard key={selected.id} campaign={selected} hasCv={versions.length > 0} />
+        </>
       ) : (
         <TermsCard key={selected.id} campaign={selected} />
       )}
