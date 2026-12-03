@@ -1,11 +1,21 @@
 import { Body, Controller, Get, Post, Query, UploadedFile } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import type { CenterCvList, Cv, CvList } from '@srm/shared';
+import type { CenterCvList, Cv, CvList, ReusableCvList } from '@srm/shared';
 import { ZodResponse } from 'nestjs-zod';
 import { type AuthUser, CurrentUser, Roles } from '../../../common/auth/index.js';
 import { requireFile, SingleFileUpload, type UploadedFileLike } from '../../../common/storage/index.js';
 import { CvService } from '../application/cv.service.js';
-import { CenterCvListDto, CenterCvListQueryDto, CvDto, CvListDto, CvListQueryDto, SubmitCvFieldsDto } from './dto.js';
+import {
+  CenterCvListDto,
+  CenterCvListQueryDto,
+  CvDto,
+  CvListDto,
+  CvListQueryDto,
+  ReusableCvListDto,
+  ReusableCvQueryDto,
+  ReuseCvRequestDto,
+  SubmitCvFieldsDto,
+} from './dto.js';
 
 /**
  * CV submission by students (FR-6, US-1.6) and the center's list of CVs (US-2.4 AC-11). The
@@ -30,6 +40,25 @@ export class CvController {
     @UploadedFile() file: UploadedFileLike | undefined,
   ): Promise<Cv> {
     return this.cvs.submit(user, body.campaignId, requireFile(file));
+  }
+
+  /**
+   * US-1.11 AC-1 (CONTEXT D72): a new version in the campaign copies a CV the student confirmed in
+   * another campaign. No new analysis, so the version is created at once: 201, awaiting confirmation.
+   */
+  @Roles('STUDENT')
+  @Post('reuse')
+  @ZodResponse({ status: 201, type: CvDto })
+  reuse(@CurrentUser() user: AuthUser, @Body() body: ReuseCvRequestDto): Promise<Cv> {
+    return this.cvs.reuse(user, body);
+  }
+
+  /** US-1.11 AC-2: the CVs the caller confirmed in other campaigns, one per campaign, newest first. */
+  @Roles('STUDENT')
+  @Get('me/reusable')
+  @ZodResponse({ status: 200, type: ReusableCvListDto })
+  listReusable(@CurrentUser() user: AuthUser, @Query() query: ReusableCvQueryDto): Promise<ReusableCvList> {
+    return this.cvs.listReusable(user, query);
   }
 
   /**

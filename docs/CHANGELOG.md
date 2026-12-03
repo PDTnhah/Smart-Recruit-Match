@@ -15,6 +15,17 @@ Lịch sử phát hành của Smart Recruit Match. Mỗi commit ship code tăng 
 
 ---
 
+## [0.42.0] — 2026-12-03 — Dùng lại CV đã xác nhận ở đợt khác — v0.42.0
+
+US-1.11 (FR-6, FR-12). Sinh viên nộp CV vào đợt mới bằng CV đã xác nhận ở đợt khác: không tải file lên lại, CV Parser không chạy lại. Người dùng chọn cách chép theo từng đợt thay vì kho CV cá nhân, và bản chép chờ sinh viên xác nhận lại ([CONTEXT D72](CONTEXT.md)). Không có migration.
+
+### Added
+- `GET /api/cvs/me/reusable?campaignId=` liệt kê CV đã xác nhận ở các đợt khác (bản mới nhất mỗi đợt). `POST /api/cvs/reuse` (`{ campaignId, sourceCvId }`, `201`) chép file, hồ sơ năng lực, bản đã che PII và thông tin phân tích (`model`, `prompt_version`) thành phiên bản mới của đợt, ở *Chờ SV xác nhận*. CV đang dùng ở đợt đó bị thay và vẫn nằm trong lịch sử. Không gửi job `CV_PARSE`. Audit `CV_REUSED`.
+- Kiểm như lần nộp CV: đợt phải đang nhận CV, sinh viên đã đồng ý điều khoản của đợt. CV của sinh viên khác trả `404`; CV chưa xác nhận hoặc của chính đợt này trả `409 CV_NOT_REUSABLE`.
+- Màn *Hồ sơ* của sinh viên có thẻ *Dùng lại CV đã xác nhận*: chọn CV theo tên đợt, phiên bản, tên file, mở file gốc, bấm *Dùng CV này*; đợt đã có CV thì hỏi lại trước khi thay.
+
+---
+
 ## [0.41.0] — 2026-12-02 — Xuất báo cáo đóng đợt — v0.41.0
 
 US-6.5 (FR-34, UC-08). Trung tâm xuất báo cáo Excel và PDF của đợt đã đóng. Người dùng chốt mẫu số các tỷ lệ, cách che tên sinh viên trong ghi chú của HR, cách lưu báo cáo và trường hợp đợt hủy ([CONTEXT D71](CONTEXT.md)). Migration `0052`.

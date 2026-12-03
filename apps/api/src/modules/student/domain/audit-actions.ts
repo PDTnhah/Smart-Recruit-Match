@@ -17,6 +17,8 @@ export const STUDENT_AUDIT_ACTIONS = {
   CV_PROFILE_SAVED: 'CV_PROFILE_SAVED',
   /** "Sửa lại": a new version copies a confirmed one, to be confirmed again (US-2.6 AC-12). */
   CV_PROFILE_REOPENED: 'CV_PROFILE_REOPENED',
+  /** A new version copies a CV confirmed in another campaign, to be confirmed here (US-1.11). */
+  CV_REUSED: 'CV_REUSED',
 } as const;
 
 /** Audit entity of `consents` rows; CVs use the machine name `cv`. */

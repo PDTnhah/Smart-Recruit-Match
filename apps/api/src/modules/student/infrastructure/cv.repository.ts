@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { type CenterCvListQuery, type CvPii, CvPiiSchema, type CvProfile, type CvSource, type CvStatus } from '@srm/shared';
-import { and, desc, eq, inArray, max, or, type SQL, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, max, ne, or, type SQL, sql } from 'drizzle-orm';
 import { CvSubmissionConflictError, EntityNotFoundError, RowVersionConflictError } from '../../../common/errors/index.js';
 import { uniqueViolation } from '../../../db/errors.js';
 import { cvs, students } from '../../../db/schema/index.js';
@@ -37,6 +37,15 @@ export interface CvRecord {
   version: number;
   status: CvStatus;
   active: boolean;
+  createdAt: Date;
+}
+
+/** A version the student confirmed in another campaign, as `GET /api/cvs/me/reusable` lists it (US-1.11). */
+export interface ReusableCvRecord {
+  cvId: number;
+  campaignId: number;
+  version: number;
+  fileName: string;
   createdAt: Date;
 }
 
@@ -152,9 +161,29 @@ const SUBMISSION_KEYS = new Set(['cvs_student_campaign_active_key', 'cvs_student
 export class CvRepository {
   constructor(@Inject(DRIZZLE) private readonly db: Database) {}
 
-  async findById(id: number): Promise<CvRecord | undefined> {
-    const [row] = await this.db.select(RECORD_COLUMNS).from(cvs).where(eq(cvs.id, id));
+  /** With `tx`, read in that transaction. */
+  async findById(id: number, tx: DbTx | Database = this.db): Promise<CvRecord | undefined> {
+    const [row] = await tx.select(RECORD_COLUMNS).from(cvs).where(eq(cvs.id, id));
     return row;
+  }
+
+  /**
+   * US-1.11 AC-2: the newest CONFIRMED version of each campaign other than `excludeCampaignId`,
+   * superseded ones included; newest first.
+   */
+  async listReusable(studentId: number, excludeCampaignId: number): Promise<ReusableCvRecord[]> {
+    const rows = await this.db
+      .selectDistinctOn([cvs.campaignId], {
+        cvId: cvs.id,
+        campaignId: cvs.campaignId,
+        version: cvs.version,
+        fileName: cvs.fileName,
+        createdAt: cvs.createdAt,
+      })
+      .from(cvs)
+      .where(and(eq(cvs.studentId, studentId), eq(cvs.status, 'CONFIRMED'), ne(cvs.campaignId, excludeCampaignId)))
+      .orderBy(cvs.campaignId, desc(cvs.version));
+    return rows.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime() || b.cvId - a.cvId);
   }
 
   /**
@@ -386,16 +415,20 @@ export class CvRepository {
   }
 
   /**
-   * "Sửa lại" (US-2.6 AC-12, CONTEXT D40): version `version` copies the file, the profile, the
+   * A new version `target.version` in `target.campaignId` copies the file, the profile, the
    * encrypted personal data (as stored, never decrypted) and the analysis of `fromId`, so it needs
-   * no new analysis. Inserted PENDING_ANALYSIS like every version; the caller moves it on with
-   * transitionTo. Both versions then share one file object.
+   * no new analysis: "Sửa lại" in the same campaign (US-2.6 AC-12, CONTEXT D40), or the reuse of a
+   * CV confirmed in another one (US-1.11, CONTEXT D72). Inserted PENDING_ANALYSIS like every
+   * version; the caller moves it on with transitionTo. Both versions then share one file object.
    */
-  async insertReopened(tx: DbTx, fromId: number, version: number): Promise<CvRecord & { rowVersion: number }> {
+  async insertCopy(
+    tx: DbTx,
+    fromId: number,
+    target: { campaignId: number; version: number },
+  ): Promise<CvRecord & { rowVersion: number }> {
     const [source] = await tx
       .select({
         studentId: cvs.studentId,
-        campaignId: cvs.campaignId,
         fileKey: cvs.fileKey,
         fileName: cvs.fileName,
         profile: cvs.profile,
@@ -410,7 +443,7 @@ export class CvRepository {
       .from(cvs)
       .where(eq(cvs.id, fromId));
     if (!source) throw new EntityNotFoundError('cv', fromId);
-    return this.insertVersion(tx, { ...source, version });
+    return this.insertVersion(tx, { ...source, ...target });
   }
 
   private async insertVersion(

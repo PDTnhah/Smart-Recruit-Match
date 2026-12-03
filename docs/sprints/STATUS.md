@@ -1,8 +1,8 @@
 # Sprint Status
 
 > **AUTO-GENERATED** by `koni-docs status`. Do not hand-edit (RULE-5).
-> Last generated: 2026-12-03 02:18:43 UTC
-> Total stories: 51
+> Last generated: 2026-12-03 04:02:35 UTC
+> Total stories: 52
 
 ## ⏰ Deadlines (0)
 
@@ -27,12 +27,13 @@ _No stories_
 
 _No stories_
 
-## 👀 Review (32)
+## 👀 Review (33)
 
 | ID | Title | Epic | Pri | Points | Sprint | Assignee |
 |---|---|---|---|---|---|---|
 | US-1.8 | Màn Hồ sơ mở đúng đợt khi sinh viên thấy nhiều đợt | EPIC-1 | P1 | 3 | sprint-2026-W46 | PDTnhah |
 | US-1.10 | Sửa, hủy và xóa đợt sau khi mở | EPIC-1 | P1 | 8 | sprint-2026-W46 | PDTnhah |
+| US-1.11 | Dùng lại CV đã xác nhận ở đợt trước | EPIC-1 | P1 | 3 | sprint-2026-W49 | PDTnhah |
 | US-2.7 | Vùng, họ và quan hệ kéo theo của kỹ năng | EPIC-2 | P0 | 8 | sprint-2026-W45 | PDTnhah |
 | US-2.8 | Tìm kỹ năng trong danh mục khi ô tìm còn trống | EPIC-2 | P1 | 1 | sprint-2026-W47 | PDTnhah |
 | US-2.9 | Thêm nhà cung cấp LLM OpenAI và DeepSeek | EPIC-2 | P1 | 5 | sprint-2026-W47 | PDTnhah |
@@ -97,7 +98,7 @@ _No stories_
 - 📋 **Backlog**: 6
 - 🟢 **Ready**: 0
 - 🟡 **In Progress**: 0
-- 👀 **Review**: 32
+- 👀 **Review**: 33
 - ✅ **Done**: 13
 - 🚫 **Blocked**: 0
 - 🗑️ **Deprecated**: 0

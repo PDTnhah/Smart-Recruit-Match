@@ -164,6 +164,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/cvs/reuse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CvController_reuse"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cvs/me/reusable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CvController_listReusable"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/cvs/me": {
         parameters: {
             query?: never;
@@ -1710,6 +1742,21 @@ export interface components {
             fileName: string;
             /** Format: date-time */
             createdAt: string;
+        };
+        ReuseCvRequestDto: {
+            campaignId: number;
+            sourceCvId: number;
+        };
+        ReusableCvListDto_Output: {
+            items: {
+                cvId: number;
+                campaignId: number;
+                campaignName: string;
+                version: number;
+                fileName: string;
+                /** Format: date-time */
+                createdAt: string;
+            }[];
         };
         CenterCvListDto_Output: {
             items: {
@@ -6058,6 +6105,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CvDto_Output"];
+                };
+            };
+        };
+    };
+    CvController_reuse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReuseCvRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CvDto_Output"];
+                };
+            };
+        };
+    };
+    CvController_listReusable: {
+        parameters: {
+            query: {
+                campaignId: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReusableCvListDto_Output"];
                 };
             };
         };
