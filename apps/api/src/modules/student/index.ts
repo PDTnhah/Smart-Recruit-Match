@@ -4,6 +4,7 @@ export {
   StudentService,
   type NewStudent,
   type StudentAllocationRecord,
+  type StudentReportRecord,
   type StudentSchoolRecord,
 } from './application/student.service.js';
 export { ConsentService } from './application/consent.service.js';

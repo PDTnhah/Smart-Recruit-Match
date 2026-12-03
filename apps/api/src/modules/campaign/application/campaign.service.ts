@@ -79,6 +79,13 @@ export interface CampaignSettings {
   rowVersion: number;
 }
 
+/** One phase change of a campaign, as `transitionTo` audited it. */
+export interface CampaignPhaseChange {
+  from: CampaignStatus;
+  to: CampaignStatus;
+  at: Date;
+}
+
 interface Change {
   content: CampaignContent;
   action: string;
@@ -405,6 +412,15 @@ export class CampaignService {
     const record = await this.repository.findById(campaignId, { tx: options.tx, lock: 'share' });
     if (!record) throw new EntityNotFoundError(ENTITY, campaignId);
     return settingsOf(record);
+  }
+
+  /**
+   * The campaign's phase changes, oldest first, from the audit entries of `transitionTo` (AD-8); for
+   * the processing times of the close report (US-6.5 AC-3). With `tx`, read in it.
+   */
+  async phaseHistory(campaignId: number, options: { tx?: DbTx } = {}): Promise<CampaignPhaseChange[]> {
+    // `transitionTo` writes the statuses of `campaignMachine` for this entity.
+    return (await this.audit.transitionsOf(options.tx ?? this.db, ENTITY, campaignId)) as CampaignPhaseChange[];
   }
 
   /** Every campaign currently in `status`, oldest first; e.g. INTAKE for the CV deadline reminder (US-1.7). */

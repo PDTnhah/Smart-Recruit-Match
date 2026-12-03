@@ -14,6 +14,12 @@ export function formatRate(rate: DashboardRate | null): string {
   return `${formatNumber(percent)}%`;
 }
 
+/** "48 KB", "1,2 MB": the size of a report file (US-6.5). */
+export function formatFileSize(bytes: number): string {
+  if (bytes < 1024 * 1024) return `${formatNumber(Math.max(1, Math.round(bytes / 1024)))} KB`;
+  return `${formatNumber(bytes / (1024 * 1024), 1)} MB`;
+}
+
 /** The rate as a number for sorting; no rate sorts below 0%. */
 export function rateValue(rate: DashboardRate | null): number {
   return rate === null ? -1 : rate.numerator / rate.denominator;

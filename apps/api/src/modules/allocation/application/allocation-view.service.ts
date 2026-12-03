@@ -11,9 +11,21 @@ import type { DbTx } from '../../../db/types.js';
 import { CampaignService } from '../../campaign/index.js';
 import { JdService } from '../../company/index.js';
 import { StudentService } from '../../student/index.js';
-import { explainOutcome, studentOutcome } from '../domain/index.js';
+import { type AiProvenance, aiProvenanceOf, countBlockingPairs, explainOutcome, studentOutcome } from '../domain/index.js';
 import { AllocationRoundRepository, ROUND_ENTITY, type RoundRecord } from '../infrastructure/allocation-round.repository.js';
 import { buildExplanation, buildRoundView, fromCenti, heldOf, idsOf, type RoundContext, summaryOf } from './round-view.js';
+
+/** What the close report keeps of a published round (US-6.5 AC-2, AC-3, BR-17). */
+export interface PublishedRoundFacts {
+  roundNo: number;
+  publishedAt: Date;
+  /** Blocking pairs of the nominations as published, manual adjustments included (BR-10). */
+  blockingPairs: number;
+  /** Models and prompt versions S_cv and S_test of the round came from, distinct. */
+  aiProvenance: AiProvenance[];
+  /** Release of the Core Backend that ran the round. */
+  systemVersion: string;
+}
 
 /**
  * What the center and students read of allocation rounds (US-5.2 AC-7, AC-12, AC-13). Only CENTER
@@ -91,6 +103,27 @@ export class AllocationViewService {
       });
     }
     return { items };
+  }
+
+  /**
+   * US-6.5 AC-3: each published round of the campaign, by round number, checked again with
+   * `checkStability` on its own snapshot and the nominations it published. With `tx`, read in it.
+   */
+  async publishedRoundFacts(campaignId: number, options: { tx?: DbTx } = {}): Promise<PublishedRoundFacts[]> {
+    const facts: PublishedRoundFacts[] = [];
+    for (const state of await this.repository.roundStates(campaignId, options.tx)) {
+      if (state.status !== 'PUBLISHED') continue;
+      const round = await this.requireRound(state.id, options.tx);
+      const nominations = await this.repository.nominationsOf(round.id, options.tx);
+      facts.push({
+        roundNo: round.roundNo,
+        publishedAt: round.publishedAt ?? round.ranAt,
+        blockingPairs: countBlockingPairs(round.inputSnapshot, heldOf(round.inputSnapshot, nominations)),
+        aiProvenance: aiProvenanceOf([round.inputSnapshot]),
+        systemVersion: round.configSnapshot.systemVersion,
+      });
+    }
+    return facts;
   }
 
   private async requireRound(roundId: number, tx?: DbTx): Promise<RoundRecord> {

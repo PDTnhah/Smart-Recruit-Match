@@ -146,12 +146,12 @@ services:
       PII_ENCRYPTION_KEY: ${PII_ENCRYPTION_KEY:?set PII_ENCRYPTION_KEY (32+ chars) in deploy/.env}
       # Cron jobs such as campaign phase changes by deadline (CONTEXT D27).
       SCHEDULER_ENABLED: ${SCHEDULER_ENABLED:-true}
-      # Original CV/JD files; buckets jd-files and cv-files are created on first upload (CONTEXT D28).
+      # Original CV/JD files and campaign reports; buckets jd-files, cv-files and reports are created on first upload (CONTEXT D28).
       MINIO_ENDPOINT: ${MINIO_ENDPOINT:?set MINIO_ENDPOINT in deploy/.env}
       MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY}
       MINIO_SECRET_KEY: ${MINIO_SECRET_KEY}
       # Presigned download URLs are signed for this address, the one browsers reach: by default the
-      # web origin, where nginx forwards /jd-files/ and /cv-files/ to minio (CONTEXT D29).
+      # web origin, where nginx forwards /jd-files/, /cv-files/ and /reports/ to minio (CONTEXT D29).
       MINIO_PUBLIC_ENDPOINT: ${MINIO_PUBLIC_ENDPOINT:-http://localhost:${NGINX_PORT:-8080}}
       # Links in emails (HR invitations, notifications) start with this address (CONTEXT D31).
       WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:${NGINX_PORT:-8080}}

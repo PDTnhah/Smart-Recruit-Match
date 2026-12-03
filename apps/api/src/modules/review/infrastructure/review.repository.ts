@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { HrDecision, HrRejectReason } from '@srm/shared';
-import { and, desc, eq, inArray, or } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, or } from 'drizzle-orm';
 import { hrReviews, reviewDeadlineExtensions, supplementRequests } from '../../../db/schema/index.js';
 import { DRIZZLE } from '../../../db/tokens.js';
 import type { Database, DbTx } from '../../../db/types.js';
@@ -112,5 +112,20 @@ export class ReviewRepository {
       .from(hrReviews)
       .where(and(inArray(hrReviews.nominationId, [...nominationIds]), eq(hrReviews.decision, 'INVITE')));
     return new Set(rows.map((row) => row.nominationId));
+  }
+
+  /** HR's rejections among the nominations, by nomination id: the catalogue reason of each. */
+  async rejectionsAmong(
+    nominationIds: readonly number[],
+    tx: DbTx | Database = this.db,
+  ): Promise<{ nominationId: number; reasonCode: HrRejectReason }[]> {
+    if (nominationIds.length === 0) return [];
+    const rows = await tx
+      .select({ nominationId: hrReviews.nominationId, reasonCode: hrReviews.reasonCode })
+      .from(hrReviews)
+      .where(and(inArray(hrReviews.nominationId, [...nominationIds]), eq(hrReviews.decision, 'REJECT')))
+      .orderBy(asc(hrReviews.nominationId));
+    // hr_reviews_reason_check: a rejection always has a reason.
+    return rows.flatMap(({ nominationId, reasonCode }) => (reasonCode ? [{ nominationId, reasonCode }] : []));
   }
 }

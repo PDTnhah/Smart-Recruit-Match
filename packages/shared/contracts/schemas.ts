@@ -32,6 +32,7 @@ import {
   QuestionsGenerateResultSchema,
   QuestionsValidateOutputSchema,
   QuestionsValidateResultSchema,
+  RejectionSummarizeResultSchema,
   SkillNormalizeOutputSchema,
   SkillNormalizeResultSchema,
 } from './envelope.js';
@@ -109,6 +110,11 @@ import {
   QuestionVerdictSchema,
   RubricCriterionSchema,
 } from './questions.js';
+import {
+  RejectionSummarizeJobSchema,
+  RejectionSummarizeOutputSchema,
+  RejectionSummaryDraftSchema,
+} from './rejection-summary.js';
 import { SkillGroupSchema, SkillMatchSchema, SkillSuggestionSchema, SkillSuggestionsSchema } from './skills.js';
 
 /**
@@ -203,6 +209,9 @@ const CONTRACTS: ReadonlyArray<[z.ZodType, string]> = [
   [CvVerificationCheckSchema, 'cv_verification_check'],
   [CvVerificationEvaluationItemSchema, 'cv_verification_evaluation_item'],
   [CvVerifyEvaluateOutputSchema, 'cv_verify_evaluate_output'],
+  [RejectionSummarizeJobSchema, 'rejection_summarize_job'],
+  [RejectionSummaryDraftSchema, 'rejection_summary_draft'],
+  [RejectionSummarizeOutputSchema, 'rejection_summarize_output'],
   [CvParseResultSchema, 'cv_parse_result'],
   [JdAnalyzeResultSchema, 'jd_analyze_result'],
   [SkillNormalizeResultSchema, 'skill_normalize_result'],
@@ -212,6 +221,7 @@ const CONTRACTS: ReadonlyArray<[z.ZodType, string]> = [
   [EssayGradeResultSchema, 'essay_grade_result'],
   [CvVerifyGenerateResultSchema, 'cv_verify_generate_result'],
   [CvVerifyEvaluateResultSchema, 'cv_verify_evaluate_result'],
+  [RejectionSummarizeResultSchema, 'rejection_summarize_result'],
   [AiResultMessageSchema, 'ai_result_message'],
 ];
 

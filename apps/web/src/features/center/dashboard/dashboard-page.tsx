@@ -1,10 +1,10 @@
 import { type Campaign, type CampaignDashboard, type CampaignStatus, FUNNEL_STAGE_LABELS, isCampaignFinal } from '@srm/shared';
-import { ChartColumn, CircleAlert, Grid3x3, Info, ListOrdered, RefreshCw, Table2, TriangleAlert } from 'lucide-react';
+import { ChartColumn, Grid3x3, Info, ListOrdered, RefreshCw, Table2, TriangleAlert } from 'lucide-react';
 import { lazy, type ReactNode, Suspense } from 'react';
 import { useSearchParams } from 'react-router';
 import { PortalHomePage } from '@/app/pages/portal-pages';
 import { useCurrentUser } from '@/app/session';
-import { Alert, AlertAction, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
@@ -14,15 +14,17 @@ import { Spinner } from '@/components/ui/spinner';
 import { useCampaigns } from '@/features/center/campaigns/api';
 import { CAMPAIGN_STATUS_LABELS } from '@/features/center/campaigns/labels';
 import { formatDateTime, formatNumber } from '@/lib/format';
-import { apiErrorMessage } from '@/shared/api/errors';
 import { useCampaignDashboard } from './api';
+import { CloseReportCard } from './close-report-card';
 import { FillRateTable } from './fill-rate-table';
 import { formatRate } from './format';
+import { LoadError } from './load-error';
 import { HeatmapLegend, PreferenceHeatmapTable } from './preference-heatmap';
 
 // "Tổng quan" of the center portal (FR-33, US-6.1 AC-10): the campaign in `?campaign=` (LESSONS
-// §46), its funnel, the fill rate of each JD and the preference / quota heatmap. Loaded when the
-// page opens and on "Làm mới"; every number comes from the API, nothing is computed by AI.
+// §46), its funnel, the fill rate of each JD and the preference / quota heatmap; a CLOSED campaign
+// also has its close reports (US-6.5). Loaded when the page opens and on "Làm mới"; every number
+// comes from the API, nothing is computed by AI.
 
 const FunnelChart = lazy(() => import('./funnel-chart').then((module) => ({ default: module.FunnelChart })));
 
@@ -37,21 +39,6 @@ const isDashboardCampaign = (status: CampaignStatus) => status !== 'DRAFT';
 /** The campaign shown when the URL names none: the latest one still running, else the latest. */
 function defaultCampaignId(campaigns: readonly Campaign[]): number | null {
   return (campaigns.find((campaign) => !isCampaignFinal(campaign.status)) ?? campaigns[0])?.id ?? null;
-}
-
-function LoadError({ title, error, onRetry }: { title: string; error: unknown; onRetry: () => void }) {
-  return (
-    <Alert variant="destructive">
-      <CircleAlert />
-      <AlertTitle>{title}</AlertTitle>
-      <AlertDescription>{apiErrorMessage(error)}</AlertDescription>
-      <AlertAction>
-        <Button variant="outline" size="sm" onClick={onRetry}>
-          Thử lại
-        </Button>
-      </AlertAction>
-    </Alert>
-  );
 }
 
 function DashboardSkeleton() {
@@ -245,6 +232,7 @@ function DashboardContent({ campaign }: { campaign: Campaign }) {
           <AlertDescription>Số liệu giữ nguyên như lúc hủy đợt.</AlertDescription>
         </Alert>
       )}
+      {data.campaign.status === 'CLOSED' && <CloseReportCard campaignId={campaign.id} />}
       <FunnelCard dashboard={data} />
       <FillRateCard dashboard={data} />
       <HeatmapCard dashboard={data} />

@@ -131,6 +131,7 @@ describe('AD-6: contracts are generated, not written by hand', () => {
       'ai.essay.grade',
       'ai.cv_verification.generate',
       'ai.cv_verification.evaluate',
+      'ai.report.summarize',
       'ai.results',
       'ai.cv.parse.dlq',
       'ai.jd.analyze.dlq',
@@ -141,6 +142,7 @@ describe('AD-6: contracts are generated, not written by hand', () => {
       'ai.essay.grade.dlq',
       'ai.cv_verification.generate.dlq',
       'ai.cv_verification.evaluate.dlq',
+      'ai.report.summarize.dlq',
       'ai.results.dlq',
     ]);
   });

@@ -1,6 +1,6 @@
 {
   "name": "@srm/api",
-  "version": "0.40.0",
+  "version": "0.41.0",
   "private": true,
   "description": "Core Backend — NestJS modular monolith",
   "files": [
@@ -44,6 +44,7 @@
     "nestjs-pino": "5.3.1",
     "nestjs-zod": "5.5.0",
     "nodemailer": "10.0.15",
+    "pdfmake": "0.2.23",
     "pg": "8.23.1",
     "pino": "10.4.0",
     "pino-http": "11.0.0",
@@ -57,6 +58,7 @@
     "@types/amqplib": "0.10.8",
     "@types/jest": "30.0.0",
     "@types/node": "22.20.5",
+    "@types/pdfmake": "0.2.13",
     "@types/pg": "8.23.1",
     "@types/supertest": "7.2.1",
     "drizzle-kit": "0.31.11",

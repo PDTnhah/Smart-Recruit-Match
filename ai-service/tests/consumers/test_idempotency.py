@@ -29,6 +29,8 @@ from app.contracts.questions_generate_job import QuestionsGenerateJob
 from app.contracts.questions_generate_output import QuestionsGenerateOutput
 from app.contracts.questions_validate_job import QuestionsValidateJob
 from app.contracts.questions_validate_output import QuestionsValidateOutput
+from app.contracts.rejection_summarize_job import RejectionSummarizeJob
+from app.contracts.rejection_summarize_output import RejectionSummarizeOutput
 from app.contracts.skill_normalize_job import SkillNormalizeJob
 from app.contracts.skill_normalize_output import SkillNormalizeOutput
 from app.handlers import build_handlers
@@ -158,6 +160,16 @@ async def stub_cv_verify_evaluate(job: CvVerifyEvaluateJob) -> CvVerifyEvaluateO
     )
 
 
+async def stub_rejection_summarize(job: RejectionSummarizeJob) -> RejectionSummarizeOutput:
+    """Stands in for the rejection summary: a fixed paragraph, so no LLM."""
+    return RejectionSummarizeOutput(
+        prompt_version="rejection_summary/v1",
+        model="fixture",
+        campaign_id=job.campaign_id,
+        summary="Phần lớn hồ sơ thiếu kỹ năng chính.",
+    )
+
+
 STUBS = {
     "cv_parser": stub_cv_parse,
     "jd_analyzer": stub_jd_analyze,
@@ -168,6 +180,7 @@ STUBS = {
     "grader": stub_essay_grade,
     "cv_verify_generate": stub_cv_verify_generate,
     "cv_verify_evaluate": stub_cv_verify_evaluate,
+    "rejection_summary": stub_rejection_summarize,
 }
 HANDLERS = build_handlers(**STUBS, fake_file_keys=True)
 

@@ -35,6 +35,7 @@ export const AI_RESULT_EVENTS = {
   ESSAY_GRADE: 'ai.result.ESSAY_GRADE',
   CV_VERIFY_GENERATE: 'ai.result.CV_VERIFY_GENERATE',
   CV_VERIFY_EVALUATE: 'ai.result.CV_VERIFY_EVALUATE',
+  REJECTION_SUMMARIZE: 'ai.result.REJECTION_SUMMARIZE',
 } as const satisfies { [T in AiJobType]: `ai.result.${T}` };
 
 export type AiResultEvent<T extends AiJobType> = AiResultOf<T>;

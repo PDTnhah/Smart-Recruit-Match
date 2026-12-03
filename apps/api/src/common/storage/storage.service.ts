@@ -2,6 +2,8 @@ import {
   CreateBucketCommand,
   DeleteObjectCommand,
   GetObjectCommand,
+  ListObjectsV2Command,
+  NoSuchKey,
   PutBucketEncryptionCommand,
   PutObjectCommand,
   type S3Client,
@@ -24,8 +26,14 @@ export interface PresignedUrl {
   expiresAt: Date;
 }
 
+/** An object found by `list`. */
+export interface StoredObject {
+  key: string;
+  sizeBytes: number;
+}
+
 /**
- * Original CV and JD files on MinIO (ARCHITECTURE › Lưu trữ file, CONTEXT D28). Files never go
+ * Original CV and JD files, and the campaign reports, on MinIO (ARCHITECTURE › Lưu trữ file, CONTEXT D28). Files never go
  * into the database. Every object is encrypted server-side (SSE-S3); downloads go through
  * presigned URLs valid for 5 minutes. Buckets are set up when the app starts, without blocking
  * it: a MinIO that is down or lacks a KMS key is logged at startup, and the setup is retried on
@@ -58,6 +66,35 @@ export class StorageService implements OnApplicationBootstrap, OnApplicationShut
         ServerSideEncryption: 'AES256',
       }),
     );
+  }
+
+  /** The object's bytes, or null when there is no object at `key`. */
+  async get(bucket: Bucket, key: string): Promise<Buffer | null> {
+    await this.ensureBuckets();
+    try {
+      const response = await this.client.send(new GetObjectCommand({ Bucket: bucket, Key: key }));
+      return response.Body ? Buffer.from(await response.Body.transformToByteArray()) : null;
+    } catch (error) {
+      if (error instanceof NoSuchKey) return null;
+      throw error;
+    }
+  }
+
+  /** Every object whose key starts with `prefix`, by key. */
+  async list(bucket: Bucket, prefix: string): Promise<StoredObject[]> {
+    await this.ensureBuckets();
+    const objects: StoredObject[] = [];
+    let token: string | undefined;
+    do {
+      const page = await this.client.send(
+        new ListObjectsV2Command({ Bucket: bucket, Prefix: prefix, ContinuationToken: token }),
+      );
+      for (const object of page.Contents ?? []) {
+        if (object.Key) objects.push({ key: object.Key, sizeBytes: object.Size ?? 0 });
+      }
+      token = page.IsTruncated ? page.NextContinuationToken : undefined;
+    } while (token);
+    return objects.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
   }
 
   /** Removes an object that is no longer referenced; a failure is logged, never thrown. */

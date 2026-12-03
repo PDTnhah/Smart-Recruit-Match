@@ -15,6 +15,23 @@ Lịch sử phát hành của Smart Recruit Match. Mỗi commit ship code tăng 
 
 ---
 
+## [0.41.0] — 2026-12-02 — Xuất báo cáo đóng đợt — v0.41.0
+
+US-6.5 (FR-34, UC-08). Trung tâm xuất báo cáo Excel và PDF của đợt đã đóng. Người dùng chốt mẫu số các tỷ lệ, cách che tên sinh viên trong ghi chú của HR, cách lưu báo cáo và trường hợp đợt hủy ([CONTEXT D71](CONTEXT.md)). Migration `0052`.
+
+### Added
+- `POST /api/campaigns/{id}/reports` xuất báo cáo `xlsx` hoặc `pdf` (chỉ Trung tâm, chỉ đợt `CLOSED`). `GET /api/campaigns/{id}/reports` liệt kê các báo cáo đã xuất. `GET …/reports/{reportId}/url` cho URL tải có hạn 5 phút. File lưu ở bucket `reports` (mã hóa phía server), không thêm bảng.
+- File Excel có năm sheet:
+  - *Tổng quan*: mốc thời gian, tham số đợt, các vòng đã công bố, model và prompt theo snapshot.
+  - *Chỉ số*: tỷ lệ lấp đầy, tỷ lệ SV có đề cử, NV1, top-3, độ lệch chuẩn NV/chỉ tiêu và đề cử/chỉ tiêu, số cặp bất ổn định mỗi vòng tính lại bằng `checkStability`, thời gian từng giai đoạn. Mỗi chỉ số in kèm định nghĩa, tử số và mẫu số.
+  - *Theo JD*, *Theo sinh viên*, *Lý do từ chối*.
+- File PDF có các phần trên trừ danh sách sinh viên. Font Roboto được nhúng, đủ dấu tiếng Việt.
+- Job `REJECTION_SUMMARIZE` (hàng đợi `ai.report.summarize`, agent `rejection_summary`, prompt `rejection_summary/v1`, effort `low`). Job được gửi khi đợt đóng và chỉ viết đoạn văn tổng hợp lý do HR từ chối; số đếm theo lý do do code tính. AI Service đọc qua view `core.v_ai_hr_rejections`, view này thay họ tên và MSSV của sinh viên trong ghi chú bằng `[SV]`. Khi chưa có bản tổng hợp, báo cáo ghi "Chưa có bản tổng hợp tự động".
+- Trang *Tổng quan đợt* của Trung tâm có thẻ *Báo cáo đóng đợt* khi đợt đã đóng: nút *Xuất Excel*, *Xuất PDF* và danh sách file đã xuất để tải về.
+- Thư viện `pdfmake` 0.2.23.
+
+---
+
 ## [0.40.0] — 2026-12-01 — Mô phỏng phân bổ so với baseline — v0.40.0
 
 US-6.4 (FR-36). Có số liệu và biểu đồ cho chương thực nghiệm: Deferred Acceptance so với ba phương án đối chứng trên dữ liệu giả lập có nguyện vọng dồn vào vài JD "hot" ([CONTEXT D70](CONTEXT.md)). Không đổi gì trong sản phẩm.

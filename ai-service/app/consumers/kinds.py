@@ -20,6 +20,8 @@ from app.contracts.questions_generate_job import QuestionsGenerateJob
 from app.contracts.questions_generate_result import QuestionsGenerateResult
 from app.contracts.questions_validate_job import QuestionsValidateJob
 from app.contracts.questions_validate_result import QuestionsValidateResult
+from app.contracts.rejection_summarize_job import RejectionSummarizeJob
+from app.contracts.rejection_summarize_result import RejectionSummarizeResult
 from app.contracts.skill_normalize_job import SkillNormalizeJob
 from app.contracts.skill_normalize_result import SkillNormalizeResult
 from app.queues import QUEUES
@@ -96,5 +98,11 @@ JOB_KINDS: dict[str, JobKind] = {
         QUEUES.jobs["CV_VERIFY_EVALUATE"],
         CvVerifyEvaluateJob,
         CvVerifyEvaluateResult,
+    ),
+    "REJECTION_SUMMARIZE": JobKind(
+        "REJECTION_SUMMARIZE",
+        QUEUES.jobs["REJECTION_SUMMARIZE"],
+        RejectionSummarizeJob,
+        RejectionSummarizeResult,
     ),
 }

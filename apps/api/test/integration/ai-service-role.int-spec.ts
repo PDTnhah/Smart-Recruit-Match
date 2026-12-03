@@ -8,6 +8,7 @@
 // US-4.2 AC-5 (CONTEXT D50): ai.question_validations, insert only.
 // US-4.4 AC-3 (CONTEXT D53): the essay answers awaiting the Grader, without the student.
 // US-4.8 AC-3 (CONTEXT D57): the part C answers of closed sessions, without the student.
+// US-6.5 AC-8 (CONTEXT D71): HR's rejections of closed campaigns, the student's name and code masked.
 import {
   CV_STATES,
   JOB_DESCRIPTION_STATES,
@@ -26,17 +27,22 @@ import { randomUUID } from 'node:crypto';
 import { Client } from 'pg';
 import { aiDatabaseUrl, createTestDb, ownerDatabaseUrl, type TestDb } from '../helpers/db.js';
 import {
+  allocationRounds,
   cvVerificationQuestions,
   cvVerifications,
   examAnswers,
   examSessions,
+  hrReviews,
   matchResults,
+  nominations,
   questionBanks,
   questions,
 } from '../../src/db/schema/index.js';
 import { createBank } from '../helpers/exam.js';
 import { SMALL_BLUEPRINT } from '../helpers/question-bank.js';
 import {
+  createCampaign,
+  createCompany,
   createCv,
   createJobDescription,
   createPreference,
@@ -56,6 +62,7 @@ const QUESTION_BANKS_VIEW = 'core.v_ai_question_banks';
 const QUESTION_REJECTIONS_VIEW = 'core.v_ai_question_rejections';
 const MANUAL_QUESTIONS_VIEW = 'core.v_ai_manual_questions';
 const ESSAY_ANSWERS_VIEW = 'core.v_ai_essay_answers';
+const HR_REJECTIONS_VIEW = 'core.v_ai_hr_rejections';
 const CV_VERIFICATION_ANSWERS_VIEW = 'core.v_ai_cv_verification_answers';
 
 /** PostgreSQL's insufficient_privilege, raised before the statement touches any row. */
@@ -193,6 +200,7 @@ describe('AD-4: database roles of the AI Service and the API', () => {
       `${CV_VIEW} SELECT`,
       `${CV_VERIFICATION_ANSWERS_VIEW} SELECT`,
       `${ESSAY_ANSWERS_VIEW} SELECT`,
+      `${HR_REJECTIONS_VIEW} SELECT`,
       `${JD_VIEW} SELECT`,
       `${JD_SOURCE_VIEW} SELECT`,
       `${MANUAL_QUESTIONS_VIEW} SELECT`,
@@ -317,6 +325,73 @@ describe('AD-4: views the AI Service reads', () => {
       'rubric',
       'sample_answer',
       'answer_text',
+    ]);
+    // HR's rejections by JD only: no nomination, student or reviewer (US-6.5 AC-8, NFR-3).
+    expect(await columnsOf(HR_REJECTIONS_VIEW)).toEqual(['campaign_id', 'review_id', 'jd_id', 'position', 'reason_code', 'note']);
+  });
+
+  it('US-6.5 v_ai_hr_rejections masks the nominated student in HR notes and shows closed campaigns only', async () => {
+    const company = await createCompany(seed.db);
+    const reviewer = await createUser(seed.db, { role: 'HR', companyId: company.id });
+    const rejectionsOf = async (status: 'CLOSED' | 'SUPPLEMENTARY') => {
+      const campaign = await createCampaign(seed.db, { status });
+      const jd = await createJobDescription(seed.db, { campaignId: campaign.id, status: 'APPROVED', title: 'Backend Intern' });
+      const [round] = await seed.db
+        .insert(allocationRounds)
+        .values({ campaignId: campaign.id, roundNo: 1, status: 'PUBLISHED', inputSnapshot: {}, configSnapshot: {}, engineResult: {}, ranAt: new Date(), publishedAt: new Date() })
+        .returning({ id: allocationRounds.id });
+      const notes = [
+        // Name in another case, code with a regex metacharacter: both literal, case-insensitive.
+        { name: 'Nguyễn Văn An', code: 'SV.001', note: 'nguyễn văn an (mã SV.001) thiếu kinh nghiệm Docker; SVX001 không liên quan' },
+        // Decomposed (NFD) Vietnamese in the note still matches the NFC name.
+        { name: 'Trần Thị Bình', code: 'SV002', note: 'Bạn Trần Thị Bình làm test chưa tốt'.normalize('NFD') },
+      ];
+      const reviewIds: number[] = [];
+      for (const [index, { name, code, note }] of notes.entries()) {
+        const student = await createStudent(seed.db, { fullName: name, studentCode: `${code}-${campaign.id}` });
+        const preference = await createPreference(seed.db, { campaignId: campaign.id, studentId: student.id, jdId: jd.id, rank: 1, status: 'HR_REJECTED' });
+        const [nomination] = await seed.db
+          .insert(nominations)
+          .values({ roundId: round!.id, campaignId: campaign.id, studentId: student.id, jdId: jd.id, preferenceId: preference.id, sFinal: 70, rank: index + 1, status: 'HR_REJECTED' })
+          .returning({ id: nominations.id });
+        const [review] = await seed.db
+          .insert(hrReviews)
+          .values({
+            nominationId: nomination!.id,
+            reviewerId: reviewer.id,
+            decision: 'REJECT',
+            reasonCode: index === 0 ? 'MISSING_SKILLS' : 'TEST_BELOW_EXPECTATION',
+            note: note.replace(code, `${code}-${campaign.id}`),
+            decidedAt: new Date(),
+          })
+          .returning({ id: hrReviews.id });
+        reviewIds.push(review!.id);
+      }
+      return { campaignId: campaign.id, jdId: jd.id, reviewIds };
+    };
+    const closed = await rejectionsOf('CLOSED');
+    const running = await rejectionsOf('SUPPLEMENTARY');
+
+    const { rows } = await ai.query(`SELECT * FROM ${HR_REJECTIONS_VIEW} WHERE campaign_id = ANY($1) ORDER BY review_id`, [
+      [closed.campaignId, running.campaignId],
+    ]);
+    expect(rows).toEqual([
+      {
+        campaign_id: String(closed.campaignId),
+        review_id: String(closed.reviewIds[0]),
+        jd_id: String(closed.jdId),
+        position: 'Backend Intern',
+        reason_code: 'MISSING_SKILLS',
+        note: '[SV] (mã [SV]) thiếu kinh nghiệm Docker; SVX001 không liên quan',
+      },
+      {
+        campaign_id: String(closed.campaignId),
+        review_id: String(closed.reviewIds[1]),
+        jd_id: String(closed.jdId),
+        position: 'Backend Intern',
+        reason_code: 'TEST_BELOW_EXPECTATION',
+        note: 'Bạn [SV] làm test chưa tốt',
+      },
     ]);
   });
 

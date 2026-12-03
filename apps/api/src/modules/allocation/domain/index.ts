@@ -35,6 +35,8 @@ export {
 } from './snapshot.js';
 export { explainOutcome, type Outcome, type OutcomeItem, type OutcomeReason, studentOutcome, type StudentOutcome } from './explain.js';
 export { compareCodeUnits } from './compare.js';
+// The close report of US-6.5: stability of a published round, AI results it rests on.
+export { aiProvenanceOf, countBlockingPairs } from './round-report.js';
 // Supplementary rounds (US-5.5): the waiting queue, seats left, what blocks opening or closing.
 export {
   type CampaignNomination,

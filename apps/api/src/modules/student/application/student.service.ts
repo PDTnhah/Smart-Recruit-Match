@@ -31,6 +31,12 @@ export interface StudentAllocationRecord {
   gpa4: number | null;
 }
 
+export interface StudentReportRecord {
+  studentCode: string;
+  fullName: string;
+  major: string | null;
+}
+
 /** Owns `core.students`; other modules create students only through this service (Principle 13). */
 @Injectable()
 export class StudentService {
@@ -76,6 +82,16 @@ export class StudentService {
     if (studentIds.length === 0) return new Map();
     const rows = await this.db
       .select({ id: students.id, studentCode: students.studentCode, fullName: students.fullName, gpa4: students.gpa })
+      .from(students)
+      .where(inArray(students.id, [...new Set(studentIds)]));
+    return new Map(rows.map(({ id, ...record }) => [id, record]));
+  }
+
+  /** Code, name and major of each student, for the close report (US-6.5 AC-2). With `tx`, read in it. */
+  async reportRecords(studentIds: readonly number[], options: { tx?: DbTx } = {}): Promise<Map<number, StudentReportRecord>> {
+    if (studentIds.length === 0) return new Map();
+    const rows = await (options.tx ?? this.db)
+      .select({ id: students.id, studentCode: students.studentCode, fullName: students.fullName, major: students.major })
       .from(students)
       .where(inArray(students.id, [...new Set(studentIds)]));
     return new Map(rows.map(({ id, ...record }) => [id, record]));

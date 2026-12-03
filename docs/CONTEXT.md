@@ -77,6 +77,7 @@
 - D68 · Dashboard đợt: heatmap là bảng tô màu bằng token (không thêm thư viện), phễu và "đang trong quy trình" chỉ tính đề cử của vòng đã công bố, dashboard là trang *Tổng quan* của CENTER; số đếm qua service của module nguồn trong một snapshot (US-6.1)
 - D69 · Phúc khảo, báo lỗi câu hỏi: câu bị loại bỏ khỏi tử và mẫu của phần, phần rỗng chờ Trung tâm "tính theo phần còn lại", phúc khảo được giảm điểm, trắc nghiệm báo lỗi theo số câu; bảng `exam_appeals` thay cột `appeal_status`; mọi câu `RETIRED` bị bỏ khỏi điểm; điều kiện giữ NV khỏi `BELOW_THRESHOLD` (US-4.6)
 - D70 · Mô phỏng phân bổ (US-6.4): venv riêng ở `simulation/` với OR-Tools, matplotlib, notebook; tự do ứng tuyển chọn một lần C_j hồ sơ, nộp mọi NV (tham số `apply_to`), báo hai tỷ lệ lấp đầy
+- D71 · Báo cáo đóng đợt (US-6.5): mẫu số các tỷ lệ, view che tên SV trong ghi chú HR, bucket `reports` SSE-S3 không tự xóa, chỉ đợt `CLOSED`, job tổng hợp ở `review`, `pdfmake` 0.2
 
 ---
 
@@ -2828,3 +2829,28 @@ Lúc điều tra còn thấy hai lỗi khác, không gây ra sự cố này:
 
 **Date**: 2026-12-01
 **Version**: 0.40.0
+
+---
+
+### D71. Báo cáo đóng đợt: mẫu số chỉ số, che tên SV trong ghi chú HR, lưu báo cáo, đợt hủy, module của job tổng hợp, pdfmake 0.2 (US-6.5) (chốt điểm mở của US-6.5)
+
+**Context**: Story để năm điểm "hỏi trước khi chốt": mẫu số các tỷ lệ (PRD không nêu), PII trong ghi chú tự do của HR, cấu hình bucket `reports` khi file có họ tên và MSSV, chi phí LLM/SV (phụ thuộc US-6.2), và đợt `CANCELLED`. Khi lập plan thấy thêm: luật depcruise `reporting-no-ai-no-tables` (D68) cấm `reporting` gọi `aigateway`, trong khi Subtask 6.5.5.1 đặt job ở `reporting`; `pdfmake` 0.3 kéo `fontkit` 3 chỉ có ESM, Jest của API không nạp được (LESSONS §9).
+
+**Decision** (người dùng chốt bốn điểm ngày 2026-12-02, theo đề xuất):
+
+- Mẫu số: lấp đầy = Σ đã nhận / Σ chỉ tiêu; có đề cử = SV có ≥ 1 đề cử của vòng đã công bố / SV đã chọn NV; NV1, top-3 = trên số SV đã nhận thực tập; độ lệch chuẩn tổng thể (chia n) của NV/chỉ tiêu và đề cử/chỉ tiêu giữa các JD có chỉ tiêu > 0.
+- View `core.v_ai_hr_rejections` thay họ tên đầy đủ và MSSV của chính SV được đề cử trong ghi chú bằng `[SV]` (không phân biệt hoa thường, chuẩn hóa NFC); không có cột định danh SV.
+- Bucket `reports` mã hóa SSE-S3 như các bucket khác, không tự xóa; xóa theo thời hạn NFR-2 để cho job xóa dữ liệu sau này.
+- Chỉ đợt `CLOSED` xuất được; đợt `CANCELLED` nhận `409` như đợt chưa đóng.
+- Theo mặc định của story: chi phí LLM/SV ghi "Chưa có số liệu" cho tới khi US-6.2 có `campaign_id` cho lượt gọi.
+- Job tổng hợp lý do từ chối (`REJECTION_SUMMARIZE`) thuộc module `review` (sở hữu `hr_reviews`); `reporting` chỉ đọc bản tổng hợp qua service export của `review`, giữ nguyên luật D68. Kết quả lưu thành JSON trong bucket `reports`; xuất báo cáo khi chưa có bản tổng hợp thì gửi lại job (lưới an toàn của LESSONS §34).
+- `pdfmake` 0.2.23 (CommonJS, `@foliojs-fork/pdfkit`), font Roboto đi kèm `vfs_fonts` (đủ glyph tiếng Việt); không dùng 0.3.
+
+**Rationale**: Mẫu số theo SV đã nhận cho NV1/top-3 đo chất lượng ghép của SV có nơi, không trộn với tỷ lệ được phân bổ. Thay tên trong view giữ AI Service ở đúng ranh giới AD-4 và NFR-3. Đặt job ở `review` thì `reporting` không có đường nào tới LLM, đúng invariant EPIC-6.
+
+**Alternatives considered**: NV1/top-3 trên mọi SV có NV; không gửi ghi chú cho LLM; chỉ giữ bản báo cáo mới nhất; xuất cho đợt hủy; nới luật depcruise cho một file của `reporting`; `pdfmake` 0.3 với transform Jest cho cả cây ESM.
+
+**Impact**: ARCH › *Thư viện chính* (ghi bản `pdfmake`), *Các module* (`reporting`, `review`), *Lưu trữ file*, *API architecture*, *Hàng đợi*; PRD FR-34. Thêm job type, view và migration `0052`.
+
+**Date**: 2026-12-02
+**Version**: 0.41.0

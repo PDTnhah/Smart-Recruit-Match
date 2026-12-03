@@ -149,3 +149,38 @@ export const CampaignDashboardSchema = z.object({
 });
 
 export type CampaignDashboard = z.output<typeof CampaignDashboardSchema>;
+
+// Close report of a campaign (FR-34, UC-08, US-6.5, CONTEXT D71): Excel or PDF files the center
+// exports once the campaign is CLOSED, stored in the `reports` bucket and listed from there.
+
+export const REPORT_FORMATS = ['xlsx', 'pdf'] as const;
+
+export type ReportFormat = (typeof REPORT_FORMATS)[number];
+
+/** `POST /api/campaigns/{id}/reports`. */
+export const ExportCampaignReportRequestSchema = z.object({ format: z.enum(REPORT_FORMATS) });
+
+export type ExportCampaignReportRequest = z.output<typeof ExportCampaignReportRequestSchema>;
+
+/**
+ * A report's file name in its campaign's folder: when (UTC, to the millisecond) and by whom it was
+ * exported, e.g. `report-20261202T101530123Z-u7.xlsx`. It is the report's id in the API.
+ */
+export const CampaignReportIdSchema = z
+  .string()
+  .regex(/^report-\d{8}T\d{9}Z-u[1-9]\d{0,9}\.(xlsx|pdf)$/, { error: 'Mã báo cáo không hợp lệ' });
+
+export const CampaignReportSchema = z.object({
+  reportId: CampaignReportIdSchema,
+  format: z.enum(REPORT_FORMATS),
+  exportedAt: instant,
+  exportedBy: z.object({ userId: id, fullName: z.string().nullable() }),
+  sizeBytes: count,
+});
+
+export type CampaignReport = z.output<typeof CampaignReportSchema>;
+
+/** `GET /api/campaigns/{id}/reports`: newest first. */
+export const CampaignReportListSchema = z.object({ items: z.array(CampaignReportSchema) });
+
+export type CampaignReportList = z.output<typeof CampaignReportListSchema>;
