@@ -20,6 +20,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useCampaigns } from '@/features/center/campaigns/api';
 import { CAMPAIGN_STATUS_BADGE, CAMPAIGN_STATUS_LABELS } from '@/features/center/campaigns/labels';
 import { formatDateTime } from '@/lib/format';
+import { cn } from '@/lib/utils';
 import { apiErrorMessage } from '@/shared/api/errors';
 import { useServerEvent } from '@/shared/notifications/server-events';
 import { profileKeys, useConsents, useMyCvs } from './api';
@@ -185,6 +186,7 @@ export function CvPage() {
   const analysed = current?.status === 'PENDING_CONFIRMATION' || current?.status === 'CONFIRMED';
   const withCv = campaignIdsWithActiveCv(cvList);
   const elsewhere = otherCampaignWithCv(visible, cvList, selected.id, now);
+  const showHistory = accepted || versions.length > 0;
   // The Select swaps the view in place; the Alert's button is a way out, so Back returns from it.
   const showCampaign = (id: number, replace: boolean) => setSearchParams({ campaign: String(id) }, { replace });
 
@@ -218,24 +220,29 @@ export function CvPage() {
       )}
       {current && <CvAnalysisAlert cv={current} canUpload={open && accepted} />}
       {analysed && <ProfileReview key={selected.id} campaignId={selected.id} />}
-      {!open ? (
-        <Alert>
-          <CalendarClock />
-          <AlertTitle>Đã hết hạn nộp CV</AlertTitle>
-          <AlertDescription>
-            Đợt này đã qua giai đoạn nhận CV nên không nộp hay cập nhật CV được nữa. Các phiên bản đã nộp vẫn xem
-            được bên dưới.
-          </AlertDescription>
-        </Alert>
-      ) : accepted ? (
-        <>
-          <CvReuseCard key={`reuse-${selected.id}`} campaign={selected} hasCv={current !== undefined} />
-          <CvUploadCard key={selected.id} campaign={selected} hasCv={versions.length > 0} />
-        </>
-      ) : (
-        <TermsCard key={selected.id} campaign={selected} />
-      )}
-      {(accepted || versions.length > 0) && <CvHistory cvs={versions} />}
+      {/* From `lg` the page is wide: submitting and the history sit in the review's two columns. */}
+      <div className={cn('flex min-w-0 flex-col gap-6', showHistory && 'lg:grid lg:grid-cols-2 lg:items-start')}>
+        <div className="flex min-w-0 flex-col gap-6">
+          {!open ? (
+            <Alert>
+              <CalendarClock />
+              <AlertTitle>Đã hết hạn nộp CV</AlertTitle>
+              <AlertDescription>
+                Đợt này đã qua giai đoạn nhận CV nên không nộp hay cập nhật CV được nữa. Các phiên bản đã nộp vẫn
+                xem được trong mục lịch sử.
+              </AlertDescription>
+            </Alert>
+          ) : accepted ? (
+            <>
+              <CvReuseCard key={`reuse-${selected.id}`} campaign={selected} hasCv={current !== undefined} />
+              <CvUploadCard key={selected.id} campaign={selected} hasCv={versions.length > 0} />
+            </>
+          ) : (
+            <TermsCard key={selected.id} campaign={selected} />
+          )}
+        </div>
+        {showHistory && <CvHistory cvs={versions} />}
+      </div>
     </>
   );
 }

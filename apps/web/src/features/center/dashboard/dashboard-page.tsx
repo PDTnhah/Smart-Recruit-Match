@@ -11,6 +11,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useCampaigns } from '@/features/center/campaigns/api';
 import { CAMPAIGN_STATUS_LABELS } from '@/features/center/campaigns/labels';
 import { formatDateTime, formatNumber } from '@/lib/format';
@@ -69,9 +70,10 @@ function FunnelCard({ dashboard }: { dashboard: CampaignDashboard }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Phễu tuyển</CardTitle>
+        <CardTitle>Sinh viên qua từng bước</CardTitle>
         <CardDescription>
-          Số sinh viên đã từng tới mỗi bước. Sinh viên đã được đề cử rồi bị HR từ chối vẫn tính ở bước "Đã được đề cử".
+          Bao nhiêu sinh viên đi tới từng bước của quy trình, từ nộp CV tới nhận thực tập, và tỷ lệ còn lại so với
+          bước trước. Sinh viên đã được đề cử rồi bị HR từ chối vẫn tính ở bước "Đã được đề cử".
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -79,29 +81,36 @@ function FunnelCard({ dashboard }: { dashboard: CampaignDashboard }) {
           <SectionEmpty
             icon={<ChartColumn />}
             title="Chưa có sinh viên nộp CV"
-            description="Phễu tuyển hiện khi sinh viên bắt đầu nộp CV vào đợt."
+            description="Số sinh viên ở từng bước hiện khi sinh viên bắt đầu nộp CV vào đợt."
           />
         ) : (
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <div className="grid gap-6 xl:grid-cols-2 xl:items-center">
             <Suspense fallback={<Skeleton className="h-80 w-full" />}>
               <FunnelChart funnel={funnel} />
             </Suspense>
-            <ol className="flex flex-col divide-y divide-border text-sm">
-              {funnel.map((step, index) => (
-                <li key={step.stage} className="flex items-baseline justify-between gap-4 py-2">
-                  <span className="min-w-0">
-                    <span className="text-muted-foreground tabular-nums">{index + 1}. </span>
-                    {FUNNEL_STAGE_LABELS[step.stage]}
-                  </span>
-                  <span className="flex shrink-0 flex-col items-end">
-                    <span className="font-medium tabular-nums">{formatNumber(step.students)} sinh viên</span>
-                    {index > 0 && (
-                      <span className="text-muted-foreground tabular-nums">{formatRate(step.conversion)} so với bước trước</span>
-                    )}
-                  </span>
-                </li>
-              ))}
-            </ol>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Bước</TableHead>
+                  <TableHead className="text-right">Sinh viên</TableHead>
+                  <TableHead className="text-right">So với bước trước</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {funnel.map((step, index) => (
+                  <TableRow key={step.stage}>
+                    <TableCell>
+                      <span className="text-muted-foreground tabular-nums">{index + 1}.</span>{' '}
+                      {FUNNEL_STAGE_LABELS[step.stage]}
+                    </TableCell>
+                    <TableCell className="text-right font-medium tabular-nums">{formatNumber(step.students)}</TableCell>
+                    <TableCell className="text-right text-muted-foreground tabular-nums">
+                      {index > 0 ? formatRate(step.conversion) : '–'}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           </div>
         )}
       </CardContent>
@@ -282,7 +291,8 @@ export function CampaignDashboardPage() {
             <SelectTrigger className="w-full sm:w-72" aria-label="Đợt thực tập">
               <SelectValue placeholder="Chọn đợt" />
             </SelectTrigger>
-            <SelectContent>
+            {/* Opens downwards under the trigger, not centred on the selected campaign. */}
+            <SelectContent position="popper">
               {offered.map((item) => (
                 <SelectItem key={item.id} value={String(item.id)} textValue={item.name}>
                   <span className="flex flex-col">

@@ -296,81 +296,79 @@ export function PreferencesPage() {
       <CampaignSummary campaign={campaign} />
       {scoring && scoringNotice}
       {lockedNotice}
-      <div className="flex min-w-0 flex-col lg:relative lg:left-1/2 lg:w-[min(80rem,calc(100vw_-_3rem))] lg:-translate-x-1/2">
-        <Tabs
-          value={tab}
-          onValueChange={(next) => setTab(next as Tab)}
-          className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-6"
+      <Tabs
+        value={tab}
+        onValueChange={(next) => setTab(next as Tab)}
+        className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-6"
+      >
+        <TabsList className="w-full lg:hidden">
+          <TabsTrigger value="suggestions">Gợi ý ({data.items.length})</TabsTrigger>
+          <TabsTrigger value="preferences">
+            Nguyện vọng {draft.length}/{campaign.nNv}
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent
+          value="suggestions"
+          forceMount
+          className="flex min-w-0 flex-col gap-6 data-[state=inactive]:hidden lg:data-[state=inactive]:flex"
         >
-          <TabsList className="w-full lg:hidden">
-            <TabsTrigger value="suggestions">Gợi ý ({data.items.length})</TabsTrigger>
-            <TabsTrigger value="preferences">
-              Nguyện vọng {draft.length}/{campaign.nNv}
-            </TabsTrigger>
-          </TabsList>
-          <TabsContent
-            value="suggestions"
-            forceMount
-            className="flex min-w-0 flex-col gap-6 data-[state=inactive]:hidden lg:data-[state=inactive]:flex"
-          >
-            <section aria-labelledby="shortlist-title" className="flex min-w-0 flex-col gap-4">
-              <div className="flex flex-col gap-1">
-                <h2 id="shortlist-title" className="text-base font-medium">
-                  JD được gợi ý ({data.items.length})
-                </h2>
+          <section aria-labelledby="shortlist-title" className="flex min-w-0 flex-col gap-4">
+            <div className="flex flex-col gap-1">
+              <h2 id="shortlist-title" className="text-base font-medium">
+                JD được gợi ý ({data.items.length})
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                {grouped
+                  ? 'JD phù hợp mà ít cạnh tranh được xếp lên đầu; trong mỗi nhóm, điểm phù hợp cao hơn đứng trước.'
+                  : 'Xếp theo điểm phù hợp với hồ sơ, cao nhất trước.'}{' '}
+                {leftOut}
+              </p>
+              <p className="text-sm text-muted-foreground">
+                Mức cạnh tranh so số nguyện vọng sinh viên đã chọn JD với chỉ tiêu của JD, cập nhật ngay khi có thay
+                đổi.
+              </p>
+              {editable && full && (
                 <p className="text-sm text-muted-foreground">
-                  {grouped
-                    ? 'JD phù hợp mà ít cạnh tranh được xếp lên đầu; trong mỗi nhóm, điểm phù hợp cao hơn đứng trước.'
-                    : 'Xếp theo điểm phù hợp với hồ sơ, cao nhất trước.'}{' '}
-                  {leftOut}
+                  Đã chọn đủ {campaign.nNv} nguyện vọng. Bỏ một nguyện vọng để chọn JD khác.
                 </p>
-                <p className="text-sm text-muted-foreground">
-                  Mức cạnh tranh so số nguyện vọng sinh viên đã chọn JD với chỉ tiêu của JD, cập nhật ngay khi có thay
-                  đổi.
-                </p>
-                {editable && full && (
-                  <p className="text-sm text-muted-foreground">
-                    Đã chọn đủ {campaign.nNv} nguyện vọng. Bỏ một nguyện vọng để chọn JD khác.
-                  </p>
-                )}
-              </div>
-              {data.items.length > 0 ? (
-                suggestionRows
-              ) : (
-                <StateEmpty icon={<SearchX />} title="Không còn JD nào trong danh sách gợi ý">
-                  Các JD từng được gợi ý không còn đạt điều kiện của đợt.
-                </StateEmpty>
               )}
-            </section>
-            <IneligibleList jds={data.ineligible} />
-          </TabsContent>
-          <TabsContent
-            value="preferences"
-            forceMount
-            className="min-w-0 data-[state=inactive]:hidden lg:sticky lg:top-20 lg:max-h-[calc(100svh_-_6rem)] lg:overflow-y-auto lg:data-[state=inactive]:block"
-          >
-            <PreferenceList
-              campaign={campaign}
-              draft={draft}
-              saved={data.preferences}
-              jds={jds}
-              competitions={competitions}
-              shortlistIds={shortlistIds}
-              required={required}
-              dirty={dirty}
-              saving={save.isPending}
-              error={saveError}
-              onChange={change}
-              onSave={() => void onSave()}
-              onDiscard={() => {
-                setSaveError(null);
-                setEdited(null);
-              }}
-              onBrowse={() => setTab('suggestions')}
-            />
-          </TabsContent>
-        </Tabs>
-      </div>
+            </div>
+            {data.items.length > 0 ? (
+              suggestionRows
+            ) : (
+              <StateEmpty icon={<SearchX />} title="Không còn JD nào trong danh sách gợi ý">
+                Các JD từng được gợi ý không còn đạt điều kiện của đợt.
+              </StateEmpty>
+            )}
+          </section>
+          <IneligibleList jds={data.ineligible} />
+        </TabsContent>
+        <TabsContent
+          value="preferences"
+          forceMount
+          className="min-w-0 data-[state=inactive]:hidden lg:sticky lg:top-20 lg:max-h-[calc(100svh_-_6rem)] lg:overflow-y-auto lg:data-[state=inactive]:block"
+        >
+          <PreferenceList
+            campaign={campaign}
+            draft={draft}
+            saved={data.preferences}
+            jds={jds}
+            competitions={competitions}
+            shortlistIds={shortlistIds}
+            required={required}
+            dirty={dirty}
+            saving={save.isPending}
+            error={saveError}
+            onChange={change}
+            onSave={() => void onSave()}
+            onDiscard={() => {
+              setSaveError(null);
+              setEdited(null);
+            }}
+            onBrowse={() => setTab('suggestions')}
+          />
+        </TabsContent>
+      </Tabs>
     </>
   );
 }

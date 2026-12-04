@@ -93,8 +93,8 @@ function ReadOnlyNotice({ view }: { view: ViewWithProfile }) {
 
 /**
  * The student's review of the profile read from the CV that counts (US-2.6 AC-1, AC-11). From
- * `lg` the CV and the profile sit side by side, wider than the portal's column; below, they are
- * two tabs. One tree for both, with both panels kept mounted, so rotating a tablet or switching
+ * `lg` the CV and the profile sit side by side in the page's wide column; below, they are two
+ * tabs. One tree for both, with both panels kept mounted, so rotating a tablet or switching
  * tabs keeps unsaved edits and the loaded PDF.
  */
 export function ProfileReview({ campaignId }: { campaignId: number }) {
@@ -132,7 +132,7 @@ export function ProfileReview({ campaignId }: { campaignId: number }) {
   return (
     <section
       aria-labelledby={titleId}
-      className="flex min-w-0 flex-col gap-4 lg:relative lg:left-1/2 lg:w-[min(80rem,calc(100vw_-_3rem))] lg:-translate-x-1/2"
+      className="flex min-w-0 flex-col gap-4"
     >
       <div className="flex min-w-0 flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">

@@ -80,9 +80,11 @@ export const router = createBrowserRouter([
     <StudentLayout />,
     [
       // US-1.6: "Hồ sơ": consent to the terms, CV upload and versions (the /sv portal is STUDENT-only).
-      { path: 'cv', element: <CvPage /> },
+      // Two columns from `lg` (CV | profile), so the portal shell widens for it (DESIGN.md §4), as for
+      // "Nguyện vọng" below.
+      { path: 'cv', element: <CvPage />, handle: { wide: true } },
       // US-3.3: "Nguyện vọng": the shortlist with its explanations and the preference list.
-      { path: 'preferences', element: <PreferencesPage /> },
+      { path: 'preferences', element: <PreferencesPage />, handle: { wide: true } },
       // US-4.3: "Bài test": the test of every preference, started from here.
       { path: 'exams', element: <ExamsPage /> },
       // US-4.4: the results of a closed session.

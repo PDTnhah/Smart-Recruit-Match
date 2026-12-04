@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet } from 'react-router';
+import { Link, NavLink, Outlet, useMatches } from 'react-router';
 import { AccountMenu } from '@/app/layouts/account-menu';
 import { navigationFor, navItemPath } from '@/app/navigation';
 import { useCurrentUser } from '@/app/session';
@@ -7,20 +7,27 @@ import { cn } from '@/lib/utils';
 import { EventStreamProvider } from '@/shared/notifications/event-stream-provider';
 import { NotificationBell } from '@/shared/notifications/notification-bell';
 
+/** Whether the page shown sets `handle: { wide: true }` on its route. */
+function useWidePage(): boolean {
+  return useMatches().some((match) => (match.handle as { wide?: boolean } | undefined)?.wide === true);
+}
+
 /**
  * Student portal shell, mobile first (DESIGN.md §5, §12): header plus a fixed bottom bar under
- * `md`; links in the header from `md` up. Content is one column, max-w-3xl. The header holds the
- * notification bell; the SSE stream stays open while the portal is shown (US-1.7).
+ * `md`; links in the header from `md` up. Content is one column, max-w-3xl; a wide page (Hồ sơ,
+ * two columns from `lg`) widens header and content together to 80rem so they keep one edge. The
+ * header holds the notification bell; the SSE stream stays open while the portal is shown (US-1.7).
  */
 export function StudentLayout() {
   const user = useCurrentUser();
   const items = navigationFor('/sv', user.role);
+  const wide = useWidePage();
 
   return (
     <EventStreamProvider>
       <div className="flex min-h-svh flex-col">
         <header className="sticky top-0 z-10 border-b bg-background">
-          <div className="mx-auto flex h-14 w-full max-w-3xl items-center gap-4 px-4">
+          <div className={cn('mx-auto flex h-14 w-full max-w-3xl items-center gap-4 px-4 md:px-6', wide && 'lg:max-w-7xl')}>
             <Link to="/sv" className="min-w-0 truncate font-heading font-semibold">
               Smart Recruit Match
             </Link>
@@ -44,7 +51,12 @@ export function StudentLayout() {
           </div>
         </header>
 
-        <main className="mx-auto flex w-full max-w-3xl min-w-0 flex-1 flex-col gap-6 p-4 pb-24 md:p-6">
+        <main
+          className={cn(
+            'mx-auto flex w-full max-w-3xl min-w-0 flex-1 flex-col gap-6 p-4 pb-24 md:p-6',
+            wide && 'lg:max-w-7xl',
+          )}
+        >
           <Outlet />
         </main>
 
