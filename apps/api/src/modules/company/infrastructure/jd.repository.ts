@@ -68,6 +68,8 @@ export interface PublishedJd {
   campaignId: number;
   title: string;
   companyName: string;
+  /** The company's own profile (US-1.12 AC-4). */
+  company: { field: string | null; description: string | null; website: string | null };
   quota: number;
   location: string | null;
   workMode: WorkMode | null;
@@ -109,6 +111,9 @@ export interface JdRecord extends JdContent {
   campaignId: number;
   companyId: number;
   companyName: string;
+  companyField: string | null;
+  companyDescription: string | null;
+  companyWebsite: string | null;
   fileKey: string | null;
   fileName: string | null;
   /** `requirements` is set (US-2.3); the JSON itself is read by `findWithRequirements`. */
@@ -128,6 +133,9 @@ const RECORD_COLUMNS = {
   campaignId: jobDescriptions.campaignId,
   companyId: jobDescriptions.companyId,
   companyName: companies.name,
+  companyField: companies.field,
+  companyDescription: companies.description,
+  companyWebsite: companies.website,
   title: jobDescriptions.title,
   quota: jobDescriptions.quota,
   location: jobDescriptions.location,

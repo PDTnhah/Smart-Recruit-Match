@@ -15,6 +15,24 @@ Lịch sử phát hành của Smart Recruit Match. Mỗi commit ship code tăng 
 
 ---
 
+## [0.44.0] — 2026-12-07 — Tài khoản tự phục vụ, quên mật khẩu, danh sách sinh viên, quản lý tài khoản — v0.44.0
+
+US-1.12, US-1.13, US-1.14, US-1.15 (FR-43, FR-44). Sinh viên vào hệ thống bằng danh sách Trung tâm import và tự kích hoạt tài khoản qua email; người dùng tự sửa thông tin, đổi và lấy lại mật khẩu; HR sửa hồ sơ công ty; ADMIN quản lý tài khoản ([CONTEXT D74](CONTEXT.md)). Có migration `0054_account_profile`, `0055_password_reset_student_invite`.
+
+### Added
+- **Tài khoản của tôi** (`/sv/account`, `/hr/account`, `/admin/account`, mở từ menu người dùng): sửa họ tên hiển thị và số điện thoại (`GET`/`PATCH /api/me/profile`); SV xem hồ sơ học vụ chỉ đọc. Đổi mật khẩu (`POST /api/me/password`, 5 lần/phút) cấp phiên mới cho thiết bị đang dùng và đăng xuất mọi phiên khác.
+- **Hồ sơ doanh nghiệp** của HR (`/hr/company`, `GET`/`PATCH /api/me/company`): lĩnh vực, địa chỉ, mô tả, website, người liên hệ; tên công ty chỉ Trung tâm sửa. SV thấy mô tả, lĩnh vực, website ở chi tiết JD.
+- **Quên mật khẩu** (`/forgot-password`, `/reset-password`): `POST /api/auth/forgot-password` luôn trả 204 và gửi email `PASSWORD_RESET` có link dùng một lần, hạn 60 phút; tài khoản chưa kích hoạt nhận lại email mời. `POST /api/auth/reset-password` đặt mật khẩu mới và đăng xuất mọi phiên.
+- **Danh sách sinh viên** của Trung tâm (`/admin/students`, `/api/students`): import `.xlsx`/`.csv` theo file mẫu, lỗi theo dòng, ghi tất cả hoặc không; SV mới có tài khoản chưa có mật khẩu và nhận email `STUDENT_INVITED`; SV đã có được cập nhật học vụ kèm lý do trong nhật ký. Thêm, sửa từng SV (sửa học vụ cần lý do, không tính lại S_cv đã chấm; đổi email khi chưa kích hoạt), gửi lại link kích hoạt. Trang kích hoạt dùng chung với lời mời HR.
+- **Quản lý tài khoản** của ADMIN (`/admin/users`): tìm theo email hoặc tên, lọc vai trò và trạng thái, tạo tài khoản CENTER/ADMIN, khóa và mở khóa có lý do (`PATCH /api/admin/users/{id}/status`). Khóa thì mọi phiên bị thu hồi; không tự khóa mình, không khóa ADMIN cuối cùng đang hoạt động (`409 CANNOT_LOCK_SELF`, `409 LAST_ADMIN`).
+
+### Changed
+- `GET /api/admin/users` trả thêm `status` (`PENDING`/`ACTIVE`/`LOCKED`) cho mỗi tài khoản và `total`; nhận `query`, `status`.
+- Đọc file import Excel/CSV tách thành `common/import/tabular-file.ts`, dùng chung cho câu hỏi (US-4.13) và danh sách SV.
+- Refresh token ghi thêm vào set `auth:user-sessions:{userId}` để thu hồi cùng lúc, và mang thế hệ phiên `auth:user-session-gen:{userId}`: thu hồi tăng thế hệ, token thế hệ cũ bị từ chối. Nhờ vậy token cấp trước bản này và lượt refresh đang chạy dở lúc thu hồi cũng hết hiệu lực.
+
+---
+
 ## [0.43.0] — 2026-12-07 — Sinh viên xem mọi JD của đợt và chọn nguyện vọng tự do — v0.43.0
 
 US-3.7 (FR-14, FR-15, FR-16). Sinh viên thấy mọi JD đang tuyển của đợt, mở được nội dung và file JD gốc, và chọn nguyện vọng ở mọi JD, kể cả JD chưa đạt điều kiện bắt buộc hay dưới ngưỡng gợi ý. Hệ thống chỉ gợi ý và cảnh báo. Sửa BR-04, BR-07 ([CONTEXT D73](CONTEXT.md)). Có migration `0053_chosen_pairs_scored`.

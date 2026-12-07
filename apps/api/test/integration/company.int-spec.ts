@@ -216,4 +216,30 @@ describe('FR-3: companies and HR invitations (US-1.5)', () => {
       .expect(403);
     await hr.agent.get(api(`companies/${company.id}/hr-accounts`)).expect(403);
   });
+
+  it('FR-43 BR-11 US-1.12: HR edits its own company profile but not the name or another company', async () => {
+    const own = await createCompany(t.db);
+    const other = await createCompany(t.db);
+    const hr = await t.loginAs('HR', { companyId: own.id });
+
+    const updated = CompanySchema.parse(
+      (
+        await hr.agent
+          .patch(api('me/company'))
+          .send({ description: 'Công ty phần mềm', website: 'https://example.vn', field: 'CNTT' })
+          .expect(200)
+      ).body,
+    );
+    expect(updated).toMatchObject({ id: own.id, name: own.name, description: 'Công ty phần mềm', website: 'https://example.vn' });
+    const [entry] = await auditEntries(t.db, 'company', own.id);
+    expect(entry).toMatchObject({ action: 'COMPANY_UPDATED', actorId: hr.user.id });
+
+    await hr.agent.patch(api('me/company')).send({ name: 'Đổi tên' }).expect(400);
+    await hr.agent.patch(api('me/company')).send({ website: 'example.vn' }).expect(400);
+    await hr.agent.patch(api(`companies/${other.id}`)).send({ field: 'X' }).expect(403);
+    expect(CompanySchema.parse((await hr.agent.get(api('me/company')).expect(200)).body).id).toBe(own.id);
+
+    const { agent: student } = await t.loginAs('STUDENT');
+    await student.get(api('me/company')).expect(403);
+  });
 });

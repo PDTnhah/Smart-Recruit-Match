@@ -1,18 +1,32 @@
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { HR_INVITATION_TTL_DAYS } from '@srm/shared';
+import { HR_INVITATION_TTL_DAYS, PASSWORD_RESET_TTL_MINUTES } from '@srm/shared';
 import { z } from 'zod';
 import { Clock } from '../clock/index.js';
-import { InvitationInvalidError } from '../errors/index.js';
+import { type DomainError, InvitationInvalidError, ResetTokenInvalidError } from '../errors/index.js';
 
-/** `aud` of invitation tokens; access tokens carry none, so neither passes for the other. */
-const INVITATION_AUDIENCE = 'hr-invite';
+/**
+ * What a one-time link is for. `invite` keeps the audience `hr-invite` of the first HR links, so
+ * links already sent stay valid; student invitations use it too (US-1.14). Each purpose has its
+ * own audience, and access tokens carry none, so no token passes for another kind (CONTEXT D74).
+ */
+export type LinkPurpose = 'invite' | 'password-reset';
 
-const TTL_SECONDS = HR_INVITATION_TTL_DAYS * 24 * 60 * 60;
+const PURPOSES: Record<LinkPurpose, { audience: string; ttlSeconds: number; invalid: () => DomainError }> = {
+  invite: {
+    audience: 'hr-invite',
+    ttlSeconds: HR_INVITATION_TTL_DAYS * 24 * 60 * 60,
+    invalid: () => new InvitationInvalidError(),
+  },
+  'password-reset': {
+    audience: 'password-reset',
+    ttlSeconds: PASSWORD_RESET_TTL_MINUTES * 60,
+    invalid: () => new ResetTokenInvalidError(),
+  },
+};
 
-const InvitationClaimsSchema = z.object({
+const ClaimsSchema = z.object({
   sub: z.string().regex(/^\d+$/),
-  aud: z.literal(INVITATION_AUDIENCE),
   nonce: z.string().min(16),
 });
 
@@ -23,14 +37,15 @@ export interface SignedInvitation {
 
 export interface InvitationClaims {
   userId: number;
-  /** Must equal users.invitation_nonce: a newer invitation replaces it (CONTEXT D29). */
+  /** Must equal the account's current nonce of that purpose: a newer link replaces it (CONTEXT D29). */
   nonce: string;
 }
 
 /**
- * HR invitation tokens (FR-3, CONTEXT D28, D29): HS256 with the access-token key, `aud = hr-invite`,
- * valid 7 days from the Clock's now. The token carries the invitation's nonce; the accept step
- * requires it to match the account's current one, so a re-invite revokes earlier links.
+ * One-time link tokens: invitations (FR-3, CONTEXT D28, D29), valid 7 days, and password resets
+ * (US-1.13, CONTEXT D74), valid 60 minutes from the Clock's now. HS256 with the access-token key.
+ * The token carries a nonce stored on the account; using the link requires it to match and clears
+ * it, so a newer link revokes earlier ones and each link works once.
  */
 @Injectable()
 export class InvitationTokenService {
@@ -39,30 +54,29 @@ export class InvitationTokenService {
     private readonly clock: Clock,
   ) {}
 
-  async sign(userId: number, nonce: string): Promise<SignedInvitation> {
+  async sign(userId: number, nonce: string, purpose: LinkPurpose = 'invite'): Promise<SignedInvitation> {
+    const { audience, ttlSeconds } = PURPOSES[purpose];
     const iat = Math.floor(this.clock.now().getTime() / 1000);
-    const exp = iat + TTL_SECONDS;
-    const token = await this.jwt.signAsync(
-      { sub: String(userId), aud: INVITATION_AUDIENCE, nonce, iat, exp },
-      { algorithm: 'HS256' },
-    );
+    const exp = iat + ttlSeconds;
+    const token = await this.jwt.signAsync({ sub: String(userId), aud: audience, nonce, iat, exp }, { algorithm: 'HS256' });
     return { token, expiresAt: new Date(exp * 1000) };
   }
 
-  /** The invited user and nonce. A bad signature, expiry, other audience or malformed claims: 422. */
-  async verify(token: string): Promise<InvitationClaims> {
+  /** The user and nonce. A bad signature, expiry, other audience or malformed claims: 422. */
+  async verify(token: string, purpose: LinkPurpose = 'invite'): Promise<InvitationClaims> {
+    const { audience, invalid } = PURPOSES[purpose];
     let payload: Record<string, unknown>;
     try {
       payload = await this.jwt.verifyAsync<Record<string, unknown>>(token, {
         algorithms: ['HS256'],
-        audience: INVITATION_AUDIENCE,
+        audience,
         clockTimestamp: Math.floor(this.clock.now().getTime() / 1000),
       });
     } catch {
-      throw new InvitationInvalidError();
+      throw invalid();
     }
-    const claims = InvitationClaimsSchema.safeParse(payload);
-    if (!claims.success) throw new InvitationInvalidError();
+    const claims = ClaimsSchema.safeParse(payload);
+    if (!claims.success) throw invalid();
     return { userId: Number(claims.data.sub), nonce: claims.data.nonce };
   }
 }

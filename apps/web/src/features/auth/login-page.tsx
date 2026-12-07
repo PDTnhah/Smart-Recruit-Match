@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import {
   type AuthSession,
   AuthSessionSchema,
+  FORGOT_PASSWORD_PATH,
   type LoginRequest,
   LoginRequestSchema,
   portalForRole,
@@ -11,7 +12,7 @@ import {
 import { CircleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { Navigate, useLocation } from 'react-router';
+import { Link, Navigate, useLocation } from 'react-router';
 import { FullPageSpinner } from '@/app/pages/full-page-spinner';
 import { useSession, useSessionActions } from '@/app/session';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -110,7 +111,13 @@ export function LoginPage() {
                 control={form.control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor="login-password">Mật khẩu</FieldLabel>
+                    <div className="flex items-center justify-between gap-2">
+                      <FieldLabel htmlFor="login-password">Mật khẩu</FieldLabel>
+                      {/* US-1.13: reset a forgotten password by email. */}
+                      <Link to={FORGOT_PASSWORD_PATH} className="text-sm text-primary hover:underline">
+                        Quên mật khẩu?
+                      </Link>
+                    </div>
                     <Input
                       {...field}
                       id="login-password"

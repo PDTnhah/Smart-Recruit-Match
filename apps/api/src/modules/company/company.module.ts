@@ -9,6 +9,7 @@ import { CompanyController } from './api/company.controller.js';
 import { HrCampaignChangesListener } from './application/campaign-changes.listener.js';
 import { JdRequirementsController } from './api/jd-requirements.controller.js';
 import { JdController } from './api/jd.controller.js';
+import { MyCompanyController } from './api/my-company.controller.js';
 import { CompanyService } from './application/company.service.js';
 import { JdAnalysisService } from './application/jd-analysis.service.js';
 import { JdRequirementsService } from './application/jd-requirements.service.js';
@@ -24,7 +25,7 @@ import { JdRepository } from './infrastructure/jd.repository.js';
  */
 @Module({
   imports: [StateModule, AuditModule, CampaignModule, IamModule, AiGatewayModule, NotificationModule],
-  controllers: [CompanyController, JdController, JdRequirementsController],
+  controllers: [CompanyController, MyCompanyController, JdController, JdRequirementsController],
   providers: [
     CompanyService,
     JdService,

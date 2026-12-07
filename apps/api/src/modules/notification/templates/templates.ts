@@ -63,6 +63,36 @@ Trung tâm quan hệ doanh nghiệp mời bạn dùng hệ thống Smart Recruit
 Đường dẫn dùng được một lần và hết hạn lúc {{expiresAt}} (giờ Việt Nam). Nếu nhận được nhiều email mời, chỉ đường dẫn trong email mới nhất còn dùng được.
 ${TEXT_FOOTER}`,
   },
+  STUDENT_INVITED: {
+    subject: 'Kích hoạt tài khoản Smart Recruit Match',
+    html: `<p>Chào {{recipientName}},</p>
+<p>Trung tâm quan hệ doanh nghiệp đã tạo tài khoản sinh viên cho bạn trên hệ thống Smart Recruit Match, nơi bạn nộp CV, chọn nguyện vọng và làm bài test của các đợt thực tập. Bấm nút dưới đây để đặt mật khẩu và kích hoạt tài khoản.</p>
+${button('Kích hoạt tài khoản')}
+<p>Đường dẫn dùng được một lần và hết hạn lúc <strong>{{expiresAt}}</strong> (giờ Việt Nam). Nếu nhận được nhiều email kích hoạt, chỉ đường dẫn trong email mới nhất còn dùng được.</p>`,
+    text: `Chào {{recipientName}},
+
+Trung tâm quan hệ doanh nghiệp đã tạo tài khoản sinh viên cho bạn trên hệ thống Smart Recruit Match, nơi bạn nộp CV, chọn nguyện vọng và làm bài test của các đợt thực tập. Mở đường dẫn dưới đây để đặt mật khẩu và kích hoạt tài khoản:
+
+{{link}}
+
+Đường dẫn dùng được một lần và hết hạn lúc {{expiresAt}} (giờ Việt Nam). Nếu nhận được nhiều email kích hoạt, chỉ đường dẫn trong email mới nhất còn dùng được.
+${TEXT_FOOTER}`,
+  },
+  PASSWORD_RESET: {
+    subject: 'Đặt lại mật khẩu Smart Recruit Match',
+    html: `<p>Chào {{recipientName}},</p>
+<p>Hệ thống nhận được yêu cầu đặt lại mật khẩu cho tài khoản của bạn. Bấm nút dưới đây để đặt mật khẩu mới.</p>
+${button('Đặt lại mật khẩu')}
+<p>Đường dẫn dùng được một lần và hết hạn lúc <strong>{{expiresAt}}</strong> (giờ Việt Nam). Nếu bạn không yêu cầu, hãy bỏ qua email này: mật khẩu hiện tại vẫn dùng được.</p>`,
+    text: `Chào {{recipientName}},
+
+Hệ thống nhận được yêu cầu đặt lại mật khẩu cho tài khoản của bạn. Mở đường dẫn dưới đây để đặt mật khẩu mới:
+
+{{link}}
+
+Đường dẫn dùng được một lần và hết hạn lúc {{expiresAt}} (giờ Việt Nam). Nếu bạn không yêu cầu, hãy bỏ qua email này: mật khẩu hiện tại vẫn dùng được.
+${TEXT_FOOTER}`,
+  },
   DEADLINE_REMINDER: {
     subject: 'Nhắc hạn: {{task}} cho đợt "{{campaignName}}"',
     html: `<p>Chào {{recipientName}},</p>

@@ -14,5 +14,8 @@ export const companies = core.table('companies', {
   field: text('field'),
   address: text('address'),
   contact: jsonb('contact').$type<CompanyContact>(),
+  // Shown to students on a JD's page; HR edits them on the company profile (US-1.12, CONTEXT D74).
+  description: text('description'),
+  website: text('website'),
   ...timestamps(),
 });

@@ -116,6 +116,11 @@ export class JdService implements OnModuleInit {
       campaignId: record.campaignId,
       title: record.title,
       companyName: record.companyName,
+      company: {
+        field: record.companyField,
+        description: record.companyDescription,
+        website: record.companyWebsite,
+      },
       quota: record.quota,
       location: record.location,
       workMode: record.workMode,

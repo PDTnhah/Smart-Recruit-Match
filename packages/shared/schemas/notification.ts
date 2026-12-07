@@ -55,6 +55,10 @@ export const NOTIFICATION_TYPES = [
   'APPEAL_RESOLVED',
   'QUESTION_REPORT_RESOLVED',
   'EXAM_REGRADED',
+  // Student account activation and password reset (US-1.13, US-1.14, CONTEXT D74): email only. The
+  // row holds no link: the worker asks iam for the current one when sending, as for HR_INVITED.
+  'STUDENT_INVITED',
+  'PASSWORD_RESET',
 ] as const;
 
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
@@ -112,6 +116,12 @@ export const CampaignOpenedPayloadSchema = z.object({
 export const HrInvitedPayloadSchema = z.object({
   companyId: id,
 });
+
+/** A student account was created or its activation link re-sent (US-1.14); no link stored. */
+export const StudentInvitedPayloadSchema = z.object({});
+
+/** A password reset was requested (US-1.13); no link stored. */
+export const PasswordResetPayloadSchema = z.object({});
 
 /** A campaign deadline is near and the recipient still has something to do before it. */
 export const DeadlineReminderPayloadSchema = z.object({
@@ -436,6 +446,8 @@ export const ExamRegradedPayloadSchema = ExamNoticeSchema.extend({
 export const NotificationContentSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('CAMPAIGN_OPENED'), payload: CampaignOpenedPayloadSchema }),
   z.object({ type: z.literal('HR_INVITED'), payload: HrInvitedPayloadSchema }),
+  z.object({ type: z.literal('STUDENT_INVITED'), payload: StudentInvitedPayloadSchema }),
+  z.object({ type: z.literal('PASSWORD_RESET'), payload: PasswordResetPayloadSchema }),
   z.object({ type: z.literal('DEADLINE_REMINDER'), payload: DeadlineReminderPayloadSchema }),
   z.object({ type: z.literal('JD_REQUIREMENTS_READY'), payload: JdRequirementsReadyPayloadSchema }),
   z.object({ type: z.literal('JD_ANALYSIS_FAILED'), payload: JdAnalysisFailedPayloadSchema }),

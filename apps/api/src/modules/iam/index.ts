@@ -3,4 +3,12 @@ export { IamModule } from './iam.module.js';
 export { hashPassword } from './domain/password.js';
 export { InvitationService, type InviteHrInput } from './application/invitation.service.js';
 export { UserDirectory, type UserContact } from './application/user-directory.service.js';
-export { HR_INVITED, type HrInvitedEvent } from './domain/events.js';
+export { PasswordResetService } from './application/password-reset.service.js';
+export {
+  HR_INVITED,
+  type HrInvitedEvent,
+  PASSWORD_RESET_REQUESTED,
+  type PasswordResetRequestedEvent,
+  STUDENT_INVITED,
+  type StudentInvitedEvent,
+} from './domain/events.js';

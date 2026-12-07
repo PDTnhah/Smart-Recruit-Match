@@ -5,6 +5,7 @@ import { ZodResponse } from 'nestjs-zod';
 import { type AuthUser, CurrentUser, Public, Roles } from '../../../common/auth/index.js';
 import { AuthService, type IssuedSession } from '../application/auth.service.js';
 import { InvitationService } from '../application/invitation.service.js';
+import { PasswordResetService } from '../application/password-reset.service.js';
 import {
   clearRefreshCookie,
   type CookieRequest,
@@ -12,15 +13,26 @@ import {
   readRefreshCookie,
   setRefreshCookie,
 } from './cookies.js';
-import { AcceptInvitationRequestDto, AuthSessionDto, LoginRequestDto, MeDto } from './dto.js';
+import {
+  AcceptInvitationRequestDto,
+  AuthSessionDto,
+  ForgotPasswordRequestDto,
+  LoginRequestDto,
+  MeDto,
+  ResetPasswordRequestDto,
+} from './dto.js';
 
-/** Login, refresh, logout, the current account (FR-1, US-1.3) and accepting an HR invitation (FR-3, US-1.5). */
+/**
+ * Login, refresh, logout, the current account (FR-1, US-1.3), accepting an invitation (FR-3, US-1.5,
+ * US-1.14) and resetting a forgotten password (US-1.13).
+ */
 @ApiTags('auth')
 @Controller()
 export class AuthController {
   constructor(
     private readonly auth: AuthService,
     private readonly invitations: InvitationService,
+    private readonly passwordResets: PasswordResetService,
   ) {}
 
   @Public()
@@ -44,6 +56,23 @@ export class AuthController {
     @Res({ passthrough: true }) response: CookieResponse,
   ): Promise<AuthSession> {
     return this.startSession(response, await this.invitations.accept(body.token, body.password));
+  }
+
+  /** US-1.13 AC-1: always 204, so the answer never tells which emails have an account. */
+  @Public()
+  @Post('auth/forgot-password')
+  @HttpCode(204)
+  async forgotPassword(@Body() body: ForgotPasswordRequestDto): Promise<void> {
+    await this.passwordResets.request(body.email);
+  }
+
+  /** US-1.13 AC-2: sets a new password; every session ends and the user logs in again. */
+  @Public()
+  @Post('auth/reset-password')
+  @HttpCode(204)
+  @Header('Cache-Control', 'no-store')
+  async resetPassword(@Body() body: ResetPasswordRequestDto): Promise<void> {
+    await this.passwordResets.reset(body.token, body.password);
   }
 
   /** Rotates the refresh token. On failure the cookie is cleared so the client stops retrying. */

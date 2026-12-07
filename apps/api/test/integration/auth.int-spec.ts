@@ -1,12 +1,14 @@
 // US-1.3 AC-1…AC-4: login, refresh rotation, logout and access-token checks over HTTP.
 import { createHash } from 'node:crypto';
 import { JwtService } from '@nestjs/jwt';
-import { ApiErrorSchema, AuthSessionSchema, MeSchema } from '@srm/shared';
+import { ApiErrorSchema, AuthSessionSchema, MeSchema, MyProfileSchema } from '@srm/shared';
 import { eq } from 'drizzle-orm';
 import type { Redis } from 'ioredis';
 import { users } from '../../src/db/schema/index.js';
+import { REFRESH_TOKEN_STORE, type RefreshTokenStore } from '../../src/modules/iam/infrastructure/refresh-token.store.js';
 import { REDIS } from '../../src/redis/redis.module.js';
 import { api, type AuthTestApp, createAuthTestApp, refreshCookieFrom, TEST_PASSWORD } from '../helpers/auth.js';
+import { auditEntries } from '../helpers/state.js';
 
 function claimsOf(token: string): Record<string, unknown> {
   const payload = token.split('.')[1] ?? '';
@@ -210,5 +212,75 @@ describe('FR-1: authentication (US-1.3)', () => {
 
     await t.db.update(users).set({ isActive: false }).where(eq(users.id, user.id));
     await agent.get(api('me')).expect(401);
+  });
+
+  it('FR-43 US-1.12: own profile edits name and phone, school record stays read-only', async () => {
+    const { agent, user } = await t.loginAs('STUDENT');
+    const before = MyProfileSchema.parse((await agent.get(api('me/profile')).expect(200)).body);
+    expect(before.schoolRecord).not.toBeNull();
+
+    const updated = MyProfileSchema.parse(
+      (await agent.patch(api('me/profile')).send({ fullName: 'Tên Hiển Thị', phone: '0912 345 678' }).expect(200)).body,
+    );
+    expect(updated).toMatchObject({ fullName: 'Tên Hiển Thị', phone: '0912 345 678' });
+    // The official name of the school record does not follow the display name.
+    expect(updated.schoolRecord).toEqual(before.schoolRecord);
+
+    const [entry] = await auditEntries(t.db, 'user', user.id);
+    expect(entry).toMatchObject({ action: 'PROFILE_UPDATED', actorId: user.id });
+
+    // School-record fields are refused, not silently dropped.
+    await agent.patch(api('me/profile')).send({ gpa: 4 }).expect(400);
+    await agent.patch(api('me/profile')).send({ phone: 'abc' }).expect(400);
+  });
+
+  it('FR-43 US-1.12: changing the password ends every other session and opens a new one', async () => {
+    const user = await t.createLoginUser('HR');
+    const first = await login(user.email).expect(200);
+    const second = await login(user.email).expect(200);
+    const otherDevice = refreshCookieFrom(second.headers['set-cookie']);
+    const { accessToken } = AuthSessionSchema.parse(first.body);
+    const change = (currentPassword: string, newPassword: string) =>
+      t
+        .http()
+        .post(api('me/password'))
+        .set('Authorization', `Bearer ${accessToken}`)
+        .send({ currentPassword, newPassword });
+
+    const wrong = await change('Wrong-Password-1', 'New-Password-456').expect(422);
+    expect(ApiErrorSchema.parse(wrong.body).code).toBe('CURRENT_PASSWORD_WRONG');
+
+    const changed = await change(TEST_PASSWORD, 'New-Password-456').expect(200);
+    const fresh = refreshCookieFrom(changed.headers['set-cookie']);
+    expect(fresh).toBeDefined();
+
+    await refresh(refreshCookieFrom(first.headers['set-cookie'])).expect(401);
+    await refresh(otherDevice).expect(401);
+    await refresh(fresh).expect(200);
+    await login(user.email).expect(401);
+    await login(user.email, 'New-Password-456').expect(200);
+    expect((await auditEntries(t.db, 'user', user.id)).map((entry) => entry.action)).toContain('PASSWORD_CHANGED');
+  });
+
+  it('US-1.12: ending every session also ends tokens issued before the session set and a rotation in flight', async () => {
+    const user = await t.createLoginUser('CENTER');
+    const store = t.app.get<RefreshTokenStore>(REFRESH_TOKEN_STORE);
+    const redis = t.app.get<Redis>(REDIS);
+    // Tokens issued before this release: the bare user id as value, listed in no session set.
+    const legacy = (letter: string) => letter.repeat(43);
+    for (const token of [legacy('K'), legacy('L')]) {
+      await redis.set(`auth:refresh:${createHash('sha256').update(token).digest('hex')}`, String(user.id), 'EX', 60);
+    }
+    await refresh(legacy('K')).expect(200);
+    // A rotation that consumed its token, then lost the race against the revoke.
+    const token = await store.issue(user.id);
+    const grant = token === null ? null : await store.consume(token);
+    if (!grant) throw new Error('setup: the rotation has no grant');
+
+    await store.revokeAll(user.id);
+
+    await refresh(legacy('L')).expect(401);
+    expect(await store.issue(user.id, grant.generation)).toBeNull();
+    await login(user.email).expect(200);
   });
 });

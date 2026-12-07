@@ -117,7 +117,9 @@ export class EmailRenderer {
           link: `${this.webOrigin}${profilePath(content.payload.campaignId)}`,
         };
       case 'HR_INVITED':
-        if (!links.invitation) throw new Error('an invitation email needs the current invitation link');
+      case 'STUDENT_INVITED':
+      case 'PASSWORD_RESET':
+        if (!links.invitation) throw new Error(`a ${content.type} email needs its current link`);
         return {
           expiresAt: formatVietnamTime(links.invitation.expiresAt),
           link: `${this.webOrigin}${links.invitation.invitationPath}`,

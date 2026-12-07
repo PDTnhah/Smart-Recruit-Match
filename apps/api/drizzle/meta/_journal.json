@@ -379,6 +379,20 @@
       "when": 1796610810814,
       "tag": "0053_chosen_pairs_scored",
       "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1796651630528,
+      "tag": "0054_account_profile",
+      "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1796652043877,
+      "tag": "0055_password_reset_student_invite",
+      "breakpoints": true
     }
   ]
 }

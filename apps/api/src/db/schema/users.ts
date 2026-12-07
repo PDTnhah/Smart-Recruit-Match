@@ -17,7 +17,12 @@ export const users = core.table(
     // Random value of the latest HR invitation, also carried by its token. A re-invite replaces it,
     // so earlier links stop working; accepting clears it (CONTEXT D29).
     invitationNonce: text('invitation_nonce'),
+    // Random value of the latest password-reset request, carried by its token; a newer request
+    // replaces it and a reset clears it, so a reset link works once (US-1.13, CONTEXT D74).
+    passwordResetNonce: text('password_reset_nonce'),
     fullName: text('full_name'),
+    // Contact phone the account holder enters on the account page (US-1.12, CONTEXT D74).
+    phone: text('phone'),
     role: text('role').$type<Role>().notNull(),
     companyId: ref('company_id').references(() => companies.id),
     studentId: ref('student_id')

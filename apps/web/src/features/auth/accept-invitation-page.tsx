@@ -40,9 +40,9 @@ function Shell({ children }: { children: ReactNode }) {
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle>
-            <h1 className="font-heading text-xl font-semibold">Nhận lời mời</h1>
+            <h1 className="font-heading text-xl font-semibold">Kích hoạt tài khoản</h1>
           </CardTitle>
-          <CardDescription>Đặt mật khẩu cho tài khoản HR của doanh nghiệp trên Smart Recruit Match.</CardDescription>
+          <CardDescription>Đặt mật khẩu cho tài khoản Smart Recruit Match mà Trung tâm đã tạo cho bạn.</CardDescription>
         </CardHeader>
         <CardContent>{children}</CardContent>
       </Card>
@@ -51,7 +51,8 @@ function Shell({ children }: { children: ReactNode }) {
 }
 
 /**
- * `/accept-invitation#<token>` (US-1.5 AC-3, AC-10): an invited HR sets a password and is signed in.
+ * `/accept-invitation#<token>` (US-1.5 AC-3, AC-10; US-1.14 AC-3): an invited HR or a student
+ * created from the roster sets a password and is signed in.
  * The token sits in the URL fragment, which browsers never send to the server (CONTEXT D28).
  */
 export function AcceptInvitationPage() {
@@ -73,7 +74,7 @@ export function AcceptInvitationPage() {
           <CircleAlert />
           <AlertTitle>Thiếu mã lời mời</AlertTitle>
           <AlertDescription>
-            Mở đúng đường dẫn mời Trung tâm đã gửi, hoặc liên hệ Trung tâm để nhận đường dẫn mới.
+            Mở đúng đường dẫn trong email kích hoạt, hoặc dùng "Quên mật khẩu" ở trang đăng nhập để nhận đường dẫn mới.
           </AlertDescription>
         </Alert>
       </Shell>
@@ -85,7 +86,7 @@ export function AcceptInvitationPage() {
     try {
       const session = await acceptInvitation(token, values.password);
       signIn(session);
-      toast.success('Đã đặt mật khẩu. Chào mừng đến cổng doanh nghiệp.');
+      toast.success('Đã kích hoạt tài khoản. Chào mừng đến Smart Recruit Match.');
       // Replace the entry, so the used link does not stay in the history.
       void navigate(portalForRole(session.user.role), { replace: true });
     } catch (error) {

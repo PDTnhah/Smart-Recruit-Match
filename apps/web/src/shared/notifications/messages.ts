@@ -60,8 +60,11 @@ export function describeNotification(notification: Notification): NotificationVi
       };
     }
     case 'HR_INVITED':
+    case 'STUDENT_INVITED':
       // Email only; listed never, typed for completeness.
       return { title: 'Lời mời tham gia hệ thống', body: 'Kiểm tra email để kích hoạt tài khoản.', href: null };
+    case 'PASSWORD_RESET':
+      return { title: 'Đặt lại mật khẩu', body: 'Kiểm tra email để đặt mật khẩu mới.', href: null };
     case 'JD_REQUIREMENTS_READY': {
       const { jdId, jdTitle } = notification.payload;
       return {

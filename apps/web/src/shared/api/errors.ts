@@ -34,7 +34,7 @@ const MESSAGES: Record<ApiErrorCode, string> = {
   ROLE_NOT_ALLOWED: 'Không thể tạo tài khoản với vai trò này.',
   CAMPAIGN_CONFIG_LOCKED: 'Giai đoạn hiện tại của đợt không cho sửa mục này nữa.',
   CAMPAIGN_PHASE_MISMATCH: 'Thao tác này không làm được ở giai đoạn hiện tại của đợt.',
-  INVITATION_INVALID: 'Liên kết mời không hợp lệ, đã hết hạn hoặc đã được dùng. Liên hệ Trung tâm để nhận liên kết mới.',
+  INVITATION_INVALID: 'Liên kết kích hoạt không hợp lệ, đã hết hạn hoặc đã được dùng. Dùng "Quên mật khẩu" ở trang đăng nhập hoặc liên hệ Trung tâm để nhận liên kết mới.',
   JD_NOT_EDITABLE: 'JD đã được nộp nên không sửa được nữa.',
   FILE_TOO_LARGE: 'File lớn hơn 5 MB. Chọn file nhỏ hơn rồi tải lại.',
   UNSUPPORTED_FILE_TYPE: 'Chỉ nhận file PDF hoặc DOCX. Nội dung file này không phải PDF hay DOCX.',
@@ -109,6 +109,13 @@ const MESSAGES: Record<ApiErrorCode, string> = {
   NOMINATION_PAIR_ENDED: 'Sinh viên đã được đề cử vào JD này ở vòng trước. Mỗi cặp sinh viên – JD chỉ được đề cử một lần trong đợt.',
   CAMPAIGN_HAS_DATA: 'Đợt đã có dữ liệu nên không xóa được. Hãy hủy đợt: dữ liệu được giữ lại.',
   RATE_LIMITED: 'Bạn thao tác quá nhanh. Chờ một lát rồi thử lại.',
+  CURRENT_PASSWORD_WRONG: 'Mật khẩu hiện tại không đúng. Kiểm tra lại rồi thử lần nữa.',
+  RESET_TOKEN_INVALID: 'Liên kết đặt lại mật khẩu không hợp lệ, đã hết hạn hoặc đã được dùng. Yêu cầu một liên kết mới.',
+  ROSTER_IMPORT_INVALID: 'File danh sách sinh viên có lỗi; chưa ghi dòng nào. Sửa các dòng được báo rồi tải lên lại.',
+  ROSTER_EMAIL_NOT_EDITABLE: 'Tài khoản đã kích hoạt nên không đổi email được.',
+  ACCOUNT_ALREADY_ACTIVE: 'Tài khoản đã kích hoạt hoặc đã bị khóa, không cần gửi lại link kích hoạt.',
+  CANNOT_LOCK_SELF: 'Không thể tự khóa tài khoản của chính mình.',
+  LAST_ADMIN: 'Đây là tài khoản quản trị cuối cùng đang hoạt động; không khóa được.',
   INTERNAL_ERROR: 'Hệ thống đang gặp sự cố. Thử lại sau ít phút.',
 };
 
