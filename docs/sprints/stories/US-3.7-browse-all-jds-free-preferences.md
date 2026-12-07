@@ -11,7 +11,7 @@ prd_ref: [FR-15, FR-16, FR-14]
 arch_ref: [AD-2, AD-4, AD-5]
 depends_on: [US-3.3, US-3.4, US-3.2, US-1.5]
 assignee: PDTnhah
-commit:
+commit: 4828e66
 created: 2026-12-07
 updated: 2026-12-07
 ---
