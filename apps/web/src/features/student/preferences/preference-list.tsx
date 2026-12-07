@@ -19,6 +19,7 @@ import {
   type PreferenceItem,
   type ShortlistCampaign,
   type ShortlistJd,
+  type StudentJdFit,
 } from '@srm/shared';
 import { ArrowDown, ArrowUp, CircleAlert, GripVertical, Info, ListOrdered, TriangleAlert, X } from 'lucide-react';
 import { useId } from 'react';
@@ -30,6 +31,7 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { Spinner } from '@/components/ui/spinner';
 import { CompetitionSummary } from './competition-badge';
 import { type Draft, moveInDraft, removeFromDraft } from './draft';
+import { FIT_LABELS } from './labels';
 
 /** Rows only move up and down. */
 const verticalOnly: Modifier = ({ transform }) => ({ ...transform, x: 0 });
@@ -44,13 +46,13 @@ interface PreferenceRowProps {
   count: number;
   jd: ShortlistJd | undefined;
   competition: JdCompetition | undefined;
-  /** No longer among the suggestions: it cannot be saved again. */
-  stale: boolean;
+  /** Where the student stands on the JD; undefined once it no longer takes students (cannot be saved again). */
+  fit: StudentJdFit | undefined;
   onMove: (to: number) => void;
   onRemove: () => void;
 }
 
-/** The JD of a preference, with its competition level while it is on the shortlist (US-3.4 AC-8). */
+/** The JD of a preference, with its competition level while it takes students (US-3.4 AC-8). */
 function JdName({
   jd,
   rank,
@@ -77,7 +79,7 @@ function JdName({
 }
 
 /** One preference that can be dragged by its handle, or moved with the buttons (AC-14). */
-function SortablePreference({ jdId, rank, count, jd, competition, stale, onMove, onRemove }: PreferenceRowProps) {
+function SortablePreference({ jdId, rank, count, jd, competition, fit, onMove, onRemove }: PreferenceRowProps) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id: jdId,
     attributes: { roleDescription: 'nguyện vọng kéo được' },
@@ -92,11 +94,13 @@ function SortablePreference({ jdId, rank, count, jd, competition, stale, onMove,
         <CardContent className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <JdName jd={jd} rank={rank} competition={competition} />
-            {stale && (
+            {fit === undefined ? (
               <p className="flex gap-2 text-sm text-destructive">
                 <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                JD này không còn trong danh sách gợi ý. Bỏ JD này rồi lưu lại.
+                JD này không còn tuyển trong đợt. Bỏ JD này rồi lưu lại.
               </p>
+            ) : (
+              fit !== 'SUGGESTED' && <p className="text-sm text-muted-foreground">Ngoài gợi ý: {FIT_LABELS[fit].toLowerCase()}</p>
             )}
           </div>
           <div className="flex items-center justify-between gap-1 sm:justify-end">
@@ -145,13 +149,13 @@ function SortablePreferences({
   draft,
   jds,
   competitions,
-  shortlistIds,
+  fits,
   onChange,
 }: {
   draft: Draft;
   jds: ReadonlyMap<number, ShortlistJd>;
   competitions: ReadonlyMap<number, JdCompetition>;
-  shortlistIds: ReadonlySet<number>;
+  fits: ReadonlyMap<number, StudentJdFit>;
   onChange: (draft: Draft) => void;
 }) {
   const sensors = useSensors(
@@ -193,7 +197,7 @@ function SortablePreferences({
               count={draft.length}
               jd={jds.get(jdId)}
               competition={competitions.get(jdId)}
-              stale={!shortlistIds.has(jdId)}
+              fit={fits.get(jdId)}
               onMove={(to) => onChange(moveInDraft(draft, index, to))}
               onRemove={() => onChange(removeFromDraft(draft, jdId))}
             />
@@ -239,10 +243,11 @@ interface PreferenceListProps {
   saved: readonly PreferenceItem[];
   /** Cards of every JD the screen knows, by id. */
   jds: ReadonlyMap<number, ShortlistJd>;
-  /** Competition level of the JDs on the shortlist, by id (US-3.4). */
+  /** Competition level of the JDs taking students, by id (US-3.4). */
   competitions: ReadonlyMap<number, JdCompetition>;
-  shortlistIds: ReadonlySet<number>;
-  /** min(N_NV, number of suggestions): what "chọn đủ" means (AC-8). */
+  /** Where the student stands on each JD taking students, by id (US-3.7). */
+  fits: ReadonlyMap<number, StudentJdFit>;
+  /** min(N_NV, number of JDs taking students): what "chọn đủ" means (AC-8, CONTEXT D73). */
   required: number;
   dirty: boolean;
   saving: boolean;
@@ -250,7 +255,7 @@ interface PreferenceListProps {
   onChange: (draft: Draft) => void;
   onSave: () => void;
   onDiscard: () => void;
-  /** Opens the suggestions tab on phones. */
+  /** Opens the JD tab on phones. */
   onBrowse: () => void;
 }
 
@@ -264,7 +269,7 @@ export function PreferenceList({
   saved,
   jds,
   competitions,
-  shortlistIds,
+  fits,
   required,
   dirty,
   saving,
@@ -277,7 +282,7 @@ export function PreferenceList({
   const titleId = useId();
   const { editable, nNv } = campaign;
   const short = draft.length < required;
-  const hasStale = draft.some((jdId) => !shortlistIds.has(jdId));
+  const hasStale = draft.some((jdId) => !fits.has(jdId));
   const blocked = (campaign.requireFullPreferences && short) || hasStale;
   const errorAlert = error !== null && (
     <Alert variant="destructive">
@@ -328,7 +333,7 @@ export function PreferenceList({
               draft={draft}
               jds={jds}
               competitions={competitions}
-              shortlistIds={shortlistIds}
+              fits={fits}
               onChange={onChange}
             />
           ) : (
@@ -339,12 +344,12 @@ export function PreferenceList({
                 </EmptyMedia>
                 <EmptyTitle>Chưa chọn nguyện vọng nào</EmptyTitle>
                 <EmptyDescription>
-                  Chọn tối đa {nNv} JD trong danh sách gợi ý, rồi sắp theo thứ tự mong muốn.
+                  Chọn tối đa {nNv} JD trong các JD của đợt, rồi sắp theo thứ tự mong muốn.
                 </EmptyDescription>
               </EmptyHeader>
               <EmptyContent className="lg:hidden">
                 <Button variant="outline" onClick={onBrowse}>
-                  Xem gợi ý
+                  Xem JD của đợt
                 </Button>
               </EmptyContent>
             </Empty>

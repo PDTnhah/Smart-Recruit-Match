@@ -579,7 +579,7 @@ describe('AD-4: views the AI Service reads', () => {
     expect(rows).toEqual([{ bank_id: String(ids[0]), blueprint }]);
   });
 
-  it('US-3.2 v_ai_match_pairs shows only eligible top-M pairs awaiting the LLM', async () => {
+  it('US-3.2 US-3.7 v_ai_match_pairs shows only pairs with code verdicts awaiting the LLM, eligible or chosen', async () => {
     const cv = await createCv(seed.db);
     const criteria: MatchCodeCriteria = {
       must_have: [],
@@ -613,6 +613,11 @@ describe('AD-4: views the AI Service reads', () => {
           skillFit: null,
           ineligibleReasons: [{ code: 'GPA_MISSING' as const, required: 2.5, actual: null }],
         },
+      },
+      // Failing the hard filter with its code verdicts: a pair a student chose, sent by a REQUESTED run (CONTEXT D73).
+      {
+        visible: true,
+        row: { eligible: false, ineligibleReasons: [{ code: 'GPA_MISSING' as const, required: 2.5, actual: null }] },
       },
     ];
     const ids: number[] = [];

@@ -79,6 +79,7 @@
 - D70 · Mô phỏng phân bổ (US-6.4): venv riêng ở `simulation/` với OR-Tools, matplotlib, notebook; tự do ứng tuyển chọn một lần C_j hồ sơ, nộp mọi NV (tham số `apply_to`), báo hai tỷ lệ lấp đầy
 - D71 · Báo cáo đóng đợt (US-6.5): mẫu số các tỷ lệ, view che tên SV trong ghi chú HR, bucket `reports` SSE-S3 không tự xóa, chỉ đợt `CLOSED`, job tổng hợp ở `review`, `pdfmake` 0.2
 - D72 · Dùng lại CV đã xác nhận ở đợt khác (US-1.11): chép thành phiên bản mới của đợt mới như D40, không gọi AI, SV xác nhận lại
+- D73 · SV xem mọi JD và chọn NV ở mọi JD (US-3.7): sửa BR-04, BR-07 (chỉ còn θ_test), chấm bổ sung cặp được chọn, SV xem nội dung và file JD
 
 ---
 
@@ -2874,3 +2875,23 @@ Lúc điều tra còn thấy hai lỗi khác, không gây ra sự cố này:
 
 **Date**: 2026-12-03
 **Version**: 0.42.0
+
+### D73. Sinh viên xem mọi JD của đợt và chọn NV ở mọi JD, kể cả không đủ điều kiện cứng; chấm bổ sung cặp được chọn (US-3.7) (revision of D47 › Q1; sửa BR-04, BR-07)
+
+**Context**: Màn Nguyện vọng chỉ hiện shortlist (đủ điều kiện cứng và S_cv ≥ θ_cv). JD dưới ngưỡng hoặc bị lọc top-M bị ẩn, SV không xem được nội dung hay file JD. Người dùng không chấp nhận việc SV "chỉ được chọn theo ý của hệ thống".
+
+**Decision** (người dùng chốt ngày 2026-12-07):
+
+- SV thấy mọi JD đang tuyển (APPROVED/RECRUITING) của đợt có CV `active` đã xác nhận, nhóm theo doanh nghiệp. Mỗi JD xếp vào một nhóm: Gợi ý (shortlist), dưới θ_cv, không đủ điều kiện cứng, chưa chấm. SV mở được nội dung JD và file gốc (PDF/DOCX). Giải thích điểm nằm ở tab riêng.
+- **BR-04:** chọn tối đa N_NV NV trong mọi JD đang tuyển của đợt, kể cả không đủ điều kiện cứng hoặc dưới θ_cv; giao diện chỉ cảnh báo. Q6 (tự gán) vẫn lấy JD đầu shortlist.
+- **BR-07:** đề cử chỉ cần đã làm test và S_test ≥ θ_test; bỏ điều kiện cứng và θ_cv khỏi Allocation Engine. θ_cv chỉ còn dùng cho shortlist (nhãn gợi ý, Q6) và "CV phù hợp với JD" (FR-38).
+- **Chấm bổ sung:** code tính verdict cho mọi cặp, cả cặp trượt điều kiện cứng. Cặp nằm trong NV mà chưa có S_cv được gửi Matching Agent dù ngoài top-M. Tác vụ quét chạy trong pha chọn NV và pha test; S_final chờ S_cv như `NO_SCV` hiện có.
+
+**Rationale**: SV quyết định nơi mình muốn thực tập, hệ thống chỉ gợi ý. S_cv vẫn có cho mọi NV nên S_final và phá hòa không đổi công thức. Chỉ chấm thêm cặp SV đã chọn nên chi phí LLM tăng tối đa N_NV cặp mỗi SV, top-M giữ nguyên.
+
+**Alternatives considered**: Xem tất cả nhưng chỉ chọn trong shortlist (giữ BR-04): người dùng không chọn. Chọn mọi JD đủ điều kiện cứng: người dùng không chọn. Bỏ top-M để chấm mọi cặp: loại vì chi phí LLM theo SV × JD.
+
+**Impact**: PRD BR-04, BR-07, Q1, GĐ3, GĐ4, FR-15, FR-16, mục điều kiện phân bổ. Migration nới CHECK của `match_results`. Route mới `GET /api/me/jds/:id`, file `student-jd:{id}`. HR có thể nhận đề cử của SV không đạt điều kiện cứng (story sau: cờ cảnh báo cho HR). US-5.7 (thêm NV ở vòng bổ sung) chưa đổi.
+
+**Date**: 2026-12-07
+**Version**: 0.43.0

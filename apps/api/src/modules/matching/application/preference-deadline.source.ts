@@ -12,9 +12,11 @@ import { PreferencesRepository } from '../infrastructure/preferences.repository.
 import { ShortlistService } from './shortlist.service.js';
 
 /**
- * "Sắp hết hạn chọn NV" (PRD › Thông báo, US-3.3 AC-18, CONTEXT D31, D47): for each campaign in
- * PREFERENCE_SELECTION whose `preference_end` is within `reminder_hours_before` hours, the students
- * with a non-empty shortlist and no preference yet. Once per deadline (its dedupe key).
+ * "Sắp hết hạn chọn NV" (PRD › Thông báo, US-3.3 AC-18, CONTEXT D31, D47, D73): for each campaign
+ * in PREFERENCE_SELECTION whose `preference_end` is within `reminder_hours_before` hours and that
+ * has a JD still taking students, the students with an active confirmed CV and no preference yet.
+ * Any open JD can be chosen (D73), so a student without a suggestion is reminded too: Q6 assigns
+ * them nothing. Once per deadline (its dedupe key).
  */
 @Injectable()
 export class PreferenceDeadlineReminderSource implements DeadlineReminderSource, OnModuleInit {
@@ -40,13 +42,11 @@ export class PreferenceDeadlineReminderSource implements DeadlineReminderSource,
       const deadline = new Date(preferenceEnd);
       if (!inReminderWindow(deadline, campaign.config.reminder_hours_before, now)) continue;
 
-      const [shortlists, withAny] = await Promise.all([
-        this.shortlists.summariesByStudent(campaign),
+      const [students, withAny] = await Promise.all([
+        this.shortlists.studentsWithOpenJds(campaign.id),
         this.preferences.studentIdsWithAny(campaign.id),
       ]);
-      const studentIds = [...shortlists]
-        .filter(([studentId, { jdIds }]) => jdIds.length > 0 && !withAny.has(studentId))
-        .map(([studentId]) => studentId);
+      const studentIds = students.filter((studentId) => !withAny.has(studentId));
       const userIds = await this.directory.userIdsForStudents(studentIds);
       if (userIds.length === 0) continue;
 

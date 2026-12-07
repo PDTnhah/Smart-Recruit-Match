@@ -1,11 +1,15 @@
-// US-3.3 AC-1–AC-4, AC-16, AC-17 (FR-15, NFR-4, BR-11, GĐ3, CONTEXT D47): a student reads their own
-// shortlist with the whole explanation of each S_cv, the JDs they are not eligible for with the
-// reasons, and a state that tells "still scoring" from "nothing reaches θ_cv". Results are written
-// directly; the matching run is US-3.2's test.
+// US-3.3 AC-1–AC-4, AC-16, AC-17, US-3.7 AC-1–AC-3 (FR-15, FR-16, NFR-4, BR-04, BR-11, GĐ3,
+// CONTEXT D47, D73): a student reads every JD of their campaign, the suggested ones first with the
+// whole explanation of each S_cv, the others with where they stand and why; any of them can be
+// chosen; the published content and original file of a JD of their campaign, never of another.
+// Results are written directly; the matching run is US-3.2's test.
 import {
+  fileId,
+  FileUrlSchema,
   type MatchCodeCriteria,
   type Role,
   ShortlistResponseSchema,
+  StudentJdDetailSchema,
   type StoredMatchAssessment,
 } from '@srm/shared';
 import { eq } from 'drizzle-orm';
@@ -95,7 +99,7 @@ const BREAKDOWN = [
   { criterion: 'language', applicable: true, scoreX100: 10000, weightBp: 1000, effectiveWeightBp: 1000, contributionX100: 1000 },
 ] as const;
 
-describe('GĐ3 shortlist of a student (US-3.3)', () => {
+describe('GĐ3 JDs of a student and their shortlist (US-3.3, US-3.7)', () => {
   let t: AuthTestApp;
 
   beforeAll(async () => {
@@ -116,7 +120,9 @@ describe('GĐ3 shortlist of a student (US-3.3)', () => {
     return { student, cv: { id: cv.id, version: cv.version, studentId, campaignId } };
   }
 
-  it('GĐ3 shortlist: eligible JDs with S_cv >= theta, sorted, with breakdown and evidence', async () => {
+  const fitsOf = (body: Awaited<ReturnType<typeof shortlistOf>>) => new Map(body.jds.map((item) => [item.jd.id, item.fit]));
+
+  it('GĐ3 US-3.7 AC-1: suggested JDs first by S_cv with breakdown and evidence, then every other JD with its standing', async () => {
     const campaign = await createPreferenceCampaign(t.db);
     const [best, second, below, skipped, waiting, versioned] = await createApprovedJds(t.db, campaign.id, 6);
     await createJdInState(t.db, { companyId: best!.companyId, campaignId: campaign.id, status: 'PENDING_APPROVAL' });
@@ -147,53 +153,65 @@ describe('GĐ3 shortlist of a student (US-3.3)', () => {
       requireFullPreferences: false,
       editable: true,
     });
-    expect(body.items.map((item) => [item.jd.id, item.sCv, item.preferenceRank])).toEqual([
-      [best!.id, 81.5, null],
-      [second!.id, 50, 1],
+    expect(body.jds.slice(0, 2).map((item) => [item.jd.id, item.fit, item.match?.sCv, item.preferenceRank])).toEqual([
+      [best!.id, 'SUGGESTED', 81.5, null],
+      [second!.id, 'SUGGESTED', 50, 1],
     ]);
-    expect(body.items[0]).toEqual({
-      jd: {
+    expect(body.jds[0]).toEqual({
+      jd: expect.objectContaining({
         id: best!.id,
         title: best!.title,
-        companyName: expect.any(String) as string,
         positionGroup: null,
         location: 'Hà Nội',
         workMode: 'ONSITE',
+        quota: 2,
+        hasFile: false,
+      }) as unknown,
+      fit: 'SUGGESTED',
+      ineligibleReasons: [],
+      match: {
+        sCv: 81.5,
+        breakdown: BREAKDOWN,
+        skills: { must_have: CRITERIA.must_have, nice_to_have: CRITERIA.nice_to_have },
+        zones: CRITERIA.zones,
+        language: CRITERIA.language,
+        education: CRITERIA.education,
+        project: {
+          score: 3,
+          reason: 'Dự án quản lý thư viện dùng NestJS.',
+          quotes: [
+            { quote: 'Xây dựng API quản lý thư viện bằng NestJS', matched: true },
+            { quote: 'Triển khai Kubernetes cho 1 triệu người dùng', matched: false },
+          ],
+        },
+        gaps: CRITERIA.gaps,
+        strengths: ['Có dự án backend thực tế'],
+        suggestions: ['Học thêm Docker'],
+        summary: 'Phù hợp với vị trí backend.',
       },
-      sCv: 81.5,
-      breakdown: BREAKDOWN,
-      skills: { must_have: CRITERIA.must_have, nice_to_have: CRITERIA.nice_to_have },
-      zones: CRITERIA.zones,
-      language: CRITERIA.language,
-      education: CRITERIA.education,
-      project: {
-        score: 3,
-        reason: 'Dự án quản lý thư viện dùng NestJS.',
-        quotes: [
-          { quote: 'Xây dựng API quản lý thư viện bằng NestJS', matched: true },
-          { quote: 'Triển khai Kubernetes cho 1 triệu người dùng', matched: false },
-        ],
-      },
-      gaps: CRITERIA.gaps,
-      strengths: ['Có dự án backend thực tế'],
-      suggestions: ['Học thêm Docker'],
-      summary: 'Phù hợp với vị trí backend.',
       preferenceRank: null,
       // US-3.4 AC-4: nobody chose it, quota 2: LOW, so "Phù hợp – ít cạnh tranh".
       competition: { nvCount: 0, quota: 2, level: 'LOW' },
       lowCompetitionSuggestion: true,
     });
-    expect(body.items[1]).toMatchObject({ competition: { nvCount: 1, quota: 2, level: 'LOW' }, lowCompetitionSuggestion: true });
-    expect({
-      ineligible: body.ineligible,
-      below: body.belowThresholdCount,
-      notScored: body.notScoredCount,
-      pending: body.pendingCount,
-    }).toEqual({ ineligible: [], below: 1, notScored: 1, pending: 2 });
+    expect(body.jds[1]).toMatchObject({ competition: { nvCount: 1, quota: 2, level: 'LOW' }, lowCompetitionSuggestion: true });
+    // Every other JD still taking students is there, the JD awaiting approval is not.
+    expect(body.jds).toHaveLength(6);
+    expect(Object.fromEntries([below, skipped, waiting, versioned].map((jd) => [jd!.id, fitsOf(body).get(jd!.id)]))).toEqual({
+      [below!.id]: 'BELOW_THRESHOLD',
+      [skipped!.id]: 'NOT_SCORED',
+      [waiting!.id]: 'PENDING',
+      [versioned!.id]: 'PENDING',
+    });
+    // Below θ_cv keeps its explanation, never the "ít cạnh tranh" label of a suggestion.
+    expect(body.jds.find((item) => item.jd.id === below!.id)).toMatchObject({
+      match: { sCv: 49.99 },
+      lowCompetitionSuggestion: false,
+    });
     expect(body.preferences).toEqual([{ jdId: second!.id, rank: 1, status: 'PENDING_TEST' }]);
   });
 
-  it('GĐ3 shortlist: ineligible JDs listed with reasons, not selectable', async () => {
+  it('BR-04 US-3.7 AC-3: an ineligible JD is listed with its reasons and can be chosen; a JD of another campaign cannot', async () => {
     const campaign = await createPreferenceCampaign(t.db);
     const [fits, gpa, language] = await createApprovedJds(t.db, campaign.id, 3);
     const { student, cv } = await studentWithCv(campaign.id);
@@ -205,24 +223,37 @@ describe('GĐ3 shortlist of a student (US-3.3)', () => {
     ]);
 
     const body = await shortlistOf(student);
-    expect(body.items.map((item) => item.jd.id)).toEqual([fits!.id]);
-    expect(body.ineligible).toEqual([
-      { jd: expect.objectContaining({ id: gpa!.id }) as unknown, reasons: [{ code: 'GPA_BELOW_MIN', required: 3, actual: 2.5 }] },
-      {
-        jd: expect.objectContaining({ id: language!.id }) as unknown,
-        reasons: [
-          { code: 'LANGUAGE_NOT_MET', required: 'Tiếng Anh (B2)', actual: ['TOEIC 450 (A2)'] },
-          { code: 'YEAR_MISSING', required: 3, actual: null },
+    expect(body.jds[0]).toMatchObject({ jd: { id: fits!.id }, fit: 'SUGGESTED' });
+    const ineligible = body.jds.filter((item) => item.fit === 'INELIGIBLE');
+    expect(ineligible.map((item) => [item.jd.id, item.ineligibleReasons, item.match])).toEqual(
+      expect.arrayContaining([
+        [gpa!.id, [{ code: 'GPA_BELOW_MIN', required: 3, actual: 2.5 }], null],
+        [
+          language!.id,
+          [
+            { code: 'LANGUAGE_NOT_MET', required: 'Tiếng Anh (B2)', actual: ['TOEIC 450 (A2)'] },
+            { code: 'YEAR_MISSING', required: 3, actual: null },
+          ],
+          null,
         ],
-      },
-    ]);
+      ]),
+    );
 
-    // Not selectable (BR-04).
+    // Selectable, the system only warns (BR-04, CONTEXT D73).
+    const saved = await student.agent
+      .put(api('me/preferences'))
+      .send({ campaignId: campaign.id, preferences: [{ jdId: gpa!.id, rank: 1 }, { jdId: fits!.id, rank: 2 }] })
+      .expect(200);
+    expect(saved.body).toMatchObject({ preferences: [{ jdId: gpa!.id, rank: 1 }, { jdId: fits!.id, rank: 2 }] });
+
+    // A JD of another campaign is not open in this one.
+    const other = await createPreferenceCampaign(t.db);
+    const [foreign] = await createApprovedJds(t.db, other.id, 1);
     const res = await student.agent
       .put(api('me/preferences'))
-      .send({ campaignId: campaign.id, preferences: [{ jdId: gpa!.id, rank: 1 }] })
+      .send({ campaignId: campaign.id, preferences: [{ jdId: foreign!.id, rank: 1 }] })
       .expect(422);
-    expect(res.body).toMatchObject({ code: 'PREFERENCE_NOT_IN_SHORTLIST', details: { jdIds: [gpa!.id] } });
+    expect(res.body).toMatchObject({ code: 'PREFERENCE_JD_NOT_OPEN', details: { jdIds: [foreign!.id] } });
   });
 
   it('BR-11 shortlist: no other student data, non-STUDENT 403', async () => {
@@ -236,11 +267,14 @@ describe('GĐ3 shortlist of a student (US-3.3)', () => {
     await createPreference(t.db, { campaignId: campaign.id, studentId: b.cv.studentId, jdId: onlyB!.id, rank: 1 });
 
     const body = await shortlistOf(a.student);
-    expect(body.items.map((item) => [item.jd.id, item.sCv])).toEqual([[shared!.id, 61.25]]);
+    expect(body.jds.map((item) => [item.jd.id, item.fit, item.match?.sCv ?? null])).toEqual([
+      [shared!.id, 'SUGGESTED', 61.25],
+      // Every JD of the campaign is listed (US-3.7), without B's score: A has no result for it.
+      [onlyB!.id, 'PENDING', null],
+    ]);
     expect(body.preferences).toEqual([]);
     const raw = JSON.stringify(body);
     for (const foreignScore of ['93.75', '88.5']) expect(raw).not.toContain(foreignScore);
-    expect(raw).not.toContain(`"id":${onlyB!.id}`);
 
     for (const role of ['HR', 'CENTER', 'ADMIN'] satisfies Role[]) {
       const { agent } = await t.loginAs(role);
@@ -259,7 +293,7 @@ describe('GĐ3 shortlist of a student (US-3.3)', () => {
 
     // No CV at all: no campaign either.
     const nobody = await t.loginAs('STUDENT');
-    expect(await shortlistOf(nobody)).toMatchObject({ state: 'NO_CONFIRMED_CV', campaign: null, items: [] });
+    expect(await shortlistOf(nobody)).toMatchObject({ state: 'NO_CONFIRMED_CV', campaign: null, jds: [] });
 
     // A CV still to confirm: the campaign is known, the shortlist is not.
     const unconfirmed = await t.loginAs('STUDENT');
@@ -268,14 +302,16 @@ describe('GĐ3 shortlist of a student (US-3.3)', () => {
 
     // Confirmed, no result yet: still scoring.
     const fresh = await studentWithCv(campaign.id);
-    expect(await shortlistOf(fresh.student)).toMatchObject({ state: 'SCORING', items: [], pendingCount: 1 });
+    expect(await shortlistOf(fresh.student)).toMatchObject({ state: 'SCORING', jds: [{ fit: 'PENDING' }] });
 
     // Scored, nothing reaches θ_cv: an empty shortlist, not "scoring".
     const weak = await studentWithCv(campaign.id);
     await scorePair(t.db, weak.cv, jd!, 30);
-    expect(await shortlistOf(weak.student)).toMatchObject({ state: 'READY', items: [], belowThresholdCount: 1 });
+    expect(await shortlistOf(weak.student)).toMatchObject({ state: 'READY', jds: [{ fit: 'BELOW_THRESHOLD' }] });
 
-    // A run of the campaign still waiting for results: scoring, whatever is stored.
+    // A pair of this CV waiting while a run of the campaign is in progress: scoring.
+    const [second] = await createApprovedJds(t.db, campaign.id, 1);
+    await waitingPair(t.db, weak.cv, second!);
     await t.db.insert(matchRuns).values({
       campaignId: campaign.id,
       status: 'RUNNING',
@@ -287,7 +323,12 @@ describe('GĐ3 shortlist of a student (US-3.3)', () => {
       pairsCached: 1,
       pairsSent: 0,
     });
-    expect(await shortlistOf(weak.student)).toMatchObject({ state: 'SCORING', belowThresholdCount: 1 });
+    expect(await shortlistOf(weak.student)).toMatchObject({ state: 'SCORING' });
+    // A run that scores none of this CV's pairs (US-3.7: another student's chosen pairs) is not "scoring" for it.
+    const done = await studentWithCv(campaign.id);
+    await scorePair(t.db, done.cv, jd!, 70);
+    await scorePair(t.db, done.cv, second!, 70);
+    expect(await shortlistOf(done.student)).toMatchObject({ state: 'READY' });
   });
 
   it('GĐ3 shortlist: the campaign of the newest active CV, outside DRAFT and CLOSED; read-only after the deadline', async () => {
@@ -306,5 +347,42 @@ describe('GĐ3 shortlist of a student (US-3.3)', () => {
     const testing = await createPreferenceCampaign(t.db, { status: 'TESTING' });
     const late = await studentWithCv(testing.id);
     expect(await shortlistOf(late.student)).toMatchObject({ campaign: { id: testing.id, editable: false } });
+  });
+  it('US-3.7 AC-2 BR-11: a student reads a JD of their campaign and its original file; another campaign or role gets nothing', async () => {
+    const campaign = await createPreferenceCampaign(t.db);
+    const [jd, bare] = await createApprovedJds(t.db, campaign.id, 2);
+    await t.db
+      .update(jobDescriptions)
+      .set({ rawText: 'Phát triển API.\nLàm việc với nhóm.', fileKey: `jd/${jd!.id}/original.pdf`, fileName: 'JD gốc.pdf' })
+      .where(eq(jobDescriptions.id, jd!.id));
+    const pending = await createJdInState(t.db, { companyId: jd!.companyId, campaignId: campaign.id, status: 'PENDING_APPROVAL' });
+    const { student } = await studentWithCv(campaign.id);
+
+    const detail = StudentJdDetailSchema.parse((await student.agent.get(api(`me/jds/${jd!.id}`)).expect(200)).body);
+    expect(detail).toMatchObject({
+      id: jd!.id,
+      campaignId: campaign.id,
+      title: jd!.title,
+      description: 'Phát triển API.\nLàm việc với nhóm.',
+      file: { name: 'JD gốc.pdf' },
+    });
+    expect(JSON.stringify(detail)).not.toContain('requirements');
+    expect((await shortlistOf(student)).jds.find((item) => item.jd.id === jd!.id)?.jd.hasFile).toBe(true);
+    FileUrlSchema.parse((await student.agent.get(api(`files/${fileId('student-jd', jd!.id)}/url`)).expect(200)).body);
+
+    // No file, not approved yet: nothing to read.
+    await student.agent.get(api(`files/${fileId('student-jd', bare!.id)}/url`)).expect(404);
+    await student.agent.get(api(`me/jds/${pending.id}`)).expect(404);
+
+    // A student of another campaign: 404 as for a missing JD (Invariant 7).
+    const other = await createPreferenceCampaign(t.db);
+    const outsider = await studentWithCv(other.id);
+    await outsider.student.agent.get(api(`me/jds/${jd!.id}`)).expect(404);
+    await outsider.student.agent.get(api(`files/${fileId('student-jd', jd!.id)}/url`)).expect(404);
+
+    // Staff use their own routes.
+    const center = await t.loginAs('CENTER');
+    await center.agent.get(api(`me/jds/${jd!.id}`)).expect(403);
+    await center.agent.get(api(`files/${fileId('student-jd', jd!.id)}/url`)).expect(404);
   });
 });

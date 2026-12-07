@@ -47,6 +47,8 @@ import {
   type JdContent,
   type JdRecord,
   JdRepository,
+  MATCHABLE_JD_STATES,
+  type PublishedJd,
   type QuestionBankJd,
   type ShortlistJdCard,
 } from '../infrastructure/jd.repository.js';
@@ -98,6 +100,40 @@ export class JdService implements OnModuleInit {
    */
   async listShortlistCards(campaignId: number): Promise<ShortlistJdCard[]> {
     return this.repository.listShortlistCards(campaignId);
+  }
+
+  /**
+   * A JD as a student reads it (US-3.7 AC-2, CONTEXT D73): what the company published, without the
+   * normalised requirements or the hidden-text flag; undefined unless it is approved and still
+   * taking students. No record scope: the matching module checks first that the JD belongs to the
+   * campaign of the student's CV (AGENTS › Invariant 7, 13).
+   */
+  async getPublished(id: number): Promise<PublishedJd | undefined> {
+    const record = this.publishedRecord(await this.repository.findById(id));
+    if (!record) return undefined;
+    return {
+      id: record.id,
+      campaignId: record.campaignId,
+      title: record.title,
+      companyName: record.companyName,
+      quota: record.quota,
+      location: record.location,
+      workMode: record.workMode,
+      internshipPeriod: record.internshipPeriod,
+      allowance: record.allowance,
+      description: record.rawText,
+      fileName: record.fileName,
+    };
+  }
+
+  /**
+   * The original file of a JD as `getPublished` sees it (US-3.7 AC-2), for the matching module's
+   * `student-jd` file resolver; undefined when the JD is not published or has no file.
+   */
+  async fileOfPublished(id: number): Promise<(StoredFile & { campaignId: number }) | undefined> {
+    const record = this.publishedRecord(await this.repository.findById(id));
+    if (!record?.fileKey || !record.fileName) return undefined;
+    return { bucket: BUCKETS.JD_FILES, key: record.fileKey, fileName: record.fileName, campaignId: record.campaignId };
   }
 
   /**
@@ -320,6 +356,12 @@ export class JdService implements OnModuleInit {
     const record = assertRecordAccess(user, await this.repository.findById(id), ENTITY, id);
     if (!record.fileKey || !record.fileName) throw new EntityNotFoundError('file', id);
     return { bucket: BUCKETS.JD_FILES, key: record.fileKey, fileName: record.fileName };
+  }
+
+  /** Approved, still taking students, requirements confirmed: a JD students see (BR-02). */
+  private publishedRecord(record: JdRecord | undefined): JdRecord | undefined {
+    const open = (MATCHABLE_JD_STATES as readonly JobDescriptionStatus[]).includes(record?.status ?? 'DRAFT');
+    return record && open && record.requirementsReady ? record : undefined;
   }
 
   /** Locks the JD and checks scope, version, state and campaign phase, in that order. */

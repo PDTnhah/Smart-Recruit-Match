@@ -33,7 +33,7 @@ import {
   SkillSection,
   TextList,
   ZoneSection,
-} from '@/features/student/preferences/jd-explanation-sheet';
+} from '@/features/student/preferences/match-explanation';
 import { VERDICT_LABELS } from '@/features/student/preferences/labels';
 import { ProfileSummary } from '@/features/student/profile/profile-summary';
 import { formatDateTime, formatNumber } from '@/lib/format';

@@ -14,9 +14,10 @@ import { and, eq } from 'drizzle-orm';
 import { cvs, jobDescriptions, matchResults, matchRuns } from '../../src/db/schema/index.js';
 import { AI_JOB_DISPATCHED, type AiJobDispatchedEvent } from '../../src/modules/aigateway/index.js';
 import { CAMPAIGN_PHASE_CHANGED, type CampaignPhaseChangedEvent } from '../../src/modules/campaign/index.js';
+import { PreferenceScoringScheduler } from '../../src/modules/matching/application/preference-scoring.scheduler.js';
 import { RULES_VERSION } from '../../src/modules/matching/domain/rules-version.js';
 import { api, type AuthTestApp, createAuthTestApp, type LoggedIn } from '../helpers/auth.js';
-import { createCampaign, createCompany, createCv, createStudent, TEST_CAMPAIGN_TARGET } from '../helpers/factories.js';
+import { createCampaign, createCompany, createCv, createPreference, createStudent, TEST_CAMPAIGN_TARGET } from '../helpers/factories.js';
 import { captureEvents, createJdInState, inDays, SAMPLE_REQUIREMENTS } from '../helpers/jd.js';
 import { waitFor } from '../helpers/notifications.js';
 
@@ -74,7 +75,7 @@ describe('GĐ3 matching runs (US-3.2)', () => {
     const cvGood = await cv(good.id, { version: 2 });
     const cvWeak = await cv(weak.id);
     await cv(unconfirmed.id, { status: 'PENDING_CONFIRMATION' });
-    return { campaign, jdA, jdB, jdC, cvGood, cvWeak };
+    return { campaign, jdA, jdB, jdC, cvGood, cvWeak, weakStudentId: weak.id };
   }
 
   const start = (campaignId: number, as: LoggedIn = center) => as.agent.post(api(`campaigns/${campaignId}/matching-runs`)).send();
@@ -138,7 +139,10 @@ describe('GĐ3 matching runs (US-3.2)', () => {
       [cvWeak.id, jdC.id, true, true],
     ]);
     const rejected = rows.find((r) => !r.eligible)!;
-    expect(rejected).toMatchObject({ criteria: null, skillFit: null, sCv: null });
+    // Its code verdicts are kept (US-3.7): the student may still choose it, then it gets an S_cv.
+    expect(rejected).toMatchObject({ sCv: null, promptVersion: null, skippedByPrefilter: false });
+    expect(rejected.criteria?.must_have.map((v) => v.skill)).toEqual(['TypeScript']);
+    expect(rejected.skillFit).toEqual(expect.any(Number));
     expect(rejected.ineligibleReasons).toEqual([{ code: 'GPA_BELOW_MIN', required: 3, actual: 2 }]);
     for (const row of rows.filter((r) => r.eligible)) {
       expect(row).toMatchObject({ rulesVersion: RULES_VERSION, promptVersion: null, sCv: null, assessment: null });
@@ -271,5 +275,38 @@ describe('GĐ3 matching runs (US-3.2)', () => {
     });
     expect(run).toMatchObject({ actorKind: 'SYSTEM', actorId: null, status: 'RUNNING', pairsSent: 2 });
     expect(await t.db.select().from(matchRuns).where(eq(matchRuns.campaignId, other.campaign.id))).toEqual([]);
+  });
+  it('BR-04 US-3.7 AC-5: the sweep scores exactly the chosen pairs without S_cv, ineligible or outside the top M', async () => {
+    const { campaign, jdA, jdB, jdC, cvGood, cvWeak, weakStudentId } = await seed('PREFERENCE_SELECTION');
+    await start(campaign.id).expect(202);
+    await scoreRow(campaign.id, cvGood.id, jdA.id);
+    await scoreRow(campaign.id, cvWeak.id, jdB.id);
+    await closeRuns(campaign.id);
+    // The weak student chose a JD failing the hard filter, one outside their top M and one scored.
+    for (const [rank, jd] of [jdA, jdC, jdB].entries()) {
+      await createPreference(t.db, { campaignId: campaign.id, studentId: weakStudentId, jdId: jd.id, rank: rank + 1 });
+    }
+    const scheduler = t.app.get(PreferenceScoringScheduler);
+
+    const sweep = await scheduler.runOnce();
+    const runId = sweep.started.get(campaign.id);
+    expect(runId).toEqual(expect.any(Number));
+    const [run] = await t.db.select().from(matchRuns).where(eq(matchRuns.id, runId!));
+    expect(run).toMatchObject({ actorKind: 'SYSTEM', status: 'RUNNING', pairsSent: 2 });
+    expect(jobOf(run!.jobId!).pairs.map((p) => [p.cv_id, p.jd_id])).toEqual([
+      [cvWeak.id, jdA.id],
+      [cvWeak.id, jdC.id],
+    ]);
+    // A run in progress: nothing more is started.
+    expect((await scheduler.runOnce()).started.has(campaign.id)).toBe(false);
+
+    // Once scored, an ineligible pair keeps its reasons next to its S_cv (match_results CHECKs) and
+    // the next sweep has nothing to send.
+    await scoreRow(campaign.id, cvWeak.id, jdA.id);
+    await scoreRow(campaign.id, cvWeak.id, jdC.id);
+    await closeRuns(campaign.id);
+    const [scored] = (await rowsOf(campaign.id)).filter((r) => r.cvId === cvWeak.id && r.jdId === jdA.id);
+    expect(scored).toMatchObject({ eligible: false, sCv: 70 });
+    expect((await scheduler.runOnce()).started.has(campaign.id)).toBe(false);
   });
 });

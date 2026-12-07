@@ -53,7 +53,7 @@ const jd = (jdId: number, jdVersion = 1) => ({ jdId, jdVersion, title: `JD ${jdI
 const view = (rows: ShortlistRow[], jds = [jd(1), jd(2), jd(3), jd(4), jd(5), jd(6)], pinnedPrompt: string | null = 'matching/v1') =>
   shortlistView({ cv: CV, jds, rows, pinnedPrompt, thetaCv: 50 });
 
-describe('GĐ3 shortlist view (US-3.3 AC-1, AC-2, AC-4)', () => {
+describe('GĐ3 shortlist view (US-3.3 AC-1, AC-2, AC-4, US-3.7 AC-1)', () => {
   it('GĐ3 shortlist: eligible JDs with S_cv >= theta, best first; every other JD in one bucket', () => {
     const result = view([
       row(1, { sCv: 62 }),
@@ -66,12 +66,11 @@ describe('GĐ3 shortlist view (US-3.3 AC-1, AC-2, AC-4)', () => {
     ]);
     expect(shortlistJdIds(result)).toEqual([2, 1]);
     expect(result.shortlist[0]).toMatchObject({ jdId: 2, scvX100: 8150, jd: { title: 'JD 2' } });
-    expect(result.ineligible).toEqual([{ jd: jd(4), reasons: [{ code: 'GPA_BELOW_MIN', required: 3, actual: 2.5 }] }]);
-    expect({ below: result.belowThreshold, notScored: result.notScored, pending: result.pending }).toEqual({
-      below: 1,
-      notScored: 1,
-      pending: 1,
-    });
+    expect(result.ineligible).toEqual([
+      { jd: jd(4), reasons: [{ code: 'GPA_BELOW_MIN', required: 3, actual: 2.5 }], scored: null },
+    ]);
+    expect(result.belowThreshold.map((pair) => [pair.jdId, pair.scvX100])).toEqual([[3, 4999]]);
+    expect({ notScored: result.notScored, pending: result.pending }).toEqual({ notScored: [jd(5)], pending: [jd(6)] });
     expect(result.judged).toBe(true);
   });
 
@@ -87,28 +86,36 @@ describe('GĐ3 shortlist view (US-3.3 AC-1, AC-2, AC-4)', () => {
       [jd(1), jd(2, 2), jd(3), jd(4)],
     );
     expect(result.shortlist).toEqual([]);
-    expect({ notScored: result.notScored, pending: result.pending }).toEqual({ notScored: 1, pending: 3 });
+    expect({ notScored: result.notScored.length, pending: result.pending.length }).toEqual({ notScored: 1, pending: 3 });
   });
 
   it('GĐ3 shortlist: a scored row wins over a waiting row of the same pair', () => {
     const result = view([row(1), row(1, { sCv: 70 })], [jd(1)]);
     expect(shortlistJdIds(result)).toEqual([1]);
-    expect(result.pending).toBe(0);
+    expect(result.pending).toEqual([]);
+  });
+
+  it('BR-04 (CONTEXT D73): a chosen pair failing the hard filter keeps its reasons and its S_cv, never the shortlist', () => {
+    const reasons = [{ code: 'GPA_BELOW_MIN' as const, required: 3, actual: 2.5 }];
+    const result = view([row(1, { eligible: false, ineligibleReasons: reasons, sCv: 95 })], [jd(1)]);
+    expect(result.shortlist).toEqual([]);
+    expect(result.ineligible).toMatchObject([{ jd: jd(1), reasons, scored: { jdId: 1, eligible: false, scvX100: 9500 } }]);
+    expect(result.ineligible).toHaveLength(1);
   });
 
   it('GĐ3 shortlist: scoring in progress vs empty shortlist vs no result yet', () => {
     // No row for this CV: nothing judged, every JD pending.
     const none = view([], [jd(1), jd(2)]);
-    expect({ judged: none.judged, pending: none.pending }).toEqual({ judged: false, pending: 2 });
+    expect({ judged: none.judged, pending: none.pending.length }).toEqual({ judged: false, pending: 2 });
     // Judged, nothing reaches θ_cv: an empty shortlist, not "still scoring".
     const empty = view([row(1, { sCv: 20 })], [jd(1)]);
-    expect({ judged: empty.judged, shortlist: empty.shortlist, below: empty.belowThreshold }).toEqual({
+    expect({ judged: empty.judged, shortlist: empty.shortlist, below: empty.belowThreshold.length }).toEqual({
       judged: true,
       shortlist: [],
       below: 1,
     });
     // No JD at all.
-    expect(view([], []).pending).toBe(0);
+    expect(view([], []).pending).toEqual([]);
     // No prompt pinned yet: no row is scored.
     expect(view([row(1, { sCv: 80 })], [jd(1)], null).shortlist).toEqual([]);
   });
@@ -134,7 +141,7 @@ describe('GĐ3 shortlist view (US-3.3 AC-1, AC-2, AC-4)', () => {
         jdId: fc.integer({ min: 1, max: 6 }),
         cvVersion: fc.constantFrom(1, 2),
         jdVersion: fc.constantFrom(1, 2),
-        kind: fc.constantFrom('scored', 'otherPrompt', 'waiting', 'ineligible', 'skipped', 'review'),
+        kind: fc.constantFrom('scored', 'otherPrompt', 'waiting', 'ineligible', 'ineligibleScored', 'skipped', 'review'),
         sCv: fc.integer({ min: 0, max: 10_000 }).map((hundredths) => hundredths / 100),
       })
       .map(({ jdId, cvVersion, jdVersion, kind, sCv }) => {
@@ -142,6 +149,9 @@ describe('GĐ3 shortlist view (US-3.3 AC-1, AC-2, AC-4)', () => {
         if (kind === 'scored') return row(jdId, { ...at, sCv });
         if (kind === 'otherPrompt') return row(jdId, { ...at, sCv, promptVersion: 'matching/v0' });
         if (kind === 'ineligible') return row(jdId, { ...at, eligible: false, criteria: null });
+        if (kind === 'ineligibleScored') {
+          return row(jdId, { ...at, sCv, eligible: false, ineligibleReasons: [{ code: 'GPA_BELOW_MIN', required: 3, actual: 2 }] });
+        }
         if (kind === 'skipped') return row(jdId, { ...at, skippedByPrefilter: true });
         if (kind === 'review') return row(jdId, { ...at, needsReview: true });
         return row(jdId, at);
@@ -152,7 +162,7 @@ describe('GĐ3 shortlist view (US-3.3 AC-1, AC-2, AC-4)', () => {
       fc.property(fc.array(rowArb, { maxLength: 24 }), fc.constantFrom('matching/v1', null), (rows, pinnedPrompt) => {
         const full = shortlistView({ cv: CV, jds, rows, pinnedPrompt, thetaCv: 50 });
         const lean = shortlistSummary({ cv: CV, jds, rows: rows.map(keyOf), pinnedPrompt, thetaCv: 50 });
-        expect(lean).toEqual({ jdIds: shortlistJdIds(full), pending: full.pending });
+        expect(lean).toEqual({ jdIds: shortlistJdIds(full), pending: full.pending.length });
       }),
     );
   });

@@ -233,9 +233,11 @@ export const CompetitionUpdatedEventSchema = z.object({
 
 export type CompetitionUpdatedEvent = z.output<typeof CompetitionUpdatedEventSchema>;
 
-/** One JD of the shortlist with the whole explanation of its S_cv (AC-1, AC-16, AC-17). */
-export const ShortlistItemSchema = z.object({
-  jd: ShortlistJdSchema,
+/**
+ * The whole explanation of a pair's S_cv (US-3.3 AC-1, AC-16, AC-17), read from the stored result.
+ * HR's nomination detail shows a part of it (`NominationMatchSchema`, US-5.3).
+ */
+export const JdMatchSchema = z.object({
   sCv: z.number().min(0).max(100),
   breakdown: z.array(ScvBreakdownRowSchema),
   skills: z.object({ must_have: z.array(MatchSkillVerdictSchema), nice_to_have: z.array(MatchSkillVerdictSchema) }),
@@ -247,23 +249,68 @@ export const ShortlistItemSchema = z.object({
   strengths: z.array(z.string()),
   suggestions: z.array(z.string()),
   summary: z.string(),
+});
+
+export type JdMatch = z.output<typeof JdMatchSchema>;
+
+/**
+ * Where a JD stands for the student (US-3.7, CONTEXT D73). Every one of them can be chosen; only
+ * SUGGESTED is on the shortlist (eligible, S_cv ≥ θ_cv).
+ * - BELOW_THRESHOLD: eligible and scored, S_cv below θ_cv;
+ * - INELIGIBLE: fails a hard condition; scored too once the student chose it;
+ * - NOT_SCORED: eligible, outside the top M of the CV or left to staff: scored once chosen;
+ * - PENDING: not judged yet, or waiting for the LLM.
+ */
+export const STUDENT_JD_FITS = ['SUGGESTED', 'BELOW_THRESHOLD', 'INELIGIBLE', 'NOT_SCORED', 'PENDING'] as const;
+
+export type StudentJdFit = (typeof STUDENT_JD_FITS)[number];
+
+/** The card of a JD in the student's list of the campaign's JDs. */
+export const StudentJdCardSchema = ShortlistJdSchema.extend({
+  quota: recordId(),
+  internshipPeriod: z.string().nullable(),
+  allowance: z.string().nullable(),
+  /** The company uploaded the original PDF/DOCX: `GET /api/files/student-jd:{id}/url`. */
+  hasFile: z.boolean(),
+});
+
+export type StudentJdCard = z.output<typeof StudentJdCardSchema>;
+
+/** One JD of the campaign as the student sees it (US-3.7 AC-1). */
+export const StudentJdItemSchema = z.object({
+  jd: StudentJdCardSchema,
+  fit: z.enum(STUDENT_JD_FITS),
+  /** One per failed hard condition; empty unless `fit` is INELIGIBLE. */
+  ineligibleReasons: z.array(IneligibleReasonSchema),
+  /** Null until the pair has an S_cv with the campaign's pinned prompt. */
+  match: JdMatchSchema.nullable(),
   /** Rank of the JD in the student's saved list; null when not chosen. */
   preferenceRank: recordId().nullable(),
   /** Preferences of all students for the JD, now (US-3.4 AC-4). */
   competition: JdCompetitionSchema,
-  /** "Phù hợp – ít cạnh tranh": the JD is on the shortlist and its level is LOW (CONTEXT D48). */
+  /** "Phù hợp – ít cạnh tranh": the JD is suggested and its level is LOW (CONTEXT D48). */
   lowCompetitionSuggestion: z.boolean(),
 });
 
-export type ShortlistItem = z.output<typeof ShortlistItemSchema>;
+export type StudentJdItem = z.output<typeof StudentJdItemSchema>;
 
-/** A JD whose hard conditions the student does not meet (AC-2): no S_cv, cannot be chosen. */
-export const IneligibleJdSchema = z.object({
-  jd: ShortlistJdSchema,
-  reasons: z.array(IneligibleReasonSchema).min(1),
+/** Body of `GET /api/me/jds/{id}` (US-3.7 AC-2): what the company published, no internal requirements. */
+export const StudentJdDetailSchema = z.object({
+  id: recordId(),
+  campaignId: recordId(),
+  title: z.string(),
+  companyName: z.string(),
+  quota: recordId(),
+  location: z.string().nullable(),
+  workMode: z.enum(WORK_MODES).nullable(),
+  internshipPeriod: z.string().nullable(),
+  allowance: z.string().nullable(),
+  description: z.string().nullable(),
+  /** The original PDF/DOCX; download it through `GET /api/files/student-jd:{id}/url`. */
+  file: z.object({ name: z.string() }).nullable(),
 });
 
-export type IneligibleJd = z.output<typeof IneligibleJdSchema>;
+export type StudentJdDetail = z.output<typeof StudentJdDetailSchema>;
 
 /** One saved preference; NV1 has rank 1. */
 export const PreferenceItemSchema = z.object({
@@ -293,15 +340,11 @@ export const ShortlistResponseSchema = z.object({
   state: z.enum(SHORTLIST_STATES),
   /** The campaign of the student's newest active CV, outside DRAFT and CLOSED; null when none. */
   campaign: ShortlistCampaignSchema.nullable(),
-  /** Best S_cv first (`selectShortlist`). */
-  items: z.array(ShortlistItemSchema),
-  ineligible: z.array(IneligibleJdSchema),
-  /** Eligible and scored, S_cv below θ_cv. */
-  belowThresholdCount: count(),
-  /** Eligible, never sent to the LLM: outside the top M of the CV, or left to staff. */
-  notScoredCount: count(),
-  /** Not judged yet, or waiting for the LLM. */
-  pendingCount: count(),
+  /**
+   * Every JD of the campaign still taking students (US-3.7 AC-1): SUGGESTED best S_cv first, then
+   * the others by company and title.
+   */
+  jds: z.array(StudentJdItemSchema),
   /** By rank. */
   preferences: z.array(PreferenceItemSchema),
 });
@@ -310,7 +353,7 @@ export type ShortlistResponse = z.output<typeof ShortlistResponseSchema>;
 
 /**
  * Body of `PUT /api/me/preferences` (AC-5): the whole new list, NV1 first. Only the shape is checked
- * here; N_NV, the shortlist and the ranks are checked by the API, each with its own code (AC-6).
+ * here; N_NV, the open JDs and the ranks are checked by the API, each with its own code (AC-6).
  */
 export const ReplacePreferencesRequestSchema = z.object({
   campaignId: recordId(),
@@ -332,7 +375,7 @@ export type PreferenceList = z.output<typeof PreferenceListSchema>;
 /** Codes of `422` from `PUT /api/me/preferences` (AC-6, AC-8, BR-04). */
 export const PREFERENCE_REJECTION_CODES = [
   'PREFERENCES_TOO_MANY',
-  'PREFERENCE_NOT_IN_SHORTLIST',
+  'PREFERENCE_JD_NOT_OPEN',
   'PREFERENCE_DUPLICATE_JD',
   'PREFERENCE_RANK_NOT_CONTIGUOUS',
   'PREFERENCES_INCOMPLETE',
@@ -352,8 +395,8 @@ export function preferenceRejectionMessage(
   switch (code) {
     case 'PREFERENCES_TOO_MANY':
       return `Chỉ được chọn tối đa ${limits.nNv} nguyện vọng`;
-    case 'PREFERENCE_NOT_IN_SHORTLIST':
-      return 'Chỉ chọn được JD trong danh sách gợi ý của mình';
+    case 'PREFERENCE_JD_NOT_OPEN':
+      return 'Chỉ chọn được JD đang tuyển của đợt';
     case 'PREFERENCE_DUPLICATE_JD':
       return 'Mỗi JD chỉ chọn được một lần';
     case 'PREFERENCE_RANK_NOT_CONTIGUOUS':

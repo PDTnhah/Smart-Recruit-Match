@@ -15,16 +15,16 @@ export const pairKeyOf = (pair: PairKey): string => `${pair.cvId}/${pair.cvVersi
 
 export interface JudgedPair extends PairKey {
   eligible: boolean;
-  /** skill_fit × 100; null when the pair failed the hard filter. */
+  /** skill_fit × 100; only an eligible pair competes with it for the top M. */
   skillFitX100: number | null;
 }
 
 /**
  * - CACHED: already scored with these versions, the rules and the pinned prompt; left as it is.
- * - INELIGIBLE: failed the hard filter; stored with its reasons.
- * - SKIPPED: outside the top M of its CV; stored, never sent.
- * - REVIEW: in the top M, but the LLM refused it twice; stored, not sent again.
- * - SEND: in the top M, waiting for the Matching Agent.
+ * - INELIGIBLE: failed the hard filter, not chosen; stored with its reasons and verdicts.
+ * - SKIPPED: outside the top M of its CV, not chosen; stored, never sent.
+ * - REVIEW: in the top M or chosen, but the LLM refused it twice; stored, not sent again.
+ * - SEND: in the top M, or chosen by the student (CONTEXT D73); waiting for the Matching Agent.
  */
 export type PairAction = 'CACHED' | 'INELIGIBLE' | 'SKIPPED' | 'REVIEW' | 'SEND';
 
@@ -36,14 +36,20 @@ export interface CvPlanInput<P extends JudgedPair> {
   done: ReadonlySet<string>;
   /** Keys of the waiting pairs the LLM refused twice. */
   review: ReadonlySet<string>;
+  /**
+   * Keys of the pairs in a student's preferences (CONTEXT D73): scored whatever their place in
+   * the top M or their hard filter, so S_final can be computed. Empty set when none.
+   */
+  requested?: ReadonlySet<string>;
 }
 
 /**
  * The action for each pair of one CV, in the order given. The top M is ranked over every pair that
  * passed the hard filter, scored ones included, so a new JD with a better skill_fit takes the place
- * of a weaker one; a scored pair that drops out keeps its score.
+ * of a weaker one; a scored pair that drops out keeps its score. A chosen pair is sent even outside
+ * the top M or with the hard filter failed, and takes no place of the top M.
  */
-export function planCvPairs<P extends JudgedPair>({ pairs, topM, done, review }: CvPlanInput<P>): {
+export function planCvPairs<P extends JudgedPair>({ pairs, topM, done, review, requested }: CvPlanInput<P>): {
   pair: P;
   action: PairAction;
 }[] {
@@ -54,8 +60,9 @@ export function planCvPairs<P extends JudgedPair>({ pairs, topM, done, review }:
   const actionOf = (pair: P): PairAction => {
     const key = pairKeyOf(pair);
     if (done.has(key)) return 'CACHED';
-    if (!pair.eligible) return 'INELIGIBLE';
-    if (!top.has(pair)) return 'SKIPPED';
+    const chosen = requested?.has(key) ?? false;
+    if (!chosen && !pair.eligible) return 'INELIGIBLE';
+    if (!chosen && !top.has(pair)) return 'SKIPPED';
     return review.has(key) ? 'REVIEW' : 'SEND';
   };
   return pairs.map((pair) => ({ pair, action: actionOf(pair) }));

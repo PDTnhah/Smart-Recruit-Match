@@ -12,8 +12,9 @@ const instant = z.iso.datetime({ offset: true });
 const score = z.number().min(0).max(100);
 
 /**
- * Why a preference did not enter the engine (BR-07, AC-2): the hard filter failed, S_cv < θ_cv,
- * S_test < θ_test, or the test was never taken (BR-06, the preference is CLOSED).
+ * Why a preference did not enter the engine (BR-07, AC-2): S_test < θ_test, or the test was never
+ * taken (BR-06, the preference is CLOSED). HARD_FILTER (the hard filter failed) and BELOW_THETA_CV
+ * (S_cv < θ_cv) appear only in rounds run before CONTEXT D73.
  */
 export const ALLOCATION_EXCLUSION_REASONS = ['HARD_FILTER', 'BELOW_THETA_CV', 'BELOW_THETA_TEST', 'TEST_NOT_TAKEN'] as const;
 

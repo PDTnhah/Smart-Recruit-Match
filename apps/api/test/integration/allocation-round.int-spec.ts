@@ -46,11 +46,14 @@ const HOUR = 60 * 60_000;
 const SYSTEM_VERSION = (JSON.parse(readFileSync(path.resolve(__dirname, '../../package.json'), 'utf8')) as { version: string })
   .version;
 
-/** A fifth student: NV1 = A below θ_test (39.99 < 40), NV2 = C with the hard filter failed. */
+/**
+ * A fifth student: NV1 = A below θ_test (39.99 < 40), NV2 = C with the hard filter failed and
+ * below θ_test: only θ_test keeps it out (BR-07, CONTEXT D73).
+ */
 const EM: SeedStudent = {
   prefs: [
     { jd: 0, sFinal: 60, sTest: 39.99 },
-    { jd: 2, sFinal: 90, sTest: 90, eligible: false },
+    { jd: 2, sFinal: 30, sTest: 30, eligible: false },
   ],
 };
 const EM_INDEX = 4;
@@ -105,7 +108,7 @@ describe('GĐ7 allocation rounds (US-5.2)', () => {
         studentId: seed.studentIds[EM_INDEX],
         preferences: [
           expect.objectContaining({ jdId: a, reason: 'NOT_ELIGIBLE', exclusionReasons: ['BELOW_THETA_TEST'] }),
-          expect.objectContaining({ jdId: c, reason: 'NOT_ELIGIBLE', exclusionReasons: ['HARD_FILTER'] }),
+          expect.objectContaining({ jdId: c, reason: 'NOT_ELIGIBLE', exclusionReasons: ['BELOW_THETA_TEST'] }),
         ],
       }),
     ]);
@@ -113,7 +116,7 @@ describe('GĐ7 allocation rounds (US-5.2)', () => {
     const [round] = await roundsOf(seed.campaignId);
     const snapshot = round!.inputSnapshot as { pairs: Record<string, unknown>[]; excluded: Record<string, unknown>[] };
     // AC-2: Em's pairs are kept out with their reasons. AC-3: provenance, no personal data.
-    expect(snapshot.excluded.map((pair) => pair.reasons)).toEqual([['BELOW_THETA_TEST'], ['HARD_FILTER']]);
+    expect(snapshot.excluded.map((pair) => pair.reasons)).toEqual([['BELOW_THETA_TEST'], ['BELOW_THETA_TEST']]);
     expect(snapshot.pairs).toContainEqual(
       expect.objectContaining({
         matching: { model: 'fixture', promptVersion: 'matching/v1' },

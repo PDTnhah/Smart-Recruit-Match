@@ -25,8 +25,9 @@ type ScoredRow = ShortlistRow & {
   [K in 'criteria' | 'assessment' | 'scvBreakdown' | 'sCv']: NonNullable<ShortlistRow[K]>;
 };
 
+// A pair failing the hard filter that the student chose has its S_cv too (CONTEXT D73).
 const isScored = (row: ShortlistRow): row is ScoredRow =>
-  row.eligible && row.criteria !== null && row.assessment !== null && row.scvBreakdown !== null && row.sCv !== null;
+  row.criteria !== null && row.assessment !== null && row.scvBreakdown !== null && row.sCv !== null;
 
 /**
  * What HR review (US-5.3) needs of a nomination's preference, so the review module never reads

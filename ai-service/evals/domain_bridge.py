@@ -24,8 +24,8 @@ class DomainBridge(Protocol):
     def judge_pairs(
         self, catalogue: Sequence[Mapping[str, Any]], calls: Sequence[Mapping[str, Any]]
     ) -> list[dict[str, Any]]:
-        """What `judgePair` gives each pair: {"eligible": False, "ineligibleReasons": […]} or
-        {"eligible": True, "criteria": {…MatchCodeCriteria…}, "skillFitX100": n}. A call is
+        """What `judgePair` gives each pair: {"eligible": bool, "ineligibleReasons": […],
+        "criteria": {…MatchCodeCriteria…}, "skillFitX100": n}; the verdicts come either way. A call is
         {profile, student, jd: {requirements, positionGroup}, refDate, weights}; `catalogue` is
         the dataset's skill catalogue, turned into the taxonomy of US-2.7."""
         ...

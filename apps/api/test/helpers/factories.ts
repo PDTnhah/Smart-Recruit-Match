@@ -204,7 +204,8 @@ function llmPart(sCv: number): Partial<typeof matchResults.$inferInsert> {
 export async function createMatchResult(db: Database, values: MatchResultValues) {
   const { sCv = 70, ...rest } = values;
   const eligible = rest.eligible ?? true;
-  const scored = eligible && sCv !== null && !rest.skippedByPrefilter && !rest.needsReview;
+  // A pair failing the hard filter is scored only when its verdicts are given (CONTEXT D73).
+  const scored = (eligible || rest.criteria != null) && sCv !== null && !rest.skippedByPrefilter && !rest.needsReview;
   const [row] = await db
     .insert(matchResults)
     .values({

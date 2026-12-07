@@ -139,7 +139,7 @@ describe('GĐ4 competition level (US-3.4)', () => {
     await redis.del(competitionKey(jdIds[0]!));
     const body = await shortlistOf(students[0]!.student);
     const expected = await dbCounts(jdIds);
-    expect(new Map(body.items.map((item) => [item.jd.id, item.competition.nvCount]))).toEqual(
+    expect(new Map(body.jds.map((item) => [item.jd.id, item.competition.nvCount]))).toEqual(
       new Map(jdIds.map((jdId, index) => [jdId, expected[index]])),
     );
     expect(await redisCounts([jdIds[0]!])).toEqual([expected[0]]);
@@ -208,7 +208,7 @@ describe('GĐ4 competition level (US-3.4)', () => {
       [high, { competition: { nvCount: 3, quota: 1, level: 'HIGH' }, lowCompetitionSuggestion: false }],
     ]);
     const levels = (body: ShortlistResponse) =>
-      new Map(body.items.map((item) => [item.jd.id, { competition: item.competition, lowCompetitionSuggestion: item.lowCompetitionSuggestion }]));
+      new Map(body.jds.map((item) => [item.jd.id, { competition: item.competition, lowCompetitionSuggestion: item.lowCompetitionSuggestion }]));
     expect(levels(await shortlistOf(viewer.student))).toEqual(expected);
 
     // Once preference selection is over the database answers, and no counter is set again.

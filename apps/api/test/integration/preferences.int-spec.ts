@@ -1,5 +1,5 @@
-// US-3.3 AC-3, AC-5–AC-13 (FR-16, BR-04, GĐ4, PRD Q6, CONTEXT D47): a student replaces their whole
-// preference list from their shortlist, under a lock of their own, with an audit entry per save; the
+// US-3.3 AC-3, AC-5–AC-13, US-3.7 AC-3 (FR-16, BR-04, GĐ4, PRD Q6, CONTEXT D47, D73): a student
+// replaces their whole preference list from the JDs open in their campaign, under a lock of their own, with an audit entry per save; the
 // list locks at `preference_end`; Q6 gives preferences to students who chose none.
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ApiErrorSchema, type CampaignStatus, NotificationContentSchema, PreferenceListSchema } from '@srm/shared';
@@ -134,21 +134,23 @@ describe('GĐ4 preference lists (US-3.3)', () => {
 
     // The shortlist shows the saved ranks; an empty list clears it.
     const shortlist = (await student.agent.get(api('me/shortlist')).expect(200)).body as {
-      items: { jd: { id: number }; preferenceRank: number | null }[];
+      jds: { jd: { id: number }; preferenceRank: number | null }[];
     };
-    expect(shortlist.items.map((item) => [item.jd.id, item.preferenceRank])).toEqual([
+    expect(shortlist.jds.map((item) => [item.jd.id, item.preferenceRank])).toEqual([
       [c, 2],
       [a, 1],
       [b, 3],
       [jds[3]!.id, null],
+      [jds[4]!.id, null],
     ]);
     await put(student, campaign.id, []).expect(200);
     expect(await rowsOf(studentId)).toEqual([]);
   });
 
-  it('BR-04 rejects over N_NV, outside shortlist, duplicates, gaps in rank', async () => {
+  it('BR-04 rejects over N_NV, a JD not open in the campaign, duplicates, gaps in rank', async () => {
     const { campaign, jds, student, studentId } = await seed();
-    const [a, b, c, d, below] = jds.map((jd) => jd.id);
+    const [a, b, c, d] = jds.map((jd) => jd.id);
+    const [closed] = await createApprovedJds(t.db, (await createPreferenceCampaign(t.db)).id, 1);
     await put(student, campaign.id, [a!]).expect(200);
 
     const rejected = async (body: object, code: string, message: string) => {
@@ -160,7 +162,7 @@ describe('GĐ4 preference lists (US-3.3)', () => {
       preferences: pairs.map(([jdId, rank]) => ({ jdId, rank })),
     });
     await rejected(list([[a!, 1], [b!, 2], [c!, 3], [d!, 4]]), 'PREFERENCES_TOO_MANY', 'Chỉ được chọn tối đa 3 nguyện vọng');
-    await rejected(list([[a!, 1], [below!, 2]]), 'PREFERENCE_NOT_IN_SHORTLIST', 'Chỉ chọn được JD trong danh sách gợi ý của mình');
+    await rejected(list([[a!, 1], [closed!.id, 2]]), 'PREFERENCE_JD_NOT_OPEN', 'Chỉ chọn được JD đang tuyển của đợt');
     await rejected(list([[a!, 1], [a!, 2]]), 'PREFERENCE_DUPLICATE_JD', 'Mỗi JD chỉ chọn được một lần');
     await rejected(list([[a!, 1], [b!, 3]]), 'PREFERENCE_RANK_NOT_CONTIGUOUS', 'Thứ tự nguyện vọng phải liên tục từ NV1');
     // The shape is checked first: more than 20 entries, or a rank 0.
@@ -175,17 +177,24 @@ describe('GĐ4 preference lists (US-3.3)', () => {
     expect(await listAudits(studentId)).toHaveLength(1);
   });
 
-  it('BR-04 IDOR: foreign jd_id 422', async () => {
+  it('BR-04 US-3.7: any JD open in the campaign, scored or not, below θ_cv; a JD of another campaign 422', async () => {
     const { campaign, jds, student: a, studentId: aId } = await seed();
-    // B's shortlist has a JD that A was never scored against.
-    const [onlyB] = await createApprovedJds(t.db, campaign.id, 1);
-    const b = await studentIn(campaign.id, [...jds, onlyB!], [null, null, null, null, null, 90]);
-    await put(b.student, campaign.id, [onlyB!.id]).expect(200);
+    // A was never scored against this JD, and jds[4] is below θ_cv: both can be chosen (CONTEXT D73).
+    const [unscored] = await createApprovedJds(t.db, campaign.id, 1);
+    const other = await createPreferenceCampaign(t.db);
+    const [foreign] = await createApprovedJds(t.db, other.id, 1);
+    const b = await studentIn(other.id, [foreign!], [90]);
+    await put(b.student, other.id, [foreign!.id]).expect(200);
 
-    const res = await put(a, campaign.id, [onlyB!.id]).expect(422);
-    expect(res.body).toMatchObject({ code: 'PREFERENCE_NOT_IN_SHORTLIST', details: { jdIds: [onlyB!.id] } });
+    const res = await put(a, campaign.id, [foreign!.id]).expect(422);
+    expect(res.body).toMatchObject({ code: 'PREFERENCE_JD_NOT_OPEN', details: { jdIds: [foreign!.id] } });
     expect(await rowsOf(aId)).toEqual([]);
-    expect(await rowsOf(b.studentId)).toEqual([{ jdId: onlyB!.id, rank: 1, status: 'PENDING_TEST' }]);
+    await put(a, campaign.id, [unscored!.id, jds[4]!.id]).expect(200);
+    expect(await rowsOf(aId)).toEqual([
+      { jdId: unscored!.id, rank: 1, status: 'PENDING_TEST' },
+      { jdId: jds[4]!.id, rank: 2, status: 'PENDING_TEST' },
+    ]);
+    expect(await rowsOf(b.studentId)).toEqual([{ jdId: foreign!.id, rank: 1, status: 'PENDING_TEST' }]);
 
     // Fields the API does not take are dropped: the list is the caller's, in PENDING_TEST (AGENTS › Invariant 7).
     await a.agent
@@ -197,7 +206,7 @@ describe('GĐ4 preference lists (US-3.3)', () => {
       })
       .expect(200);
     expect(await rowsOf(aId)).toEqual([{ jdId: jds[2]!.id, rank: 1, status: 'PENDING_TEST' }]);
-    expect(await rowsOf(b.studentId)).toEqual([{ jdId: onlyB!.id, rank: 1, status: 'PENDING_TEST' }]);
+    expect(await rowsOf(b.studentId)).toEqual([{ jdId: foreign!.id, rank: 1, status: 'PENDING_TEST' }]);
   });
 
   it('BR-04 DB constraints reject direct inserts', async () => {
@@ -226,10 +235,11 @@ describe('GĐ4 preference lists (US-3.3)', () => {
     await put(required.student, required.campaign.id, []).expect(422);
     await put(required.student, required.campaign.id, [a!, b!, c!]).expect(200);
 
-    // A shortlist of one: one preference is a full list.
-    const [only] = await createApprovedJds(t.db, required.campaign.id, 1);
-    const short = await studentIn(required.campaign.id, [only!], [75]);
-    await put(short.student, required.campaign.id, [only!.id]).expect(200);
+    // A campaign with one open JD: one preference is a full list.
+    const single = await createPreferenceCampaign(t.db, { config: { require_full_preferences: true } });
+    const [only] = await createApprovedJds(t.db, single.id, 1);
+    const short = await studentIn(single.id, [only!], [null]);
+    await put(short.student, single.id, [only!.id]).expect(200);
 
     // Off by default: fewer than N_NV is accepted (the screen recommends a full list).
     const optional = await seed();

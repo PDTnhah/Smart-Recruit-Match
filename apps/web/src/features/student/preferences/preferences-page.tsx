@@ -1,4 +1,4 @@
-import type { ShortlistCampaign, ShortlistItem, ShortlistJd, ShortlistResponse } from '@srm/shared';
+import type { ShortlistCampaign, ShortlistJd, StudentJdFit, StudentJdItem } from '@srm/shared';
 import { CalendarClock, CircleAlert, FileText, Hourglass, Lock, SearchX } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { Link } from 'react-router';
@@ -7,20 +7,33 @@ import { Alert, AlertAction, AlertDescription, AlertTitle } from '@/components/u
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
+import { Field, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { CAMPAIGN_STATUS_BADGE, CAMPAIGN_STATUS_LABELS } from '@/features/center/campaigns/labels';
+import { ConfirmActionDialog } from '@/features/student/profile/confirm-action-dialog';
 import { PROFILE_PATH } from '@/features/student/profile/intake';
 import { formatDateTime } from '@/lib/format';
 import { ApiRequestError, apiErrorMessage } from '@/shared/api/errors';
 import { useCompetitionUpdates, useReplacePreferences, useShortlist } from './api';
 import { addToDraft, type Draft, draftOf, removeFromDraft, requestOf, sameDraft } from './draft';
-import { IneligibleList } from './ineligible-list';
+import { choiceWarning } from './labels';
+import { JdCard } from './jd-card';
 import { PreferenceList } from './preference-list';
-import { ShortlistCard } from './shortlist-card';
 import { UnsavedChangesGuard } from './unsaved-changes-guard';
 
-type Tab = 'suggestions' | 'preferences';
+type Tab = 'jds' | 'preferences';
+
+/** What the list of JDs shows (US-3.7 AC-1): every JD, the suggested ones, the low-competition ones. */
+type JdFilter = 'ALL' | 'SUGGESTED' | 'LOW_COMPETITION';
+
+const JD_FILTER_LABELS: Record<JdFilter, string> = {
+  ALL: 'Tất cả JD',
+  SUGGESTED: 'Gợi ý cho bạn',
+  LOW_COMPETITION: 'Phù hợp – ít cạnh tranh',
+};
 
 function PageTitle() {
   return <h1 className="font-heading text-xl font-semibold md:text-2xl">Nguyện vọng</h1>;
@@ -68,17 +81,44 @@ function CampaignSummary({ campaign }: { campaign: ShortlistCampaign }) {
 }
 
 /**
- * Heading of a group of suggestions (US-3.4 AC-4). A sibling of the cards rather than their parent:
- * a card that changes group on a `competition.updated` event moves without remounting, so its open
- * explanation stays open.
+ * Heading of the JDs of one company (US-3.7 AC-1). A sibling of the cards rather than their parent
+ * (DESIGN.md §6): a card that leaves the filter on a `competition.updated` event moves without
+ * remounting the others, so an open detail sheet stays open.
  */
-function SuggestionGroupHeading({ title, description }: { title: string; description?: string }) {
+function CompanyHeading({ name, count }: { name: string; count: number }) {
   return (
-    <div className="flex flex-col gap-1 pt-2">
-      <h3 className="text-sm font-medium">{title}</h3>
-      {description && <p className="text-sm text-muted-foreground">{description}</p>}
-    </div>
+    <h3 className="flex min-w-0 items-baseline gap-2 pt-2 text-sm font-medium">
+      <span className="min-w-0 break-words">{name}</span>
+      <span className="shrink-0 text-muted-foreground tabular-nums">({count} JD)</span>
+    </h3>
   );
+}
+
+/** Case and accent-insensitive text to search in: "Ngân hàng" matches "ngan hang". */
+function searchKey(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .toLowerCase();
+}
+
+function matchesFilter(item: StudentJdItem, filter: JdFilter, needle: string): boolean {
+  if (filter === 'SUGGESTED' && item.fit !== 'SUGGESTED') return false;
+  if (filter === 'LOW_COMPETITION' && !item.lowCompetitionSuggestion) return false;
+  return needle === '' || searchKey(`${item.jd.title} ${item.jd.companyName}`).includes(needle);
+}
+
+/** The JDs by company, in the order of the response: the company of the best suggestion first. */
+function byCompany(items: readonly StudentJdItem[]): { name: string; items: StudentJdItem[] }[] {
+  const groups = new Map<string, StudentJdItem[]>();
+  for (const item of items) {
+    const group = groups.get(item.jd.companyName);
+    if (group) group.push(item);
+    else groups.set(item.jd.companyName, [item]);
+  }
+  return [...groups].map(([name, rows]) => ({ name, items: rows }));
 }
 
 /** Why the save failed; a deadline that passed meanwhile says so plainly (AC-9). */
@@ -89,21 +129,12 @@ function saveErrorMessage(error: unknown): string {
   return apiErrorMessage(error);
 }
 
-/** Counts of what the suggestions leave out (AC-2): scored below θ_cv, and never scored in detail. */
-function leftOutText(view: ShortlistResponse): string | null {
-  const parts = [
-    view.belowThresholdCount > 0 && `${view.belowThresholdCount} JD chưa đạt ngưỡng điểm phù hợp của đợt`,
-    view.notScoredCount > 0 && `${view.notScoredCount} JD chưa được chấm chi tiết`,
-  ].filter((part): part is string => Boolean(part));
-  return parts.length > 0 ? `Không hiện: ${parts.join('; ')}.` : null;
-}
-
 /**
- * "Nguyện vọng" of the student portal (US-3.3, FR-15, FR-16, CONTEXT D47): the shortlist with
- * the explanation of every S_cv, and the list of up to N_NV preferences, sorted by drag or by
- * buttons and saved whole. Two tabs on phones, two columns from `lg` (DESIGN.md §6 `tabs`).
- * US-3.4: the competition level of every JD, kept current over SSE, and the "Phù hợp – ít cạnh
- * tranh" JDs grouped first.
+ * "Nguyện vọng" of the student portal (US-3.3, US-3.7, FR-15, FR-16, CONTEXT D47, D73): every JD
+ * of the campaign by company, searchable, the suggested ones marked with the explanation of their
+ * S_cv, any of them can be chosen (a warning first when not suggested); and the list of up to N_NV
+ * preferences, sorted by drag or by buttons and saved whole. Two tabs on phones, two columns from
+ * `lg` (DESIGN.md §6 `tabs`). US-3.4: the competition level of every JD, kept current over SSE.
  */
 export function PreferencesPage() {
   const query = useShortlist();
@@ -111,8 +142,12 @@ export function PreferencesPage() {
   useCompetitionUpdates();
   // The draft exists only once the student changes something; until then the saved list shows.
   const [edited, setEdited] = useState<Draft | null>(null);
-  const [tab, setTab] = useState<Tab>('suggestions');
+  const [tab, setTab] = useState<Tab>('jds');
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [filter, setFilter] = useState<JdFilter>('ALL');
+  const [search, setSearch] = useState('');
+  // A JD the system does not suggest, waiting for the student to confirm the choice (US-3.7 AC-4).
+  const [confirming, setConfirming] = useState<StudentJdItem | null>(null);
 
   const view = query.data;
   const campaign = view?.campaign ?? null;
@@ -156,7 +191,7 @@ export function PreferencesPage() {
         <PageTitle />
         <Alert variant="destructive">
           <CircleAlert />
-          <AlertTitle>Không tải được danh sách gợi ý</AlertTitle>
+          <AlertTitle>Không tải được danh sách JD</AlertTitle>
           <AlertDescription>{apiErrorMessage(query.error)}</AlertDescription>
           <AlertAction>
             <Button variant="outline" onClick={() => void query.refetch()}>
@@ -183,8 +218,8 @@ export function PreferencesPage() {
             </Button>
           }
         >
-          Hệ thống chỉ gợi ý JD cho hồ sơ năng lực đã xác nhận trong đợt thực tập. Nộp CV và xác nhận hồ sơ ở màn Hồ
-          sơ trong thời gian đợt nhận CV.
+          Chỉ sinh viên có hồ sơ năng lực đã xác nhận trong đợt thực tập mới xem JD và chọn nguyện vọng được. Nộp CV và
+          xác nhận hồ sơ ở màn Hồ sơ trong thời gian đợt nhận CV.
         </StateEmpty>
       </>
     );
@@ -195,7 +230,7 @@ export function PreferencesPage() {
         <PageTitle />
         <CampaignSummary campaign={campaign} />
         <StateEmpty icon={<CalendarClock />} title="Chưa đến giai đoạn chọn nguyện vọng">
-          Đợt đang nhận JD và CV. Danh sách JD gợi ý và việc chọn nguyện vọng mở khi đợt chuyển sang giai đoạn chọn
+          Đợt đang nhận JD và CV. Danh sách JD của đợt và việc chọn nguyện vọng mở khi đợt chuyển sang giai đoạn chọn
           nguyện vọng.
         </StateEmpty>
       </>
@@ -208,8 +243,8 @@ export function PreferencesPage() {
       <Hourglass />
       <AlertTitle>Đang chấm độ phù hợp</AlertTitle>
       <AlertDescription>
-        Hệ thống đang so hồ sơ với các JD của đợt; danh sách gợi ý có thể còn thay đổi. Màn này tự cập nhật khi có kết
-        quả.
+        Hệ thống đang so hồ sơ với các JD của đợt; nhãn gợi ý và điểm phù hợp có thể còn thay đổi. Màn này tự cập nhật
+        khi có kết quả.
       </AlertDescription>
     </Alert>
   );
@@ -225,69 +260,52 @@ export function PreferencesPage() {
   );
 
   // Nothing to choose from or to show yet.
-  if (data.items.length === 0 && data.preferences.length === 0) {
+  if (data.jds.length === 0 && data.preferences.length === 0) {
     return (
       <>
         <PageTitle />
         <CampaignSummary campaign={campaign} />
-        {scoring ? (
-          <StateEmpty icon={<Hourglass />} title="Đang chấm độ phù hợp">
-            Hệ thống đang so hồ sơ với các JD của đợt. Danh sách gợi ý sẽ hiện ở đây khi xong; màn này tự cập nhật.
-          </StateEmpty>
-        ) : (
-          <>
-            {lockedNotice}
-            <StateEmpty icon={<SearchX />} title="Chưa có JD nào đạt ngưỡng phù hợp">
-              Chưa có JD nào trong đợt vừa đáp ứng điều kiện bắt buộc vừa đạt ngưỡng điểm phù hợp với hồ sơ, nên chưa có
-              JD để chọn nguyện vọng. {leftOutText(data)}
-            </StateEmpty>
-          </>
-        )}
-        <IneligibleList jds={data.ineligible} />
+        {lockedNotice}
+        <StateEmpty icon={<SearchX />} title="Đợt chưa có JD nào đang tuyển">
+          Chưa có JD nào của đợt đang nhận sinh viên, nên chưa có JD để chọn nguyện vọng. Màn này hiện JD ngay khi Trung
+          tâm duyệt.
+        </StateEmpty>
       </>
     );
   }
 
-  const jds = new Map<number, ShortlistJd>([
-    ...data.ineligible.map(({ jd }) => [jd.id, jd] as const),
-    ...data.items.map(({ jd }) => [jd.id, jd] as const),
-  ]);
-  const shortlistIds = new Set(data.items.map(({ jd }) => jd.id));
-  const competitions = new Map(data.items.map(({ jd, competition }) => [jd.id, competition] as const));
-  const required = Math.min(campaign.nNv, data.items.length);
+  const jds = new Map<number, ShortlistJd>(data.jds.map(({ jd }) => [jd.id, jd] as const));
+  const fits = new Map<number, StudentJdFit>(data.jds.map(({ jd, fit }) => [jd.id, fit] as const));
+  const competitions = new Map(data.jds.map(({ jd, competition }) => [jd.id, competition] as const));
+  const required = Math.min(campaign.nNv, data.jds.length);
   const full = draft.length >= campaign.nNv;
-  const leftOut = leftOutText(data);
+  const suggested = data.jds.filter((item) => item.fit === 'SUGGESTED').length;
+  const needle = searchKey(search.trim());
+  const shown = data.jds.filter((item) => matchesFilter(item, filter, needle));
 
-  const card = (item: ShortlistItem) => {
+  function add(item: StudentJdItem) {
+    if (choiceWarning(item)) setConfirming(item);
+    else change(addToDraft(draft, item.jd.id, campaign!.nNv));
+  }
+
+  const card = (item: StudentJdItem) => {
     const position = draft.indexOf(item.jd.id);
     return (
-      <ShortlistCard
+      <JdCard
         key={item.jd.id}
         item={item}
         rank={position === -1 ? null : position + 1}
         editable={editable}
         full={full}
-        onAdd={() => change(addToDraft(draft, item.jd.id, campaign.nNv))}
+        onAdd={() => add(item)}
         onRemove={() => change(removeFromDraft(draft, item.jd.id))}
       />
     );
   };
-  // Both groups keep the S_cv order of the response (AC-4); one flat list while no JD is LOW.
-  const lowCompetition = data.items.filter((item) => item.lowCompetitionSuggestion);
-  const otherItems = data.items.filter((item) => !item.lowCompetitionSuggestion);
-  const grouped = lowCompetition.length > 0;
-  const suggestionRows = grouped
-    ? [
-        <SuggestionGroupHeading
-          key="low-competition"
-          title={`Phù hợp – ít cạnh tranh (${lowCompetition.length})`}
-          description="JD phù hợp với hồ sơ mà còn ít nguyện vọng so với chỉ tiêu, nên ít người cạnh tranh hơn."
-        />,
-        ...lowCompetition.map(card),
-        otherItems.length > 0 && <SuggestionGroupHeading key="other" title={`JD gợi ý khác (${otherItems.length})`} />,
-        ...otherItems.map(card),
-      ]
-    : data.items.map(card);
+  const rows = byCompany(shown).flatMap((group) => [
+    <CompanyHeading key={`company-${group.name}`} name={group.name} count={group.items.length} />,
+    ...group.items.map(card),
+  ]);
 
   return (
     <>
@@ -302,26 +320,24 @@ export function PreferencesPage() {
         className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-6"
       >
         <TabsList className="w-full lg:hidden">
-          <TabsTrigger value="suggestions">Gợi ý ({data.items.length})</TabsTrigger>
+          <TabsTrigger value="jds">JD của đợt ({data.jds.length})</TabsTrigger>
           <TabsTrigger value="preferences">
             Nguyện vọng {draft.length}/{campaign.nNv}
           </TabsTrigger>
         </TabsList>
         <TabsContent
-          value="suggestions"
+          value="jds"
           forceMount
           className="flex min-w-0 flex-col gap-6 data-[state=inactive]:hidden lg:data-[state=inactive]:flex"
         >
-          <section aria-labelledby="shortlist-title" className="flex min-w-0 flex-col gap-4">
+          <section aria-labelledby="campaign-jds-title" className="flex min-w-0 flex-col gap-4">
             <div className="flex flex-col gap-1">
-              <h2 id="shortlist-title" className="text-base font-medium">
-                JD được gợi ý ({data.items.length})
+              <h2 id="campaign-jds-title" className="text-base font-medium">
+                JD của đợt ({data.jds.length})
               </h2>
               <p className="text-sm text-muted-foreground">
-                {grouped
-                  ? 'JD phù hợp mà ít cạnh tranh được xếp lên đầu; trong mỗi nhóm, điểm phù hợp cao hơn đứng trước.'
-                  : 'Xếp theo điểm phù hợp với hồ sơ, cao nhất trước.'}{' '}
-                {leftOut}
+                Mọi JD đang tuyển của đợt, nhóm theo doanh nghiệp. {suggested} JD có nhãn “Gợi ý cho bạn” vì vừa đáp ứng
+                điều kiện bắt buộc vừa đạt ngưỡng điểm phù hợp; bạn vẫn chọn được JD khác.
               </p>
               <p className="text-sm text-muted-foreground">
                 Mức cạnh tranh so số nguyện vọng sinh viên đã chọn JD với chỉ tiêu của JD, cập nhật ngay khi có thay
@@ -333,15 +349,54 @@ export function PreferencesPage() {
                 </p>
               )}
             </div>
-            {data.items.length > 0 ? (
-              suggestionRows
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <Field className="min-w-0 flex-1">
+                <FieldLabel htmlFor="jd-search" className="sr-only">
+                  Tìm JD hoặc doanh nghiệp
+                </FieldLabel>
+                <Input
+                  id="jd-search"
+                  type="search"
+                  placeholder="Tìm theo tên JD hoặc doanh nghiệp"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                />
+              </Field>
+              <Select value={filter} onValueChange={(next) => setFilter(next as JdFilter)}>
+                <SelectTrigger aria-label="Lọc JD" className="w-full sm:w-56">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {(Object.keys(JD_FILTER_LABELS) as JdFilter[]).map((value) => (
+                    <SelectItem key={value} value={value}>
+                      {JD_FILTER_LABELS[value]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            {shown.length > 0 ? (
+              rows
             ) : (
-              <StateEmpty icon={<SearchX />} title="Không còn JD nào trong danh sách gợi ý">
-                Các JD từng được gợi ý không còn đạt điều kiện của đợt.
+              <StateEmpty
+                icon={<SearchX />}
+                title="Không có JD nào khớp"
+                action={
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      setSearch('');
+                      setFilter('ALL');
+                    }}
+                  >
+                    Xem tất cả JD
+                  </Button>
+                }
+              >
+                Không có JD nào của đợt khớp với từ khóa và bộ lọc đang chọn.
               </StateEmpty>
             )}
           </section>
-          <IneligibleList jds={data.ineligible} />
         </TabsContent>
         <TabsContent
           value="preferences"
@@ -354,7 +409,7 @@ export function PreferencesPage() {
             saved={data.preferences}
             jds={jds}
             competitions={competitions}
-            shortlistIds={shortlistIds}
+            fits={fits}
             required={required}
             dirty={dirty}
             saving={save.isPending}
@@ -365,10 +420,24 @@ export function PreferencesPage() {
               setSaveError(null);
               setEdited(null);
             }}
-            onBrowse={() => setTab('suggestions')}
+            onBrowse={() => setTab('jds')}
           />
         </TabsContent>
       </Tabs>
+      <ConfirmActionDialog
+        open={confirming !== null}
+        onClose={() => setConfirming(null)}
+        title="Chọn JD ngoài gợi ý?"
+        description={confirming ? (choiceWarning(confirming) ?? '') : ''}
+        actionLabel="Vẫn chọn"
+        onConfirm={() => {
+          if (confirming) change(addToDraft(draft, confirming.jd.id, campaign.nNv));
+          setConfirming(null);
+        }}
+        pending={false}
+        error={null}
+        errorTitle=""
+      />
     </>
   );
 }

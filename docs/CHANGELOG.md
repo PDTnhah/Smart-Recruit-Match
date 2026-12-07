@@ -15,6 +15,25 @@ Lịch sử phát hành của Smart Recruit Match. Mỗi commit ship code tăng 
 
 ---
 
+## [0.43.0] — 2026-12-07 — Sinh viên xem mọi JD của đợt và chọn nguyện vọng tự do — v0.43.0
+
+US-3.7 (FR-14, FR-15, FR-16). Sinh viên thấy mọi JD đang tuyển của đợt, mở được nội dung và file JD gốc, và chọn nguyện vọng ở mọi JD, kể cả JD chưa đạt điều kiện bắt buộc hay dưới ngưỡng gợi ý. Hệ thống chỉ gợi ý và cảnh báo. Sửa BR-04, BR-07 ([CONTEXT D73](CONTEXT.md)). Có migration `0053_chosen_pairs_scored`.
+
+### Changed
+- `GET /api/me/shortlist` trả `jds[]` thay `items` / `ineligible`: mọi JD `APPROVED`/`RECRUITING` của đợt, mỗi JD có `fit` (`SUGGESTED`, `BELOW_THRESHOLD`, `INELIGIBLE`, `NOT_SCORED`, `PENDING`), lý do chưa đạt, phần giải thích S_cv khi đã chấm, mức cạnh tranh. JD gợi ý đứng đầu theo S_cv, các JD khác theo doanh nghiệp rồi tên JD.
+- BR-04: `PUT /api/me/preferences` nhận mọi JD đang tuyển của đợt; JD ngoài danh sách đó trả `422 PREFERENCE_JD_NOT_OPEN` (thay `PREFERENCE_NOT_IN_SHORTLIST`). `require_full_preferences` tính trên min(N_NV, số JD đang tuyển). Q6 vẫn tự gán JD đầu danh sách gợi ý.
+- BR-07: đề cử chỉ còn cần đã làm test và S_test ≥ θ_test; điều kiện bắt buộc và θ_cv không còn loại cặp khỏi phân bổ.
+- Code tính verdict, kỹ năng còn thiếu và `skill_fit` cho mọi cặp, kể cả cặp trượt điều kiện bắt buộc. Migration nới ba CHECK của `match_results` và view `core.v_ai_match_pairs` để cặp đó có kết quả LLM và S_cv.
+- Nhắc hạn chọn nguyện vọng gửi mọi sinh viên đã xác nhận hồ sơ mà chưa có nguyện vọng, khi đợt còn JD đang tuyển, kể cả sinh viên không có JD gợi ý.
+- Màn *Nguyện vọng*: tab *JD của đợt* nhóm theo doanh nghiệp, có ô tìm (không phân biệt dấu) và bộ lọc Tất cả / Gợi ý cho bạn / Phù hợp – ít cạnh tranh. Thẻ JD có nhãn mức phù hợp, S_cv khi có, lý do chưa đạt. Nút *Chọn* có ở mọi JD; chọn JD ngoài gợi ý thì hỏi lại kèm cảnh báo. Danh sách nguyện vọng ghi rõ nguyện vọng ngoài gợi ý.
+
+### Added
+- `GET /api/me/jds/{id}`: nội dung JD doanh nghiệp đã đăng (chỉ tiêu, địa điểm, hình thức, thời gian, phụ cấp, mô tả, tên file); file gốc qua `GET /api/files/student-jd:{id}/url`. JD ngoài đợt của sinh viên, hoặc người gọi không phải sinh viên: `404`.
+- Sheet *Xem chi tiết* hai tab: *Thông tin JD* (có nút mở file JD gốc) và *Độ phù hợp* (giải thích điểm).
+- Tác vụ quét `preference-scoring` (10 phút, khóa advisory riêng): đợt ở pha chọn nguyện vọng hoặc pha test có nguyện vọng chưa có S_cv thì chạy lượt matching phạm vi `REQUESTED`, chỉ gửi các cặp đó cho Matching Agent. S_final được công bố khi S_cv về.
+
+---
+
 ## [0.42.0] — 2026-12-03 — Dùng lại CV đã xác nhận ở đợt khác — v0.42.0
 
 US-1.11 (FR-6, FR-12). Sinh viên nộp CV vào đợt mới bằng CV đã xác nhận ở đợt khác: không tải file lên lại, CV Parser không chạy lại. Người dùng chọn cách chép theo từng đợt thay vì kho CV cá nhân, và bản chép chờ sinh viên xác nhận lại ([CONTEXT D72](CONTEXT.md)). Không có migration.

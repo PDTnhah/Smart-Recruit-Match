@@ -1,20 +1,8 @@
-import type { MatchSkillVerdict, NominationMatch, ShortlistItem } from '@srm/shared';
-import { FileSearch, TriangleAlert } from 'lucide-react';
+import type { JdMatch, MatchSkillVerdict, NominationMatch } from '@srm/shared';
+import { TriangleAlert } from 'lucide-react';
 import { type ReactNode, useId } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from '@/components/ui/sheet';
-import { useIsMobile } from '@/hooks/use-mobile';
 import { SCV_CRITERION_LABELS } from '@/features/center/campaigns/labels';
 import { SKILL_ZONE_LABELS } from '@/features/center/skills/labels';
 import { SKILL_LEVEL_LABELS } from '@/features/jds/labels';
@@ -57,8 +45,8 @@ export function TextList({ items }: { items: readonly string[] }) {
   );
 }
 
-// The sections below take the explanation part of a shortlist item, which HR's nomination detail
-// shows too (US-5.3 AC-2): `NominationMatch` is that part of `ShortlistItem`.
+// The sections below take the explanation of a scored pair, which HR's nomination detail shows too
+// (US-5.3 AC-2): `NominationMatch` is that part of `JdMatch`.
 
 /** S_cv and the five criteria: score sᵢ, weight wᵢ after redistribution, contribution (NFR-4). */
 export function ScoreSection({ item }: { item: NominationMatch }) {
@@ -235,70 +223,44 @@ export function EducationSection({ item }: { item: NominationMatch }) {
 }
 
 /**
- * Why the JD is suggested (US-3.3 AC-1, AC-16, AC-17, NFR-4): everything comes from the stored
- * result, nothing asks the AI again. A bottom sheet on phones, a side sheet from `md` (DESIGN.md §5
- * item 7). `footer` holds the choose action of the card.
+ * Why the JD fits or not (US-3.3 AC-1, AC-16, AC-17, NFR-4): everything comes from the stored
+ * result, nothing asks the AI again. The "Độ phù hợp" tab of the JD detail sheet (US-3.7).
  */
-export function JdExplanationSheet({ item, footer }: { item: ShortlistItem; footer?: ReactNode }) {
-  const isMobile = useIsMobile();
+export function MatchExplanation({ match }: { match: JdMatch }) {
   return (
-    <Sheet>
-      <SheetTrigger asChild>
-        <Button variant="outline" className="w-full sm:w-auto">
-          <FileSearch data-icon="inline-start" />
-          Xem giải thích
-        </Button>
-      </SheetTrigger>
-      <SheetContent
-        side={isMobile ? 'bottom' : 'right'}
-        className={isMobile ? 'max-h-[85svh]' : 'data-[side=right]:md:max-w-lg'}
-      >
-        {/* Room for the close button in the corner. */}
-        <SheetHeader className="pr-12">
-          <SheetTitle className="break-words">{item.jd.title}</SheetTitle>
-          <SheetDescription className="break-words">{item.jd.companyName}</SheetDescription>
-        </SheetHeader>
-        <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-4">
-          <ScoreSection item={item} />
-          {item.summary && (
-            <Section title="Nhận xét">
-              <p className="text-sm break-words">{item.summary}</p>
-            </Section>
-          )}
-          {item.strengths.length > 0 && (
-            <Section title="Điểm mạnh">
-              <TextList items={item.strengths} />
-            </Section>
-          )}
-          {item.gaps.length > 0 && (
-            <Section title="Kỹ năng còn thiếu">
-              <TextList
-                items={item.gaps.map(
-                  (gap) =>
-                    `${gap.skill}: yêu cầu ${SKILL_LEVEL_LABELS[gap.levelRequired]}, hồ sơ ${VERDICT_LABELS[gap.verdict].toLowerCase()}`,
-                )}
-              />
-            </Section>
-          )}
-          {item.suggestions.length > 0 && (
-            <Section title="Gợi ý cải thiện">
-              <TextList items={item.suggestions} />
-            </Section>
-          )}
-          <SkillSection title={SCV_CRITERION_LABELS.must_have} skills={item.skills.must_have} />
-          <SkillSection title={SCV_CRITERION_LABELS.nice_to_have} skills={item.skills.nice_to_have} />
-          <ZoneSection item={item} />
-          <ProjectSection item={item} />
-          <LanguageSection item={item} />
-          <EducationSection item={item} />
-        </div>
-        <SheetFooter>
-          {footer}
-          <SheetClose asChild>
-            <Button variant="outline">Đóng</Button>
-          </SheetClose>
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
+    <div className="flex min-w-0 flex-col gap-6">
+      <ScoreSection item={match} />
+      {match.summary && (
+        <Section title="Nhận xét">
+          <p className="text-sm break-words">{match.summary}</p>
+        </Section>
+      )}
+      {match.strengths.length > 0 && (
+        <Section title="Điểm mạnh">
+          <TextList items={match.strengths} />
+        </Section>
+      )}
+      {match.gaps.length > 0 && (
+        <Section title="Kỹ năng còn thiếu">
+          <TextList
+            items={match.gaps.map(
+              (gap) =>
+                `${gap.skill}: yêu cầu ${SKILL_LEVEL_LABELS[gap.levelRequired]}, hồ sơ ${VERDICT_LABELS[gap.verdict].toLowerCase()}`,
+            )}
+          />
+        </Section>
+      )}
+      {match.suggestions.length > 0 && (
+        <Section title="Gợi ý cải thiện">
+          <TextList items={match.suggestions} />
+        </Section>
+      )}
+      <SkillSection title={SCV_CRITERION_LABELS.must_have} skills={match.skills.must_have} />
+      <SkillSection title={SCV_CRITERION_LABELS.nice_to_have} skills={match.skills.nice_to_have} />
+      <ZoneSection item={match} />
+      <ProjectSection item={match} />
+      <LanguageSection item={match} />
+      <EducationSection item={match} />
+    </div>
   );
 }

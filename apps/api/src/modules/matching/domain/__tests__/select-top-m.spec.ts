@@ -31,12 +31,19 @@ const pair = (jdId: number, skillFitX100: number | null, change: Partial<JudgedP
   ...change,
 });
 
-const plan = (pairs: JudgedPair[], topM: number, done: JudgedPair[] = [], review: JudgedPair[] = []) =>
+const plan = (
+  pairs: JudgedPair[],
+  topM: number,
+  done: JudgedPair[] = [],
+  review: JudgedPair[] = [],
+  requested: JudgedPair[] = [],
+) =>
   planCvPairs({
     pairs,
     topM,
     done: new Set(done.map(pairKeyOf)),
     review: new Set(review.map(pairKeyOf)),
+    requested: new Set(requested.map(pairKeyOf)),
   }).map(({ pair: { jdId }, action }) => [jdId, action]);
 
 describe('GĐ3 matching plan: what a run writes and sends (US-3.2 AC-1, AC-4, AC-6, AC-9)', () => {
@@ -65,6 +72,22 @@ describe('GĐ3 matching plan: what a run writes and sends (US-3.2 AC-1, AC-4, AC
     expect(plan([scored, pair(2, 9000)], 1, [scored])).toEqual([
       [1, 'CACHED'],
       [2, 'SEND'],
+    ]);
+  });
+
+  it('BR-04 (CONTEXT D73) a chosen pair is sent outside the top M or with the hard filter failed, unless scored or refused', () => {
+    const outside = pair(1, 5000);
+    const ineligible = pair(2, null);
+    const scored = pair(5, 1000);
+    const refused = pair(6, 2000);
+    const pairs = [outside, ineligible, pair(3, 9000), pair(4, 7000), scored, refused];
+    expect(plan(pairs, 1, [scored], [refused], [outside, ineligible, scored, refused])).toEqual([
+      [1, 'SEND'],
+      [2, 'SEND'],
+      [3, 'SEND'],
+      [4, 'SKIPPED'],
+      [5, 'CACHED'],
+      [6, 'REVIEW'],
     ]);
   });
 

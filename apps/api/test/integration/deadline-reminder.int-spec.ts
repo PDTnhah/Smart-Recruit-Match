@@ -136,7 +136,7 @@ describe('GĐ2: CV deadline reminders (US-1.7 AC-6)', () => {
     }
   });
 
-  it('GĐ4 preference_end reminder to students without preferences', async () => {
+  it('GĐ4 preference_end reminder to students without preferences, suggested a JD or not (CONTEXT D73)', async () => {
     const preferenceEnd = '2001-04-01T00:00:00.000Z';
     const campaign = await createCampaign(instance1.db, {
       status: 'PREFERENCE_SELECTION',
@@ -170,17 +170,19 @@ describe('GĐ2: CV deadline reminders (US-1.7 AC-6)', () => {
     clock.set('2001-03-31T06:00:00.000Z');
     const report = await scheduler1.runOnce();
     expect(report.batches.filter((batch) => batch.dedupeKey === dedupeKey)).toEqual([
-      { source: 'preference-selection', dedupeKey, created: 1 },
+      { source: 'preference-selection', dedupeKey, created: 2 },
     ]);
-    const reminders = await remindersOf(noPreference);
-    expect(reminders).toEqual([
-      expect.objectContaining({
-        dedupeKey,
-        channels: ['IN_APP', 'EMAIL'],
-        payload: { campaignId: campaign.id, campaignName: campaign.name, deadlineKey: 'preference_end', deadline: preferenceEnd },
-      }),
-    ]);
-    for (const user of [chose, belowTheta, noCv]) expect(await remindersOf(user)).toEqual([]);
+    // A student without a suggestion may still choose any open JD, and Q6 gives them none.
+    for (const user of [noPreference, belowTheta]) {
+      expect(await remindersOf(user)).toEqual([
+        expect.objectContaining({
+          dedupeKey,
+          channels: ['IN_APP', 'EMAIL'],
+          payload: { campaignId: campaign.id, campaignName: campaign.name, deadlineKey: 'preference_end', deadline: preferenceEnd },
+        }),
+      ]);
+    }
+    for (const user of [chose, noCv]) expect(await remindersOf(user)).toEqual([]);
 
     // Once per deadline.
     await scheduler2.runOnce();

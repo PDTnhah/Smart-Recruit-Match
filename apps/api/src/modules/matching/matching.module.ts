@@ -10,6 +10,7 @@ import { SkillsModule } from '../skills/index.js';
 import { StudentModule } from '../student/index.js';
 import { MatchingRunsController } from './api/matching-runs.controller.js';
 import { MePreferencesController } from './api/me-preferences.controller.js';
+import { MeJdsController } from './api/me-jds.controller.js';
 import { MeShortlistController } from './api/me-shortlist.controller.js';
 import { AutoAssignPreferencesService } from './application/auto-assign-preferences.service.js';
 import { ScvWeightsChangedListener } from './application/campaign-updated.listener.js';
@@ -21,6 +22,7 @@ import { PreferenceAllocationService } from './application/preference-allocation
 import { PreferenceReviewService } from './application/preference-review.service.js';
 import { PreferenceStatsService } from './application/preference-stats.service.js';
 import { PreferenceAutoAssignScheduler } from './application/preference-auto-assign.scheduler.js';
+import { PreferenceScoringScheduler } from './application/preference-scoring.scheduler.js';
 import { PreferenceDeadlineReminderSource } from './application/preference-deadline.source.js';
 import { PreferenceExamService } from './application/preference-exam.service.js';
 import { PreferenceGradingService } from './application/preference-grading.service.js';
@@ -55,7 +57,7 @@ import { PreferencesRepository } from './infrastructure/preferences.repository.j
     IamModule,
     NotificationModule,
   ],
-  controllers: [MatchingRunsController, MeShortlistController, MePreferencesController],
+  controllers: [MatchingRunsController, MeShortlistController, MeJdsController, MePreferencesController],
   providers: [
     RunMatchingService,
     MatchingPhaseListener,
@@ -71,6 +73,7 @@ import { PreferencesRepository } from './infrastructure/preferences.repository.j
     PreferenceStatsService,
     AutoAssignPreferencesService,
     PreferenceAutoAssignScheduler,
+    PreferenceScoringScheduler,
     PreferenceDeadlineReminderSource,
     CompetitionService,
     LowPreferenceAlertService,
