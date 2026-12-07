@@ -4,7 +4,7 @@ import { NOMINATION_STATES } from '../states/nomination.js';
 import { optionalText, RowVersionSchema, whenValid } from './common.js';
 import { CvTrustViewSchema } from './cv-trust.js';
 import { ExamResultSkillSchema } from './exam-result.js';
-import { ShortlistItemSchema } from './matching.js';
+import { JdMatchSchema } from './matching.js';
 
 // HR review of nominations (PRD GĐ8, FR-28, FR-29, BR-11…BR-13, US-5.3, CONTEXT D65): HR reads the
 // nominations of their own JDs from published rounds, opens one with its evidence, invites or
@@ -147,7 +147,7 @@ export const JdNominationListSchema = z.object({
 export type JdNominationList = z.output<typeof JdNominationListSchema>;
 
 /** The S_cv explanation of the pair (AC-2), from the stored match result; never asks the LLM again. */
-export const NominationMatchSchema = ShortlistItemSchema.pick({
+export const NominationMatchSchema = JdMatchSchema.pick({
   sCv: true,
   breakdown: true,
   skills: true,

@@ -50,15 +50,24 @@ export interface AllocationMatchRow {
   promptVersion: string | null;
 }
 
-/** The code part of one pair, as a run writes it; the LLM part stays empty until the result. */
+/**
+ * The code part of one pair, as a run writes it; the LLM part stays empty until the result. The
+ * verdicts come with every pair, eligible or not (CONTEXT D73).
+ */
 export interface MatchCodeRow extends PairKey {
   campaignId: number;
   studentId: number;
   rulesVersion: string;
   facts: HardFilterFacts;
-  /** Null when the pair failed the hard filter. */
-  code: { criteria: MatchCodeCriteria; skillFitX100: number } | { ineligibleReasons: IneligibleReason[] };
+  code: { eligible: boolean; ineligibleReasons: IneligibleReason[]; criteria: MatchCodeCriteria; skillFitX100: number };
   skippedByPrefilter: boolean;
+}
+
+/** A preference whose pair may still need an S_cv (CONTEXT D73): the student's CV version and the JD. */
+export interface RequestedPair {
+  cvId: number;
+  cvVersion: number;
+  jdId: number;
 }
 
 /** What earlier runs left for this run to skip (US-3.2 AC-4, AC-9). */
@@ -73,7 +82,7 @@ export interface KnownPairs {
 export interface ResultRow extends PairKey {
   id: number;
   promptVersion: string | null;
-  /** Null when the pair no longer passes the hard filter. */
+  /** Null only on rows of a pair failing the hard filter written before CONTEXT D73. */
   criteria: MatchCodeCriteria | null;
   facts: HardFilterFacts;
 }
@@ -132,14 +141,15 @@ export class MatchResultsRepository {
    * with the pinned prompt. A JD versioned during TESTING (BR-18, CONTEXT D35) is not scored again,
    * since matching runs only before it, so the version the preference was chosen with counts. `FOR
    * SHARE` in `tx`, so a recompute of S_cv waits until the S_final computed from it is committed
-   * (LESSONS §38). Null when the pair has no such result, or it failed the hard filter.
+   * (LESSONS §38). Null when the pair has no such result. A pair failing the hard filter counts
+   * too: the student may choose it (CONTEXT D73).
    */
   async latestScv(
     tx: DbTx | Database,
     key: PairKey & { campaignId: number; rulesVersion: string; promptVersion: string },
   ): Promise<number | null> {
     const [row] = await tx
-      .select({ sCv: matchResults.sCv, eligible: matchResults.eligible })
+      .select({ sCv: matchResults.sCv })
       .from(matchResults)
       .where(
         and(
@@ -155,7 +165,7 @@ export class MatchResultsRepository {
       .orderBy(desc(matchResults.jdVersion), desc(matchResults.id))
       .limit(1)
       .for('share');
-    return row?.eligible ? row.sCv : null;
+    return row?.sCv ?? null;
   }
 
   /**
@@ -231,6 +241,43 @@ export class MatchResultsRepository {
       .orderBy(matchResults.cvId, matchResults.jdId, matchResults.id);
   }
 
+  /**
+   * Of these preferences, the ones whose pair has no S_cv for the CV version with these rules and
+   * the pinned prompt at any JD version (CONTEXT D73): what a REQUESTED run has to score. A pair the
+   * LLM refused twice is left to staff and not returned.
+   */
+  async unscoredOf(
+    tx: DbTx | Database,
+    campaignId: number,
+    rulesVersion: string,
+    pinnedPrompt: string | null,
+    pairs: readonly RequestedPair[],
+  ): Promise<RequestedPair[]> {
+    if (pairs.length === 0) return [];
+    const rows = await tx
+      .select({
+        cvId: matchResults.cvId,
+        cvVersion: matchResults.cvVersion,
+        jdId: matchResults.jdId,
+        promptVersion: matchResults.promptVersion,
+        needsReview: matchResults.needsReview,
+      })
+      .from(matchResults)
+      .where(
+        and(
+          eq(matchResults.campaignId, campaignId),
+          eq(matchResults.rulesVersion, rulesVersion),
+          inArray(matchResults.cvId, [...new Set(pairs.map((pair) => pair.cvId))]),
+          or(
+            and(isNull(matchResults.promptVersion), eq(matchResults.needsReview, true)),
+            pinnedPrompt === null ? undefined : eq(matchResults.promptVersion, pinnedPrompt),
+          ),
+        ),
+      );
+    const settled = new Set(rows.map((row) => `${row.cvId}/${row.cvVersion}/${row.jdId}`));
+    return pairs.filter((pair) => !settled.has(`${pair.cvId}/${pair.cvVersion}/${pair.jdId}`));
+  }
+
   async knownPairs(tx: DbTx, campaignId: number, rulesVersion: string, pinnedPrompt: string | null): Promise<KnownPairs> {
     const rows = await tx
       .select({
@@ -259,32 +306,29 @@ export class MatchResultsRepository {
 
   /**
    * Writes the code part of pairs without a result: a new row, or the waiting row of the same
-   * versions and rules refreshed (the facts or the top M may have changed). A pair left to staff
-   * stays so while it passes the hard filter. One statement; each pair at most once.
+   * versions and rules refreshed (the facts, the hard filter or the top M may have changed). A pair
+   * left to staff stays so. One statement; each pair at most once.
    */
   async upsertCodePart(tx: DbTx, rows: readonly MatchCodeRow[]): Promise<void> {
     if (rows.length === 0) return;
     await tx
       .insert(matchResults)
       .values(
-        rows.map((row) => {
-          const eligible = 'criteria' in row.code;
-          return {
-            campaignId: row.campaignId,
-            studentId: row.studentId,
-            cvId: row.cvId,
-            cvVersion: row.cvVersion,
-            jdId: row.jdId,
-            jdVersion: row.jdVersion,
-            rulesVersion: row.rulesVersion,
-            eligible,
-            ineligibleReasons: 'ineligibleReasons' in row.code ? row.code.ineligibleReasons : [],
-            facts: row.facts,
-            criteria: 'criteria' in row.code ? row.code.criteria : null,
-            skillFit: 'criteria' in row.code ? row.code.skillFitX100 / 100 : null,
-            skippedByPrefilter: row.skippedByPrefilter,
-          };
-        }),
+        rows.map((row) => ({
+          campaignId: row.campaignId,
+          studentId: row.studentId,
+          cvId: row.cvId,
+          cvVersion: row.cvVersion,
+          jdId: row.jdId,
+          jdVersion: row.jdVersion,
+          rulesVersion: row.rulesVersion,
+          eligible: row.code.eligible,
+          ineligibleReasons: row.code.ineligibleReasons,
+          facts: row.facts,
+          criteria: row.code.criteria,
+          skillFit: row.code.skillFitX100 / 100,
+          skippedByPrefilter: row.skippedByPrefilter,
+        })),
       )
       .onConflictDoUpdate({
         target: [
@@ -304,7 +348,6 @@ export class MatchResultsRepository {
           criteria: excluded('criteria'),
           skillFit: excluded('skill_fit'),
           skippedByPrefilter: excluded('skipped_by_prefilter'),
-          needsReview: sql`${matchResults.needsReview} and ${excluded('eligible')}`,
           updatedAt: sql`now()`,
         },
       });
@@ -367,7 +410,7 @@ export class MatchResultsRepository {
 
   /**
    * AC-9: the LLM refused these pairs twice; their waiting rows are left to staff and later runs do
-   * not send them. A pair scored meanwhile, or no longer eligible, stays as it is.
+   * not send them. A pair scored meanwhile stays as it is.
    */
   async flagForReview(tx: DbTx, campaignId: number, rulesVersion: string, keys: readonly PairKey[]): Promise<void> {
     if (keys.length === 0) return;
@@ -379,7 +422,7 @@ export class MatchResultsRepository {
           eq(matchResults.campaignId, campaignId),
           eq(matchResults.rulesVersion, rulesVersion),
           isNull(matchResults.promptVersion),
-          eq(matchResults.eligible, true),
+          isNotNull(matchResults.criteria),
           eq(matchResults.needsReview, false),
           pairIn(keys),
         ),

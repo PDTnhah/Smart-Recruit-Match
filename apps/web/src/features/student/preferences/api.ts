@@ -8,22 +8,25 @@ import {
   SERVER_EVENTS,
   type ShortlistResponse,
   ShortlistResponseSchema,
+  StudentJdDetailSchema,
 } from '@srm/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, unwrap } from '@/shared/api/client';
 import { useServerEvent } from '@/shared/notifications/server-events';
 
-// API hooks of the student "Nguyện vọng" screen (US-3.3): the shortlist with its explanations and
-// the saved preferences, and the replacement of the whole list. Parsed with the shared schemas.
+// API hooks of the student "Nguyện vọng" screen (US-3.3, US-3.7): every JD of the campaign with
+// where the student stands, the saved preferences, the replacement of the whole list, and the
+// published content of one JD. Parsed with the shared schemas.
 
 export const preferenceKeys = {
   shortlist: ['me', 'shortlist'] as const,
+  jd: (id: number) => ['me', 'jds', id] as const,
 };
 
 /** How often the screen asks again while the campaign is still being scored (AC-4). */
 const SCORING_REFETCH_MS = 30_000;
 
-/** `GET /api/me/shortlist`: suggestions, ineligible JDs and saved preferences of the student. */
+/** `GET /api/me/shortlist`: every JD of the campaign, suggested ones first, and the saved preferences. */
 export function useShortlist() {
   return useQuery({
     queryKey: preferenceKeys.shortlist,
@@ -38,8 +41,17 @@ function withPreferences(view: ShortlistResponse, saved: PreferenceList): Shortl
   return {
     ...view,
     preferences: saved.preferences,
-    items: view.items.map((item) => ({ ...item, preferenceRank: ranks.get(item.jd.id) ?? null })),
+    jds: view.jds.map((item) => ({ ...item, preferenceRank: ranks.get(item.jd.id) ?? null })),
   };
+}
+
+/** `GET /api/me/jds/{id}` (US-3.7 AC-2): what the company published, read once the sheet opens. */
+export function useStudentJd(id: number, enabled: boolean) {
+  return useQuery({
+    queryKey: preferenceKeys.jd(id),
+    queryFn: async () => StudentJdDetailSchema.parse(unwrap(await api.GET('/api/me/jds/{id}', { params: { path: { id } } }))),
+    enabled,
+  });
 }
 
 /** `PUT /api/me/preferences` (AC-5): the saved list replaces the old one; the shortlist is read again after. */
@@ -59,13 +71,14 @@ export function useReplacePreferences() {
 function withCompetition(view: ShortlistResponse, event: CompetitionUpdatedEvent): ShortlistResponse {
   if (view.campaign?.id !== event.campaignId) return view;
   const levels = new Map(event.items.map(({ jdId, ...competition }) => [jdId, competition]));
-  if (!view.items.some((item) => levels.has(item.jd.id))) return view;
+  if (!view.jds.some((item) => levels.has(item.jd.id))) return view;
   return {
     ...view,
-    items: view.items.map((item) => {
+    jds: view.jds.map((item) => {
       const competition = levels.get(item.jd.id);
+      // Only a suggestion can be "Phù hợp – ít cạnh tranh" (CONTEXT D48).
       return competition
-        ? { ...item, competition, lowCompetitionSuggestion: isLowCompetitionSuggestion(competition) }
+        ? { ...item, competition, lowCompetitionSuggestion: item.fit === 'SUGGESTED' && isLowCompetitionSuggestion(competition) }
         : item;
     }),
   };

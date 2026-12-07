@@ -15,6 +15,7 @@ import {
   createMatchResult,
   createPreference,
   createStudent,
+  SAMPLE_MATCH_CRITERIA,
   TEST_CAMPAIGN_TARGET,
 } from './factories.js';
 import { SMALL_BLUEPRINT } from './question-bank.js';
@@ -114,8 +115,15 @@ export async function seedAllocationCampaign(db: Database, options: SeedOptions)
         cvId: cv.id,
         jdId,
         eligible,
-        sCv: eligible ? sCv : null,
-        ...(eligible ? {} : { ineligibleReasons: [{ code: 'GPA_BELOW_MIN', required: 3, actual: 2 }] }),
+        sCv,
+        // A chosen pair failing the hard filter is scored too (CONTEXT D73).
+        ...(eligible
+          ? {}
+          : {
+              ineligibleReasons: [{ code: 'GPA_BELOW_MIN', required: 3, actual: 2 }],
+              criteria: SAMPLE_MATCH_CRITERIA,
+              skillFit: 50,
+            }),
       });
       const taken = pref.sTest !== null;
       const preference = await createPreference(db, {

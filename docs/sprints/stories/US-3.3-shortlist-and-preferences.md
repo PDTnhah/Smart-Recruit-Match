@@ -55,7 +55,7 @@ GĐ3 bước 3–4 và GĐ4 (UC-12, UC-13). Shortlist = JD đủ điều kiện 
 - [ ] **AC-15** — Tab nguyện vọng luôn hiện thông điệp GĐ4 bước 4: hãy xếp NV đúng mong muốn thật, vì thuật toán bảo đảm đặt công ty cạnh tranh ở NV1 không làm SV mất cơ hội ở NV2, NV3.
 - [x] **AC-16** — Giải thích từng kỹ năng: kiểu khớp ("Đúng kỹ năng" / "Kéo theo từ *X*" / "Cùng họ với *X*"), bậc bằng chứng (Đã nêu, Đã dùng, Dùng nhiều, Thành thạo) và nguồn trong CV (dự án, kinh nghiệm, chứng chỉ, danh sách kỹ năng). Ngoại ngữ hiện yêu cầu và chứng chỉ của SV kèm bậc CEFR; lý do `LANGUAGE_NOT_MET` hiện yêu cầu và chứng chỉ đang có. Nhãn vùng, bậc dùng chung với US-2.7.
 - [x] **AC-17** — Độ phủ theo vùng của JD (ví dụ Backend 80 %) bằng danh sách thanh ngang `Progress` có số %, không thêm thư viện biểu đồ. Phần dự án hiện điểm, lý do, trích dẫn; trích dẫn có `evidence_check.matched = false` có cảnh báo (D46).
-- [x] **AC-18** — Nguồn nhắc `preference-selection` (D31): đợt `PREFERENCE_SELECTION` có `preference_end` trong khung `reminder_hours_before`, người nhận là SV có shortlist không rỗng mà chưa có NV; một lần mỗi hạn (`deadline:{id}:preference_end:{ISO}`).
+- [x] **AC-18** — Nguồn nhắc `preference-selection` (D31): đợt `PREFERENCE_SELECTION` có `preference_end` trong khung `reminder_hours_before`, người nhận là SV có shortlist không rỗng mà chưa có NV (từ US-3.7, D73: mọi SV có CV đã xác nhận chưa có NV, khi đợt còn JD đang tuyển); một lần mỗi hạn (`deadline:{id}:preference_end:{ISO}`).
 - [ ] **AC-19** — `campaigns.config` có `no_preference_policy` (`AUTO_ASSIGN_TOP_SCV` | `NONE`) và `require_full_preferences` (boolean, mặc định `false`); đợt cũ nhận mặc định khi parse; form đợt của Trung tâm sửa được cả hai, khóa sau khi mở đợt như tham số khác.
 
 ## Tasks

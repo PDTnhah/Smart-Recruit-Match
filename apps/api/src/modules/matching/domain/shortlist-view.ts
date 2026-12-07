@@ -7,9 +7,10 @@ import {
 } from '@srm/shared';
 import { type ShortlistCandidate, selectShortlist } from './shortlist.js';
 
-// What one student sees of a campaign's results (FR-15, US-3.3 AC-1, AC-2, AC-4, CONTEXT D47). Pure:
-// the GET of the shortlist, the check of a preference list (BR-04), the auto-assignment of Q6 and
-// the preference reminder all read "on the shortlist" from here, so they cannot disagree.
+// What one student sees of a campaign's results (FR-15, US-3.3 AC-1, AC-2, AC-4, US-3.7 AC-1,
+// CONTEXT D47, D73). Pure: the GET of the student's JDs, the auto-assignment of Q6 and the
+// preference reminder all read "on the shortlist" from here, so they cannot disagree. Every current
+// JD lands in exactly one bucket, and the student may choose any of them (BR-04 as of D73).
 
 /**
  * What decides a stored result's bucket and its place on the shortlist: no verdicts, no
@@ -52,11 +53,15 @@ export interface ShortlistViewInput<J extends CurrentJd, R extends ShortlistKeyR
   thetaCv: number;
 }
 
-/** A pair with its S_cv and everything that explains it. */
+/**
+ * A pair with its S_cv and everything that explains it. A pair failing the hard filter has one
+ * too once the student chose it (CONTEXT D73); it never reaches the shortlist.
+ */
 export interface ScoredPair<J extends CurrentJd> {
   jd: J;
   jdId: number;
-  eligible: true;
+  eligible: boolean;
+  ineligibleReasons: IneligibleReason[];
   scvX100: number;
   criteria: MatchCodeCriteria;
   assessment: StoredMatchAssessment;
@@ -66,14 +71,14 @@ export interface ScoredPair<J extends CurrentJd> {
 export interface ShortlistView<J extends CurrentJd> {
   /** Eligible with S_cv ≥ θ_cv, best first, equal S_cv by JD id (`selectShortlist`). */
   shortlist: ScoredPair<J>[];
-  /** Failed the hard filter, by JD id, with one reason per failed condition. */
-  ineligible: { jd: J; reasons: IneligibleReason[] }[];
-  /** Eligible and scored, S_cv below θ_cv. */
-  belowThreshold: number;
-  /** Eligible, never to be scored by this campaign's runs: outside the top M, or left to staff. */
-  notScored: number;
+  /** Eligible and scored, S_cv below θ_cv; in the order of the JDs given. */
+  belowThreshold: ScoredPair<J>[];
+  /** Failed the hard filter, with one reason per failed condition, and the S_cv once scored. */
+  ineligible: { jd: J; reasons: IneligibleReason[]; scored: ScoredPair<J> | null }[];
+  /** Eligible, not scored by the campaign's runs: outside the top M, or left to staff. */
+  notScored: J[];
   /** No result for this CV and JD version yet, or waiting for the LLM. */
-  pending: number;
+  pending: J[];
   /** Whether any current JD has a result for this CV: none means the CV is still to be scored. */
   judged: boolean;
 }
@@ -121,26 +126,30 @@ function bucketOf<R extends ShortlistKeyRow>(rows: readonly R[], pinnedPrompt: s
   return { kind: 'pending' };
 }
 
-/** Everything one student sees of the campaign's results (AC-1, AC-2, AC-4). */
+/** Everything one student sees of the campaign's results (US-3.3 AC-1, AC-2, AC-4, US-3.7 AC-1). */
 export function shortlistView<J extends CurrentJd>(input: ShortlistViewInput<J>): ShortlistView<J> {
   const { buckets, judged } = bucketsOf(input);
-  const view: ShortlistView<J> = { shortlist: [], ineligible: [], belowThreshold: 0, notScored: 0, pending: 0, judged };
+  const view: ShortlistView<J> = { shortlist: [], ineligible: [], belowThreshold: [], notScored: [], pending: [], judged };
   const scored: ScoredPair<J>[] = [];
   for (const { jd, bucket } of buckets) {
-    if (bucket.kind === 'scored') scored.push(scoredPair(jd, bucket.row));
-    else if (bucket.kind === 'ineligible') view.ineligible.push({ jd, reasons: bucket.row.ineligibleReasons });
-    else if (bucket.kind === 'notScored') view.notScored += 1;
-    else view.pending += 1;
+    if (bucket.kind === 'scored') {
+      const pair = scoredPair(jd, bucket.row);
+      if (pair.eligible) scored.push(pair);
+      else view.ineligible.push({ jd, reasons: pair.ineligibleReasons, scored: pair });
+    } else if (bucket.kind === 'ineligible') view.ineligible.push({ jd, reasons: bucket.row.ineligibleReasons, scored: null });
+    else if (bucket.kind === 'notScored') view.notScored.push(jd);
+    else view.pending.push(jd);
   }
   view.shortlist = selectShortlist(scored, input.thetaCv);
-  view.belowThreshold = scored.length - view.shortlist.length;
+  const suggested = new Set(view.shortlist);
+  view.belowThreshold = scored.filter((pair) => !suggested.has(pair));
   return view;
 }
 
 /** What Q6 and the reminder need of one student: the shortlist's JD ids in order, and the JDs still to be scored. */
 export interface ShortlistSummary {
   jdIds: number[];
-  /** As `ShortlistView.pending`. */
+  /** How many JDs `ShortlistView.pending` holds. */
   pending: number;
 }
 
@@ -149,18 +158,19 @@ export function shortlistSummary<J extends CurrentJd>(input: ShortlistViewInput<
   const scored: ShortlistCandidate[] = [];
   let pending = 0;
   for (const { jd, bucket } of bucketsOf(input).buckets) {
-    if (bucket.kind === 'scored') scored.push({ jdId: jd.jdId, eligible: true, scvX100: scvX100Of(bucket.row) });
+    if (bucket.kind === 'scored') scored.push({ jdId: jd.jdId, eligible: bucket.row.eligible, scvX100: scvX100Of(bucket.row) });
     else if (bucket.kind === 'pending') pending += 1;
   }
   return { jdIds: selectShortlist(scored, input.thetaCv).map((candidate) => candidate.jdId), pending };
 }
 
-/** The JD ids of the shortlist in its order: what a preference list may hold (BR-04). */
+/** The JD ids of the shortlist in its order: what Q6 assigns. */
 export function shortlistJdIds<J extends CurrentJd>(view: ShortlistView<J>): number[] {
   return view.shortlist.map((pair) => pair.jdId);
 }
 
-// A scored row has its code verdicts, the LLM part and S_cv (CHECKs of match_results, US-3.2).
+// A scored row has its code verdicts, the LLM part and S_cv (CHECKs of match_results, US-3.2,
+// CONTEXT D73), eligible or not.
 function scoredPair<J extends CurrentJd>(jd: J, row: ShortlistRow): ScoredPair<J> {
   if (row.criteria === null || row.assessment === null || row.scvBreakdown === null) {
     throw new Error(`match result of cv ${row.cvId} × jd ${row.jdId}: scored without its verdicts`);
@@ -168,7 +178,8 @@ function scoredPair<J extends CurrentJd>(jd: J, row: ShortlistRow): ScoredPair<J
   return {
     jd,
     jdId: jd.jdId,
-    eligible: true,
+    eligible: row.eligible,
+    ineligibleReasons: row.ineligibleReasons,
     scvX100: scvX100Of(row),
     criteria: row.criteria,
     assessment: row.assessment,
@@ -177,7 +188,7 @@ function scoredPair<J extends CurrentJd>(jd: J, row: ShortlistRow): ScoredPair<J
 }
 
 function scvX100Of(row: ShortlistKeyRow): number {
-  if (!row.eligible || row.sCv === null) {
+  if (row.sCv === null) {
     throw new Error(`match result of cv ${row.cvId} × jd ${row.jdId}: scored without its verdicts`);
   }
   return toHundredths(row.sCv);

@@ -1,4 +1,4 @@
-import type { EvidenceSection, IneligibleReason, MajorMatch, MatchKind, MatchVerdict } from '@srm/shared';
+import type { EvidenceSection, IneligibleReason, MajorMatch, MatchKind, MatchVerdict, StudentJdFit, StudentJdItem } from '@srm/shared';
 import { formatNumber } from '@/lib/format';
 
 // Wording of the "Nguyện vọng" screen (US-3.3, DESIGN.md §9): no code reaches the screen. Skill
@@ -81,4 +81,47 @@ export function formatX100(valueX100: number): string {
 /** A weight in basis points as a percentage: 4 000 → 40 %, 1 765 → 17,65 %. */
 export function formatBasisPoints(bp: number): string {
   return `${formatX100(bp)} %`;
+}
+
+// Where the student stands on a JD (US-3.7, CONTEXT D73) and what choosing a JD the system does
+// not suggest means.
+
+export const FIT_LABELS: Record<StudentJdFit, string> = {
+  SUGGESTED: 'Gợi ý cho bạn',
+  BELOW_THRESHOLD: 'Dưới ngưỡng gợi ý',
+  INELIGIBLE: 'Chưa đạt điều kiện',
+  NOT_SCORED: 'Chưa có điểm phù hợp',
+  PENDING: 'Chưa có điểm phù hợp',
+};
+
+/** S_cv of a scored pair, as the cards and the list print it. */
+export function scvText(item: StudentJdItem): string | null {
+  return item.match ? formatX100(Math.round(item.match.sCv * 100)) : null;
+}
+
+/**
+ * Why choosing this JD needs a second thought (US-3.7 AC-4): the student may choose it anyway,
+ * the warning only says what it costs. Null for a suggested JD.
+ */
+export function choiceWarning(item: StudentJdItem): string | null {
+  switch (item.fit) {
+    case 'SUGGESTED':
+      return null;
+    case 'INELIGIBLE':
+      return (
+        `Hồ sơ chưa đáp ứng điều kiện bắt buộc của JD: ${item.ineligibleReasons.map(ineligibleReasonText).join('; ')}. ` +
+        'Bạn vẫn chọn được JD này, nhưng doanh nghiệp có thể từ chối hồ sơ vì điều kiện đó.'
+      );
+    case 'BELOW_THRESHOLD':
+      return (
+        `Điểm phù hợp của hồ sơ với JD này (${scvText(item)}) thấp hơn ngưỡng gợi ý của đợt. ` +
+        'Bạn vẫn chọn được; điểm phù hợp thấp làm điểm tổng hợp khi phân bổ thấp theo.'
+      );
+    case 'NOT_SCORED':
+    case 'PENDING':
+      return (
+        'JD này chưa có điểm phù hợp với hồ sơ. Sau khi lưu, hệ thống sẽ chấm ở lượt chấm kế tiếp (có thể mất một lúc); ' +
+        'điểm tổng hợp của nguyện vọng chỉ có khi đã có điểm phù hợp.'
+      );
+  }
 }

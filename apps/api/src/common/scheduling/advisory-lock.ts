@@ -29,6 +29,8 @@ export const ADVISORY_LOCK_KEYS = {
   STUDENT_PREFERENCES: 3_303,
   /** Sweep of Q6 over the campaigns in TESTING (US-3.3). */
   PREFERENCE_AUTO_ASSIGN: 3_304,
+  /** Sweep scoring the chosen pairs without S_cv (US-3.7, CONTEXT D73). */
+  PREFERENCE_SCORING: 3_305,
   /**
    * First key of `pg_advisory_xact_lock(3_401, hashtext(jdId))`, taken by each recount of a JD's
    * preferences (US-3.4, CONTEXT D48): two recounts of one JD write Redis one after the other, so

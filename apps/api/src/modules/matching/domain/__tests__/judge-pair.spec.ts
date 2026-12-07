@@ -31,16 +31,20 @@ const cv = (gpa4: number | null): MatchingCv => ({
 });
 
 describe('GĐ3 code part of one pair: hard filter, verdicts, zones, gaps, skill_fit (US-3.2 AC-1)', () => {
-  it('BR-03 GĐ3 a pair that fails the hard filter keeps only its reasons', () => {
-    expect(judgePair(cv(2.1), { requirements: requirements(), positionGroup: 'BACKEND' }, INDEX, WEIGHTS)).toEqual({
+  it('BR-03 GĐ3 a pair that fails the hard filter keeps its reasons and the same verdicts (CONTEXT D73)', () => {
+    const failed = judgePair(cv(2.1), { requirements: requirements(), positionGroup: 'BACKEND' }, INDEX, WEIGHTS);
+    const passed = judgePair(cv(3.2), { requirements: requirements(), positionGroup: 'BACKEND' }, INDEX, WEIGHTS);
+    expect(failed).toEqual({
       eligible: false,
       ineligibleReasons: [{ code: 'GPA_BELOW_MIN', required: 2.5, actual: 2.1 }],
+      criteria: passed.criteria,
+      skillFitX100: passed.skillFitX100,
     });
   });
 
   it('GĐ3 an eligible pair has every code verdict, valid against the contract once the LLM adds the project', () => {
     const judged = judgePair(cv(3.2), { requirements: requirements(), positionGroup: 'BACKEND' }, INDEX, WEIGHTS);
-    if (!judged.eligible) throw new Error('expected an eligible pair');
+    expect(judged).toMatchObject({ eligible: true, ineligibleReasons: [] });
     const { criteria, skillFitX100 } = judged;
     expect(criteria.must_have.map((v) => [v.skill, v.verdict, v.match_kind])).toEqual([
       ['Java', 'MET', 'IMPLIED'],

@@ -31,7 +31,7 @@ export interface QuestionBankJd {
   requirements: JdRequirements | null;
 }
 
-/** What a student's shortlist shows of a JD (US-3.3): the current version and its card. */
+/** What a student's list of JDs shows of one (US-3.3, US-3.7): the current version and its card. */
 export interface ShortlistJdCard {
   jdId: number;
   jdVersion: number;
@@ -42,6 +42,39 @@ export interface ShortlistJdCard {
   workMode: WorkMode | null;
   /** Places of the JD; the competition level of US-3.4 divides preferences by it. */
   quota: number;
+  internshipPeriod: string | null;
+  allowance: string | null;
+  /** HR uploaded the original PDF/DOCX. */
+  hasFile: boolean;
+}
+
+const CARD_COLUMNS = {
+  jdId: jobDescriptions.id,
+  jdVersion: jobDescriptions.version,
+  title: jobDescriptions.title,
+  companyName: companies.name,
+  positionGroup: jobDescriptions.positionGroup,
+  location: jobDescriptions.location,
+  workMode: jobDescriptions.workMode,
+  quota: jobDescriptions.quota,
+  internshipPeriod: jobDescriptions.internshipPeriod,
+  allowance: jobDescriptions.allowance,
+  hasFile: sql<boolean>`${jobDescriptions.fileKey} is not null`,
+};
+
+/** What a student reads of a published JD (US-3.7 AC-2): no requirements, no hidden-text flag. */
+export interface PublishedJd {
+  id: number;
+  campaignId: number;
+  title: string;
+  companyName: string;
+  quota: number;
+  location: string | null;
+  workMode: WorkMode | null;
+  internshipPeriod: string | null;
+  allowance: string | null;
+  description: string | null;
+  fileName: string | null;
 }
 
 /** A JD as an allocation round sees it (US-5.2): its places, its company, its state. */
@@ -55,7 +88,7 @@ export interface AllocationJd {
 }
 
 /** Approved by the center and still taking students (BR-02); FILLED and CLOSED have no place left. */
-const MATCHABLE_JD_STATES = ['APPROVED', 'RECRUITING'] as const satisfies readonly JobDescriptionStatus[];
+export const MATCHABLE_JD_STATES = ['APPROVED', 'RECRUITING'] as const satisfies readonly JobDescriptionStatus[];
 
 /** Every JD once approved, the ones core.v_ai_jd_requirements shows the AI Service. */
 const SCORED_JD_STATES = [...MATCHABLE_JD_STATES, 'FILLED', 'CLOSED'] as const satisfies readonly JobDescriptionStatus[];
@@ -188,16 +221,7 @@ export class JdRepository {
   /** The JDs `listApproved` returns without `withEnded`, with their company, by JD id (US-3.3). */
   async listShortlistCards(campaignId: number): Promise<ShortlistJdCard[]> {
     return this.db
-      .select({
-        jdId: jobDescriptions.id,
-        jdVersion: jobDescriptions.version,
-        title: jobDescriptions.title,
-        companyName: companies.name,
-        positionGroup: jobDescriptions.positionGroup,
-        location: jobDescriptions.location,
-        workMode: jobDescriptions.workMode,
-        quota: jobDescriptions.quota,
-      })
+      .select(CARD_COLUMNS)
       .from(jobDescriptions)
       .innerJoin(companies, eq(companies.id, jobDescriptions.companyId))
       .where(
@@ -214,16 +238,7 @@ export class JdRepository {
   async listCardsByIds(jdIds: readonly number[]): Promise<ShortlistJdCard[]> {
     if (jdIds.length === 0) return [];
     return this.db
-      .select({
-        jdId: jobDescriptions.id,
-        jdVersion: jobDescriptions.version,
-        title: jobDescriptions.title,
-        companyName: companies.name,
-        positionGroup: jobDescriptions.positionGroup,
-        location: jobDescriptions.location,
-        workMode: jobDescriptions.workMode,
-        quota: jobDescriptions.quota,
-      })
+      .select(CARD_COLUMNS)
       .from(jobDescriptions)
       .innerJoin(companies, eq(companies.id, jobDescriptions.companyId))
       .where(inArray(jobDescriptions.id, [...jdIds]))

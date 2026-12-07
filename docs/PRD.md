@@ -257,7 +257,7 @@ Quyết định kiến trúc và quy trình được ghi trong [CONTEXT.md](CONT
 
 | # | Câu hỏi | Đề xuất |
 |---|---|---|
-| Q1 | Sinh viên tự chọn NV hay hệ thống phân bổ hoàn toàn theo điểm? | Sinh viên chọn tối đa 3 NV từ shortlist — vừa tôn trọng mong muốn, thuật toán vẫn chống dồn hồ sơ. **Chốt ([CONTEXT D47](CONTEXT.md)):** theo đề xuất; số NV là tham số `n_nv` của đợt, mặc định 3 |
+| Q1 | Sinh viên tự chọn NV hay hệ thống phân bổ hoàn toàn theo điểm? | Sinh viên chọn tối đa 3 NV từ shortlist — vừa tôn trọng mong muốn, thuật toán vẫn chống dồn hồ sơ. **Chốt ([CONTEXT D47](CONTEXT.md)):** theo đề xuất; số NV là tham số `n_nv` của đợt, mặc định 3. **Sửa ([CONTEXT D73](CONTEXT.md)):** SV chọn tối đa `n_nv` NV trong **mọi JD đang tuyển** của đợt; shortlist chỉ còn là gợi ý |
 | Q2 | Làm 1 bài test cho mỗi NV hay 1 bài chung theo nhóm vị trí? | Theo JD; các JD cùng nhóm vị trí được phép dùng chung. **Chốt một phần ([CONTEXT D49](CONTEXT.md)):** mỗi JD một ma trận đề và một ngân hàng câu hỏi; dùng chung theo nhóm vị trí còn mở |
 | Q3 | Hệ số đề cử k? | 1,5 — HR có dư lựa chọn mà không quá tải |
 | Q4 | Sinh viên từ chối lời mời thực tập thì xử lý thế nào? | Xếp ưu tiên thấp nhất ở vòng sau. **Chốt ([CONTEXT D66](CONTEXT.md)):** theo đề xuất, áp cho mọi vòng còn lại của đợt, quá hạn T_offer như từ chối; là mặc định của tham số `offer_decline_policy`, Trung tâm đổi được thành `EXCLUDE` (không xét nữa) |
@@ -342,12 +342,12 @@ Quy tắc: mỗi sinh viên có 1 CV hiệu lực trong một đợt. Thông tin
    - **Matching Agent** (LLM) chỉ chấm tiêu chí dự án/kinh nghiệm, có trích dẫn bằng chứng từ CV, và viết nhận xét, gợi ý cải thiện (mục *Điểm phù hợp CV–JD (S_cv)*).
 2. Kết quả mỗi cặp: S_cv, điểm từng tiêu chí, kỹ năng đáp ứng/còn thiếu, nhận xét ngắn. Kết quả của cả đợt là **ma trận S_cv**: mỗi hàng là một sinh viên, mỗi cột là một JD. Ma trận được đọc theo hai chiều ở bước 3 và bước 5.
 3. **Theo sinh viên — shortlist (danh sách JD gợi ý)** = các JD sinh viên đủ điều kiện và có S_cv ≥ θ_cv, sắp giảm dần theo S_cv. Danh sách do code lập từ S_cv; AI không chọn và không xếp hạng JD.
-4. Sinh viên được xem điểm phù hợp, kỹ năng còn thiếu và gợi ý cải thiện cho từng JD trong shortlist. Với mỗi kỹ năng, sinh viên thấy kiểu khớp (đúng kỹ năng, kéo theo, cùng họ), bậc bằng chứng và nguồn trong CV; với cả JD, sinh viên thấy độ phủ theo vùng kỹ năng. JD không đạt điều kiện cứng hiện riêng kèm lý do và không chọn được.
+4. Sinh viên được xem điểm phù hợp, kỹ năng còn thiếu và gợi ý cải thiện cho từng JD trong shortlist. Với mỗi kỹ năng, sinh viên thấy kiểu khớp (đúng kỹ năng, kéo theo, cùng họ), bậc bằng chứng và nguồn trong CV; với cả JD, sinh viên thấy độ phủ theo vùng kỹ năng. Ngoài shortlist, sinh viên thấy **mọi JD đang tuyển** của đợt, nhóm theo doanh nghiệp, và mở được nội dung JD cùng file gốc (PDF/DOCX) doanh nghiệp tải lên. JD không đạt điều kiện cứng hiện kèm lý do, JD dưới θ_cv hiện kèm S_cv; cả hai vẫn chọn được, hệ thống chỉ cảnh báo ([CONTEXT D73](CONTEXT.md)).
 5. **Theo JD — CV phù hợp với JD.** Cán bộ Trung tâm xem, với mỗi JD, các CV phù hợp (đạt điều kiện cứng và S_cv ≥ θ_cv) sắp giảm dần theo S_cv, cùng tỷ lệ số CV phù hợp / chỉ tiêu (UC-09). Ngay khi chấm xong, hệ thống báo Trung tâm các JD có tỷ lệ này < 1, để Trung tâm liên hệ doanh nghiệp trước khi sinh viên chọn NV (mục *Cơ chế hỗ trợ JD ít hồ sơ*). Cặp bị loại ở bước lọc sơ bộ không có S_cv, nên được đếm riêng, không tính là CV không phù hợp. HR không xem được danh sách hay số lượng này (BR-11).
 
 #### GĐ4 – Sinh viên chọn nguyện vọng
 
-1. Sinh viên chọn tối đa N_NV JD **từ shortlist** và sắp thứ tự ưu tiên.
+1. Sinh viên chọn tối đa N_NV JD **trong mọi JD đang tuyển của đợt** và sắp thứ tự ưu tiên; shortlist là gợi ý, không giới hạn lựa chọn ([CONTEXT D73](CONTEXT.md)). Cặp được chọn mà chưa có S_cv (bị lọc sơ bộ hoặc không đạt điều kiện cứng) được chấm bổ sung trước khi tính S_final.
 2. Để giảm dồn hồ sơ, giao diện hiển thị cho mỗi JD:
    - **Mức cạnh tranh** = số NV hiện có / chỉ tiêu (Thấp / Trung bình / Cao), cập nhật theo thời gian thực.
    - Gợi ý **"phù hợp – ít cạnh tranh"**: JD có S_cv cao với sinh viên nhưng mức cạnh tranh thấp.
@@ -583,7 +583,7 @@ Cách quy về thang 100 ([CONTEXT D53](CONTEXT.md)):
 
 β > α vì bài test là đánh giá khách quan, cùng chuẩn cho mọi sinh viên, còn CV là thông tin tự khai.
 
-Điều kiện để sinh viên được tham gia phân bổ vào một JD: đạt điều kiện cứng, S_cv ≥ θ_cv và S_test ≥ θ_test.
+Điều kiện để sinh viên được tham gia phân bổ vào một JD: đã làm bài test và S_test ≥ θ_test. Điều kiện cứng và θ_cv không còn chặn phân bổ: SV tự chọn NV ngoài shortlist thì vẫn được xét, S_cv thấp đã kéo S_final xuống ([CONTEXT D73](CONTEXT.md)).
 
 **Phá hòa** (khi S_final bằng nhau sau khi làm tròn 2 chữ số): S_test cao hơn → S_cv cao hơn → GPA cao hơn → nộp bài test sớm hơn. **Chốt ([CONTEXT D63](CONTEXT.md)):** sinh viên thiếu GPA xếp sau người có GPA; cuối cùng mã sinh viên nhỏ hơn xếp trên, nên thứ hạng luôn chặt.
 
@@ -729,10 +729,10 @@ Khi sinh viên đang có một hồ sơ ở trạng thái Được đề cử / 
 | BR-01 | Mỗi sinh viên có tối đa 1 CV hiệu lực trong một đợt; chỉ CV đã được sinh viên xác nhận mới được chấm |
 | BR-02 | JD chỉ được chấm phù hợp và mở test khi HR đã xác nhận yêu cầu chuẩn hóa và Trung tâm đã duyệt |
 | BR-03 | Không dùng thông tin nhạy cảm (ảnh, giới tính, tuổi, quê quán, tôn giáo, tình trạng hôn nhân) trong bất kỳ bước chấm điểm nào |
-| BR-04 | Sinh viên chỉ được chọn NV từ shortlist của mình; tối đa N_NV nguyện vọng |
+| BR-04 | Sinh viên chọn NV trong các JD đang tuyển của đợt mình có CV hiệu lực; tối đa N_NV nguyện vọng ([CONTEXT D73](CONTEXT.md)) |
 | BR-05 | Mọi sinh viên dự tuyển cùng một JD làm đề tương đương (cùng ma trận đề) |
 | BR-06 | Mỗi bài test chỉ làm 1 lần; không làm trước hạn thì NV tương ứng bị hủy |
-| BR-07 | Sinh viên chỉ được đề cử vào JD nếu đạt điều kiện cứng, S_cv ≥ θ_cv và S_test ≥ θ_test |
+| BR-07 | Sinh viên chỉ được đề cử vào JD nếu đã làm bài test của JD và S_test ≥ θ_test ([CONTEXT D73](CONTEXT.md)) |
 | BR-08 | Tại một thời điểm, mỗi sinh viên có tối đa 1 hồ sơ ở trạng thái Được đề cử / Mời phỏng vấn / Đạt / Dự bị |
 | BR-09 | Số đề cử của một JD trong một vòng không vượt quá sức chứa C_j(r) (GĐ10) |
 | BR-10 | Mọi điều chỉnh thủ công kết quả phân bổ phải ghi lý do và lưu nhật ký |
@@ -914,8 +914,8 @@ Mọi thông báo đều hiện trong ứng dụng (chuông ở ba cổng, cập
 | FR-12 | Sinh viên xem, sửa và xác nhận hồ sơ năng lực; chỉ hồ sơ đã xác nhận mới được chấm (UC-11, BR-01) | P0 | ✅ done | EPIC-2 |
 | FR-13 | Quản trị quản lý danh mục kỹ năng và duyệt kỹ năng mới do AI phát hiện | P1 | ✅ done | EPIC-2 |
 | FR-14 | Lọc điều kiện cứng và chấm độ phù hợp mọi cặp SV × JD: điểm từng tiêu chí (kỹ năng, ngoại ngữ, ngành do code chấm; dự án do LLM chấm), bằng chứng, kỹ năng thiếu; tính S_cv và lập shortlist (UC-31, GĐ3) | P0 | 🚧 in-progress | EPIC-3 |
-| FR-15 | Sinh viên xem shortlist kèm S_cv, kỹ năng còn thiếu và gợi ý cải thiện (UC-12) | P0 | 🚧 in-progress | EPIC-3 |
-| FR-16 | Sinh viên chọn và sắp thứ tự tối đa N_NV nguyện vọng từ shortlist; danh sách khóa khi hết hạn (UC-13, BR-04, GĐ4) | P0 | 🚧 in-progress | EPIC-3 |
+| FR-15 | Sinh viên xem shortlist kèm S_cv, kỹ năng còn thiếu và gợi ý cải thiện; xem mọi JD đang tuyển của đợt cùng nội dung và file JD gốc (UC-12, [CONTEXT D73](CONTEXT.md)) | P0 | 🚧 in-progress | EPIC-3 |
+| FR-16 | Sinh viên chọn và sắp thứ tự tối đa N_NV nguyện vọng trong các JD đang tuyển của đợt; danh sách khóa khi hết hạn (UC-13, BR-04, GĐ4) | P0 | 🚧 in-progress | EPIC-3 |
 | FR-17 | Hiển thị mức cạnh tranh theo thời gian thực, gợi ý "phù hợp – ít cạnh tranh"; báo Trung tâm các JD có tỷ lệ NV/chỉ tiêu < 1 | P1 | 📋 backlog | EPIC-3 |
 | FR-18 | AI sinh ngân hàng câu hỏi theo ma trận đề (trắc nghiệm, tự luận kèm rubric); code kiểm định dạng, trùng lặp; Validator kiểm định khi Trung tâm yêu cầu; Trung tâm xem toàn bộ câu và loại câu sai; khóa và ghi phiên bản ngân hàng (UC-32, BR-05, GĐ5) | P0 | 🚧 in-progress | EPIC-4 |
 | FR-19 | HR hoặc giảng viên duyệt một mẫu ngẫu nhiên của ngân hàng câu hỏi (UC-22); giảng viên dùng tài khoản Trung tâm, câu bị báo lỗi bị loại ngay, không bước nào chờ duyệt ([CONTEXT D61](CONTEXT.md)) | P2 | 👀 review | EPIC-4 |
@@ -983,7 +983,7 @@ Priority: `P0` = bắt buộc cho MVP, `P1` = nên có, `P2` = tùy chọn, `P3`
 | Ma trận S_cv | Kết quả chấm phù hợp của cả đợt: hàng là sinh viên, cột là JD. Đọc theo hàng ra shortlist; đọc theo cột ra các CV phù hợp với JD |
 | Shortlist (danh sách JD gợi ý) | Danh sách JD mà sinh viên đủ điều kiện cứng và có S_cv ≥ ngưỡng, sắp giảm dần theo S_cv. Giao diện sinh viên gọi là "danh sách JD gợi ý" |
 | CV phù hợp với JD | CV đạt điều kiện cứng của JD và có S_cv ≥ θ_cv với JD đó |
-| Nguyện vọng (NV) | JD sinh viên chọn từ shortlist, có thứ tự ưu tiên (NV1 cao nhất) |
+| Nguyện vọng (NV) | JD sinh viên chọn trong các JD đang tuyển của đợt, có thứ tự ưu tiên (NV1 cao nhất) |
 | Đề cử | Kết quả phân bổ: sinh viên X được gửi đến HR của JD Y để duyệt |
 | Hệ số đề cử (k) | Số suất đề cử = chỉ tiêu × k, để HR có dư lựa chọn |
 | Vòng phân bổ | Một lần chạy thuật toán phân bổ. Mỗi đợt có 1 vòng chính và có thể có các vòng bổ sung |
@@ -998,7 +998,7 @@ Priority: `P0` = bắt buộc cho MVP, `P1` = nên có, `P2` = tùy chọn, `P3`
 
 ## Epics & User Stories
 
-Mỗi epic tương ứng một giai đoạn trong [ARCHITECTURE.md › Implementation roadmap](ARCHITECTURE.md#implementation-roadmap). Chi tiết epic ở `docs/sprints/epics/EPIC-N.md`; file story của cả 52 story nằm ở `docs/sprints/stories/` ([CONTEXT D21](CONTEXT.md); US-2.7, US-3.5, US-3.6 thêm theo [CONTEXT D42](CONTEXT.md); US-1.8, US-1.9, US-2.8 thêm theo [CONTEXT D55](CONTEXT.md); US-1.10 theo [CONTEXT D56](CONTEXT.md); US-2.9 theo [CONTEXT D58](CONTEXT.md); US-4.10, US-4.11, US-4.12 theo [CONTEXT D60](CONTEXT.md); US-4.13 theo [CONTEXT D62](CONTEXT.md); US-1.11 theo [CONTEXT D72](CONTEXT.md)). Lịch theo tuần và thứ tự làm ở [sprints/README › Lộ trình](sprints/README.md#lộ-trình) ([CONTEXT D20](CONTEXT.md)).
+Mỗi epic tương ứng một giai đoạn trong [ARCHITECTURE.md › Implementation roadmap](ARCHITECTURE.md#implementation-roadmap). Chi tiết epic ở `docs/sprints/epics/EPIC-N.md`; file story của cả 53 story nằm ở `docs/sprints/stories/` ([CONTEXT D21](CONTEXT.md); US-2.7, US-3.5, US-3.6 thêm theo [CONTEXT D42](CONTEXT.md); US-1.8, US-1.9, US-2.8 thêm theo [CONTEXT D55](CONTEXT.md); US-1.10 theo [CONTEXT D56](CONTEXT.md); US-2.9 theo [CONTEXT D58](CONTEXT.md); US-4.10, US-4.11, US-4.12 theo [CONTEXT D60](CONTEXT.md); US-4.13 theo [CONTEXT D62](CONTEXT.md); US-1.11 theo [CONTEXT D72](CONTEXT.md); US-3.7 theo [CONTEXT D73](CONTEXT.md)). Lịch theo tuần và thứ tự làm ở [sprints/README › Lộ trình](sprints/README.md#lộ-trình) ([CONTEXT D20](CONTEXT.md)).
 
 ### EPIC-1: Nền tảng, tài khoản và đợt thực tập
 
@@ -1058,6 +1058,7 @@ Mỗi epic tương ứng một giai đoạn trong [ARCHITECTURE.md › Implement
 | US-3.4 | Mức cạnh tranh và gợi ý ít cạnh tranh | 👀 review | 0.19.0 |
 | US-3.5 | Hồ sơ kỹ năng chi tiết và khớp kỹ năng bằng code | 👀 review | 0.15.0 |
 | US-3.6 | Quy đổi ngoại ngữ CEFR và mức khớp ngành bằng code | 👀 review | 0.16.0 |
+| US-3.7 | Xem mọi JD của đợt và chọn nguyện vọng tự do | 🚧 in-progress | — |
 
 ### EPIC-4: Bài test — sinh đề, làm bài, chấm điểm
 

@@ -51,25 +51,25 @@ export class PreferencesService {
   /**
    * AC-5: the caller's new list, NV1 first. 404 for a campaign that does not exist; 409 outside
    * PREFERENCE_SELECTION or after `preference_end` by the server clock (AC-9); 422 with the code of
-   * the rule the list breaks (AC-6, AC-8). A JD on another student's shortlist only is "not in the
-   * shortlist" like any other (AC-3).
+   * the rule the list breaks (AC-6, AC-8). Any JD of the campaign still taking students may be
+   * chosen, suggested or not (US-3.7 AC-3, CONTEXT D73); one of another campaign is not open.
    */
   async replace(user: AuthUser, body: ReplacePreferencesRequest): Promise<PreferenceList> {
     const studentId = studentIdOf(user);
     const { campaignId } = body;
-    // A save after the deadline is refused before the shortlist is read; the transaction checks again.
+    // A save after the deadline is refused before the JDs are read; the transaction checks again.
     const settings = await this.campaigns.assertPhase(campaignId, PREFERENCE_PHASES);
-    // Read before the transaction, as a matching run plans. A result or a JD that changes in
-    // between is the same as one changing right after the save: the list keeps the JD, and the
-    // page marks it once it is off the shortlist (CONTEXT D47). The lock keeps the list consistent.
-    const shortlistJdIds = await this.shortlists.jdIdsFor(studentId, settings);
+    // Read before the transaction, as a matching run plans. A JD that closes in between is the
+    // same as one closing right after the save: the list keeps it (CONTEXT D47). The lock keeps
+    // the list consistent.
+    const openJdIds = await this.shortlists.openJdIdsFor(studentId, settings);
 
     const { before, after } = await this.db.transaction(async (tx) => {
       await this.repository.lockStudent(tx, studentId);
       const campaign = await this.campaigns.assertPhase(campaignId, PREFERENCE_PHASES, { tx });
       const rules: PreferenceRules = {
         nNv: campaign.config.n_nv,
-        shortlistJdIds,
+        openJdIds,
         requireFull: campaign.config.require_full_preferences,
       };
       const check = checkPreferenceList(body.preferences, rules);

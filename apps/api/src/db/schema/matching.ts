@@ -74,10 +74,11 @@ export const matchResults = core.table(
     index('match_results_jd_id_s_cv_idx').on(t.jdId, t.sCv.desc().nullsLast()),
     index('match_results_campaign_id_idx').on(t.campaignId),
     check('match_results_versions_check', sql`${t.cvVersion} > 0 and ${t.jdVersion} > 0`),
-    // Eligible ⇔ code verdicts and skill_fit and no reason; not eligible ⇔ at least one reason.
+    // Eligible ⇔ no reason. An eligible pair always has its code verdicts and skill_fit; one that
+    // failed the hard filter has them too since CONTEXT D73 (older rows have none), always both.
     check(
       'match_results_eligible_check',
-      sql`${t.eligible} = (${t.criteria} is not null) and ${t.eligible} = (${t.skillFit} is not null) and ${t.eligible} = (jsonb_array_length(${t.ineligibleReasons}) = 0)`,
+      sql`${t.eligible} = (jsonb_array_length(${t.ineligibleReasons}) = 0) and (${t.criteria} is null) = (${t.skillFit} is null) and (not ${t.eligible} or ${t.criteria} is not null)`,
     ),
     check('match_results_skipped_check', sql`not ${t.skippedByPrefilter} or ${t.eligible}`),
     // The LLM part comes whole, with S_cv (AGENTS › Invariant 12), and only for a pair that was sent.
@@ -85,11 +86,12 @@ export const matchResults = core.table(
       'match_results_llm_part_check',
       sql`(${t.promptVersion} is null) = (${t.model} is null) and (${t.promptVersion} is null) = (${t.assessment} is null) and (${t.promptVersion} is null) = (${t.sCv} is null) and (${t.sCv} is null) = (${t.scvBreakdown} is null)`,
     ),
+    // Sent: in the top M, or chosen by the student whatever the hard filter (CONTEXT D73).
     check(
       'match_results_llm_sent_check',
-      sql`${t.promptVersion} is null or (${t.eligible} and not ${t.skippedByPrefilter})`,
+      sql`${t.promptVersion} is null or (${t.criteria} is not null and not ${t.skippedByPrefilter})`,
     ),
-    check('match_results_needs_review_check', sql`not ${t.needsReview} or (${t.eligible} and ${t.promptVersion} is null)`),
+    check('match_results_needs_review_check', sql`not ${t.needsReview} or (${t.criteria} is not null and ${t.promptVersion} is null)`),
     check('match_results_s_cv_check', sql`${t.sCv} between 0 and 100`),
     check('match_results_skill_fit_check', sql`${t.skillFit} between 0 and 100`),
   ],

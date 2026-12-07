@@ -692,6 +692,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/jds/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MeJdsController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/preferences": {
         parameters: {
             query?: never;
@@ -3255,7 +3271,7 @@ export interface components {
                 requireFullPreferences: boolean;
                 editable: boolean;
             } | null;
-            items: {
+            jds: {
                 jd: {
                     id: number;
                     title: string;
@@ -3265,184 +3281,14 @@ export interface components {
                     location: string | null;
                     /** @enum {string|null} */
                     workMode: "ONSITE" | "HYBRID" | "REMOTE" | null;
-                };
-                sCv: number;
-                breakdown: {
-                    /** @enum {string} */
-                    criterion: "must_have" | "nice_to_have" | "project" | "education" | "language";
-                    applicable: boolean;
-                    scoreX100: number | null;
-                    weightBp: number;
-                    effectiveWeightBp: number;
-                    contributionX100: number;
-                }[];
-                skills: {
-                    must_have: {
-                        /** @description Skill name exactly as the JD requirements list it */
-                        skill: string;
-                        /**
-                         * SkillLevel
-                         * @description BASIC = basic: used in at least 1 project, experience or certificate; INTERMEDIATE = working knowledge: used in at least 2 projects or experience entries; ADVANCED = proficient: at least 6 months of work or internship experience using it
-                         * @enum {string}
-                         */
-                        level_required: "BASIC" | "INTERMEDIATE" | "ADVANCED";
-                        /**
-                         * MatchVerdict
-                         * @description MET = the CV shows the required level; PARTIAL = only listed, below the required level, or a skill of the same family; NOT_MET = no evidence
-                         * @enum {string}
-                         */
-                        verdict: "MET" | "PARTIAL" | "NOT_MET";
-                        /** @description Quote copied from the CV that supports the verdict; null when NOT_MET */
-                        evidence: string | null;
-                        /**
-                         * MatchKind
-                         * @description EXACT = the CV shows the skill itself; IMPLIED = only skills that imply it; FAMILY = a skill of the same family; NONE = no match
-                         * @enum {string}
-                         */
-                        match_kind: "EXACT" | "IMPLIED" | "FAMILY" | "NONE";
-                        /** @description Evidence tier of the matched skill: 0 none, 1 listed, 2 used, 3 used often, 4 proficient (CONTEXT D44) */
-                        tier: number;
-                        /** @description Catalogue skill of the CV the match goes through for IMPLIED and FAMILY; null for EXACT and NONE */
-                        via: string | null;
-                        /** @description CV entries the tier rests on: experience, projects, certificates, then the skills list */
-                        sources: {
-                            /**
-                             * EvidenceSection
-                             * @description CV list of a source entry: skills, projects, experience or certificates
-                             * @enum {string}
-                             */
-                            section: "SKILLS_LIST" | "PROJECT" | "EXPERIENCE" | "CERTIFICATE";
-                            /** @description Position of the entry in its CV list, from 0 */
-                            index: number;
-                            /** @description The words of the entry that name the skill, copied from the CV */
-                            text: string;
-                        }[];
-                    }[];
-                    nice_to_have: {
-                        /** @description Skill name exactly as the JD requirements list it */
-                        skill: string;
-                        /**
-                         * SkillLevel
-                         * @description BASIC = basic: used in at least 1 project, experience or certificate; INTERMEDIATE = working knowledge: used in at least 2 projects or experience entries; ADVANCED = proficient: at least 6 months of work or internship experience using it
-                         * @enum {string}
-                         */
-                        level_required: "BASIC" | "INTERMEDIATE" | "ADVANCED";
-                        /**
-                         * MatchVerdict
-                         * @description MET = the CV shows the required level; PARTIAL = only listed, below the required level, or a skill of the same family; NOT_MET = no evidence
-                         * @enum {string}
-                         */
-                        verdict: "MET" | "PARTIAL" | "NOT_MET";
-                        /** @description Quote copied from the CV that supports the verdict; null when NOT_MET */
-                        evidence: string | null;
-                        /**
-                         * MatchKind
-                         * @description EXACT = the CV shows the skill itself; IMPLIED = only skills that imply it; FAMILY = a skill of the same family; NONE = no match
-                         * @enum {string}
-                         */
-                        match_kind: "EXACT" | "IMPLIED" | "FAMILY" | "NONE";
-                        /** @description Evidence tier of the matched skill: 0 none, 1 listed, 2 used, 3 used often, 4 proficient (CONTEXT D44) */
-                        tier: number;
-                        /** @description Catalogue skill of the CV the match goes through for IMPLIED and FAMILY; null for EXACT and NONE */
-                        via: string | null;
-                        /** @description CV entries the tier rests on: experience, projects, certificates, then the skills list */
-                        sources: {
-                            /**
-                             * EvidenceSection
-                             * @description CV list of a source entry: skills, projects, experience or certificates
-                             * @enum {string}
-                             */
-                            section: "SKILLS_LIST" | "PROJECT" | "EXPERIENCE" | "CERTIFICATE";
-                            /** @description Position of the entry in its CV list, from 0 */
-                            index: number;
-                            /** @description The words of the entry that name the skill, copied from the CV */
-                            text: string;
-                        }[];
-                    }[];
-                };
-                zones: {
-                    /** @enum {string} */
-                    zone: "FOUNDATION" | "BACKEND" | "FRONTEND" | "MOBILE" | "DATABASE" | "DATA_AI" | "DEVOPS_CLOUD" | "TESTING_QA" | "BUSINESS_ANALYSIS" | "PROCESS" | "SECURITY_NETWORK" | "EMBEDDED_IOT" | "GAME_DEV" | "BLOCKCHAIN" | "SOFT_SKILL";
-                    demandWeightX100: number;
-                    coverageX100: number;
-                }[];
-                /**
-                 * MatchLanguageVerdict
-                 * @description How well the languages and certificates meet the JD, computed by code (CONTEXT D42, D45)
-                 */
-                language: {
-                    /**
-                     * MatchVerdict
-                     * @description MET = the CV shows the required level; PARTIAL = only listed, below the required level, or a skill of the same family; NOT_MET = no evidence
-                     * @enum {string}
-                     */
-                    verdict: "MET" | "PARTIAL" | "NOT_MET";
-                    /** @description Quote copied from the CV that supports the verdict; null when NOT_MET */
-                    evidence: string | null;
-                    /** @description The required and preferred languages of the JD with their CEFR levels, joined by "; " */
-                    required: string;
-                    /** @description The languages and certificates of the student with their CEFR levels, joined by "; "; null when none */
-                    held: string | null;
-                } | null;
-                /**
-                 * MatchEducation
-                 * @description Major against the JD, computed by code (CONTEXT D42, D45); the GPA comes from the school record, not from the CV (CONTEXT D41)
-                 */
-                education: {
-                    /**
-                     * MajorMatch
-                     * @description EXACT = the major the JD asks for, RELATED = a close major, OTHER = unrelated
-                     * @enum {string}
-                     */
-                    major_match: "EXACT" | "RELATED" | "OTHER";
-                    /** @description The major is in no major group, or the student has none, so it counts as OTHER */
-                    major_unrecognized: boolean;
-                };
-                project: {
-                    score: number;
-                    reason: string;
-                    quotes: {
-                        quote: string;
-                        matched: boolean;
-                    }[];
-                };
-                gaps: {
-                    skill: string;
-                    /** @enum {string} */
-                    group: "must_have" | "nice_to_have";
-                    /**
-                     * SkillLevel
-                     * @description BASIC = basic: used in at least 1 project, experience or certificate; INTERMEDIATE = working knowledge: used in at least 2 projects or experience entries; ADVANCED = proficient: at least 6 months of work or internship experience using it
-                     * @enum {string}
-                     */
-                    levelRequired: "BASIC" | "INTERMEDIATE" | "ADVANCED";
-                    /** @enum {string} */
-                    verdict: "PARTIAL" | "NOT_MET";
-                }[];
-                strengths: string[];
-                suggestions: string[];
-                summary: string;
-                preferenceRank: number | null;
-                competition: {
-                    nvCount: number;
                     quota: number;
-                    /** @enum {string} */
-                    level: "LOW" | "MEDIUM" | "HIGH";
+                    internshipPeriod: string | null;
+                    allowance: string | null;
+                    hasFile: boolean;
                 };
-                lowCompetitionSuggestion: boolean;
-            }[];
-            ineligible: {
-                jd: {
-                    id: number;
-                    title: string;
-                    companyName: string;
-                    /** @enum {string|null} */
-                    positionGroup: "BACKEND" | "FRONTEND" | "MOBILE" | "DATA_AI" | "TESTER_QA" | "BA" | "DEVOPS" | "OTHER" | null;
-                    location: string | null;
-                    /** @enum {string|null} */
-                    workMode: "ONSITE" | "HYBRID" | "REMOTE" | null;
-                };
-                reasons: ({
+                /** @enum {string} */
+                fit: "SUGGESTED" | "BELOW_THRESHOLD" | "INELIGIBLE" | "NOT_SCORED" | "PENDING";
+                ineligibleReasons: ({
                     /** @enum {string} */
                     code: "MAJOR_NOT_ALLOWED";
                     required: string[];
@@ -3478,16 +3324,195 @@ export interface components {
                     required: string;
                     actual: string[];
                 })[];
+                match: {
+                    sCv: number;
+                    breakdown: {
+                        /** @enum {string} */
+                        criterion: "must_have" | "nice_to_have" | "project" | "education" | "language";
+                        applicable: boolean;
+                        scoreX100: number | null;
+                        weightBp: number;
+                        effectiveWeightBp: number;
+                        contributionX100: number;
+                    }[];
+                    skills: {
+                        must_have: {
+                            /** @description Skill name exactly as the JD requirements list it */
+                            skill: string;
+                            /**
+                             * SkillLevel
+                             * @description BASIC = basic: used in at least 1 project, experience or certificate; INTERMEDIATE = working knowledge: used in at least 2 projects or experience entries; ADVANCED = proficient: at least 6 months of work or internship experience using it
+                             * @enum {string}
+                             */
+                            level_required: "BASIC" | "INTERMEDIATE" | "ADVANCED";
+                            /**
+                             * MatchVerdict
+                             * @description MET = the CV shows the required level; PARTIAL = only listed, below the required level, or a skill of the same family; NOT_MET = no evidence
+                             * @enum {string}
+                             */
+                            verdict: "MET" | "PARTIAL" | "NOT_MET";
+                            /** @description Quote copied from the CV that supports the verdict; null when NOT_MET */
+                            evidence: string | null;
+                            /**
+                             * MatchKind
+                             * @description EXACT = the CV shows the skill itself; IMPLIED = only skills that imply it; FAMILY = a skill of the same family; NONE = no match
+                             * @enum {string}
+                             */
+                            match_kind: "EXACT" | "IMPLIED" | "FAMILY" | "NONE";
+                            /** @description Evidence tier of the matched skill: 0 none, 1 listed, 2 used, 3 used often, 4 proficient (CONTEXT D44) */
+                            tier: number;
+                            /** @description Catalogue skill of the CV the match goes through for IMPLIED and FAMILY; null for EXACT and NONE */
+                            via: string | null;
+                            /** @description CV entries the tier rests on: experience, projects, certificates, then the skills list */
+                            sources: {
+                                /**
+                                 * EvidenceSection
+                                 * @description CV list of a source entry: skills, projects, experience or certificates
+                                 * @enum {string}
+                                 */
+                                section: "SKILLS_LIST" | "PROJECT" | "EXPERIENCE" | "CERTIFICATE";
+                                /** @description Position of the entry in its CV list, from 0 */
+                                index: number;
+                                /** @description The words of the entry that name the skill, copied from the CV */
+                                text: string;
+                            }[];
+                        }[];
+                        nice_to_have: {
+                            /** @description Skill name exactly as the JD requirements list it */
+                            skill: string;
+                            /**
+                             * SkillLevel
+                             * @description BASIC = basic: used in at least 1 project, experience or certificate; INTERMEDIATE = working knowledge: used in at least 2 projects or experience entries; ADVANCED = proficient: at least 6 months of work or internship experience using it
+                             * @enum {string}
+                             */
+                            level_required: "BASIC" | "INTERMEDIATE" | "ADVANCED";
+                            /**
+                             * MatchVerdict
+                             * @description MET = the CV shows the required level; PARTIAL = only listed, below the required level, or a skill of the same family; NOT_MET = no evidence
+                             * @enum {string}
+                             */
+                            verdict: "MET" | "PARTIAL" | "NOT_MET";
+                            /** @description Quote copied from the CV that supports the verdict; null when NOT_MET */
+                            evidence: string | null;
+                            /**
+                             * MatchKind
+                             * @description EXACT = the CV shows the skill itself; IMPLIED = only skills that imply it; FAMILY = a skill of the same family; NONE = no match
+                             * @enum {string}
+                             */
+                            match_kind: "EXACT" | "IMPLIED" | "FAMILY" | "NONE";
+                            /** @description Evidence tier of the matched skill: 0 none, 1 listed, 2 used, 3 used often, 4 proficient (CONTEXT D44) */
+                            tier: number;
+                            /** @description Catalogue skill of the CV the match goes through for IMPLIED and FAMILY; null for EXACT and NONE */
+                            via: string | null;
+                            /** @description CV entries the tier rests on: experience, projects, certificates, then the skills list */
+                            sources: {
+                                /**
+                                 * EvidenceSection
+                                 * @description CV list of a source entry: skills, projects, experience or certificates
+                                 * @enum {string}
+                                 */
+                                section: "SKILLS_LIST" | "PROJECT" | "EXPERIENCE" | "CERTIFICATE";
+                                /** @description Position of the entry in its CV list, from 0 */
+                                index: number;
+                                /** @description The words of the entry that name the skill, copied from the CV */
+                                text: string;
+                            }[];
+                        }[];
+                    };
+                    zones: {
+                        /** @enum {string} */
+                        zone: "FOUNDATION" | "BACKEND" | "FRONTEND" | "MOBILE" | "DATABASE" | "DATA_AI" | "DEVOPS_CLOUD" | "TESTING_QA" | "BUSINESS_ANALYSIS" | "PROCESS" | "SECURITY_NETWORK" | "EMBEDDED_IOT" | "GAME_DEV" | "BLOCKCHAIN" | "SOFT_SKILL";
+                        demandWeightX100: number;
+                        coverageX100: number;
+                    }[];
+                    /**
+                     * MatchLanguageVerdict
+                     * @description How well the languages and certificates meet the JD, computed by code (CONTEXT D42, D45)
+                     */
+                    language: {
+                        /**
+                         * MatchVerdict
+                         * @description MET = the CV shows the required level; PARTIAL = only listed, below the required level, or a skill of the same family; NOT_MET = no evidence
+                         * @enum {string}
+                         */
+                        verdict: "MET" | "PARTIAL" | "NOT_MET";
+                        /** @description Quote copied from the CV that supports the verdict; null when NOT_MET */
+                        evidence: string | null;
+                        /** @description The required and preferred languages of the JD with their CEFR levels, joined by "; " */
+                        required: string;
+                        /** @description The languages and certificates of the student with their CEFR levels, joined by "; "; null when none */
+                        held: string | null;
+                    } | null;
+                    /**
+                     * MatchEducation
+                     * @description Major against the JD, computed by code (CONTEXT D42, D45); the GPA comes from the school record, not from the CV (CONTEXT D41)
+                     */
+                    education: {
+                        /**
+                         * MajorMatch
+                         * @description EXACT = the major the JD asks for, RELATED = a close major, OTHER = unrelated
+                         * @enum {string}
+                         */
+                        major_match: "EXACT" | "RELATED" | "OTHER";
+                        /** @description The major is in no major group, or the student has none, so it counts as OTHER */
+                        major_unrecognized: boolean;
+                    };
+                    project: {
+                        score: number;
+                        reason: string;
+                        quotes: {
+                            quote: string;
+                            matched: boolean;
+                        }[];
+                    };
+                    gaps: {
+                        skill: string;
+                        /** @enum {string} */
+                        group: "must_have" | "nice_to_have";
+                        /**
+                         * SkillLevel
+                         * @description BASIC = basic: used in at least 1 project, experience or certificate; INTERMEDIATE = working knowledge: used in at least 2 projects or experience entries; ADVANCED = proficient: at least 6 months of work or internship experience using it
+                         * @enum {string}
+                         */
+                        levelRequired: "BASIC" | "INTERMEDIATE" | "ADVANCED";
+                        /** @enum {string} */
+                        verdict: "PARTIAL" | "NOT_MET";
+                    }[];
+                    strengths: string[];
+                    suggestions: string[];
+                    summary: string;
+                } | null;
+                preferenceRank: number | null;
+                competition: {
+                    nvCount: number;
+                    quota: number;
+                    /** @enum {string} */
+                    level: "LOW" | "MEDIUM" | "HIGH";
+                };
+                lowCompetitionSuggestion: boolean;
             }[];
-            belowThresholdCount: number;
-            notScoredCount: number;
-            pendingCount: number;
             preferences: {
                 jdId: number;
                 rank: number;
                 /** @enum {string} */
                 status: "PENDING_TEST" | "TEST_GRADED" | "BELOW_THRESHOLD" | "WAITING_NEXT_ROUND" | "NOMINATED" | "INTERVIEW" | "HR_REJECTED" | "PASSED" | "RESERVE" | "INTERVIEW_FAILED" | "ACCEPTED" | "DECLINED" | "CLOSED";
             }[];
+        };
+        StudentJdDetailDto_Output: {
+            id: number;
+            campaignId: number;
+            title: string;
+            companyName: string;
+            quota: number;
+            location: string[];
+            /** @enum {string|null} */
+            workMode: "ONSITE" | "HYBRID" | "REMOTE" | null;
+            internshipPeriod: string[];
+            allowance: string[];
+            description: string[];
+            file: {
+                name: string;
+            } | null;
         };
         ReplacePreferencesRequestDto: {
             campaignId: number;
@@ -7057,6 +7082,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ShortlistResponseDto_Output"];
+                };
+            };
+        };
+    };
+    MeJdsController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentJdDetailDto_Output"];
                 };
             };
         };

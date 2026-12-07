@@ -50,6 +50,7 @@ Epic này **không** tính S_test hay S_final và không phân bổ. Các phần
 | US-3.2 | 13 | T5 (W45) | A + B | US-2.2, US-2.5, US-2.6, US-3.1, US-3.5, US-3.6 |
 | US-3.3 | 8 | T8 (W48) | A | US-3.2, US-1.4, US-3.5 |
 | US-3.4 | 3 | T8 (W48) | A | US-3.3, US-1.7 |
+| US-3.7 | 13 | W50 | A | US-3.3, US-3.4, US-3.2 |
 
 ### Out of scope
 
@@ -85,6 +86,7 @@ Epic này **không** tính S_test hay S_final và không phân bổ. Các phần
 | US-3.4 | Mức cạnh tranh và gợi ý ít cạnh tranh | SV thấy mức cạnh tranh khi chọn NV; Trung tâm biết JD thiếu NV | 👀 review | 0.19.0 |
 | US-3.5 | Hồ sơ kỹ năng chi tiết và khớp kỹ năng bằng code | Mỗi kỹ năng của JD có verdict do code tính kèm kiểu khớp, bậc, nguồn trong CV | 👀 review | — |
 | US-3.6 | Quy đổi ngoại ngữ CEFR và mức khớp ngành bằng code | Chứng chỉ khác loại so theo CEFR; tiêu chí ngoại ngữ và ngành do code chấm | 👀 review | 0.16.0 |
+| US-3.7 | Xem mọi JD của đợt và chọn nguyện vọng tự do | SV xem mọi JD và file gốc, chọn NV ở mọi JD; cặp được chọn được chấm bổ sung ([CONTEXT D73](../../CONTEXT.md)) | 🚧 in-progress | — |
 
 ## Object map & user-story interactions
 
@@ -98,6 +100,7 @@ Epic này **không** tính S_test hay S_final và không phân bổ. Các phần
 | US-3.4 | Redis `competition:{jdId}`; SSE | FR-17 |
 | US-3.5 | `matching/domain/` (`skill-evidence`, `skill-match`, `soft-skill-signals`, `zone-profile`, `skill-fit`); `MatchSkillVerdict`; prompt `cv_parser/v2` | FR-40 |
 | US-3.6 | `matching/domain/` (`language-cefr`, `language-score`, `major-match`); `JdRequirements.preferred_languages`; `packages/shared/contracts/languages.ts`, `schemas/majors.ts`; prompt `jd_analyzer/v2` | FR-40 |
+| US-3.7 | `shortlist-view`, `match-plan`, `match_results` (CHECK), tác vụ quét `preference-scoring`; `allocation/domain/eligibility.ts`; `apps/web/src/features/student/preferences/` | FR-14, FR-15, FR-16 |
 
 ## Cross-cutting invariants
 
