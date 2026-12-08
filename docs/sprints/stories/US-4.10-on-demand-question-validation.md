@@ -2,7 +2,7 @@
 id: US-4.10
 title: "Tách Validator khỏi job sinh câu: AI kiểm câu khi Trung tâm yêu cầu"
 epic: EPIC-4
-status: review
+status: done
 priority: P0
 points: 8
 sprint: sprint-2026-W47
@@ -12,7 +12,7 @@ depends_on: [US-4.2]
 assignee: PDTnhah
 commit: d3b0150
 created: 2026-11-19
-updated: 2026-11-19
+updated: 2026-12-08
 ---
 
 ## Goal
@@ -54,13 +54,13 @@ D50 từng loại phương án "job `QUESTIONS_VALIDATE` riêng" vì vòng sinh 
   - `getDrawableQuestions` trả câu `DRAFT` và `VALIDATED` của các ô trong ma trận;
   - bảng chuyển trạng thái thêm `DRAFT → RETIRED`, và trigger của ngân hàng đã khóa cho phép bước này;
   - `retireQuestion()` nhận câu `DRAFT` như câu `VALIDATED` (tăng `version`, có audit).
-- [ ] **AC-5** — Tab "Ngân hàng câu hỏi" ([US-4.2](US-4.2-validator-and-question-bank-lock.md) AC-10):
+- [x] **AC-5** — Tab "Ngân hàng câu hỏi" ([US-4.2](US-4.2-validator-and-question-bank-lock.md) AC-10):
   - mô tả thẻ "Ngân hàng câu hỏi" viết lại: AI sinh câu theo ma trận và code kiểm định dạng, trùng lặp; việc kiểm nội dung là tùy chọn;
   - "Chờ kiểm" đổi thành "Chưa kiểm";
   - thêm nút "Kiểm câu bằng AI" (CENTER), có xác nhận; nút bị tắt kèm lý do khi ngân hàng đã khóa, đang có run, hoặc không còn câu chưa kiểm;
   - trạng thái của lượt kiểm gần nhất (đang chạy, xong, lỗi) hiện như lượt sinh;
   - lý do không khóa được `GENERATION_RUNNING` đổi chữ thành "AI đang sinh hoặc kiểm câu".
-- [ ] **AC-6** — Đo lại số lượt gọi và token của một ngân hàng bằng `ai-service/evals/smoke_llm.py --bank` với key thật và dữ liệu giả; ghi kết quả vào *Implementation notes*.
+- [ ] **AC-6** — Đo lại số lượt gọi và token của một ngân hàng bằng `ai-service/evals/smoke_llm.py --bank` với key thật và dữ liệu giả; ghi kết quả vào *Implementation notes*. *(chưa chạy; story chuyển `done` theo quyết định của người dùng ngày 2026-12-08)*
 
 ## Tasks
 
@@ -75,14 +75,14 @@ D50 từng loại phương án "job `QUESTIONS_VALIDATE` riêng" vì vòng sinh 
 - [x] **TASK-4.10.3** — Backend (AC: 2, 3, 4)
   - [x] Subtask 4.10.3.1 — Endpoint `validate`, run loại `VALIDATE`, handler kết quả kiểm.
   - [x] Subtask 4.10.3.2 — `domain/lock-readiness.ts`, `domain/blueprint.ts` (độ phủ), `domain/drawable-bank.ts`, `retireQuestion()`.
-- [ ] **TASK-4.10.4** — Web (AC: 5)
+- [x] **TASK-4.10.4** — Web (AC: 5)
   - [x] Subtask 4.10.4.1 — Đọc `DESIGN.md` trước khi code; ghi `Design applied: …`.
   - [x] Subtask 4.10.4.2 — `apps/web/src/features/center/question-bank/`: nút và thẻ "Kiểm câu bằng AI", nhãn mới, hộp thoại khóa.
 - [x] **TASK-4.10.5** — Test (AC: 1–4)
   - [x] Subtask 4.10.5.1 — pytest: `tests/agents/test_test_generator.py` (không có lượt kiểm, số lượt), `test_validator.py` (chạy trong job riêng).
   - [x] Subtask 4.10.5.2 — Unit: `lock-readiness.spec.ts`, `blueprint.spec.ts`, `draw-exam.spec.ts`.
   - [x] Subtask 4.10.5.3 — Integration: `question-validation.int-spec.ts` (endpoint, `409`, kết quả kiểm), `question-bank-lock.int-spec.ts` (khóa khi còn câu `DRAFT`, `DRAFT → RETIRED` sau khóa).
-- [ ] **TASK-4.10.6** — `smoke_llm --bank` với key thật (AC: 6), người dùng chạy.
+- [ ] **TASK-4.10.6** — `smoke_llm --bank` với key thật (AC: 6), người dùng chạy. *(chưa chạy; story chuyển `done` theo quyết định của người dùng ngày 2026-12-08)*
 
 ## Dev notes
 

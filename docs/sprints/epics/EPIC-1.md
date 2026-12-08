@@ -88,9 +88,9 @@ Lộ trình chung ở [sprints/README › Lộ trình](../README.md#lộ-trình)
 | FR-6 | US-1.6, US-1.11 | ✅ done |
 | FR-7 | US-1.2 | ✅ done |
 | FR-8 | US-1.7 | ✅ done |
-| FR-41 | US-1.10 | 👀 review |
-| FR-43 | US-1.12, US-1.13, US-1.15 | 👀 review |
-| FR-44 | US-1.14 | 👀 review |
+| FR-41 | US-1.10 | ✅ done |
+| FR-43 | US-1.12, US-1.13, US-1.15 | ✅ done |
+| FR-44 | US-1.14 | ✅ done |
 
 ## AD Coverage
 
@@ -116,14 +116,14 @@ Lộ trình chung ở [sprints/README › Lộ trình](../README.md#lộ-trình)
 | US-1.5 | Doanh nghiệp, tài khoản HR, đăng và duyệt JD | HR đăng JD; Trung tâm duyệt JD | ✅ done | 0.4.0 |
 | US-1.6 | Đồng ý xử lý dữ liệu và nộp CV | Sinh viên đồng ý điều khoản và nộp CV có phiên bản | ✅ done | 0.5.0 |
 | US-1.7 | Thông báo trong app, SSE, email, nhắc hạn | Người dùng nhận thông báo theo sự kiện nghiệp vụ | ✅ done | 0.6.0 |
-| US-1.8 | Màn Hồ sơ mở đúng đợt khi sinh viên thấy nhiều đợt | SV mở "Hồ sơ" là thấy CV của mình, kể cả khi Trung tâm mở thêm đợt | 👀 review | 0.24.1 |
+| US-1.8 | Màn Hồ sơ mở đúng đợt khi sinh viên thấy nhiều đợt | SV mở "Hồ sơ" là thấy CV của mình, kể cả khi Trung tâm mở thêm đợt | ✅ done | 0.24.1 |
 | US-1.9 | Phiên đăng nhập nhất quán giữa các tab | Token của một tab luôn thuộc tài khoản tab đó đang hiện | 📋 backlog | — |
-| US-1.10 | Sửa, hủy và xóa đợt sau khi mở | Trung tâm sửa đợt đã mở mà điểm không lệch giữa các SV; hủy đợt có dữ liệu, xóa đợt trống | 👀 review | 0.25.0 |
-| US-1.11 | Dùng lại CV đã xác nhận ở đợt trước | SV nộp CV vào đợt mới bằng CV đã xác nhận ở đợt khác, không chờ AI phân tích lại | 👀 review | 0.42.0 |
-| US-1.12 | Tài khoản của tôi, đổi mật khẩu, hồ sơ công ty của HR | Người dùng tự sửa tên, SĐT, mật khẩu; HR sửa hồ sơ công ty | 👀 review | 0.44.0 |
-| US-1.13 | Quên mật khẩu qua email | Người dùng lấy lại tài khoản bằng link email dùng một lần | 👀 review | 0.44.0 |
-| US-1.14 | Danh sách sinh viên của Trung tâm và kích hoạt tài khoản | Trung tâm đưa danh sách SV vào hệ thống; SV tự kích hoạt tài khoản | 👀 review | 0.44.0 |
-| US-1.15 | Quản lý tài khoản của ADMIN | ADMIN tìm, tạo, khóa và mở khóa tài khoản | 👀 review | 0.44.0 |
+| US-1.10 | Sửa, hủy và xóa đợt sau khi mở | Trung tâm sửa đợt đã mở mà điểm không lệch giữa các SV; hủy đợt có dữ liệu, xóa đợt trống | ✅ done | 0.25.0 |
+| US-1.11 | Dùng lại CV đã xác nhận ở đợt trước | SV nộp CV vào đợt mới bằng CV đã xác nhận ở đợt khác, không chờ AI phân tích lại | ✅ done | 0.42.0 |
+| US-1.12 | Tài khoản của tôi, đổi mật khẩu, hồ sơ công ty của HR | Người dùng tự sửa tên, SĐT, mật khẩu; HR sửa hồ sơ công ty | ✅ done | 0.44.0 |
+| US-1.13 | Quên mật khẩu qua email | Người dùng lấy lại tài khoản bằng link email dùng một lần | ✅ done | 0.44.0 |
+| US-1.14 | Danh sách sinh viên của Trung tâm và kích hoạt tài khoản | Trung tâm đưa danh sách SV vào hệ thống; SV tự kích hoạt tài khoản | ✅ done | 0.44.0 |
+| US-1.15 | Quản lý tài khoản của ADMIN | ADMIN tìm, tạo, khóa và mở khóa tài khoản | ✅ done | 0.44.0 |
 
 ## Object map & user-story interactions
 

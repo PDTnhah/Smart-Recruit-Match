@@ -2,7 +2,7 @@
 id: US-6.5
 title: "Xuất báo cáo đóng đợt"
 epic: EPIC-6
-status: review
+status: done
 priority: P1
 points: 3
 sprint: sprint-2026-W47
@@ -12,7 +12,7 @@ depends_on: [US-5.5]
 assignee: PDTnhah
 commit: 90fca2f
 created: 2026-10-07
-updated: 2026-12-03
+updated: 2026-12-08
 ---
 
 ## Goal

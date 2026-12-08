@@ -2,7 +2,7 @@
 id: US-4.2
 title: "Validator và khóa ngân hàng câu hỏi"
 epic: EPIC-4
-status: review
+status: done
 priority: P0
 points: 8
 sprint: sprint-2026-W45
@@ -12,7 +12,7 @@ depends_on: [US-4.1]
 assignee:
 commit: a860c67
 created: 2026-10-07
-updated: 2026-11-07
+updated: 2026-12-08
 ---
 
 ## Story refresh — 2026-11-06 (bắt đầu story)
@@ -50,7 +50,7 @@ Quyết định liên quan: D2, D8, D12, D33, D34, D49, D50.
 - [x] **AC-7** — Ngân hàng đã khóa: trigger DB từ chối INSERT/DELETE câu và UPDATE cột ngoài `status`/`row_version`/`updated_at` (Nguyên tắc 11). Status chỉ được `VALIDATED → RETIRED`; ma trận, `locked_at`, trạng thái ngân hàng không đổi được, `version` chỉ tăng. `retireQuestion()` tăng `version` lên 1 và ghi audit trong cùng giao dịch.
 - [x] **AC-8** — `QuestionBankService.getDrawableQuestions(bankId)` trả `{ bankId, version, blueprint, questions }`: câu `VALIDATED` của các ô trong ma trận, ngân hàng đã khóa; `answer_key` chỉ dùng phía server. Chưa khóa thì `409 BANK_NOT_LOCKED`.
 - [x] **AC-9** — Seed `apps/api/src/db/seed/locked-question-bank.ts` (`pnpm --filter @srm/api db:seed:question-bank`, hàm `seedLockedQuestionBank(db)` cho test): một đợt, một JD đã duyệt, một ngân hàng đã khóa với câu `VALIDATED` đủ 3× mỗi ô của ma trận mặc định. Tất định, không gọi LLM, chạy hai lần không trùng.
-- [ ] **AC-10** — Tab "Ngân hàng câu hỏi" hiện số câu Đạt / Bị loại / Chờ kiểm từng ô; mã lý do loại kèm nhãn tiếng Việt; nút "Khóa ngân hàng" có xác nhận, bị tắt kèm lý do khi chưa khóa được; `version`, `locked_at` sau khi khóa. **And** dùng được ở 360 / 768 / 1024 px (kiểm tay; Playwright để US-6.6).
+- [x] **AC-10** — Tab "Ngân hàng câu hỏi" hiện số câu Đạt / Bị loại / Chờ kiểm từng ô; mã lý do loại kèm nhãn tiếng Việt; nút "Khóa ngân hàng" có xác nhận, bị tắt kèm lý do khi chưa khóa được; `version`, `locked_at` sau khi khóa. **And** dùng được ở 360 / 768 / 1024 px (kiểm tay; Playwright để US-6.6).
 - [x] **AC-11** — JD có phiên bản yêu cầu mới (BR-18, `question_banks.jd_version` cũ hơn JD) và ngân hàng chưa khóa: khóa và "Sinh câu còn thiếu" nhận `409 QUESTION_BANK_JD_OUTDATED`; màn hình báo cần lưu lại ma trận; `PUT` ma trận gỡ chặn; câu của kỹ năng đã bỏ không được tính. **And** ngân hàng đã khóa giữ nguyên; Trung tâm đã nhận thông báo `JD_REQUIREMENTS_VERSIONED`.
 
 ## Tasks
@@ -60,10 +60,10 @@ Quyết định liên quan: D2, D8, D12, D33, D34, D49, D50.
 - [x] **TASK-4.2.3** — Agent Validator (AC: 1–3), phiên 2b: `app/agents/validator/`, prompt `validator/v1`.
 - [x] **TASK-4.2.4** — Test Generator gọi Validator (AC: 4), phiên 2b: độ phủ theo kiểm định, prompt `test_generator/v2`, fixture, test.
 - [x] **TASK-4.2.5** — Seed (AC: 9), phiên 2c: `db/seed/locked-question-bank.ts`, script, `locked-question-bank-seed.int-spec.ts`.
-- [ ] **TASK-4.2.6** — Giao diện (AC: 10, 11), phiên 2c
+- [x] **TASK-4.2.6** — Giao diện (AC: 10, 11), phiên 2c
   - [x] 4.2.6.1 — Đọc `DESIGN.md`, ghi `Design applied`.
   - [x] 4.2.6.2 — `features/center/question-bank/`: ô ma trận theo status và lý do, thẻ khóa + `AlertDialog`, banner JD có phiên bản mới, `useLockQuestionBank`.
-  - [ ] 4.2.6.3 — Kiểm tay ở 360 / 768 / 1024 px (người dùng, checklist ở *Implementation notes*).
+  - [x] 4.2.6.3 — Kiểm tay ở 360 / 768 / 1024 px (người dùng, checklist ở *Implementation notes*).
 
 ## Dev notes
 

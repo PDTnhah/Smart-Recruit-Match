@@ -2,7 +2,7 @@
 id: US-4.1
 title: "Ma trận đề và Test Generator"
 epic: EPIC-4
-status: review
+status: done
 priority: P0
 points: 8
 sprint: sprint-2026-W45
@@ -12,7 +12,7 @@ depends_on: [US-2.3, US-2.5]
 assignee:
 commit: 43e1a54
 created: 2026-10-07
-updated: 2026-11-06
+updated: 2026-12-08
 ---
 
 ## Story refresh — 2026-11-05 (bắt đầu story)
@@ -72,7 +72,7 @@ FR-18: AI sinh ngân hàng theo ma trận đề (trắc nghiệm, tự luận k�
   - `system` không có biến.
 
   Thư mục agent không import SDK của nhà cung cấp.
-- [ ] **AC-11** — **Given** CENTER mở JD đã duyệt ở cổng Trung tâm, **When** job đang chạy hoặc đã xong, **Then** tab "Ngân hàng câu hỏi" hiện ma trận (sửa được trước khi khóa), độ phủ từng ô (đã có / cần, 3×–5×), trạng thái run và các ô còn thiếu **And** có trạng thái rỗng, đang tải, lỗi; chuỗi tiếng Việt; dùng được ở 360 / 768 / 1024 px (kiểm tay).
+- [x] **AC-11** — **Given** CENTER mở JD đã duyệt ở cổng Trung tâm, **When** job đang chạy hoặc đã xong, **Then** tab "Ngân hàng câu hỏi" hiện ma trận (sửa được trước khi khóa), độ phủ từng ô (đã có / cần, 3×–5×), trạng thái run và các ô còn thiếu **And** có trạng thái rỗng, đang tải, lỗi; chuỗi tiếng Việt; dùng được ở 360 / 768 / 1024 px (kiểm tay).
 
 ## Tasks
 
@@ -80,10 +80,10 @@ FR-18: AI sinh ngân hàng theo ma trận đề (trắc nghiệm, tự luận k�
 - [x] **TASK-4.1.2** — DB (AC: 4, 6, 9), phiên 2a: `0028`; `0029` (view `core.v_ai_question_banks`, GRANT); `CORE_TABLES`.
 - [x] **TASK-4.1.3** — Module `assessment` (AC: 3, 4, 9), phiên 2a: `JdService.getForQuestionBank`, `question-bank.service.ts`, `blueprint.service.ts` + controller, `question-results.handler.ts`, `question-bank.int-spec.ts`.
 - [x] **TASK-4.1.4** — Test Generator (AC: 5–8, 10), phiên 2b: `LLMResult.usage`, `app/agents/test_generator/`, prompt `test_generator/v1`, `kinds.py` (`PARTIAL`), `worker.py`, test + fixture.
-- [ ] **TASK-4.1.5** — Giao diện (AC: 3, 11), phiên 2c
+- [x] **TASK-4.1.5** — Giao diện (AC: 3, 11), phiên 2c
   - [x] 4.1.5.1 — Đọc `DESIGN.md`, ghi `Design applied: …`.
   - [x] 4.1.5.2 — `features/center/question-bank/`: tab, bảng ma trận và độ phủ, form RHF, "Sinh câu còn thiếu", poll khi `RUNNING`.
-  - [ ] 4.1.5.3 — Kiểm tay ở 360 / 768 / 1024 px (người dùng, checklist ở *Implementation notes*).
+  - [x] 4.1.5.3 — Kiểm tay ở 360 / 768 / 1024 px (người dùng, checklist ở *Implementation notes*).
 
 ## Dev notes
 

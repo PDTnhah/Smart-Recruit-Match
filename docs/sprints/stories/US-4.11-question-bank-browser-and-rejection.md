@@ -2,7 +2,7 @@
 id: US-4.11
 title: "Tab Ngân hàng câu hỏi: xem toàn bộ câu và loại câu sai"
 epic: EPIC-4
-status: review
+status: done
 priority: P1
 points: 5
 sprint: sprint-2026-W47
@@ -12,7 +12,7 @@ depends_on: [US-4.10]
 assignee: PDTnhah
 commit: a7c932d
 created: 2026-11-19
-updated: 2026-11-20
+updated: 2026-12-08
 ---
 
 ## Goal
@@ -39,7 +39,7 @@ Ngày 2026-11-19 người dùng chốt ([CONTEXT D60](../../CONTEXT.md)): Trung 
   - `model`, `prompt_version` (Nguyên tắc 12).
 
   **And** `HR`, `STUDENT` nhận `403` **And** không route nào của sinh viên trả các trường này (Nguyên tắc 8).
-- [ ] **AC-2** — Tab "Ngân hàng câu hỏi" chia ba mục:
+- [x] **AC-2** — Tab "Ngân hàng câu hỏi" chia ba mục:
   - **Tổng quan**: sinh câu, kiểm bằng AI, khóa, độ phủ từng ô.
   - **Câu hỏi (N)**: toàn bộ ngân hàng, nhóm theo phần rồi theo ô (kỹ năng × độ khó). Lọc theo phần, kỹ năng, độ khó, trạng thái; tìm theo nội dung đề. Mỗi câu xem được đầy đủ: phương án có đáp án đúng tô sáng, giải thích, rubric, kết quả kiểm. Trạng thái trống khi chưa có câu hoặc không câu nào khớp bộ lọc.
   - **Ma trận đề**: cấu trúc của một đề (số câu mỗi ô, tỷ trọng, thời gian), ghi rõ đây là cấu trúc một đề rút từ ngân hàng.
@@ -62,10 +62,10 @@ Ngày 2026-11-19 người dùng chốt ([CONTEXT D60](../../CONTEXT.md)): Trung 
   - [x] Subtask 4.11.2.2 — Controller `@Roles('CENTER')`; `api:sync`.
 - [x] **TASK-4.11.3** — ai-service (AC: 4)
   - [x] Subtask 4.11.3.1 — `app/agents/test_generator/source.py` đọc view; `tools.py` không đếm câu bị loại; prompt nhận lý do loại.
-- [ ] **TASK-4.11.4** — Web (AC: 2, 3)
+- [x] **TASK-4.11.4** — Web (AC: 2, 3)
   - [x] Subtask 4.11.4.1 — Đọc `DESIGN.md` và skill shadcn trước khi code; ghi `Design applied: …`.
   - [x] Subtask 4.11.4.2 — `apps/web/src/features/center/question-bank/`: ba mục, danh sách câu (lọc phía client; một ngân hàng tối đa 1000 câu, thường khoảng 100), hộp thoại "Loại câu" gửi `rowVersion` của lúc mở.
-  - [ ] Subtask 4.11.4.3 — Người dùng kiểm tay theo checklist ở *Implementation notes* (AC-2).
+  - [x] Subtask 4.11.4.3 — Người dùng kiểm tay theo checklist ở *Implementation notes* (AC-2).
 - [x] **TASK-4.11.5** — Test (AC: 1, 3, 4)
   - [x] Subtask 4.11.5.1 — Integration `question-bank.int-spec.ts`: CENTER thấy đủ trường; `HR`/`STUDENT` `403`; loại câu trước khóa và sau khóa (`version` tăng); `409` khi lệch `row_version` hay có run.
   - [x] Subtask 4.11.5.2 — pytest `test_test_generator.py`: câu bị Trung tâm loại không được đếm, lý do có trong prompt.

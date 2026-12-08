@@ -2,7 +2,7 @@
 id: US-4.5
 title: "Chấm tay câu tự luận được chuyển"
 epic: EPIC-4
-status: review
+status: done
 priority: P0
 points: 5
 sprint: sprint-2026-W45
@@ -13,7 +13,7 @@ depends_on: [US-4.4]
 assignee:
 commit: e016533
 created: 2026-10-07
-updated: 2026-11-11
+updated: 2026-12-08
 ---
 
 ## Story refresh — 2026-11-11 (bắt đầu story)
@@ -45,7 +45,7 @@ BR-13: con người quyết định điểm cuối của câu. BR-03: màn chấ
   - `NEXT_SWEEP` khi bước công bố lỗi hoặc xung đột: điểm đã lưu vẫn giữ, API trả `200`.
 
   **And** câu `NEAR_THRESHOLD` đã chấm tay không bị chuyển lại.
-- [ ] **AC-6** — **Given** Cán bộ Trung tâm mở `/admin/grading`, **Then** thấy:
+- [x] **AC-6** — **Given** Cán bộ Trung tâm mở `/admin/grading`, **Then** thấy:
   - bảng hàng đợi lọc theo đợt và lý do, phân trang;
   - ngăn chi tiết có ô nhập điểm nguyên cho từng tiêu chí và tổng do hệ thống tự cộng;
   - hộp xác nhận trước khi lưu;
@@ -65,10 +65,10 @@ BR-13: con người quyết định điểm cuối của câu. BR-03: màn chấ
   - [x] 4.5.2.2 — `ManualGradingRepository`.
   - [x] 4.5.2.3 — `ManualGradingService` (`finalizeIfReady` sau commit).
   - [x] 4.5.2.4 — `ManualGradingController` (`@Roles('CENTER')`), DTO; `pnpm api:sync`.
-- [ ] **TASK-4.5.3** — Web (AC: 6)
+- [x] **TASK-4.5.3** — Web (AC: 6)
   - [x] 4.5.3.1 — Đọc `DESIGN.md`, ghi `Design applied: …` vào *Implementation notes*.
   - [x] 4.5.3.2 — `features/center/grading/`, route `/admin/grading`, mục "Chấm tay"; DESIGN §6.
-  - [ ] 4.5.3.3 — Kiểm tay ở 768 / 1024 px (người dùng; checklist ở *Implementation notes*).
+  - [x] 4.5.3.3 — Kiểm tay ở 768 / 1024 px (người dùng; checklist ở *Implementation notes*).
 - [x] **TASK-4.5.4** — Integration test `apps/api/test/integration/manual-grading.int-spec.ts` (AC: 1, 2, 3, 4, 5, 7)
 
 ## Dev notes

@@ -2,7 +2,7 @@
 id: US-4.8
 title: "Câu hỏi xác minh CV và chỉ số tin cậy"
 epic: EPIC-4
-status: review
+status: done
 priority: P1
 points: 8
 sprint: sprint-2026-W47
@@ -13,7 +13,7 @@ depends_on: [US-4.1, US-4.3, US-4.4, US-2.4]
 assignee:
 commit: cfbb63c
 created: 2026-10-07
-updated: 2026-11-18
+updated: 2026-12-08
 ---
 
 ## Story refresh — 2026-11-16 (bắt đầu story)
@@ -40,13 +40,13 @@ Lessons: none new — bẫy `partial_ratio` (trích dẫn dài hơn nguồn đư
 
 ## Acceptance criteria
 
-- [ ] **AC-1** — `question_banks` có `cv_verification_enabled` (mặc định `false`) và `cv_verification_count` (CHECK 2–3). `GET`/`PUT /api/jds/{id}/exam-blueprint` có khối `cvVerification: { enabled, questionCount }`. `CENTER` bật hoặc tắt khi ngân hàng còn sửa được (trước khi khóa). `questionCount` ngoài 2–3 thì `400`.
+- [x] **AC-1** — `question_banks` có `cv_verification_enabled` (mặc định `false`) và `cv_verification_count` (CHECK 2–3). `GET`/`PUT /api/jds/{id}/exam-blueprint` có khối `cvVerification: { enabled, questionCount }`. `CENTER` bật hoặc tắt khi ngân hàng còn sửa được (trước khi khóa). `questionCount` ngoài 2–3 thì `400`.
 - [x] **AC-2** — **Given** đợt ở `TESTING`, JD bật phần D, NV `PENDING_TEST` chưa có phiên thi, **When** tác vụ quét chạy, **Then** một dòng `cv_verifications` (`RUNNING`, `job_id`) được ghi trước khi phát `ai.cv_verification.generate` với `{ job_id, preference_id, cv_id, cv_version, jd_id, question_count }` **And** agent đọc `profile_masked` và yêu cầu JD qua view chỉ đọc, sinh 2–3 câu, mỗi câu gắn với một mục SV đã khai (`claim_ref`), `effort: medium`, structured output **And** câu lưu vào `cv_verification_questions`, dòng `READY` kèm `model`, `prompt_version` **And** refusal hoặc sai schema sau khi thử lại thì dòng `FAILED`, có log, NV không có phần D, không chặn SV thi.
 - [x] **AC-3** — Request gửi LLM ở cả bước sinh và bước đối chiếu chỉ chứa trường của `profile_masked`, yêu cầu JD và câu trả lời. Không có tên, email, số điện thoại, ảnh, ngày sinh, giới tính, quê quán, tôn giáo, tình trạng hôn nhân (BR-03). Test chụp request ở chế độ fixture và kiểm danh sách khóa và giá trị cấm.
-- [ ] **AC-4** — **Given** NV có câu `READY` lúc bắt đầu thi, **When** SV làm bài, **Then** phần D hiện thành mục riêng có nhãn "Không tính điểm", tự lưu như câu tự luận **And** response không có đáp án hay ý mong đợi **And** NV chưa có câu `READY` lúc bắt đầu thì phiên bắt đầu không có phần D, không chờ. Thời gian làm phần D tính chung trong T_test.
+- [x] **AC-4** — **Given** NV có câu `READY` lúc bắt đầu thi, **When** SV làm bài, **Then** phần D hiện thành mục riêng có nhãn "Không tính điểm", tự lưu như câu tự luận **And** response không có đáp án hay ý mong đợi **And** NV chưa có câu `READY` lúc bắt đầu thì phiên bắt đầu không có phần D, không chờ. Thời gian làm phần D tính chung trong T_test.
 - [x] **AC-5** — **Given** phiên đã đóng, **When** tác vụ quét phát `ai.cv_verification.evaluate`, **Then** mỗi câu có nhận định `CONSISTENT`/`PARTIAL`/`INCONSISTENT`/`NO_ANSWER` kèm trích dẫn từ câu trả lời và lý do **And** câu bỏ trống là `NO_ANSWER` do code đặt, không gửi LLM **And** trích dẫn không khớp câu trả lời (RapidFuzz < 85) thì `CONSISTENT`/`PARTIAL` bị hạ xuống `INCONSISTENT` **And** code tính chỉ số = trung bình của 1 / 0,5 / 0 / 0 (×100, half-up); mức Cao ≥ 75, Trung bình ≥ 40, còn lại Thấp (hằng số ở `@srm/shared`).
 - [x] **AC-6** — Phần D không ảnh hưởng điểm: câu D nằm ở `exam_sessions.verification_question_ids`, không ở `question_ids`, nên không vào `exam_answers`, `computeSTest`, `computeSkillScores`, `computeSFinal`. Không bước chuyển trạng thái nào đọc chỉ số tin cậy.
-- [ ] **AC-7** — `CENTER` xem chỉ số và chi tiết từng câu của một phiên qua `GET /api/exam-sessions/{id}/cv-trust`, và trong Sheet chấm tay; `HR`, `STUDENT` gọi endpoint này nhận `403`. Module `assessment` export `CvTrustService.getForPreference(preferenceId)` cho [US-5.3](US-5.3-hr-nomination-review.md), kèm kiểm tra BR-11 ở đó. SV không xem được chỉ số của mình.
+- [x] **AC-7** — `CENTER` xem chỉ số và chi tiết từng câu của một phiên qua `GET /api/exam-sessions/{id}/cv-trust`, và trong Sheet chấm tay; `HR`, `STUDENT` gọi endpoint này nhận `403`. Module `assessment` export `CvTrustService.getForPreference(preferenceId)` cho [US-5.3](US-5.3-hr-nomination-review.md), kèm kiểm tra BR-11 ở đó. SV không xem được chỉ số của mình.
 - [x] **AC-8** — Fixture ở `ai-service/tests/fixtures/llm/cv_verification/` và `cv_verification_check/` có các ca: sinh câu bình thường, refusal, câu trả lời khớp CV, câu trả lời mâu thuẫn, trích dẫn bịa. Ca bỏ trống không cần fixture vì không gọi LLM. Không test nào gọi API thật.
 
 ## Tasks
@@ -56,12 +56,12 @@ Lessons: none new — bẫy `partial_ratio` (trích dẫn dài hơn nguồn đư
 - [x] **TASK-4.8.5** — `CvVerificationScheduler`, `CvVerificationResultsHandler`, `domain/cv-verification.ts` (AC: 2, 5) — phiên 2a
 - [x] **TASK-4.8.6** — `CvTrustService`, `GET /api/exam-sessions/{id}/cv-trust`, `api:sync` (AC: 7) — phiên 2a
 - [x] **TASK-4.8.3** — AI Service: agent `app/agents/cv_verification/`, prompt `cv_verification/v1`, `cv_verification_check/v1` (AC: 2, 3, 5, 8) — phiên 2b
-- [ ] **TASK-4.8.7** — Giao diện (AC: 1, 4, 7) — phiên 2c
+- [x] **TASK-4.8.7** — Giao diện (AC: 1, 4, 7) — phiên 2c
   - [x] 4.8.7.1 — Đọc `DESIGN.md` trước khi code, ghi `Design applied: …` vào story.
   - [x] 4.8.7.2 — `features/center/question-bank/blueprint-form.tsx`: khối "Phần D · Xác minh CV" (`Select`: Không dùng / 2 câu / 3 câu).
   - [x] 4.8.7.3 — `features/exam/`: nhóm "Phần D · Không tính điểm" trong `question-grid`, `Badge` trong `question-view`.
   - [x] 4.8.7.4 — `features/center/grading/manual-grade-sheet.tsx`: khối chỉ đọc "Chỉ số tin cậy CV".
-  - [ ] 4.8.7.5 — Kiểm tay ở 360 / 768 / 1024 px.
+  - [x] 4.8.7.5 — Kiểm tay ở 360 / 768 / 1024 px.
 - [x] **TASK-4.8.8** — Test (AC: 2–8) — theo từng phiên
   - [x] 4.8.8.1 — Unit: `domain/__tests__/cv-verification.spec.ts`; thêm ca `storedAnswersOf` / `verificationAnswersOf` vào spec sẵn có của `exam-paper`.
   - [x] 4.8.8.2 — Integration: thêm ca vào `exam-room.int-spec.ts` (AC-4, AC-6) và `grading.int-spec.ts` (AC-2, AC-5, AC-7); `CORE_TABLES`, `ai-service-role`.

@@ -2,7 +2,7 @@
 id: US-6.4
 title: "Mô phỏng phân bổ so với baseline"
 epic: EPIC-6
-status: review
+status: done
 priority: P1
 points: 5
 sprint: sprint-2026-W47
@@ -12,7 +12,7 @@ depends_on: [US-5.1]
 assignee:
 commit:
 created: 2026-10-07
-updated: 2026-12-01
+updated: 2026-12-08
 ---
 
 ## Story refresh — 2026-12-01 (CONTEXT D70)

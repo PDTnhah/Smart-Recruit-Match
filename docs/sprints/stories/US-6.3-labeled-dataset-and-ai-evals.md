@@ -2,7 +2,7 @@
 id: US-6.3
 title: "Tập gán nhãn và bộ đánh giá AI"
 epic: EPIC-6
-status: review
+status: done
 priority: P1
 points: 8
 sprint: sprint-2026-W47
@@ -12,7 +12,7 @@ depends_on: [US-2.3, US-2.4, US-3.2, US-3.5, US-4.2, US-4.4]
 assignee:
 commit: 7c0186a
 created: 2026-10-07
-updated: 2026-11-30
+updated: 2026-12-08
 external_deps: [labeled_dataset, anthropic_api]
 ---
 
@@ -69,7 +69,7 @@ Ba ràng buộc định hình story. Một: API thật chỉ chạy trong `ai-se
 - [x] **TASK-6.3.2** — Định dạng tập dữ liệu và loader có chặn đồng ý, PII (AC: 1, 2)
   - [x] Subtask 6.3.2.1 — `ai-service/evals/data/`: manifest, thư mục con theo loại mục; thống nhất định dạng nhãn với người gán nhãn của Track B trước T5.
   - [x] Subtask 6.3.2.2 — `ai-service/evals/dataset.py`: đọc manifest, kiểm hash, kiểm `consent`/`anonymized`, gọi hàm che PII của `ai-service/app/parsing/` (US-2.4).
-  - [ ] Subtask 6.3.2.3 — Hỏi người dùng chỗ lưu file CV thật đã ẩn danh (commit vào git hay để ngoài repo) trước khi thêm file đầu tiên.
+  - [ ] Subtask 6.3.2.3 — Hỏi người dùng chỗ lưu file CV thật đã ẩn danh (commit vào git hay để ngoài repo) trước khi thêm file đầu tiên. *(chưa chạy; story chuyển `done` theo quyết định của người dùng ngày 2026-12-08)*
 - [x] **TASK-6.3.3** — Thư viện chỉ số và unit test (AC: 11)
   - [x] Subtask 6.3.3.1 — `ai-service/evals/metrics.py`: P/R/F1, Spearman, NDCG@k, MAE, kappa có trọng số, độ phân biệt câu hỏi.
   - [x] Subtask 6.3.3.2 — `ai-service/tests/evals/test_metrics.py`. Hỏi người dùng trước nếu muốn dùng scipy hoặc scikit-learn (không có trong ARCH › Tech stack).
@@ -86,8 +86,8 @@ Ba ràng buộc định hình story. Một: API thật chỉ chạy trong `ai-se
   - [x] Subtask 6.3.7.1 — `ai-service/evals/run.py`: chọn agent, chế độ (`live` / `replay`), tham số; chặn chế độ `live` khi có biến `CI`.
   - [x] Subtask 6.3.7.2 — Ghi `ai-service/evals/reports/<run_id>/` (JSON + Markdown) kèm siêu dữ liệu ở AC-8.
   - [x] Subtask 6.3.7.3 — `ai-service/tests/evals/test_runner.py`: replay trên bản ghi mẫu, kiểm siêu dữ liệu và việc chặn `CI`.
-- [ ] **TASK-6.3.8** — Chạy thật một lần trên toàn bộ tập dữ liệu, lưu báo cáo, viết bảng số liệu cho chương thực nghiệm (AC: 8)
-  - [ ] Subtask 6.3.8.1 — Ghi đường dẫn báo cáo và chi phí thật vào Implementation notes.
+- [ ] **TASK-6.3.8** — Chạy thật một lần trên toàn bộ tập dữ liệu, lưu báo cáo, viết bảng số liệu cho chương thực nghiệm (AC: 8) *(chưa chạy; story chuyển `done` theo quyết định của người dùng ngày 2026-12-08)*
+  - [ ] Subtask 6.3.8.1 — Ghi đường dẫn báo cáo và chi phí thật vào Implementation notes. *(chưa chạy; story chuyển `done` theo quyết định của người dùng ngày 2026-12-08)*
 
 ## Dev notes
 

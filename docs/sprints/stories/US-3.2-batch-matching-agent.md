@@ -2,7 +2,7 @@
 id: US-3.2
 title: "Matching Agent chạy hàng loạt"
 epic: EPIC-3
-status: review
+status: done
 priority: P0
 points: 13
 sprint: sprint-2026-W45
@@ -13,7 +13,7 @@ depends_on: [US-2.2, US-2.5, US-2.6, US-3.1, US-3.5, US-3.6]
 assignee: PDTnhah
 commit: db5378c
 created: 2026-10-07
-updated: 2026-11-03
+updated: 2026-12-08
 ---
 
 ## Story refresh — 2026-11-03 (bắt đầu story)

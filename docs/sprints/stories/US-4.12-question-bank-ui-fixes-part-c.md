@@ -2,7 +2,7 @@
 id: US-4.12
 title: "Sửa giao diện ngân hàng câu hỏi: ô độ phủ và đổi phần D thành C"
 epic: EPIC-4
-status: review
+status: done
 priority: P1
 points: 3
 sprint: sprint-2026-W47
@@ -12,7 +12,7 @@ depends_on: [US-4.2, US-4.8]
 assignee: PDTnhah
 commit:
 created: 2026-11-19
-updated: 2026-11-19
+updated: 2026-12-08
 ---
 
 ## Goal
@@ -42,7 +42,7 @@ Grep lúc lập story cho thấy chữ `D` chỉ được gán khi dựng đề 
   **And** không còn phân số nào có tử số lớn hơn mẫu số **And** caption của bảng giải thích lại ý nghĩa ô **And** đọc được bằng trình đọc màn hình (`sr-only` như hiện nay).
 - [x] **AC-2** — `CV_VERIFICATION_PART = 'C'` nên `EXAM_PAPER_PARTS` thành `A, B, C`. Mọi nhãn trên giao diện đổi thành "Phần C – Xác minh CV…": màn ngân hàng (`center/question-bank/labels.ts`), phòng thi (`exam/labels.ts`, lưới câu, badge "Không tính điểm"), kết quả bài thi, khối chỉ số tin cậy trong Sheet chấm tay (`center/grading/cv-trust-section.tsx`). Grep `Phần D|phần D` trong `apps/web/src` không còn kết quả.
 - [x] **AC-3** — Kiểm lại rằng không dữ liệu nào đã lưu (PostgreSQL, Redis, `openapi.json`) chứa chữ phần `'D'`. Có thì viết migration chuyển sang `'C'` và thêm một ca integration cho phiên thi đang mở. Không có thì ghi kết quả grep vào *Implementation notes*.
-- [ ] **AC-4** — Dùng được ở 360 / 768 / 1024 px (kiểm tay).
+- [x] **AC-4** — Dùng được ở 360 / 768 / 1024 px (kiểm tay).
 
 ## Tasks
 
@@ -53,7 +53,7 @@ Grep lúc lập story cho thấy chữ `D` chỉ được gán khi dựng đề 
   - [x] Subtask 4.12.2.1 — `packages/shared/schemas/exam-session.ts`; sửa `exam-paper.spec.ts` theo hằng số mới.
   - [x] Subtask 4.12.2.2 — Nhãn web (`question-bank`, `exam`, `grading`); `DESIGN.md` §6 dòng badge của phần xác minh CV.
   - [x] Subtask 4.12.2.3 — `pnpm --filter @srm/api api:sync` nếu `openapi.json` có liệt kê chữ phần; grep dữ liệu đã lưu (AC-3).
-- [ ] **TASK-4.12.3** — Kiểm tay 360 / 768 / 1024 px (AC: 4)
+- [x] **TASK-4.12.3** — Kiểm tay 360 / 768 / 1024 px (AC: 4)
 
 ## Dev notes
 

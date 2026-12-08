@@ -2,7 +2,7 @@
 id: US-4.9
 title: "Duyệt mẫu ngân hàng câu hỏi"
 epic: EPIC-4
-status: review
+status: done
 priority: P2
 points: 2
 sprint: sprint-2026-W47
@@ -12,7 +12,7 @@ depends_on: [US-4.2]
 assignee: PDTnhah
 commit: a00ea51
 created: 2026-10-07
-updated: 2026-11-19
+updated: 2026-12-08
 external_deps: [hr_lecturer_reviewers]
 ---
 
@@ -44,8 +44,8 @@ ARCH › *API architecture* có `GET /api/jds/{id}/question-bank/sample` trong n
 - [x] **AC-3** — **Given** người duyệt có quyền, **When** gửi kết quả qua `POST /api/jds/{id}/question-bank/sample/reviews` với nhận định `OK` hoặc `ERROR` cho một câu (`ERROR` bắt buộc có lý do), **Then** kết quả lưu kèm người duyệt và thời điểm (bảng `question_reviews`), có audit **And** `ERROR` thiếu lý do hoặc câu không thuộc mẫu thì `400`.
 - [x] **AC-4** — **Given** một câu bị đánh dấu `ERROR`, **When** lưu kết quả, **Then** trong cùng giao dịch câu bị loại qua `retireQuestion()` của [US-4.2](US-4.2-validator-and-question-bank-lock.md) (ngân hàng đã khóa thì tăng `version`) **And** nếu một ô không còn đủ số câu cần rút thì Cán bộ Trung tâm nhận cảnh báo trên màn ngân hàng.
 - [x] **AC-5** — Không có lượt duyệt nào thì khóa ngân hàng và phòng thi vẫn chạy bình thường. Test xác nhận không bước nào chờ kết quả duyệt.
-- [ ] **AC-6** — **Given** HR mở màn "Duyệt đề mẫu", **Then** thấy từng câu với phương án và đáp án đúng được tô sáng, rubric của câu tự luận, nút `Xác nhận đúng`/`Báo lỗi` kèm ô lý do, trạng thái rỗng khi ngân hàng chưa sẵn sàng; chuỗi tiếng Việt. *(Đã code; chờ người dùng kiểm tay ở 768 / 1024 px.)*
-- [ ] **AC-7** — **Given** Trung tâm đã duyệt một JD, **When** mở màn "Duyệt JD", **Then** JD vẫn hiện (bộ lọc trạng thái mặc định "Tất cả", có cột trạng thái, JD chờ duyệt xếp đầu) và mở được trang chi tiết với tab "Ngân hàng câu hỏi", "Duyệt đề mẫu". *(Đã code; chờ người dùng kiểm tay.)*
+- [x] **AC-6** — **Given** HR mở màn "Duyệt đề mẫu", **Then** thấy từng câu với phương án và đáp án đúng được tô sáng, rubric của câu tự luận, nút `Xác nhận đúng`/`Báo lỗi` kèm ô lý do, trạng thái rỗng khi ngân hàng chưa sẵn sàng; chuỗi tiếng Việt. *(Đã code; chờ người dùng kiểm tay ở 768 / 1024 px.)*
+- [x] **AC-7** — **Given** Trung tâm đã duyệt một JD, **When** mở màn "Duyệt JD", **Then** JD vẫn hiện (bộ lọc trạng thái mặc định "Tất cả", có cột trạng thái, JD chờ duyệt xếp đầu) và mở được trang chi tiết với tab "Ngân hàng câu hỏi", "Duyệt đề mẫu". *(Đã code; chờ người dùng kiểm tay.)*
 
 ## Tasks
 
@@ -59,7 +59,7 @@ ARCH › *API architecture* có `GET /api/jds/{id}/question-bank/sample` trong n
 - [x] **TASK-4.9.4** — Màn "Duyệt đề mẫu" (AC: 6)
   - [x] Subtask 4.9.4.1 — Đọc `DESIGN.md` trước khi code, ghi `Design applied: …` vào story.
   - [x] Subtask 4.9.4.2 — `apps/web/src/features/jds/question-review/` (dùng chung cho tab "Duyệt đề mẫu" ở cổng HR và cổng Trung tâm).
-  - [ ] Subtask 4.9.4.3 — Người dùng kiểm tay theo checklist ở *Implementation notes*.
+  - [x] Subtask 4.9.4.3 — Người dùng kiểm tay theo checklist ở *Implementation notes*.
 - [x] **TASK-4.9.5** — Test (AC: 1, 2, 3, 4, 5)
   - [x] Subtask 4.9.5.1 — `apps/api/test/integration/review-sample.int-spec.ts`: `loginAs` theo vai trò cho test IDOR.
 - [x] **TASK-4.9.6** — Màn "Duyệt JD" giữ JD đã duyệt (AC: 7)

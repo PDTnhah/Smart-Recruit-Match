@@ -2,7 +2,7 @@
 id: US-1.10
 title: "Sửa, hủy và xóa đợt sau khi mở"
 epic: EPIC-1
-status: review
+status: done
 priority: P1
 points: 8
 sprint: sprint-2026-W46
@@ -13,7 +13,7 @@ depends_on: [US-1.4, US-1.7, US-3.2]
 assignee: PDTnhah
 commit: 9485724
 created: 2026-11-15
-updated: 2026-11-16
+updated: 2026-12-08
 ---
 
 ## Goal
@@ -39,7 +39,7 @@ Tám bảng có khóa ngoại tới `campaigns` (ARCH › *Các bảng chính*);
 - [x] **AC-7** — **Given** đợt `CANCELLED`, **Then** mọi thao tác gọi `assertPhase` trả `409 CAMPAIGN_PHASE_MISMATCH`; tác vụ định kỳ không chuyển pha, nhắc hạn, tự gán NV hay gửi chấm cho đợt; `PATCH` trả `409 CAMPAIGN_CONFIG_LOCKED` **And** STUDENT, HR không thấy đợt trong `GET /api/campaigns`, `GET /api/campaigns/{id}` trả `404`; CENTER, ADMIN vẫn thấy **And** CV, JD, NV, bài test, audit giữ nguyên; màn của SV, HR không lỗi khi dữ liệu thuộc đợt không còn trong danh sách.
 - [x] **AC-8** — **Given** đợt vừa bị hủy, **Then** SV thuộc đối tượng và HR của các công ty có JD trong đợt nhận `CAMPAIGN_CANCELLED` (app + email) có tên đợt và lý do; link SV `/sv`, HR `/hr` (đợt đã ẩn) **And** event lặp lại không tạo thêm thông báo.
 - [x] **AC-9** — **Given** đợt không có dòng nào ở bảng tham chiếu tới nó, ở bất kỳ trạng thái nào, **When** `CENTER` gọi `DELETE /api/campaigns/{id}?rowVersion=N`, **Then** đợt bị xóa (`204`), có audit `CAMPAIGN_DELETED` kèm ảnh trước **And** đợt có dữ liệu trả `409 CAMPAIGN_HAS_DATA`, giữ nguyên; khóa ngoại của DB quyết định, code không đếm bảng module khác (Nguyên tắc 11, 13) **And** `rowVersion` lệch trả `409`; vai trò khác trả `403`.
-- [ ] **AC-10** — Cổng Trung tâm, `RunningCampaignForm`: ô tên; đối tượng chỉ thêm (giá trị cũ không có nút xóa, ngoài `INTAKE` chỉ đọc); tham số còn sửa được là ô nhập, tham số khóa chỉ đọc kèm "Đã dùng từ pha …"; mốc chưa qua có Calendar chặn ngày sớm hơn 24 giờ tới trừ khi muộn hơn mốc cũ; một ô lý do bắt buộc. Nút "Hủy đợt" (`AlertDialog`, lý do bắt buộc, nói rõ dữ liệu được giữ, SV/HR được báo); "Xóa đợt" (`AlertDialog`; `409 CAMPAIGN_HAS_DATA` thì gợi ý hủy). Danh sách đợt có nhãn "Đã hủy"; thông báo trong app hiện được hai loại mới; đủ bốn trạng thái theo `DESIGN.md`; kiểm tay ở 360 / 768 / 1024 px.
+- [x] **AC-10** — Cổng Trung tâm, `RunningCampaignForm`: ô tên; đối tượng chỉ thêm (giá trị cũ không có nút xóa, ngoài `INTAKE` chỉ đọc); tham số còn sửa được là ô nhập, tham số khóa chỉ đọc kèm "Đã dùng từ pha …"; mốc chưa qua có Calendar chặn ngày sớm hơn 24 giờ tới trừ khi muộn hơn mốc cũ; một ô lý do bắt buộc. Nút "Hủy đợt" (`AlertDialog`, lý do bắt buộc, nói rõ dữ liệu được giữ, SV/HR được báo); "Xóa đợt" (`AlertDialog`; `409 CAMPAIGN_HAS_DATA` thì gợi ý hủy). Danh sách đợt có nhãn "Đã hủy"; thông báo trong app hiện được hai loại mới; đủ bốn trạng thái theo `DESIGN.md`; kiểm tay ở 360 / 768 / 1024 px.
 
 ## Tasks
 
@@ -50,7 +50,7 @@ Phiên 2 chia ba nhóm: 2a = TASK-1.10.1–1.10.2, 2b = TASK-1.10.3–1.10.4, 2c
 - [x] **TASK-1.10.3** — Hủy, xóa, migration `0039`, rà tác vụ quét (AC: 6, 7, 9).
 - [x] **TASK-1.10.4** — Hai loại thông báo, listener SV và HR (AC: 5, 8).
 - [x] **TASK-1.10.5** — Web: form theo pha, hộp thoại hủy/xóa, bộ lọc đợt, màn JD của HR (AC: 10).
-- [ ] **TASK-1.10.6** — Kiểm tay AC-10 (người dùng; checklist ở *Implementation notes*).
+- [x] **TASK-1.10.6** — Kiểm tay AC-10 (người dùng; checklist ở *Implementation notes*).
 
 ## Dev notes
 

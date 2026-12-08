@@ -2,7 +2,7 @@
 id: US-5.3
 title: "HR duyệt danh sách đề cử"
 epic: EPIC-5
-status: review
+status: done
 priority: P0
 points: 8
 sprint: sprint-2026-W47
@@ -17,7 +17,7 @@ depends_on:
 assignee: PDTnhah
 commit: 0325e46
 created: 2026-10-07
-updated: 2026-11-24
+updated: 2026-12-08
 ---
 
 ## Goal
@@ -45,7 +45,7 @@ GĐ8 (UC-23, UC-24), FR-28, FR-29; BR-11, BR-12, BR-13; AD-8 (`transitionTo` + `
 - [x] **AC-9** — **Given** số đề cử của JD đã được mời (`INTERVIEW`, `PASSED`, `RESERVE`, `ACCEPTED`) nhỏ hơn chỉ tiêu, **When** HR gửi `POST /api/jds/{id}/supplement-requests` kèm ghi chú, **Then** yêu cầu được lưu (một lần mỗi vòng đã công bố), ghi audit và báo Trung tâm trong app; US-5.5 đọc qua `SupplementRequestService.listOfCampaign`. Đã mời ≥ chỉ tiêu, đã gửi ở vòng này, hoặc chưa có vòng công bố → `409 SUPPLEMENT_NOT_ALLOWED`.
 - [x] **AC-10** — SLA: hạn = `published_at` + `sla_hr_business_days` ngày làm việc (thứ Hai–thứ Sáu, UTC+7). **Given** đồng hồ giả lập, **When** còn 2 ngày làm việc mà đề cử vẫn `NOMINATED`, **Then** HR nhận đúng một lời nhắc; **When** quá hạn, **Then** HR và Trung tâm nhận đúng một thông báo. Hai lượt quét cùng lúc vẫn chỉ gửi một lần. Trung tâm gia hạn qua `POST /api/jds/{id}/review-deadline-extensions` (bắt buộc lý do, audit; hạn mới phải sau hạn cũ và sau lúc gia hạn, sai → `422`); hạn mới được nhắc lại.
 - ~~**AC-11**~~ — Tóm tắt hồ sơ bằng LLM: chuyển sang [US-5.6](US-5.6-ai-profile-summary-for-hr.md) (CONTEXT D65).
-- [ ] **AC-12** — Giao diện cổng HR: bảng đề cử bằng TanStack Table (sắp theo S_final, cột trạng thái và hạn phản hồi); ngăn chi tiết có biểu đồ radar năng lực (shadcn Chart), danh sách bằng chứng, xem CV (react-pdf); hộp thoại từ chối bắt buộc chọn lý do và nhập ghi chú; nút yêu cầu bổ sung hồ sơ chỉ bật khi đủ điều kiện; trạng thái đang tải / trống / lỗi. Chuỗi giao diện tiếng Việt. *Chờ người dùng kiểm tay theo checklist ở Implementation notes.*
+- [x] **AC-12** — Giao diện cổng HR: bảng đề cử bằng TanStack Table (sắp theo S_final, cột trạng thái và hạn phản hồi); ngăn chi tiết có biểu đồ radar năng lực (shadcn Chart), danh sách bằng chứng, xem CV (react-pdf); hộp thoại từ chối bắt buộc chọn lý do và nhập ghi chú; nút yêu cầu bổ sung hồ sơ chỉ bật khi đủ điều kiện; trạng thái đang tải / trống / lỗi. Chuỗi giao diện tiếng Việt. *Chờ người dùng kiểm tay theo checklist ở Implementation notes.*
 
 ## Tasks
 

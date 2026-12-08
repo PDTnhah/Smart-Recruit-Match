@@ -2,7 +2,7 @@
 id: US-4.4
 title: "Chấm bài, S_test và S_final"
 epic: EPIC-4
-status: review
+status: done
 priority: P0
 points: 13
 sprint: sprint-2026-W45
@@ -13,7 +13,7 @@ depends_on: [US-4.3]
 assignee:
 commit: 14b5f10
 created: 2026-10-07
-updated: 2026-11-10
+updated: 2026-12-08
 ---
 
 ## Story refresh — 2026-11-10 (bắt đầu story)
@@ -43,7 +43,7 @@ FR-22, UC-33, PRD › GĐ6 và *Cơ chế chấm điểm*; ARCH › *Pipeline t�
 - [x] **AC-9** — `computeSkillScores()` trả điểm từng kỹ năng = `Σ w_q·r_q / Σ w_q × 100`, gộp câu theo `skillKey` như ma trận, lưu ở `exam_sessions.skill_scores`. Đề một kỹ năng thì điểm kỹ năng bằng S_test.
 - [x] **AC-10** — `computeSFinal(scvX100, sTestX100, { alpha, beta })` trả `sFinalX100`; α, β qua `toHundredths`, α + β ≠ 1 thì ném lỗi. S_cv là kết quả mới nhất đã chấm của cặp (CV đang dùng, phiên bản JD ≤ hiện hành, luật và prompt của shortlist), đọc `FOR SHARE` trong giao dịch. S_final và S_cv đó lưu cùng lúc ở `preferences.s_final`, `s_cv` (numeric(5,2)).
 - [x] **AC-11** — **Given** mọi câu của phiên đã có `final_score` và đợt đã qua `testing_end`, **When** `GradingService.finalizeIfReady` chạy, **Then** trong cùng giao dịch: ghi `score_a`, `score_b`, `s_test`, `skill_scores`; NV `PENDING_TEST → TEST_GRADED` qua `transitionTo` có audit, `set: { sCv, sFinal }`; ghi `results_published_at` và thông báo `EXAM_RESULT_PUBLISHED` (IN_APP + EMAIL) **And** lệch `row_version` thì rollback, lần quét sau thử lại **And** còn câu `needs_human` thì NV giữ `PENDING_TEST` **And** trước `testing_end` trả `NOT_DUE`, không công bố gì.
-- [ ] **AC-12** — **Given** SV là chủ phiên, **When** gọi `GET /api/exam-sessions/{id}/result`, **Then** nhận `state` `GRADING | PUBLISHED`; khi `PUBLISHED` có S_test, phần A, phần B, điểm kỹ năng, NV (S_cv, S_final đã lưu, trạng thái), và từng câu tự luận: điểm, lý do từng tiêu chí (điểm trung bình hai lượt, lý do lượt 1) **And** không có `answer_key`, chữ rubric hay đáp án mẫu **And** SV khác nhận `404`, vai trò khác `403` **And** màn hình dùng tốt ở 360 px.
+- [x] **AC-12** — **Given** SV là chủ phiên, **When** gọi `GET /api/exam-sessions/{id}/result`, **Then** nhận `state` `GRADING | PUBLISHED`; khi `PUBLISHED` có S_test, phần A, phần B, điểm kỹ năng, NV (S_cv, S_final đã lưu, trạng thái), và từng câu tự luận: điểm, lý do từng tiêu chí (điểm trung bình hai lượt, lý do lượt 1) **And** không có `answer_key`, chữ rubric hay đáp án mẫu **And** SV khác nhận `404`, vai trò khác `403` **And** màn hình dùng tốt ở 360 px.
 - [x] **AC-13** — `ai-service/tests/fixtures/llm/grader/` có fixture cho: hai lượt khớp, lệch > 15%, `LOW`, bài làm chứa chỉ dẫn, `refusal`, sai schema hoặc điểm ngoài khoảng. US-4.6 và US-6.3 dùng lại.
 - [x] **AC-14** — **Given** đã qua `results_published_at + appeal_window_hours` (mặc định 48, theo `Clock`), **When** `ThresholdScheduler` chạy (khóa `4_402`), **Then** NV `TEST_GRADED` có `sTestX100 < θ_test × 100` chuyển `BELOW_THRESHOLD` có audit **And** NV đạt ngưỡng giữ nguyên **And** trước hạn không NV nào bị chuyển **And** `THRESHOLD_HOLDS` (US-4.6) giữ lại phiên còn phúc khảo.
 
@@ -52,10 +52,10 @@ FR-22, UC-33, PRD › GĐ6 và *Cơ chế chấm điểm*; ARCH › *Pipeline t�
 - [x] **TASK-4.4.1** — Phiên 2a: `packages/shared` (`scoring/ratio`, `essay-grade`, `exam-result`, `appeal_window_hours`, `EXAM_RESULT_PUBLISHED`), migration `0034`–`0035`, `scoring.ts`, `needs-human.ts` (AC 1, 6, 8, 9, 10).
 - [x] **TASK-4.4.2** — Phiên 2b, ai-service: hợp đồng `ESSAY_GRADE`, migration `0036`, `app/agents/grader/`, prompt `grader/v1`, fixture, `smoke_llm.py --grader` (AC 3, 4, 5, 7, 13).
 - [x] **TASK-4.4.3** — Phiên 2c, backend: `PreferenceGradingService`, chấm trắc nghiệm trong `close`, `EssayGradingService`, `EssayResultsHandler`, `finalizeIfReady`, hai scheduler, email (AC 1, 2, 6, 10, 11, 14).
-- [ ] **TASK-4.4.4** — Phiên 2c, API và web (AC 2, 12)
+- [x] **TASK-4.4.4** — Phiên 2c, API và web (AC 2, 12)
   - [x] 4.4.4.1 — `…/result`, `essay-grading`, `resultState` ở `/me/exams`.
   - [x] 4.4.4.2 — `exam-result-page.tsx`, nút "Chấm tự luận".
-  - [ ] 4.4.4.3 — Kiểm tay ở 360 / 768 / 1024 px (người dùng, checklist ở *Implementation notes*).
+  - [x] 4.4.4.3 — Kiểm tay ở 360 / 768 / 1024 px (người dùng, checklist ở *Implementation notes*).
 - [x] **TASK-4.4.5** — Int-spec `grading`, `exam-result`, `threshold` (AC 2, 11, 12, 14).
 - [x] **TASK-4.4.6** — Phiên 3: `/code-review`, koni-qc bảo mật, migration `0037`, Doc/Version gate v0.23.0.
 

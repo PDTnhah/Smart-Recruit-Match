@@ -2,7 +2,7 @@
 id: US-4.6
 title: "Phúc khảo và báo lỗi câu hỏi"
 epic: EPIC-4
-status: review
+status: done
 priority: P1
 points: 8
 sprint: sprint-2026-W47
@@ -12,7 +12,7 @@ depends_on: [US-4.4, US-4.5]
 assignee:
 commit: d3342fb
 created: 2026-10-07
-updated: 2026-11-30
+updated: 2026-12-08
 ---
 
 ## Goal
@@ -40,8 +40,8 @@ ARCH › *Các bảng chính* có cột `exam_answers.appeal_status`. ARCH › *
 - [x] **AC-5** — **Given** `CENTER` xem một báo lỗi, **When** từ chối kèm ghi chú, **Then** báo lỗi đóng và người báo nhận thông báo **When** chấp nhận, **Then** trong cùng giao dịch câu bị loại qua `retireQuestion()` của [US-4.2](US-4.2-validator-and-question-bank-lock.md) (phiên bản ngân hàng tăng 1, có audit) và mọi báo lỗi mở của câu đó đóng lại.
 - [x] **AC-6** — **Given** một câu vừa bị loại, **When** tác vụ chấm lại chạy, **Then** với mọi phiên có câu đó, câu bị bỏ khỏi cả tử số và mẫu số của phần chứa nó (đề xuất), rồi phần A/B, S_test, `skill_scores`, S_final được tính lại **And** chạy lại tác vụ không đổi kết quả (idempotent) **And** mỗi sinh viên bị ảnh hưởng nhận thông báo **And** nếu một phần không còn câu tính điểm nào thì phiên được đánh dấu cho Trung tâm xử lý tay, không tự tính.
 - [x] **AC-7** — **Given** hạn phúc khảo của một phiên đã qua (theo `Clock`) nhưng phiên còn phúc khảo hoặc báo lỗi đang mở, **When** tác vụ chuyển `TEST_GRADED` → `BELOW_THRESHOLD` của [US-4.4](US-4.4-grading-stest-sfinal.md) chạy, **Then** NV của phiên đó chưa bị chuyển **And** sau khi mục cuối cùng được xử lý, lần chạy kế tiếp dùng S_test mới (số nguyên ×100) để quyết định.
-- [ ] **AC-8** — **Given** sinh viên mở màn kết quả trên điện thoại, **Then** mỗi câu tự luận có nút "Phúc khảo" kèm thời gian còn lại (ẩn khi hết hạn), mỗi câu có nút "Báo lỗi câu hỏi", và trạng thái phúc khảo/báo lỗi hiện rõ; chuỗi tiếng Việt, không cuộn ngang ở 360 px.
-- [ ] **AC-9** — **Given** Cán bộ Trung tâm mở màn phúc khảo, **Then** thấy hai hàng đợi (phúc khảo, báo lỗi câu hỏi). Form chấm lại dùng lại form chấm theo tiêu chí của [US-4.5](US-4.5-manual-essay-grading.md). Báo lỗi hiện số sinh viên cùng báo một câu.
+- [x] **AC-8** — **Given** sinh viên mở màn kết quả trên điện thoại, **Then** mỗi câu tự luận có nút "Phúc khảo" kèm thời gian còn lại (ẩn khi hết hạn), mỗi câu có nút "Báo lỗi câu hỏi", và trạng thái phúc khảo/báo lỗi hiện rõ; chuỗi tiếng Việt, không cuộn ngang ở 360 px.
+- [x] **AC-9** — **Given** Cán bộ Trung tâm mở màn phúc khảo, **Then** thấy hai hàng đợi (phúc khảo, báo lỗi câu hỏi). Form chấm lại dùng lại form chấm theo tiêu chí của [US-4.5](US-4.5-manual-essay-grading.md). Báo lỗi hiện số sinh viên cùng báo một câu.
 
 ## Tasks
 
@@ -56,11 +56,11 @@ ARCH › *Các bảng chính* có cột `exam_answers.appeal_status`. ARCH › *
   - [x] Subtask 4.6.4.1 — `domain/regrade.ts` (`scoreSession`) + `computeSinglePart` ở `scoring.ts`; unit test `regrade.spec.ts`.
   - [x] Subtask 4.6.4.2 — `application/regrade.service.ts` (`rescoreInTx`, `regradeQuestion`, `scoreRemainingPart`) + `regrade.scheduler.ts` (khóa 4601); `finalizeIfReady` bỏ câu `RETIRED` lúc công bố.
 - [x] **TASK-4.6.5** — Chặn chốt ngưỡng khi còn mục đang mở (AC: 7): `AppealHolds` thay `NO_THRESHOLD_HOLDS`; bộ quét ngưỡng khóa phiên rồi NV, đọc lại S_test và điều kiện giữ trong giao dịch.
-- [ ] **TASK-4.6.6** — Giao diện (AC: 8, 9)
+- [x] **TASK-4.6.6** — Giao diện (AC: 8, 9)
   - [x] Subtask 4.6.6.1 — Đọc `DESIGN.md` trước khi code (xem *Design applied*).
   - [x] Subtask 4.6.6.2 — `apps/web/src/features/exam/` (màn kết quả có sẵn ở đây, không phải `student/exam-result/`): `result-appeals.tsx`, `reason-dialog.tsx`, nút báo lỗi trong phòng thi.
   - [x] Subtask 4.6.6.3 — `apps/web/src/features/center/appeals/`: hai hàng đợi; `CriteriaGradeForm` tách từ form chấm tay của US-4.5.
-  - [ ] Subtask 4.6.6.4 — Người dùng kiểm tay AC-8, AC-9 theo checklist ở *Implementation notes*.
+  - [x] Subtask 4.6.6.4 — Người dùng kiểm tay AC-8, AC-9 theo checklist ở *Implementation notes*.
 - [x] **TASK-4.6.7** — Test (AC: 1–7): thêm ca vào `manual-grading.int-spec.ts` và `threshold.int-spec.ts` (AGENTS › Kiểm thử: dùng file sẵn có của module).
 
 ## Dev notes

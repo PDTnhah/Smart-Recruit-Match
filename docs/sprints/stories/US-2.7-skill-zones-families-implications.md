@@ -2,7 +2,7 @@
 id: US-2.7
 title: "Vùng, họ và quan hệ kéo theo của kỹ năng"
 epic: EPIC-2
-status: review
+status: done
 priority: P0
 points: 8
 sprint: sprint-2026-W45
@@ -13,7 +13,7 @@ depends_on: [US-2.5]
 assignee: PDTnhah
 commit: 0d88d96a47a5759c61d1958666d6c53b80ff8e80
 created: 2026-11-02
-updated: 2026-11-02
+updated: 2026-12-08
 ---
 
 ## Story refresh — 2026-11-02 (bắt đầu story)
@@ -65,7 +65,7 @@ Vùng của kỹ năng suy ra từ họ. Kỹ năng mềm có mỗi họ là m�
 
   Test kiểm: không có chu trình; mọi kỹ năng mềm có họ năng lực chuẩn; không key nào trùng (trigger `skills_keys_distinct` của D39 vẫn qua).
 - [x] **AC-4** — **Given** ADMIN thêm cạnh A ⇒ B mà B đã kéo theo A (trực tiếp hoặc qua nhiều bước), **When** lưu, **Then** API trả `422` mã `SKILL_IMPLICATION_CYCLE`, `details` nêu đường đi của chu trình, không ghi gì. Kiểm chu trình chạy trong giao dịch dưới khóa advisory `SKILL_CATALOGUE` exclusive (D39).
-- [ ] **AC-5** — Dialog duyệt kỹ năng mới có ô chọn **Họ** (không bắt buộc, gom theo vùng, nhãn tiếng Việt) và ô **Kéo theo** (tìm theo `GET /api/skills`, tối đa 5 kỹ năng). Gợi ý của AI (nếu có) điền sẵn nhóm như hiện nay. `POST /api/admin/skills/{id}/approve` nhận thêm `family`, `impliesSkillIds`.
+- [x] **AC-5** — Dialog duyệt kỹ năng mới có ô chọn **Họ** (không bắt buộc, gom theo vùng, nhãn tiếng Việt) và ô **Kéo theo** (tìm theo `GET /api/skills`, tối đa 5 kỹ năng). Gợi ý của AI (nếu có) điền sẵn nhóm như hiện nay. `POST /api/admin/skills/{id}/approve` nhận thêm `family`, `impliesSkillIds`.
 - [x] **AC-6** — Kỹ năng đã duyệt sửa được họ và kéo theo qua `PATCH /api/admin/skills/{id}/taxonomy` (`family`, `impliesSkillIds`, `rowVersion`).
   - `rowVersion` lệch trả `409 ROW_VERSION_CONFLICT`.
   - Audit `SKILL_TAXONOMY_UPDATED` ghi `before`/`after`.
@@ -73,7 +73,7 @@ Vùng của kỹ năng suy ra từ họ. Kỹ năng mềm có mỗi họ là m�
 - [x] ~~**AC-7** — Gộp kỹ năng X vào Y chuyển các cạnh kéo theo của X sang Y.~~ Bỏ theo [CONTEXT D43](../../CONTEXT.md): kỹ năng `PENDING` không có cạnh.
 - [x] **AC-8** — `SkillCatalogService.taxonomy()` trả mọi kỹ năng `APPROVED` gồm `skillId`, `canonicalName`, `nameKey`, `aliasKeys`, `group`, `family`, `zone` và `impliedSkillIds`. `impliedSkillIds` là **bao đóng** của quan hệ kéo theo, tính bằng hàm thuần `implicationClosure` trong `skills/domain/`. Kết quả tất định: sắp theo `skillId`.
 - [x] **AC-9** — Chỉ ADMIN gọi được các endpoint sửa taxonomy; STUDENT, HR, CENTER nhận `403`. `GET /api/admin/skills` trả thêm `family`, `zone` và danh sách kéo theo trực tiếp.
-- [ ] **AC-10** — Bảng `/admin/skills` có cột Vùng và Họ, lọc được theo vùng. Nhãn tiếng Việt của vùng và họ đặt ở `apps/web/src/features/center/skills/labels.ts`. Bố cục đúng ở 360 / 768 / 1024 px.
+- [x] **AC-10** — Bảng `/admin/skills` có cột Vùng và Họ, lọc được theo vùng. Nhãn tiếng Việt của vùng và họ đặt ở `apps/web/src/features/center/skills/labels.ts`. Bố cục đúng ở 360 / 768 / 1024 px.
 
 ## Tasks
 

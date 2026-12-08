@@ -2,7 +2,7 @@
 id: US-2.8
 title: "Tìm kỹ năng trong danh mục khi ô tìm còn trống"
 epic: EPIC-2
-status: review
+status: done
 priority: P1
 points: 1
 sprint: sprint-2026-W47
@@ -12,7 +12,7 @@ depends_on: [US-2.5]
 assignee: PDTnhah
 commit: 2418f36
 created: 2026-11-15
-updated: 2026-11-16
+updated: 2026-12-08
 ---
 
 ## Goal
@@ -49,7 +49,7 @@ AC-2 ghi "dấu câu": `skillMatchKey` chỉ bỏ khoảng trắng, `.`, `-`, `_
 
 - [x] **TASK-2.8.1** — `SkillRepository.search` chỉ thêm `rank` vào `ORDER BY` khi key khác rỗng.
 - [x] **TASK-2.8.2** — Ca integration `FR-13 US-2.8 …` trong `skills-catalog.int-spec.ts` › `AC-8 roles and lookup`: không có `query`, `'   '`, `' . - _ / '` → `200`, 6 kỹ năng `APPROVED`, thứ tự bằng thứ tự DB đọc lại theo `canonical_name`. Chạy đỏ (`500`) trước khi sửa.
-- [ ] **TASK-2.8.3** — Kiểm tay (người dùng, trên compose): ở màn gộp kỹ năng, mở ô chọn kỹ năng đích khi chưa gõ gì thì thấy gợi ý, không có toast lỗi.
+- [x] **TASK-2.8.3** — Kiểm tay (người dùng, trên compose): ở màn gộp kỹ năng, mở ô chọn kỹ năng đích khi chưa gõ gì thì thấy gợi ý, không có toast lỗi.
 
 ## Dev notes
 
