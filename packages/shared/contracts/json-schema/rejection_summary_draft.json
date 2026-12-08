@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./rejection_summary_draft.json",
+  "type": "object",
+  "properties": {
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 3000,
+      "description": "A few sentences in Vietnamese on why HR rejected nominations, by theme and position; no number"
+    }
+  },
+  "required": [
+    "summary"
+  ],
+  "additionalProperties": false,
+  "title": "RejectionSummaryDraft",
+  "description": "Structured output of the rejection summary agent"
+}

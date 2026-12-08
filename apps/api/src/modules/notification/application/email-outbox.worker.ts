@@ -6,7 +6,7 @@ import { loadEnv } from '../../../common/config/env.js';
 import { errorMessage } from '../../../common/errors/index.js';
 import { DRIZZLE } from '../../../db/tokens.js';
 import type { Database, DbTx } from '../../../db/types.js';
-import { InvitationService, UserDirectory } from '../../iam/index.js';
+import { InvitationService, PasswordResetService, UserDirectory } from '../../iam/index.js';
 import { emailStillRelevant } from '../domain/email-relevance.js';
 import { afterEmailFailure } from '../domain/email-retry.js';
 import { MAIL_TRANSPORT, type MailTransport } from '../infrastructure/mailer.js';
@@ -46,6 +46,7 @@ export class EmailOutboxWorker {
     private readonly repository: NotificationRepository,
     private readonly directory: UserDirectory,
     private readonly invitations: InvitationService,
+    private readonly passwordResets: PasswordResetService,
     private readonly renderer: EmailRenderer,
     @Inject(MAIL_TRANSPORT) private readonly mail: MailTransport,
     private readonly clock: Clock,
@@ -85,9 +86,14 @@ export class EmailOutboxWorker {
       const content = NotificationContentSchema.parse(email);
       if (!emailStillRelevant(content, now)) return await this.cancel(tx, email, 'out of date: the deadline has passed');
       let invitation: InvitationLink | undefined;
-      if (content.type === 'HR_INVITED') {
+      if (content.type === 'HR_INVITED' || content.type === 'STUDENT_INVITED') {
         invitation = (await this.invitations.currentInvitationLink(email.userId)) ?? undefined;
         if (!invitation) return await this.cancel(tx, email, 'no pending invitation: accepted or withdrawn');
+      }
+      if (content.type === 'PASSWORD_RESET') {
+        // The link of the newest request, signed now (US-1.13); none once reset or locked.
+        invitation = (await this.passwordResets.currentResetLink(email.userId)) ?? undefined;
+        if (!invitation) return await this.cancel(tx, email, 'no pending password reset: used or withdrawn');
       }
       const message = this.renderer.render(content, recipient, { invitation });
       await this.mail.send({ to: recipient.email, ...message });

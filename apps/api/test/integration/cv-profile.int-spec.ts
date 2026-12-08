@@ -1,11 +1,18 @@
 // US-2.6 (FR-11, BR-01, BR-03, CONTEXT D40): the student reviews, saves and confirms the profile
 // the CV Parser read, and reopens it as a new version. CVs are seeded already analysed, with their
 // personal data encrypted as the analysis stores it.
-import { ApiErrorSchema, type CvProfile, CvProfileViewSchema, skillMatchKey } from '@srm/shared';
+import {
+  ApiErrorSchema,
+  type CvProfile,
+  CvProfileViewSchema,
+  CvSchema,
+  ReusableCvListSchema,
+  skillMatchKey,
+} from '@srm/shared';
 import { and, eq, sql } from 'drizzle-orm';
 import { Client } from 'pg';
 import { loadEnv } from '../../src/common/config/env.js';
-import { cvs, skills } from '../../src/db/schema/index.js';
+import { campaigns, cvs, skills } from '../../src/db/schema/index.js';
 import { AI_JOB_DISPATCHED, type AiJobDispatchedEvent } from '../../src/modules/aigateway/index.js';
 import { CV_SUBMITTED, type CvSubmittedEvent } from '../../src/modules/student/index.js';
 import { PARSED_PII, PARSED_PII_VALUES, PARSED_PROFILE } from '../helpers/ai-results.js';
@@ -378,5 +385,107 @@ describe('US-2.6: student profile review and confirmation', () => {
       .from(cvs)
       .where(and(eq(cvs.studentId, student.studentId), eq(cvs.active, true)));
     expect(active).toEqual([{ id: reopened.id }]);
+  });
+
+  describe('US-1.11: reuse of a CV confirmed in another campaign (CONTEXT D72)', () => {
+    const reuse = (student: LoggedInStudent, body: object) => student.agent.post(api('cvs/reuse')).send(body);
+    const reusable = (student: LoggedInStudent, target: number) =>
+      student.agent.get(api(`cvs/me/reusable?campaignId=${target}`)).expect(200);
+    const expectCode = (code: string) => (response: { body: unknown }) =>
+      expect(ApiErrorSchema.parse(response.body).code).toBe(code);
+
+    it('FR-6 BR-01 GĐ2 a confirmed CV is copied into the new campaign, awaiting confirmation, without AI (AC-1–AC-3, AC-5, AC-6)', async () => {
+      const student = await loginTargetStudent(t);
+      const target = (await createIntakeCampaign(t.db)).id;
+      // Campaign A: v1 confirmed then reopened, v2 confirmed again; only the newest one is offered.
+      await analysedCv(student, { status: 'CONFIRMED', active: false, version: 1 });
+      const source = await analysedCv(student, { status: 'CONFIRMED', version: 2, analysisModel: 'model-a', hiddenTextFlag: true });
+      // Campaign B already holds a version awaiting confirmation: the reused CV replaces it.
+      const draft = await analysedCv(student, { campaignId: target });
+      const sourceBefore = await rowOf(source.id);
+      const [campaignA] = await t.db.select({ name: campaigns.name }).from(campaigns).where(eq(campaigns.id, campaignId));
+
+      expect(ReusableCvListSchema.parse((await reusable(student, target)).body).items).toEqual([
+        {
+          cvId: source.id,
+          campaignId,
+          campaignName: campaignA!.name,
+          version: 2,
+          fileName: 'cv.pdf',
+          createdAt: source.createdAt.toISOString(),
+        },
+      ]);
+
+      await acceptTerms(student.agent, target).expect(200);
+      const dispatchedBefore = dispatched.length;
+      const response = await reuse(student, { campaignId: target, sourceCvId: source.id }).expect(201);
+      const created = CvSchema.parse(response.body);
+      expect(created).toMatchObject({ campaignId: target, version: 2, status: 'PENDING_CONFIRMATION', active: true });
+
+      const copy = await rowOf(created.id);
+      expect(copy).toMatchObject({
+        studentId: student.studentId,
+        fileKey: sourceBefore.fileKey,
+        fileName: sourceBefore.fileName,
+        profile: sourceBefore.profile,
+        profileMasked: sourceBefore.profileMasked,
+        maskedText: sourceBefore.maskedText,
+        analysisSource: sourceBefore.analysisSource,
+        analysisModel: 'model-a',
+        analysisPromptVersion: sourceBefore.analysisPromptVersion,
+        hiddenTextFlag: true,
+      });
+      expect(Buffer.compare(copy.pii!, sourceBefore.pii!)).toBe(0);
+      expect(await rowOf(source.id)).toEqual(sourceBefore);
+      expect([(await rowOf(draft.id)).active, (await auditEntries(t.db, 'cv', draft.id))[0]?.action]).toEqual([
+        false,
+        'CV_SUPERSEDED',
+      ]);
+
+      const audit = await auditEntries(t.db, 'cv', copy.id);
+      expect(audit.map((entry) => entry.action)).toEqual(['CV_REUSED', 'TRANSITION']);
+      expect(audit[0]?.after).toEqual({
+        campaignId: target,
+        version: 2,
+        fromCvId: source.id,
+        fromCampaignId: campaignId,
+        fromVersion: 2,
+        status: 'PENDING_CONFIRMATION',
+        active: true,
+      });
+      expect(submitted.some((event) => event.cvId === copy.id)).toBe(false);
+      expect(dispatched.slice(dispatchedBefore).some((event) => event.type === 'CV_PARSE')).toBe(false);
+
+      // AC-6: the student confirms it in campaign B as any analysed CV; only then matching reads it.
+      const view = CvProfileViewSchema.parse(
+        (await student.agent.get(api(`cvs/me/profile?campaignId=${target}`)).expect(200)).body,
+      );
+      expect(view).toMatchObject({ cvId: copy.id, editable: true });
+      expect(await inMaskedView(copy.id)).toBeUndefined();
+      await confirm(student, { cvId: copy.id, rowVersion: view.rowVersion, profile: editedProfile() }).expect(200);
+      expect(await inMaskedView(copy.id)).toBeDefined();
+    });
+
+    it('NFR-1 another student’s CV is 404; one not confirmed, or of the same campaign, is 409 (AC-4)', async () => {
+      const [owner, student] = [await loginTargetStudent(t), await loginTargetStudent(t)];
+      const target = (await createIntakeCampaign(t.db)).id;
+      await acceptTerms(student.agent, target).expect(200);
+      const foreign = await analysedCv(owner, { status: 'CONFIRMED' });
+      const pending = await analysedCv(student);
+      const sameCampaign = await analysedCv(student, { campaignId: target, status: 'CONFIRMED' });
+
+      await reuse(student, { campaignId: target, sourceCvId: foreign.id }).expect(404);
+      await reuse(student, { campaignId: target, sourceCvId: pending.id }).expect(409).expect(expectCode('CV_NOT_REUSABLE'));
+      await reuse(student, { campaignId: target, sourceCvId: sameCampaign.id })
+        .expect(409)
+        .expect(expectCode('CV_NOT_REUSABLE'));
+
+      expect(ReusableCvListSchema.parse((await reusable(student, target)).body).items).toEqual([]);
+      const inTarget = await t.db
+        .select({ id: cvs.id, active: cvs.active })
+        .from(cvs)
+        .where(and(eq(cvs.studentId, student.studentId), eq(cvs.campaignId, target)));
+      expect(inTarget).toEqual([{ id: sameCampaign.id, active: true }]);
+    });
   });
 });

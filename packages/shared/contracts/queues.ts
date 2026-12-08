@@ -5,6 +5,13 @@ export const AI_JOB_QUEUES = {
   CV_PARSE: 'ai.cv.parse',
   JD_ANALYZE: 'ai.jd.analyze',
   SKILL_NORMALIZE: 'ai.skills.normalize',
+  MATCH: 'ai.match.run',
+  QUESTIONS_GENERATE: 'ai.questions.generate',
+  QUESTIONS_VALIDATE: 'ai.questions.validate',
+  ESSAY_GRADE: 'ai.essay.grade',
+  CV_VERIFY_GENERATE: 'ai.cv_verification.generate',
+  CV_VERIFY_EVALUATE: 'ai.cv_verification.evaluate',
+  REJECTION_SUMMARIZE: 'ai.report.summarize',
 } as const satisfies Record<AiJobType, string>;
 
 export const AI_RESULTS_QUEUE = 'ai.results';

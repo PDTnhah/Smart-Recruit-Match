@@ -72,6 +72,18 @@ HF_HUB_OFFLINE=1 .venv/bin/pytest -m slow
 
 `pnpm contracts:gen` cần venv này: nó gọi `datamodel-code-generator` để sinh model Pydantic. Script tìm Python theo thứ tự `$AI_SERVICE_PYTHON`, `ai-service/.venv`, rồi `python3`/`python` trên PATH.
 
+Mô phỏng phân bổ (`simulation/`, US-6.4) dùng venv riêng, cũng Python 3.12. Nó gọi engine phân bổ qua bản build của `apps/api`, nên cần build trước ([CONTEXT D70](CONTEXT.md)):
+
+```bash
+pnpm --filter @srm/api build
+cd simulation
+python3.12 -m venv .venv
+.venv/bin/pip install -e ".[dev,notebook]"
+.venv/bin/pytest                                # test nhỏ, có gọi engine qua Node
+.venv/bin/python -m allocsim.experiment all     # ghi simulation/results/<scenario_id>/
+.venv/bin/python -m allocsim.notebook           # chạy notebook không cần mở Jupyter
+```
+
 ### 5. Cổng commit koni-harness
 
 `.koni-harness/` đã được commit, nhưng hook git nằm trong `.git/hooks` nên mỗi bản clone phải tự cài:
@@ -245,6 +257,10 @@ pnpm --filter @srm/web dev           # http://localhost:5173
 | `CENTER` | `center@srm.local` | `/admin` |
 | `HR` | `hr.alpha@srm.local`, `hr.beta@srm.local` (hai công ty demo) | `/hr` |
 | `STUDENT` | `sv001@srm.local`, `sv002@srm.local` | `/sv` |
+
+Cần nhiều người dùng hơn để demo danh sách, lọc, phân bổ: `pnpm --filter @srm/api db:seed:people` (`apps/api/src/db/seed/demo-people.ts`, gọi `db:seed` trước) thêm 6 công ty hư cấu (An Phú, Chợ Phố, Hưng Thịnh, Tri Thức Mới, Thành Đô, Mây Hồng; có lĩnh vực, địa chỉ, liên hệ), 11 tài khoản HR (`hr.<tên công ty không dấu>@srm.local`, `hr2.…`, ví dụ `hr.anphu`, `hr2.anphu`; kèm `hr2.alpha`, `hr2.beta` cho hai công ty của `db:seed`) và 48 sinh viên `sv003` … `sv050@srm.local` (mã `SV-DEMO-003` … `050`) với ngành, khóa (K65–K67) và GPA (2.00–3.95) khác nhau; một số ngành cố ý nằm ngoài đối tượng của đợt mẫu. Cùng mật khẩu, chạy lại không tạo trùng.
+
+CV và JD giả cho một đợt: `pnpm --filter @srm/api db:seed:cvs-jds` (`apps/api/src/db/seed/demo-cvs-jds.ts`, gọi `db:seed:people` trước). Cần `DATABASE_URL`, `PII_ENCRYPTION_KEY` (đúng khóa của API), `MINIO_ENDPOINT` (từ máy host: `http://localhost:<MINIO_HOST_PORT>`), `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY` và `SEED_CAMPAIGN_ID`. Script tạo 16 JD cho các công ty demo (14 `APPROVED`, 2 `PENDING_APPROVAL`; kỹ năng lấy theo tên trong danh mục) và cho mỗi sinh viên demo một CV như CV Parser để lại: file PDF trong bucket `cv-files`, `profile`, `profile_masked`, `pii` mã hóa, `masked_text`, model `seed`, kèm đồng ý điều khoản hiện hành; khoảng 1/7 CV ở `PENDING_CONFIRMATION`, còn lại `CONFIRMED`. Không gọi LLM. Sinh viên ngoài đối tượng của đợt vẫn được tạo CV, nên mở đối tượng của đợt trước nếu cần. JD đã có (cùng công ty, tên) và sinh viên đã có CV đang dùng trong đợt thì bỏ qua.
 
 Refresh token nằm trong cookie `Secure`. Trình duyệt chỉ lưu cookie này qua HTTPS hoặc `localhost`; mở web bằng IP LAN qua HTTP (ví dụ thử trên điện thoại thật) thì đăng nhập được nhưng tải lại trang sẽ mất phiên. Kiểm giao diện điện thoại bằng chế độ thiết bị của trình duyệt trên máy ([DESIGN.md](../DESIGN.md) §5).
 

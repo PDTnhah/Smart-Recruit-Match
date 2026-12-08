@@ -18,6 +18,8 @@ dependencies = [
   # LLM providers, used only from app/llm (CONTEXT D34).
   "google-genai==2.28.0",
   "anthropic==1.11.0",
+  # OpenAI, and DeepSeek through its OpenAI-compatible endpoint (US-2.9, CONTEXT D58).
+  "openai==3.46.0",
   "jinja2==3.1.6",
   # Request/response logs in the llm-logs bucket (AC-6).
   "minio==7.2.20",
@@ -27,6 +29,8 @@ dependencies = [
   "python-docx==1.2.0",
   # ai.embeddings: the vector type for psycopg (AD-11, US-2.5). Pure Python; numpy is optional.
   "pgvector==0.5.1",
+  # Matching Agent: quotes of a project score checked against the CV text (US-3.2 AC-8).
+  "rapidfuzz==3.14.6",
 ]
 
 [project.optional-dependencies]
@@ -63,6 +67,8 @@ select = ["E", "F", "I", "B", "UP"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# tests/evals imports the evaluation package next to app/ (US-6.3).
+pythonpath = ["."]
 # `slow` runs the real bge-m3 from the local cache: `pytest -m slow` after installing the
 # `embedding` extra and downloading the model once (US-2.5, LESSONS §19).
 markers = ["slow: needs the embedding extra and the cached BAAI/bge-m3 model"]

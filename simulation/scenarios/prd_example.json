@@ -1,0 +1,120 @@
+{
+ "format": "srm-allocation-scenario/1",
+ "jds": [
+  {
+   "capacity": 1,
+   "hot": false,
+   "id": "A",
+   "quota": 1
+  },
+  {
+   "capacity": 2,
+   "hot": false,
+   "id": "B",
+   "quota": 2
+  },
+  {
+   "capacity": 1,
+   "hot": false,
+   "id": "C",
+   "quota": 1
+  }
+ ],
+ "k": 1,
+ "meta": {
+  "source": "PRD › Thuật toán phân bổ › Ví dụ minh họa (4 SV, 3 JD, k = 1); mọi trường phá hòa bằng nhau như apps/api/src/modules/allocation/domain/__tests__/prd-example.ts"
+ },
+ "students": [
+  {
+   "code": "SV01",
+   "gpa": 300,
+   "id": "An",
+   "preferences": [
+    {
+     "jd": "A",
+     "s_cv": 6000,
+     "s_final": 8800,
+     "s_test": 7000,
+     "submitted_at": 0
+    },
+    {
+     "jd": "B",
+     "s_cv": 6000,
+     "s_final": 8000,
+     "s_test": 7000,
+     "submitted_at": 0
+    }
+   ]
+  },
+  {
+   "code": "SV02",
+   "gpa": 300,
+   "id": "Bình",
+   "preferences": [
+    {
+     "jd": "A",
+     "s_cv": 6000,
+     "s_final": 9200,
+     "s_test": 7000,
+     "submitted_at": 0
+    },
+    {
+     "jd": "C",
+     "s_cv": 6000,
+     "s_final": 7500,
+     "s_test": 7000,
+     "submitted_at": 0
+    }
+   ]
+  },
+  {
+   "code": "SV03",
+   "gpa": 300,
+   "id": "Chi",
+   "preferences": [
+    {
+     "jd": "A",
+     "s_cv": 6000,
+     "s_final": 7000,
+     "s_test": 7000,
+     "submitted_at": 0
+    },
+    {
+     "jd": "B",
+     "s_cv": 6000,
+     "s_final": 8500,
+     "s_test": 7000,
+     "submitted_at": 0
+    },
+    {
+     "jd": "C",
+     "s_cv": 6000,
+     "s_final": 7800,
+     "s_test": 7000,
+     "submitted_at": 0
+    }
+   ]
+  },
+  {
+   "code": "SV04",
+   "gpa": 300,
+   "id": "Dũng",
+   "preferences": [
+    {
+     "jd": "B",
+     "s_cv": 6000,
+     "s_final": 6500,
+     "s_test": 7000,
+     "submitted_at": 0
+    },
+    {
+     "jd": "C",
+     "s_cv": 6000,
+     "s_final": 8200,
+     "s_test": 7000,
+     "submitted_at": 0
+    }
+   ]
+  }
+ ]
+}

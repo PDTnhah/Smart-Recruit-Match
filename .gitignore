@@ -14,6 +14,8 @@ __pycache__/
 *.egg-info/
 # Output of manual runs against real LLM APIs (ai-service/evals)
 ai-service/evals/.out/
+# Recorded model replies quote CV text (NFR-2); report.json and summary.md stay committable
+ai-service/evals/reports/*/recording/
 
 # Environment
 .env

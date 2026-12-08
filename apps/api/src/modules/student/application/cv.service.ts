@@ -11,10 +11,16 @@ import {
   type CvList,
   type CvListQuery,
   cvMachine,
+  type CvProfile,
+  type CvStatus,
+  type ReusableCvList,
+  type ReusableCvQuery,
+  type ReuseCvRequest,
 } from '@srm/shared';
 import { assertRecordAccess, type AuthUser } from '../../../common/auth/index.js';
-import { ConsentRequiredError } from '../../../common/errors/index.js';
+import { ConsentRequiredError, CvNotReusableError, EntityNotFoundError } from '../../../common/errors/index.js';
 import { emitSafely } from '../../../common/events/index.js';
+import { StateTransitionService } from '../../../common/state/index.js';
 import {
   BUCKETS,
   detectDocument,
@@ -24,15 +30,31 @@ import {
   StorageService,
   type UploadedFileLike,
 } from '../../../common/storage/index.js';
+import { cvLifecycle } from '../../../db/lifecycles.js';
 import { DRIZZLE } from '../../../db/tokens.js';
-import type { Database } from '../../../db/types.js';
+import type { Database, DbTx } from '../../../db/types.js';
 import { AuditService, userActor } from '../../audit/index.js';
 import { CampaignService } from '../../campaign/index.js';
 import { STUDENT_AUDIT_ACTIONS } from '../domain/audit-actions.js';
 import { CV_SUBMITTED, type CvSubmittedEvent } from '../domain/events.js';
-import { type CenterCvRecord, type CvRecord, CvRepository } from '../infrastructure/cv.repository.js';
+import {
+  type ActiveCv,
+  type CenterCvRecord,
+  type ConfirmedCv,
+  type ConfirmedCvKey,
+  type CvRecord,
+  CvRepository,
+} from '../infrastructure/cv.repository.js';
 import { ConsentService } from './consent.service.js';
 import { studentIdOf } from './current-student.js';
+
+/** A student's active CV in a campaign, as HR reads it for a nomination (US-5.3). */
+export interface ReviewCv {
+  cvId: number;
+  fileName: string;
+  /** Null until the analysis succeeds. */
+  profile: CvProfile | null;
+}
 
 /** Audit and error entity, shared with transitionTo (the machine name). */
 const ENTITY = cvMachine.name;
@@ -59,6 +81,7 @@ export class CvService implements OnModuleInit {
     private readonly storage: StorageService,
     private readonly files: FileAccessRegistry,
     private readonly events: EventEmitter2,
+    private readonly transitions: StateTransitionService,
   ) {}
 
   onModuleInit(): void {
@@ -88,19 +111,7 @@ export class CvService implements OnModuleInit {
     try {
       created = await this.db.transaction(async (tx) => {
         await this.campaigns.assertPhase(campaignId, SUBMIT_PHASES, { tx });
-        const previous = await this.repository.lockActive(tx, studentId, campaignId);
-        const version = (await this.repository.latestVersion(tx, studentId, campaignId)) + 1;
-        if (previous) {
-          await this.repository.deactivate(tx, previous.id);
-          await this.audit.record(tx, {
-            actor: userActor(user),
-            action: STUDENT_AUDIT_ACTIONS.CV_SUPERSEDED,
-            entity: ENTITY,
-            entityId: previous.id,
-            before: { active: true, version: previous.version },
-            after: { active: false, supersededByVersion: version },
-          });
-        }
+        const version = await this.supersedeActive(tx, user, studentId, campaignId);
         const row = await this.repository.insert(tx, { studentId, campaignId, fileKey: key, fileName, version });
         await this.audit.record(tx, {
           actor: userActor(user),
@@ -128,11 +139,141 @@ export class CvService implements OnModuleInit {
   }
 
   /**
+   * US-1.11 AC-1, AC-3, AC-4 (CONTEXT D72): a new version in the campaign copies a CV the student
+   * confirmed in another campaign, file and analysis included, so no AI job runs and no
+   * `cv.submitted` is sent. It replaces the active version like an upload (BR-01) and awaits the
+   * student's confirmation here. The campaign is checked as for an upload, before the source CV:
+   * 404 for another student's CV (Invariant 7), 409 CV_NOT_REUSABLE unless CONFIRMED elsewhere.
+   * CONFIRMED has no way out (`cvMachine`), so the source needs no lock.
+   */
+  async reuse(user: AuthUser, body: ReuseCvRequest): Promise<Cv> {
+    const studentId = studentIdOf(user);
+    const { campaignId, sourceCvId } = body;
+    await this.campaigns.get(user, campaignId);
+    await this.campaigns.assertPhase(campaignId, SUBMIT_PHASES);
+    if (!(await this.consents.hasConsent(studentId, campaignId))) {
+      throw new ConsentRequiredError(campaignId, CURRENT_TERMS.version);
+    }
+
+    const created = await this.db.transaction(async (tx) => {
+      await this.campaigns.assertPhase(campaignId, SUBMIT_PHASES, { tx });
+      const source = await this.repository.findById(sourceCvId, tx);
+      if (!source || source.studentId !== studentId) throw new EntityNotFoundError(ENTITY, sourceCvId);
+      if (source.status !== 'CONFIRMED' || source.campaignId === campaignId) {
+        throw new CvNotReusableError(source.id, source.status, campaignId);
+      }
+      const version = await this.supersedeActive(tx, user, studentId, campaignId);
+      const row = await this.repository.insertCopy(tx, source.id, { campaignId, version });
+      const status: CvStatus = 'PENDING_CONFIRMATION';
+      await this.transitions.transitionTo<CvStatus>({
+        lifecycle: cvLifecycle,
+        id: row.id,
+        to: status,
+        actor: userActor(user),
+        reason: `Reused from version ${source.version} of campaign ${source.campaignId}`,
+        expectedRowVersion: row.rowVersion,
+        tx,
+      });
+      // No file name or profile text (NFR-2), as for CV_SUBMITTED.
+      await this.audit.record(tx, {
+        actor: userActor(user),
+        action: STUDENT_AUDIT_ACTIONS.CV_REUSED,
+        entity: ENTITY,
+        entityId: row.id,
+        after: {
+          campaignId,
+          version,
+          fromCvId: source.id,
+          fromCampaignId: source.campaignId,
+          fromVersion: source.version,
+          status,
+          active: true,
+        },
+      });
+      return { ...row, status };
+    });
+    return toCv(created);
+  }
+
+  /**
+   * US-1.11 AC-2: the CVs the student may reuse in the campaign, the newest version they confirmed
+   * in each other campaign, with the campaign's name read through the campaign module (Invariant 13).
+   */
+  async listReusable(user: AuthUser, query: ReusableCvQuery): Promise<ReusableCvList> {
+    const rows = await this.repository.listReusable(studentIdOf(user), query.campaignId);
+    const campaignIds = [...new Set(rows.map((row) => row.campaignId))];
+    const names = new Map(
+      await Promise.all(
+        campaignIds.map(async (id) => [id, (await this.campaigns.getSettings(id)).name] as const),
+      ),
+    );
+    return {
+      items: rows.map((row) => ({
+        cvId: row.cvId,
+        campaignId: row.campaignId,
+        campaignName: names.get(row.campaignId) ?? '',
+        version: row.version,
+        fileName: row.fileName,
+        createdAt: row.createdAt.toISOString(),
+      })),
+    };
+  }
+
+  /**
    * Students who have a CV that counts in the campaign, for other modules; the CV deadline
    * reminder skips them (US-1.7 AC-6).
    */
   async studentIdsWithActiveCv(campaignId: number): Promise<number[]> {
     return this.repository.studentIdsWithActive(campaignId);
+  }
+
+  /**
+   * BR-01: the CVs of a campaign the Matching Agent scores (US-3.2 AC-3), the active version each
+   * student confirmed, with its masked profile only (BR-03); by CV id.
+   */
+  async listConfirmedForMatching(campaignId: number): Promise<ConfirmedCv[]> {
+    return this.repository.listConfirmedActive(campaignId);
+  }
+
+  /**
+   * The same CVs as `listConfirmedForMatching`, without the profile: whose shortlist to read, for
+   * the auto-assignment of Q6 and the preference reminder (US-3.3).
+   */
+  async listConfirmedKeys(campaignId: number): Promise<ConfirmedCvKey[]> {
+    return this.repository.listConfirmedActiveKeys(campaignId);
+  }
+
+  /**
+   * The first two stages of the campaign dashboard's funnel (US-6.1): students with a CV, and with
+   * a version they confirmed. With `tx`, read in it.
+   */
+  funnelCounts(campaignId: number, options: { tx?: DbTx } = {}): Promise<{ submitted: number; confirmed: number }> {
+    return this.repository.funnelCounts(campaignId, options.tx);
+  }
+
+  /**
+   * The student's active CV in each campaign, newest first, with its status: the shortlist of
+   * US-3.3 picks its campaign from them. Student id from the caller's token only (Invariant 7).
+   */
+  async activeCvsOf(studentId: number): Promise<ActiveCv[]> {
+    return this.repository.listActiveOf(studentId);
+  }
+
+  /**
+   * The student's active CV in the campaign as HR reads it for a nomination (US-5.3 AC-2): the file
+   * name and the competence profile `cvs.profile`, which has no personal section (CONTEXT D65). The
+   * caller checks BR-11; undefined without an active CV.
+   */
+  async reviewCvOf(studentId: number, campaignId: number): Promise<ReviewCv | undefined> {
+    const row = await this.repository.findActiveProfile(studentId, campaignId);
+    return row && { cvId: row.id, fileName: row.fileName, profile: row.profile };
+  }
+
+  /** The original file of that CV, for `GET /api/files/nomination:{id}/url`; the caller checks BR-11. */
+  async reviewFileOf(studentId: number, campaignId: number): Promise<StoredFile | undefined> {
+    const active = await this.repository.findActiveProfile(studentId, campaignId);
+    const record = active && (await this.repository.findById(active.id));
+    return record && { bucket: BUCKETS.CV_FILES, key: record.fileKey, fileName: record.fileName };
   }
 
   /** AC-8: the caller's own versions, newest first. */
@@ -148,8 +289,31 @@ export class CvService implements OnModuleInit {
   }
 
   /**
+   * BR-01: the student's active version in the campaign, if any, loses `active` (audited) to the
+   * version about to be inserted, whose number this returns. The active row is locked first, so a
+   * concurrent submission waits, then loses on the partial unique index (409 CV_SUBMISSION_CONFLICT).
+   */
+  private async supersedeActive(tx: DbTx, user: AuthUser, studentId: number, campaignId: number): Promise<number> {
+    const previous = await this.repository.lockActive(tx, studentId, campaignId);
+    const version = (await this.repository.latestVersion(tx, studentId, campaignId)) + 1;
+    if (previous) {
+      await this.repository.deactivate(tx, previous.id);
+      await this.audit.record(tx, {
+        actor: userActor(user),
+        action: STUDENT_AUDIT_ACTIONS.CV_SUPERSEDED,
+        entity: ENTITY,
+        entityId: previous.id,
+        before: { active: true, version: previous.version },
+        after: { active: false, supersededByVersion: version },
+      });
+    }
+    return version;
+  }
+
+  /**
    * The file of a CV version the caller may see, for `GET /api/files/cv:{id}/url` (AC-8): its
-   * student, CENTER and ADMIN. HR gets 404 (a CV has no company) until nominations, US-5.3.
+   * student, CENTER and ADMIN. HR gets 404 (a CV has no company); HR opens the CV of a nomination
+   * of its own JD as `nomination:{id}` instead (US-5.3, BR-11).
    */
   private async fileOf(user: AuthUser, id: number): Promise<StoredFile> {
     const record = assertRecordAccess(user, await this.repository.findById(id), ENTITY, id);

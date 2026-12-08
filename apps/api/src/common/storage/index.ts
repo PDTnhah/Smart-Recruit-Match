@@ -1,5 +1,5 @@
 export { StorageModule } from './storage.module.js';
-export { type PresignedUrl, StorageService } from './storage.service.js';
+export { type PresignedUrl, StorageService, type StoredObject } from './storage.service.js';
 export { FileAccessRegistry, type FileResolver, type StoredFile } from './file-access.registry.js';
 export {
   type Bucket,

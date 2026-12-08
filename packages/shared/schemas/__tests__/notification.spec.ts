@@ -42,6 +42,44 @@ describe('FR-8: notify input schema', () => {
     );
   });
 
+  it('GĐ6 the result notice names the session, not a score (US-4.4 AC-11)', () => {
+    const payload = {
+      campaignId: 1,
+      campaignName: 'Đợt HK1',
+      sessionId: 31,
+      preferenceId: 8,
+      rank: 2,
+      jdTitle: 'Backend Intern',
+      companyName: 'Công ty A',
+    };
+    const notice = { type: 'EXAM_RESULT_PUBLISHED', payload, userIds: [9], channels: ['IN_APP', 'EMAIL'] };
+    expect(NotifyInputSchema.safeParse(notice).success).toBe(true);
+    expect(NotifyInputSchema.safeParse({ ...notice, payload: { ...payload, sessionId: undefined } }).success).toBe(false);
+  });
+
+  it('FR-41: a deadline notice lists at least one move; both notices say who they are for and why', () => {
+    const move = { key: 'intake_end', before: '2026-11-01T10:00:00.000Z', after: '2026-11-03T10:00:00.000Z' };
+    const changed = {
+      type: 'CAMPAIGN_DEADLINES_CHANGED',
+      payload: { campaignId: 1, campaignName: 'Đợt', audience: 'STUDENT', deadlines: [move], reason: 'Lùi hạn' },
+      userIds: [9],
+      channels: ['IN_APP', 'EMAIL'],
+    };
+    expect(NotifyInputSchema.safeParse(changed).success).toBe(true);
+    expect(NotifyInputSchema.safeParse({ ...changed, payload: { ...changed.payload, deadlines: [] } }).success).toBe(false);
+    expect(NotifyInputSchema.safeParse({ ...changed, payload: { ...changed.payload, reason: ' ' } }).success).toBe(false);
+    const cancelled = {
+      type: 'CAMPAIGN_CANCELLED',
+      payload: { campaignId: 1, campaignName: 'Đợt', audience: 'HR', reason: 'Không tổ chức' },
+      userIds: [9],
+      channels: ['IN_APP', 'EMAIL'],
+    };
+    expect(NotifyInputSchema.safeParse(cancelled).success).toBe(true);
+    expect(NotifyInputSchema.safeParse({ ...cancelled, payload: { ...cancelled.payload, audience: 'CENTER' } }).success).toBe(
+      false,
+    );
+  });
+
   it('FR-8: needs at least one distinct recipient and one distinct channel', () => {
     expect(NotifyInputSchema.safeParse({ ...opened, userIds: [] }).success).toBe(false);
     expect(NotifyInputSchema.safeParse({ ...opened, userIds: [3, 3] }).success).toBe(false);

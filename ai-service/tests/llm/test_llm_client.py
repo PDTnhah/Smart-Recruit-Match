@@ -78,6 +78,7 @@ def test_ad10_effort_map_matches_arch():
         "rejection_summary": "low",
         "matching": "medium",
         "cv_verification": "medium",
+        "cv_verification_check": "medium",
         "test_generator": "high",
         "validator": "high",
         "grader": "high",
@@ -110,6 +111,7 @@ async def test_refusal_checked_before_content(make_client, prompts, calls):
         await generate(make_client(provider), prompts, "hi", output_model=MustNotBeParsed)
     assert isinstance(caught.value, PermanentError)
     assert (caught.value.code, caught.value.category) == ("LLM_REFUSED", "cyber")
+    assert caught.value.model == provider.model
     assert "cyber" in str(caught.value)
     assert len(provider.sent) == 1, "a refusal is not retried"
     [row] = calls.rows
@@ -204,6 +206,21 @@ async def test_result_carries_model_and_prompt_version(make_client, prompts):
     assert result.data == EchoOutput(echo="hi", length=2)
     assert (result.model, result.prompt_version) == ("claude-opus-4-8", "echo/v1")
     assert isinstance(result.call_id, UUID)
+
+
+async def test_result_usage_adds_up_every_attempt(make_client, prompts, calls):
+    """US-4.1 AC-5: an agent bounds a job's tokens with the usage of every attempt."""
+    provider = ScriptedProvider(
+        reply(StopReason.MAX_TOKENS, text=None, usage=Usage(input_tokens=900, output_tokens=4000)),
+        reply(text="not json", usage=Usage(input_tokens=900, cache_read_tokens=800)),
+        reply(usage=Usage(input_tokens=100, cache_write_tokens=50, output_tokens=200)),
+    )
+    result = await generate(make_client(provider), prompts, "hi")
+    assert result.usage == Usage(
+        input_tokens=1900, cache_read_tokens=800, cache_write_tokens=50, output_tokens=4200
+    )
+    assert result.usage.total_tokens == 6950
+    assert sum((row.usage for row in calls.rows), Usage()) == result.usage
 
 
 async def test_nfr5_request_response_logged_to_minio(objects, calls, prompts):

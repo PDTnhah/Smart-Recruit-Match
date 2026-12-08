@@ -13,9 +13,15 @@ import { ZodRequestValidationPipe } from './common/validation/zod-validation.pip
 import { DbModule } from './db/db.module.js';
 import { HealthModule } from './health/health.module.js';
 import { AiGatewayModule } from './modules/aigateway/index.js';
+import { AllocationModule } from './modules/allocation/index.js';
+import { ReviewModule } from './modules/review/index.js';
+import { InterviewModule } from './modules/interview/index.js';
+import { ReportingModule } from './modules/reporting/index.js';
+import { AssessmentModule } from './modules/assessment/index.js';
 import { CampaignModule } from './modules/campaign/index.js';
 import { CompanyModule } from './modules/company/index.js';
 import { IamModule } from './modules/iam/index.js';
+import { MatchingModule } from './modules/matching/index.js';
 import { NotificationModule } from './modules/notification/index.js';
 import { SkillsModule } from './modules/skills/index.js';
 import { StudentModule } from './modules/student/index.js';
@@ -55,6 +61,12 @@ import { RedisModule } from './redis/redis.module.js';
     NotificationModule,
     AiGatewayModule,
     SkillsModule,
+    MatchingModule,
+    AssessmentModule,
+    AllocationModule,
+    ReviewModule,
+    InterviewModule,
+    ReportingModule,
   ],
   providers: [
     { provide: APP_PIPE, useClass: ZodRequestValidationPipe },

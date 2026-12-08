@@ -11,6 +11,9 @@ prd_ref:
   - FR-6
   - FR-7
   - FR-8
+  - FR-41
+  - FR-43
+  - FR-44
 arch_ref:
   - AD-3
   - AD-4
@@ -19,7 +22,7 @@ arch_ref:
   - AD-13
   - AD-14
 created: 2026-10-07
-updated: 2026-10-07
+updated: 2026-12-07
 ---
 
 ## Goal
@@ -39,9 +42,9 @@ Epic này **không** gọi LLM. Phân tích JD/CV bằng AI thuộc [EPIC-2](EPI
 | # | Pillar | Stories | Purpose |
 |---|---|---|---|
 | 1 | **Nền móng kỹ thuật** | US-1.1, US-1.2 | Monorepo, Docker Compose, CI, cổng commit; lược đồ `core`, `transitionTo`, nhật ký append-only |
-| 2 | **Danh tính và giao diện nền** | US-1.3 | Đăng nhập JWT, RBAC + kiểm tra cấp bản ghi, `DESIGN.md`, khung 3 cổng |
-| 3 | **Vận hành đợt** | US-1.4, US-1.5 | Cấu hình đợt và trạng thái theo mốc; doanh nghiệp, tài khoản HR, đăng và duyệt JD |
-| 4 | **Tiếp nhận sinh viên** | US-1.6 | Đồng ý xử lý dữ liệu, nộp CV có phiên bản |
+| 2 | **Danh tính và giao diện nền** | US-1.3, US-1.9, US-1.12, US-1.13, US-1.14, US-1.15 | Đăng nhập JWT, RBAC + kiểm tra cấp bản ghi, `DESIGN.md`, khung 3 cổng; tài khoản tự phục vụ, quên mật khẩu, danh sách SV và kích hoạt, quản lý tài khoản ([CONTEXT D74](../../CONTEXT.md)) |
+| 3 | **Vận hành đợt** | US-1.4, US-1.5, US-1.10 | Cấu hình đợt và trạng thái theo mốc; sửa, hủy, xóa đợt sau khi mở; doanh nghiệp, tài khoản HR, đăng và duyệt JD |
+| 4 | **Tiếp nhận sinh viên** | US-1.6, US-1.8, US-1.11 | Đồng ý xử lý dữ liệu, nộp CV có phiên bản, dùng lại CV đã xác nhận ở đợt khác |
 | 5 | **Thông báo** | US-1.7 | Thông báo trong app, SSE, email outbox, nhắc hạn |
 
 ### Schedule and dependencies
@@ -57,6 +60,14 @@ Lộ trình chung ở [sprints/README › Lộ trình](../README.md#lộ-trình)
 | US-1.5 | 8 | T2 (W42, kéo sớm từ T3) | A | US-1.2, US-1.3, US-1.4 |
 | US-1.6 | 5 | T2 (W42, kéo sớm từ T4) | A | US-1.4 |
 | US-1.7 | 5 | T2 (W42, kéo sớm từ T4) | A | US-1.2, US-1.3 |
+| US-1.8 | 3 | W46 (sửa lỗi, [CONTEXT D55](../../CONTEXT.md)) | A | US-1.6, US-2.6 |
+| US-1.9 | 3 | backlog ([CONTEXT D55](../../CONTEXT.md)) | – | US-1.3, US-1.7 |
+| US-1.10 | 8 | W46 ([CONTEXT D56](../../CONTEXT.md)) | A | US-1.4, US-1.7, US-3.2 |
+| US-1.11 | 3 | W49 ([CONTEXT D72](../../CONTEXT.md)) | A | US-1.6, US-2.6 |
+| US-1.12 | 5 | W50 ([CONTEXT D74](../../CONTEXT.md)) | A | US-1.3, US-1.5 |
+| US-1.13 | 3 | W50 ([CONTEXT D74](../../CONTEXT.md)) | A | US-1.7, US-1.12 |
+| US-1.14 | 8 | W50 ([CONTEXT D74](../../CONTEXT.md)) | A | US-1.5, US-1.7, US-1.12 |
+| US-1.15 | 3 | W50 ([CONTEXT D74](../../CONTEXT.md)) | A | US-1.3, US-1.12 |
 
 ### Out of scope
 
@@ -74,9 +85,12 @@ Lộ trình chung ở [sprints/README › Lộ trình](../README.md#lộ-trình)
 | FR-3 | US-1.5 | ✅ done |
 | FR-4 | US-1.5 | ✅ done |
 | FR-5 | US-1.5 | ✅ done |
-| FR-6 | US-1.6 | ✅ done |
+| FR-6 | US-1.6, US-1.11 | ✅ done |
 | FR-7 | US-1.2 | ✅ done |
 | FR-8 | US-1.7 | ✅ done |
+| FR-41 | US-1.10 | 👀 review |
+| FR-43 | US-1.12, US-1.13, US-1.15 | 👀 review |
+| FR-44 | US-1.14 | 👀 review |
 
 ## AD Coverage
 
@@ -102,6 +116,14 @@ Lộ trình chung ở [sprints/README › Lộ trình](../README.md#lộ-trình)
 | US-1.5 | Doanh nghiệp, tài khoản HR, đăng và duyệt JD | HR đăng JD; Trung tâm duyệt JD | ✅ done | 0.4.0 |
 | US-1.6 | Đồng ý xử lý dữ liệu và nộp CV | Sinh viên đồng ý điều khoản và nộp CV có phiên bản | ✅ done | 0.5.0 |
 | US-1.7 | Thông báo trong app, SSE, email, nhắc hạn | Người dùng nhận thông báo theo sự kiện nghiệp vụ | ✅ done | 0.6.0 |
+| US-1.8 | Màn Hồ sơ mở đúng đợt khi sinh viên thấy nhiều đợt | SV mở "Hồ sơ" là thấy CV của mình, kể cả khi Trung tâm mở thêm đợt | 👀 review | 0.24.1 |
+| US-1.9 | Phiên đăng nhập nhất quán giữa các tab | Token của một tab luôn thuộc tài khoản tab đó đang hiện | 📋 backlog | — |
+| US-1.10 | Sửa, hủy và xóa đợt sau khi mở | Trung tâm sửa đợt đã mở mà điểm không lệch giữa các SV; hủy đợt có dữ liệu, xóa đợt trống | 👀 review | 0.25.0 |
+| US-1.11 | Dùng lại CV đã xác nhận ở đợt trước | SV nộp CV vào đợt mới bằng CV đã xác nhận ở đợt khác, không chờ AI phân tích lại | 👀 review | 0.42.0 |
+| US-1.12 | Tài khoản của tôi, đổi mật khẩu, hồ sơ công ty của HR | Người dùng tự sửa tên, SĐT, mật khẩu; HR sửa hồ sơ công ty | 👀 review | 0.44.0 |
+| US-1.13 | Quên mật khẩu qua email | Người dùng lấy lại tài khoản bằng link email dùng một lần | 👀 review | 0.44.0 |
+| US-1.14 | Danh sách sinh viên của Trung tâm và kích hoạt tài khoản | Trung tâm đưa danh sách SV vào hệ thống; SV tự kích hoạt tài khoản | 👀 review | 0.44.0 |
+| US-1.15 | Quản lý tài khoản của ADMIN | ADMIN tìm, tạo, khóa và mở khóa tài khoản | 👀 review | 0.44.0 |
 
 ## Object map & user-story interactions
 
@@ -116,6 +138,14 @@ Lộ trình chung ở [sprints/README › Lộ trình](../README.md#lộ-trình)
 | US-1.5 | module `company`; `companies`, `job_descriptions`, bucket `jd-files` | FR-3, FR-4, FR-5 |
 | US-1.6 | module `student`; `cvs`, bucket `cv-files` | FR-6 |
 | US-1.7 | module `notification`; `notifications`, `GET /api/events/stream` | FR-8 |
+| US-1.8 | `apps/web/src/features/student/profile/cv-page.tsx`; `packages/shared/schemas/student-campaign.ts`; link `?campaign=` của thông báo, email | FR-6 |
+| US-1.9 | `apps/web/src/shared/api/` (`refresh.ts`, `token.ts`, `client.ts`, `upload.ts`); `app/session.ts`; `shared/notifications/event-stream.ts` | FR-1 |
+| US-1.10 | module `campaign` (`running-edit.ts`, `cancel`, `delete`); `campaigns.status` (`CANCELLED`); listener `campaign.updated` / `campaign.cancelled` ở `matching`, `notification`, `company` | FR-41 |
+| US-1.11 | module `student` (`CvService.reuse`, `CvRepository.insertCopy`); `cvs`; `features/student/profile/cv-reuse-card.tsx` | FR-6, FR-12 |
+| US-1.12 | module `iam` (`AccountService`, `/api/me/profile`, `/api/me/password`, `RefreshTokenStore.revokeAll`); module `company` (`/api/me/company`); `users.phone`, `companies.description`, `companies.website`; `features/account/`, `features/hr/company/` | FR-43 |
+| US-1.13 | module `iam` (`PasswordResetService`, `/api/auth/forgot-password`, `/api/auth/reset-password`); `users.password_reset_nonce`; thông báo `PASSWORD_RESET` | FR-43 |
+| US-1.14 | module `iam` (`StudentAccountsService`, `/api/students`); module `student` (`domain/roster.ts`, `updateSchoolRecord`); `common/import/tabular-file.ts`; thông báo `STUDENT_INVITED`; `features/center/students/` | FR-44 |
+| US-1.15 | module `iam` (`AdminUsersService.setStatus`, `domain/account-lock.ts`, `PATCH /api/admin/users/{id}/status`); `features/center/users/` | FR-43 |
 
 ## Cross-cutting invariants
 
@@ -132,6 +162,7 @@ Lộ trình chung ở [sprints/README › Lộ trình](../README.md#lộ-trình)
 | Resource | New action | Story | Default roles |
 |---|---|---|---|
 | `campaign` | create, update, read | US-1.4 | CENTER (ghi), mọi vai trò (đọc đợt mình tham gia) |
+| `campaign` | update-after-open, cancel, delete | US-1.10 | CENTER; HR và STUDENT không thấy đợt `CANCELLED` |
 | `company` | create, update, invite-hr | US-1.5 | CENTER |
 | `job_description` | create, update | US-1.5 | HR (công ty mình) |
 | `job_description` | approve | US-1.5 | CENTER |
@@ -165,3 +196,6 @@ Lộ trình chung ở [sprints/README › Lộ trình](../README.md#lộ-trình)
 - [ ] HR đăng JD bằng form hoặc file; Trung tâm duyệt JD (US-1.5)
 - [ ] SV đồng ý điều khoản, nộp và cập nhật CV; chỉ có 1 CV hiệu lực mỗi đợt (US-1.6)
 - [ ] Thông báo trong app hiện theo thời gian thực qua SSE; email được gửi qua outbox (US-1.7)
+- [ ] Màn Hồ sơ mở đợt SV đã có CV; đợt đang xem chưa có CV thì chỉ ra đợt đã có (US-1.8)
+- [ ] Tab cũ không bao giờ dùng token của tài khoản khác; đổi tài khoản ở một tab thì các tab khác tải lại có thông báo (US-1.9)
+- [ ] Trung tâm sửa đợt đã mở theo pha dùng tham số, hủy đợt có dữ liệu, xóa đợt trống; SV và HR được báo khi mốc đổi hoặc đợt bị hủy (US-1.10)

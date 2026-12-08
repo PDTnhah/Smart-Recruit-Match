@@ -1,0 +1,24 @@
+{
+ "config_hash": "5d7e5b1869f7",
+ "experiment": {
+  "base": null,
+  "description": "Ví dụ minh họa của PRD › Thuật toán phân bổ: 4 SV, 3 JD, k = 1 (AC-9).",
+  "free_application_apply_to": "nv1",
+  "global_optimum": {
+   "max_deterministic_time": 60.0,
+   "min_per_jd": 0,
+   "random_seed": 0,
+   "shortfall_penalty_x100": 10000
+  },
+  "name": "prd-example",
+  "scenario_file": "scenarios/prd_example.json",
+  "seeds": [
+   1
+  ],
+  "skews": [
+   0.0
+  ],
+  "timing_repeat": 3
+ },
+ "scenario_sha256": "16180a90c354474fe0471e6f8b5f7ad87817cb1f1cc87b6c6c5a1681d2818e5f"
+}

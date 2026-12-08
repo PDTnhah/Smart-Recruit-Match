@@ -8,7 +8,10 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { apiErrorMessage } from '@/shared/api/errors';
 import { useCampaign } from './api';
 import { CampaignStatusBadge } from './campaign-status-badge';
+import { CampaignStopCard } from './campaign-stop-card';
 import { DraftCampaignForm } from './draft-campaign-form';
+import { EssayGradingDialog } from './essay-grading-dialog';
+import { ESSAY_GRADING_PHASES } from './labels';
 import { OpenCampaignDialog } from './open-campaign-dialog';
 import { CAMPAIGNS_PATH } from './paths';
 import { RunningCampaignForm } from './running-campaign-form';
@@ -41,7 +44,10 @@ export function CampaignCreatePage() {
   );
 }
 
-/** `/admin/campaigns/:id`: edit a draft, or view a running campaign and move its deadlines. */
+/**
+ * `/admin/campaigns/:id`: edit a draft, or what an open campaign still allows (US-1.10); cancel or
+ * delete it at the end of the page.
+ */
 export function CampaignEditPage() {
   const id = Number(useParams().id);
   if (!Number.isInteger(id) || id <= 0) return <Navigate to={CAMPAIGNS_PATH} replace />;
@@ -82,19 +88,21 @@ function CampaignEditor({ id }: { id: number }) {
 
   const data = campaign.data;
   const isDraft = data.status === 'DRAFT';
+  const actions = isDraft ? (
+    <OpenCampaignDialog campaign={data} />
+  ) : ESSAY_GRADING_PHASES.includes(data.status) ? (
+    <EssayGradingDialog campaign={data} />
+  ) : undefined;
   return (
     <div className="flex w-full max-w-3xl flex-col gap-6">
-      <PageHeader
-        title={data.name}
-        status={data.status}
-        actions={isDraft ? <OpenCampaignDialog campaign={data} /> : undefined}
-      />
+      <PageHeader title={data.name} status={data.status} actions={actions} />
       {/* Remount on every saved version, so the form starts from what the API returned. */}
       {isDraft ? (
         <DraftCampaignForm key={data.rowVersion} campaign={data} />
       ) : (
         <RunningCampaignForm key={data.rowVersion} campaign={data} />
       )}
+      <CampaignStopCard campaign={data} />
     </div>
   );
 }

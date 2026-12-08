@@ -1,0 +1,5 @@
+skew,seed,scenario_sha256,nv1_hot_share,method,fill_rate_capacity,fill_rate_quota,placed_rate,nv1_rate,top3_rate,received_ratio_std,blocking_pairs,total_s_final
+0.0,0,16180a90c354474fe0471e6f8b5f7ad87817cb1f1cc87b6c6c5a1681d2818e5f,,deferred_acceptance,1.0,1.0,1.0,0.25,1.0,0.0,0,339.0
+0.0,0,16180a90c354474fe0471e6f8b5f7ad87817cb1f1cc87b6c6c5a1681d2818e5f,,free_application,0.5,0.5,0.5,0.5,0.5,1.312335,3,157.0
+0.0,0,16180a90c354474fe0471e6f8b5f7ad87817cb1f1cc87b6c6c5a1681d2818e5f,,greedy_pairs,1.0,1.0,1.0,0.25,1.0,0.0,0,339.0
+0.0,0,16180a90c354474fe0471e6f8b5f7ad87817cb1f1cc87b6c6c5a1681d2818e5f,,global_optimum,1.0,1.0,1.0,0.25,1.0,0.0,0,339.0

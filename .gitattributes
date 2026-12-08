@@ -8,3 +8,10 @@ ai-service/tests/fixtures/prompts/** text eol=lf
 *.sh text eol=lf
 # Sample JD text goes into prompts whose hash keys the LLM fixtures (US-2.3): same bytes everywhere.
 ai-service/tests/fixtures/jd/*.txt text eol=lf
+# Evaluation data is pinned by sha256 in its manifest (US-6.3 AC-1): same bytes everywhere.
+ai-service/evals/data/** text eol=lf
+# Simulation scenarios and results: a re-run must give the same bytes (US-6.4 AC-1, AC-10).
+simulation/scenarios/** text eol=lf
+simulation/results/**/*.json text eol=lf
+simulation/results/**/*.csv text eol=lf
+simulation/results/**/*.md text eol=lf

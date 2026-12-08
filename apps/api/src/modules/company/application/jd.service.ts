@@ -35,12 +35,23 @@ import { jobDescriptionLifecycle } from '../../../db/lifecycles.js';
 import { jobDescriptions } from '../../../db/schema/index.js';
 import { DRIZZLE } from '../../../db/tokens.js';
 import type { Database, DbTx } from '../../../db/types.js';
-import { AuditService, userActor } from '../../audit/index.js';
+import { type Actor, AuditService, userActor } from '../../audit/index.js';
 import { CampaignService } from '../../campaign/index.js';
 import { COMPANY_AUDIT_ACTIONS } from '../domain/audit-actions.js';
 import { JD_APPROVED, JD_SUBMITTED, type JdEvent } from '../domain/events.js';
 import { checkApprovable, checkSubmittable } from '../domain/jd-checks.js';
-import { type JdChanges, type JdContent, type JdRecord, JdRepository } from '../infrastructure/jd.repository.js';
+import {
+  type AllocationJd,
+  type ApprovedJd,
+  type JdChanges,
+  type JdContent,
+  type JdRecord,
+  JdRepository,
+  MATCHABLE_JD_STATES,
+  type PublishedJd,
+  type QuestionBankJd,
+  type ShortlistJdCard,
+} from '../infrastructure/jd.repository.js';
 
 /** Audit and error entity, shared with transitionTo (the machine name). */
 const ENTITY = jobDescriptionMachine.name;
@@ -72,6 +83,97 @@ export class JdService implements OnModuleInit {
 
   onModuleInit(): void {
     this.files.register('jd', (user, id) => this.fileOf(user, id));
+  }
+
+  /**
+   * BR-02: the JDs of a campaign the Matching Agent scores against (US-3.2 AC-3), approved by the
+   * center, with their confirmed requirements and current version; by JD id. `withEnded` adds
+   * the JDs filled or closed since, whose scores the Matching Agent may still send back.
+   */
+  async listApprovedForMatching(campaignId: number, { withEnded = false } = {}): Promise<ApprovedJd[]> {
+    return this.repository.listApproved(campaignId, withEnded);
+  }
+
+  /**
+   * The JDs of a campaign a student may be suggested (US-3.3, BR-02): the ones matching scores
+   * against, with their current version and what the card shows, company name included; by JD id.
+   */
+  async listShortlistCards(campaignId: number): Promise<ShortlistJdCard[]> {
+    return this.repository.listShortlistCards(campaignId);
+  }
+
+  /**
+   * A JD as a student reads it (US-3.7 AC-2, CONTEXT D73): what the company published, without the
+   * normalised requirements or the hidden-text flag; undefined unless it is approved and still
+   * taking students. No record scope: the matching module checks first that the JD belongs to the
+   * campaign of the student's CV (AGENTS › Invariant 7, 13).
+   */
+  async getPublished(id: number): Promise<PublishedJd | undefined> {
+    const record = this.publishedRecord(await this.repository.findById(id));
+    if (!record) return undefined;
+    return {
+      id: record.id,
+      campaignId: record.campaignId,
+      title: record.title,
+      companyName: record.companyName,
+      company: {
+        field: record.companyField,
+        description: record.companyDescription,
+        website: record.companyWebsite,
+      },
+      quota: record.quota,
+      location: record.location,
+      workMode: record.workMode,
+      internshipPeriod: record.internshipPeriod,
+      allowance: record.allowance,
+      description: record.rawText,
+      fileName: record.fileName,
+    };
+  }
+
+  /**
+   * The original file of a JD as `getPublished` sees it (US-3.7 AC-2), for the matching module's
+   * `student-jd` file resolver; undefined when the JD is not published or has no file.
+   */
+  async fileOfPublished(id: number): Promise<(StoredFile & { campaignId: number }) | undefined> {
+    const record = this.publishedRecord(await this.repository.findById(id));
+    if (!record?.fileKey || !record.fileName) return undefined;
+    return { bucket: BUCKETS.JD_FILES, key: record.fileKey, fileName: record.fileName, campaignId: record.campaignId };
+  }
+
+  /**
+   * The cards of the JDs a student applied to, whatever their state now (US-4.3: the exam list);
+   * by JD id. The caller passes only the student's own preferences' JDs.
+   */
+  async listCardsByIds(jdIds: readonly number[]): Promise<ShortlistJdCard[]> {
+    return this.repository.listCardsByIds(jdIds);
+  }
+
+  /**
+   * The JDs an allocation round ranks students for (US-5.2): quota, company and current state, by
+   * JD id. No record scope: only CENTER runs a round.
+   */
+  async listAllocationJds(jdIds: readonly number[]): Promise<AllocationJd[]> {
+    return this.repository.listAllocationJds(jdIds);
+  }
+
+  /**
+   * Every JD of the campaign the center approved, whatever happened to it since (filled, closed),
+   * with quota and company, by JD id: the rows of the campaign dashboard (US-6.1). No record scope:
+   * only CENTER reads the dashboard. With `tx`, read in it.
+   */
+  async listApprovedOfCampaign(campaignId: number, options: { tx?: DbTx } = {}): Promise<AllocationJd[]> {
+    return this.repository.listApprovedOfCampaign(campaignId, options.tx);
+  }
+
+  /**
+   * A JD as its question bank sees it (US-4.1): state, current version and requirements; undefined
+   * when there is no such JD. The assessment module decides from the state whether it may have a
+   * bank (BR-02). No record scope: only CENTER reaches the question bank. With `tx`, the row is
+   * read FOR SHARE, so a save of the JD waits for that transaction (US-4.2: locking the bank).
+   */
+  async getForQuestionBank(jdId: number, options: { tx?: DbTx } = {}): Promise<QuestionBankJd | undefined> {
+    return this.repository.findForQuestionBank(jdId, options.tx ? { tx: options.tx, lock: 'share' } : {});
   }
 
   /**
@@ -198,7 +300,10 @@ export class JdService implements OnModuleInit {
     return this.publishAndGet(user, JD_SUBMITTED, result);
   }
 
-  /** AC-7: PENDING_APPROVAL → APPROVED by the center, once HR has confirmed requirements (BR-02). */
+  /**
+   * AC-7: PENDING_APPROVAL → APPROVED by the center, once HR has confirmed requirements (BR-02).
+   * Not in a closed or cancelled campaign: approval starts the question bank (US-1.10 AC-7).
+   */
   async approve(user: AuthUser, id: number, rowVersion: number): Promise<JobDescription> {
     const result = await this.transitions.transitionTo<JobDescriptionStatus>({
       lifecycle: jobDescriptionLifecycle,
@@ -207,9 +312,48 @@ export class JdService implements OnModuleInit {
       actor: userActor(user),
       reason: 'JD approved by the center',
       expectedRowVersion: rowVersion,
-      guard: async (_row, tx) => checkApprovable(await this.requireRecord(id, tx)),
+      guard: async (_row, tx) => {
+        const record = await this.requireRecord(id, tx);
+        await this.campaigns.assertNotFinal(record.campaignId, { tx });
+        return checkApprovable(record);
+      },
     });
     return this.publishAndGet(user, JD_APPROVED, result);
+  }
+
+  /**
+   * BR-15 (US-5.4 AC-6, CONTEXT D66): the JD has accepted as many students as its quota, so it takes
+   * no more (matching and allocation leave FILLED JDs out): → FILLED in `tx`, audited. No story moves
+   * a JD to RECRUITING yet, so an APPROVED one goes through it first, in the PRD's order. A JD that
+   * is FILLED or CLOSED already stays as it is. Returns whether it moved.
+   */
+  async markFilled(jdId: number, actor: Actor, options: { tx: DbTx }): Promise<boolean> {
+    const record = await this.repository.findById(jdId, { tx: options.tx, lock: 'update' });
+    if (!record) throw new EntityNotFoundError(ENTITY, jdId);
+    if (record.status !== 'APPROVED' && record.status !== 'RECRUITING') return false;
+    let rowVersion = record.rowVersion;
+    if (record.status === 'APPROVED') {
+      const recruiting = await this.transitions.transitionTo<JobDescriptionStatus>({
+        lifecycle: jobDescriptionLifecycle,
+        id: jdId,
+        to: 'RECRUITING',
+        actor,
+        reason: 'JD recruiting: interviews of its nominations under way',
+        expectedRowVersion: rowVersion,
+        tx: options.tx,
+      });
+      rowVersion = recruiting.rowVersion;
+    }
+    await this.transitions.transitionTo<JobDescriptionStatus>({
+      lifecycle: jobDescriptionLifecycle,
+      id: jdId,
+      to: 'FILLED',
+      actor,
+      reason: 'JD quota accepted in full (BR-15)',
+      expectedRowVersion: rowVersion,
+      tx: options.tx,
+    });
+    return true;
   }
 
   /** The original file of a JD the caller may see, for `GET /api/files/jd:{id}/url` (AC-9). */
@@ -217,6 +361,12 @@ export class JdService implements OnModuleInit {
     const record = assertRecordAccess(user, await this.repository.findById(id), ENTITY, id);
     if (!record.fileKey || !record.fileName) throw new EntityNotFoundError('file', id);
     return { bucket: BUCKETS.JD_FILES, key: record.fileKey, fileName: record.fileName };
+  }
+
+  /** Approved, still taking students, requirements confirmed: a JD students see (BR-02). */
+  private publishedRecord(record: JdRecord | undefined): JdRecord | undefined {
+    const open = (MATCHABLE_JD_STATES as readonly JobDescriptionStatus[]).includes(record?.status ?? 'DRAFT');
+    return record && open && record.requirementsReady ? record : undefined;
   }
 
   /** Locks the JD and checks scope, version, state and campaign phase, in that order. */

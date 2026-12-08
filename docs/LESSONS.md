@@ -6,16 +6,22 @@
 
 **Mục lục** (chủ đề → mục)
 
-- Claude Code, skill, hook, koni-docs: §1 skill phải nằm ở `.claude/skills` · §2 `docs:sync` định dạng lại PRD, đổi ngày · §3 snippet hook của koni-harness không chặn commit
-- Docker, compose, image: §4 `minio/minio` không còn trên Docker Hub · §14 compose truyền biến chưa đặt thành `""` · §15 hết RAM khi chạy test (compose, số worker Jest, commit memory của Windows) · §18 testcontainers build image không cache, Jest treo
+- Claude Code, skill, hook, koni-docs: §1 skill phải nằm ở `.claude/skills` · §2 `docs:sync` định dạng lại PRD, đổi ngày · §3 snippet hook của koni-harness không chặn commit · §49 rewind xóa file tạo bằng Write nhưng giữ file tạo bằng Bash, story chưa commit còn một nửa
+- Git, Windows: §47 `core.autocrlf=false` trên working tree CRLF, sửa file nào là cả file thành thay đổi
+- Điều hướng, link: §46 đổi lựa chọn mặc định của một màn làm link thông báo, email tới màn đó mở sai đợt
+- Docker, compose, image: §4 `minio/minio` không còn trên Docker Hub · §14 compose truyền biến chưa đặt thành `""` · §15 hết RAM khi chạy test (compose, số worker Jest, commit memory của Windows) · §18 testcontainers build image không cache, Jest treo · §27 nginx trả `.mjs` là `octet-stream`, worker pdf.js không nạp
 - Jest, ESM: §9 gói chỉ có ESM (`@nestjs/schedule`, `file-type`, `promise-breaker`…) · §11 `testTimeout` trong `projects` bị bỏ qua · §21 `--selectProjects` nuốt đường dẫn test
-- Integration test: §22 các file dùng chung DB, thông báo gửi mọi tài khoản CENTER lọt vào test khác
-- Drizzle, migration: §6 migration có mốc thời gian cũ bị bỏ qua · §7 hàm dùng chung nhiều bảng: khai kiểu cụ thể · §12 `FOR UPDATE OF` sinh tên có schema
+- Integration test: §22 các file dùng chung DB, thông báo gửi mọi tài khoản CENTER và tác vụ quét mọi đợt lọt vào test khác · §30 bảng mới trong `core` làm đỏ `core-schema` và `ai-service-role` · §40 `PEXPIREAT` theo giờ của `FakeClock` làm key Redis hết hạn ngay
+- Drizzle, migration: §6 migration có mốc thời gian cũ bị bỏ qua · §7 hàm dùng chung nhiều bảng: khai kiểu cụ thể · §12 `FOR UPDATE OF` sinh tên có schema (gặp lại ở 0.23.0)
+- Giao dịch, khóa: §38 đọc bản ghi của module khác ngoài giao dịch rồi chuyển trạng thái không đảo ngược · §43 thêm `row_version` vào bảng đã có hàm ghi: các UPDATE cũ không tăng nó · §44 việc chạy sau commit ném lỗi: API trả `500` cho thao tác đã lưu, bấm lại nhận `409` · §48 nới một bất biến (tham số sửa được sau khi mở, trạng thái cuối mới): chỗ đọc ngoài giao dịch, chỗ chọn bản ghi mới nhất sai mà test vẫn xanh
+- Dữ liệu giữa các module: §42 tra theo phiên bản hiện hành của module khác hỏng khi phiên bản đổi ở pha mà module đó không chạy lại
+- Bảo mật: §39 đầu ra của PRNG có seed tới client làm lộ cả chuỗi (vị trí gốc của phương án)
 - pgvector: §24 index HNSW lọc sau khi quét, hàng cũ chiếm chỗ ứng viên
 - Ranh giới module: §5 `exclude: node_modules` làm dependency-cruiser bỏ sót
-- Thư viện API, web: §8 CLI shadcn 4.21 · §10 Zod 4 bỏ qua `refine` khi trường khác lỗi · §13 multer đọc tên file theo latin1 · §25 form gửi `row_version` của query mới nhất, bỏ qua khóa lạc quan
-- RabbitMQ, job AI: §16 `RabbitMQModule` giữ connection static · §17 mặc định sai của thư viện message
-- ai-service (Python): §19 chặn mạng trong pytest trên Windows · §20 PyMuPDF cắt chữ ngoài trang, màu nền theo thứ tự vẽ · §23 `HF_HUB_OFFLINE` đọc lúc import, bge-m3 tải 4,5 GB
+- Thư viện API, web: §8 CLI shadcn 4.21 · §10 Zod 4 bỏ qua `refine` khi trường khác lỗi · §13 multer đọc tên file theo latin1 · §25 form gửi `row_version` của query mới nhất, bỏ qua khóa lạc quan · §26 lỗi tổng của form không mất khi sửa ô khác của tổng · §28 react-pdf 11 mặc định Suspense, PDF lỗi làm sập route · §29 Esc trong combobox tự viết đóng cả dialog Radix · §35 Handlebars bỏ dòng chỉ chứa `{{#each}}`, email văn bản dính dòng · §41 hàng chờ tự lưu bỏ qua debounce, lượt gộp vượt body 100 KB của Express · §45 `keepPreviousData` giữ trang của bộ lọc khác trên màn hình
+- RabbitMQ, job AI: §16 `RabbitMQModule` giữ connection static · §17 mặc định sai của thư viện message · §32 kiểm chéo trên schema hợp đồng message làm cả kết quả AI vào DLQ · §33 kết quả AI về trước khi API ghi `job_id`, message của một job xử lý song song, message cuối đóng run khi còn dòng thiếu
+- Sự kiện, tác vụ định kỳ: §34 việc phải chạy một lần ở mốc pha mà chỉ nằm trong listener `campaign.phase_changed` thì mất khi lỗi hoặc API dừng · §36 `emitAsync` không chờ listener `async: true`, test sự kiện trùng xanh mà không kiểm gì
+- ai-service (Python): §19 chặn mạng trong pytest trên Windows · §20 PyMuPDF cắt chữ ngoài trang, màu nền theo thứ tự vẽ · §23 `HF_HUB_OFFLINE` đọc lúc import, bge-m3 tải 4,5 GB · §31 fixture LLM mất khóa khi nâng prompt hoặc sửa dữ liệu test nằm trong prompt · §37 nhóm gửi LLM lỗi tất định được gửi lại y nguyên, câu chờ giữ chỗ của ô
 
 ---
 
@@ -156,10 +162,12 @@ See [US-1.4](sprints/stories/US-1.4-campaign-setup-and-config.md) › Implementa
 **Why**: Zod 4 chỉ chạy kiểm tra của object khi chưa có lỗi nào trước đó. Truyền `{ when }` thì kiểm tra chạy theo điều kiện riêng. Nhưng nếu một trường gặp lỗi chặn (ví dụ `.int()` với 1,5, mã `invalid_type`), Zod bỏ qua cả `when` và không chạy kiểm tra.
 
 **How to avoid**:
-- Kiểm tra chéo trường trong form dùng `superRefine(fn, { when })`, với `when` chỉ xét lỗi của các trường mà nó đọc. Xem `whenValid` trong `packages/shared/schemas/campaign.ts`.
+- Kiểm tra chéo trường trong form dùng `superRefine(fn, { when })`, với `when` chỉ xét lỗi của các trường mà nó đọc. Xem `whenValid` trong `packages/shared/schemas/common.ts`.
 - Test schema có ca gửi lỗi chéo cùng lỗi của trường khác, để chắc lỗi chéo vẫn hiện.
 - Không trông đợi lỗi chéo khi một trường nó đọc đang sai kiểu.
 - (0.9.0) Ngược lại, `when` **có** chạy khi chính object sai kiểu (thiếu hẳn, `undefined`): lỗi đó có `path` rỗng nên không khớp tên trường nào, và hàm kiểm tra nhận `undefined`. `JdRequirementsSchema` lồng trong `JdAnalyzeOutput` đã ném `TypeError` khi `requirements` vắng mặt (US-2.3). `when` phải trả `false` khi có lỗi `path.length === 0`, và hàm kiểm tra không giả định kiểu của dữ liệu. Xem `whenSkillListsParsed` trong `packages/shared/contracts/jd.ts`; test bằng `safeParse(undefined)`.
+- (0.14.0) Một lỗi có `abort: true` ở **bất kỳ** trường nào cũng làm Zod 4.6 bỏ qua `superRefine(fn, { when })`, kể cả khi `when` không đọc trường đó. US-2.7: tên kỹ năng rỗng (`skillName()` có `abort`) làm mất lỗi "họ không hợp nhóm". Trường nằm trong object có kiểm tra chéo thì không dùng `abort`; `skillName()` đã bỏ.
+- (0.20.0) Lỗi chặn nằm sâu trong mảng lồng cũng vậy: ô ma trận đề có số câu 1,5 làm mất lỗi tổng số câu và tỷ trọng (US-4.1). Form báo lỗi hai lượt; test `BR-05 an invalid cell count hides the cross-field errors` ghim hành vi này.
 
 See [US-1.4](sprints/stories/US-1.4-campaign-setup-and-config.md) › Implementation notes.
 
@@ -185,6 +193,7 @@ See [US-1.5](sprints/stories/US-1.5-company-hr-accounts-jd-posting-approval.md) 
 - Cần khóa một bảng trong câu có join thì khóa bằng một câu riêng không join (`select id … for update`), rồi mới đọc bằng câu join trong cùng giao dịch. Xem `JdRepository.findById`.
 - Không dùng `.for(..., { of })` với bảng của schema `core`. Câu không join thì `.for('update')` vẫn đúng.
 - Lỗi SQL thành `500 INTERNAL_ERROR` và test không in log (`LOG_LEVEL=silent`). Tái hiện bằng một script nhỏ, hoặc xem `toSQL()` của câu truy vấn.
+- (0.23.0) Gặp lại trong listener kết quả AI: `ExamGradingRepository.lockEssayAnswers` khóa `exam_answers` trong câu join `questions`. Lỗi không thành `500` mà làm listener ném, message vào DLQ, run kẹt `RUNNING`. Sửa theo cách trên: khóa bằng câu chỉ có `exam_answers`, rồi đọc bằng câu join.
 
 See [US-1.5](sprints/stories/US-1.5-company-hr-accounts-jd-posting-approval.md) › Implementation notes.
 
@@ -272,6 +281,7 @@ See [CONTEXT D33](CONTEXT.md).
 
 **How to avoid**:
 - `build('<tên image>', { deleteOnExit: false })`: image được giữ lại, lần sau chỉ build lại lớp `app/` (vài giây).
+- Cập nhật (US-5.2): CI báo `Failed to build image` mà không có lý do, vì testcontainers bỏ output của Docker. Helper `startAiWorker` giờ build bằng `docker build` (BuildKit, một lần build cho hai worker Jest, giữ cache), thử lại một lần, rồi ném lỗi kèm 40 dòng cuối output.
 - Dockerfile cài phụ thuộc ở một layer riêng, chỉ phụ thuộc `pyproject.toml`.
 - Dựng tài nguyên lần lượt trong `beforeAll` (app trước, container build lâu sau) và gán biến ngay, để `afterAll` đóng được phần đã chạy.
 - Test bị treo sau khi `beforeAll` lỗi thì tìm tiến trình `node` còn chạy và dừng nó; container đã dừng nhưng kết nối của app vẫn thử lại.
@@ -338,6 +348,7 @@ See [US-2.4](sprints/stories/US-2.4-cv-parser-hidden-text-pii-split.md) › Impl
 - Tổng quát: đừng giả định dữ liệu của user test chỉ do file mình tạo ra. Thao tác gửi cho "mọi tài khoản có vai trò X" chạm cả vào user của file khác. Assertion phải giới hạn theo ID, loại hoặc `dedupeKey` của chính test.
 - Khi thêm thông báo gửi cho cả một vai trò, grep các test tạo user vai trò đó (`createLoginUser('CENTER')`) và đọc bảng `notifications`.
 - Lỗi chỉ hiện khi các file chạy cùng lúc, nên chạy riêng một file mà xanh chưa chứng minh đã sửa xong.
+- Tác vụ quét cũng vậy (0.19.0): `runOnce()` của `PreferenceAutoAssignScheduler` chạy Q6 cho mọi đợt `TESTING` trong DB. Gọi nó từ `competition.int-spec.ts` đã gán NV cho SV của `preferences.int-spec.ts`, làm test Q6 của file đó đỏ. Chỉ file kiểm chính tác vụ quét mới gọi `runOnce()`; file khác gọi các bước của tác vụ cho đợt của mình (`AutoAssignPreferencesService.run(id)`, rồi `LowPreferenceAlertService.afterAutoAssign`).
 
 See [US-1.7](sprints/stories/US-1.7-notifications-sse-email-reminders.md) (các test bị ảnh hưởng), [US-2.3](sprints/stories/US-2.3-jd-analyzer-hr-requirement-confirmation.md), [US-2.4](sprints/stories/US-2.4-cv-parser-hidden-text-pii-split.md) (nơi thêm thông báo gửi cả vai trò).
 
@@ -382,3 +393,337 @@ See [US-2.5](sprints/stories/US-2.5-embeddings-skill-catalog.md), [CONTEXT D39](
 - Review form có `row_version` thì tìm `rowVersion: <dữ liệu query>.rowVersion` trong hàm gửi.
 
 See [US-2.6](sprints/stories/US-2.6-student-profile-confirmation.md), [CONTEXT D40](CONTEXT.md).
+
+## 26. Lỗi "tổng phải bằng 1" của form không mất khi sửa một ô khác của tổng
+
+**What happened (0.13.0)**: Khi review US-3.1, `/code-review` phát hiện lỗi này ở form đợt. Schema dùng chung gắn lỗi tổng vào ô cuối của tổng: `beta` cho α + β, `scv_weight_language` cho 5 trọng số S_cv. Ví dụ: đặt trọng số ngoại ngữ 0,2, form báo "Tổng 5 trọng số S_cv phải bằng 1". Hạ kỹ năng bắt buộc từ 0,4 xuống 0,3 cho tổng về 1, nhưng lỗi vẫn hiện dưới ô ngoại ngữ cho tới khi người dùng chạm vào ô đó hoặc bấm lưu. Lỗi α + β có từ US-1.4.
+
+**Why**: Với `resolver`, React Hook Form chạy schema cho cả form nhưng chỉ cập nhật lỗi của ô vừa đổi. Lỗi của ô khác giữ nguyên, kể cả khi lần chạy mới không còn lỗi đó.
+
+**How to avoid**:
+- Ô thuộc một tổng (hoặc một ràng buộc chéo khác) khai `rules={{ deps: ['<ô mang lỗi>'] }}` trên `Controller`. Mỗi lần đổi, RHF kiểm lại cả ô mang lỗi. Mẫu: `SUM_ERROR_FIELD` trong `features/center/campaigns/parameter-fields.tsx`.
+- `deps` chỉ chạy khi ô vừa đổi được kiểm, tức theo `mode` của form (`onTouched`: sau lần blur đầu).
+- Thêm ràng buộc chéo mới vào schema form thì kiểm cả hai chiều: lỗi hiện khi sai, và mất khi sửa ở ô *khác*.
+
+See [US-3.1](sprints/stories/US-3.1-hard-filters-and-scv-formula.md), §10.
+
+## 27. nginx trả file `.mjs` là `application/octet-stream`, trình duyệt không nạp worker của pdf.js
+
+**What happened (0.13.0)**: Trên bản compose (`:8080`), màn Hồ sơ của SV (US-2.6) báo "Setting up fake worker failed: Failed to fetch dynamically imported module: …/assets/pdf.worker.min-….mjs". `curl -I` cho thấy file trả `200` nhưng `Content-Type: application/octet-stream`. Vite dev (`:5173`) không bị.
+
+**Why**: `/etc/nginx/mime.types` của `nginx:1.30-alpine` chỉ khai `application/javascript js;`, không có `mjs`, nên đuôi này rơi vào `default_type application/octet-stream`. Trình duyệt chỉ nạp module script (kể cả `import()` động và module worker) khi MIME là JavaScript. pdf.js đóng gói worker dạng `.mjs`, và Vite giữ nguyên đuôi khi import bằng `?url`.
+
+**How to avoid**:
+- `deploy/nginx.conf` khai `types { application/javascript mjs; }` ở cấp `server`, sau `include /etc/nginx/mime.types;`. Khối `types` ở một cấp **thay** cả bảng kế thừa từ `http`; thiếu `include` thì mọi file khác (CSS, font, ảnh) thành `octet-stream`.
+- Thêm thư viện tải file tĩnh qua `?url` hoặc `new URL(…, import.meta.url)` thì kiểm trên compose: `curl -sI http://localhost:8080/assets/<tên file> | grep -i content-type`.
+- File trong `/assets/` có cache `immutable` một năm. Tên file không đổi thì trình duyệt giữ cả response lỗi, nên sau khi sửa header phải xóa dữ liệu trang hoặc bật *Disable cache* rồi mới kiểm.
+
+See [US-2.6](sprints/stories/US-2.6-student-profile-confirmation.md), §28.
+
+## 28. react-pdf 11 mặc định dùng Suspense: PDF lỗi làm sập cả route
+
+**What happened (0.13.0)**: Cùng lần với §27. Worker không nạp được, nhưng `CvViewer` không hiện thẻ "Không hiển thị được file CV" như thiết kế; cả màn chuyển sang "Unexpected Application Error!" của React Router. Code truyền `loading` và `onLoadError` theo cách dùng của các bản react-pdf trước 11.
+
+**Why**: Từ bản 11, `Document`, `Page`, `Thumbnail`, `Outline` có prop `suspense` mặc định `true`: khi tải thì suspend, khi lỗi thì ném lên error boundary gần nhất. Không có boundary riêng thì đó là `errorElement` của route. `onLoadError` vẫn được gọi, nhưng lỗi bị ném ngay trong cùng lượt commit, nên `setFailed(true)` không kịp có tác dụng. `loading` và `error` chỉ được dùng khi `suspense={false}`.
+
+**How to avoid**:
+- Dùng `loading` / `error` / `onLoadError` thì đặt `suspense={false}` trên `Document`; `Page` con kế thừa. Mẫu: `features/student/profile/cv-viewer.tsx`.
+- Muốn giữ Suspense thì bọc viewer trong `Suspense` và một error boundary riêng, theo README của react-pdf.
+- Thư viện giao diện mới thêm hoặc vừa lên major: đọc phần giá trị mặc định trong README, và thử cả đường lỗi (URL hỏng, worker hỏng), không chỉ đường đúng.
+
+See [US-2.6](sprints/stories/US-2.6-student-profile-confirmation.md), §27.
+
+## 29. Phím Esc trong combobox tự viết đóng cả dialog Radix chứa nó
+
+**What happened (0.14.0)**: Ô "Kéo theo" của US-2.7 là combobox tự viết (`role="combobox"`, danh sách gợi ý ngay dưới ô) nằm trong `AlertDialog` duyệt kỹ năng và `Sheet` sửa taxonomy. Bấm Esc để đóng danh sách gợi ý thì cả dialog đóng; mở lại thì form nạp lại từ đầu, mất mọi thứ đã nhập. Handler `onKeyDown` của ô có `preventDefault()` cho Esc nhưng không có tác dụng. `/code-review` bắt được; không test nào bắt.
+
+**Why**: `useEscapeKeydown` của Radix (dùng trong Dialog, AlertDialog, Sheet, Popover) nghe `keydown` trên `document` ở pha capture. Pha capture chạy trước khi sự kiện tới ô nhập, nên dialog đã đóng trước khi handler của ô chạy.
+
+**How to avoid**:
+- Dialog hoặc sheet chứa combobox tự viết: truyền `onEscapeKeyDown={keepOpenOnListboxEscape}` (`apps/web/src/hooks/use-listbox-active.ts`). Hàm này `preventDefault()` khi Esc đến từ một `role="combobox"` đang `aria-expanded="true"`; handler của ô vẫn chạy và đóng danh sách.
+- Phím mũi tên trong danh sách gợi ý dùng `useListboxActive` cùng file: mục đang chọn bỏ đi khi danh sách đổi, nên Enter không chọn nhầm kỹ năng của kết quả tìm cũ.
+- Ô nhập nằm trong dialog: kiểm tay cả Esc, Enter và phím mũi tên, không chỉ chuột.
+
+See [US-2.7](sprints/stories/US-2.7-skill-zones-families-implications.md).
+
+## 30. Bảng mới trong schema `core` làm đỏ hai integration test cũ
+
+**What happened (0.14.0)**: US-2.7 thêm bảng `core.skill_implications`. `pnpm test` đầy đủ đỏ ở hai file không liên quan tới story: `core-schema.int-spec.ts` (danh sách bảng `core` viết cứng) và `ai-service-role.int-spec.ts`, với lỗi `42703 column "id" does not exist` thay vì `42501 permission denied`.
+
+**Why**: `ai-service-role` thử `UPDATE core.<bảng> SET id = …` trên mọi bảng `core` để chắc role `ai_service` không ghi được. Bảng mới không có cột `id` (khóa chính là cặp), và PostgreSQL báo cột không tồn tại trước khi xét quyền.
+
+**How to avoid**:
+- Thêm bảng `core`: thêm tên bảng vào `CORE_TABLES` trong `core-schema.int-spec.ts`.
+- `ai-service-role` nay lấy cột đầu tiên của từng bảng từ `information_schema.columns`, nên bảng không có `id` vẫn qua. Test quét mọi bảng thì đừng giả định tên cột.
+- Story sinh migration: chạy hai file này cùng integration test của story, đừng chờ tới `pnpm test` đầy đủ.
+
+See [US-2.7](sprints/stories/US-2.7-skill-zones-families-implications.md).
+
+## 31. Fixture LLM mất khóa khi nâng phiên bản prompt hoặc sửa dữ liệu test nằm trong prompt
+
+**What happened (0.15.0)**: US-3.5 thêm prompt `cv_parser/v2`. Mọi test của CV Parser báo `FixtureMissingError`, vì 8 fixture cũ khóa theo request của v1. Sau đó, thêm kỹ năng Teamwork vào `CATALOGUE` dùng chung trong `tests/embedding_support.py` làm 3 test của `skill_normalizer` cũng báo `FixtureMissingError`, dù agent này không đổi.
+
+**Why**: `fixture_key` là sha256 của cả request: `agent`, `prompt_version`, `system`, `user`, `output_schema`, `effort` (`app/llm/providers/fixture_provider.py`, `KEY_FIELDS`). Prompt của `skill_normalizer` có cả danh mục kỹ năng, nên đổi danh mục test là đổi `user` của mọi request.
+
+**How to avoid**:
+- Nâng `<agent>/v<N+1>`: viết script tạm (không commit) đổi `prompt_version` và `system` trong `request` của từng fixture cũ, tính lại `fixture_key`, ghi file mới, xóa file cũ, giữ nguyên `responses`. Script nên kiểm file cũ đúng khóa và đúng system của v<N> trước khi ghi. Fixture trong repo dùng CRLF; ghi lại đúng kiểu xuống dòng của file cũ.
+- Fixture giữ `responses` cũ không chứng minh được prompt mới. Hành vi mới cần ít nhất một fixture mới, và nên chạy `ai-service/evals` với key thật trước khi phát hành.
+- Cần dữ liệu test khác cho một test: truyền vào harness (`CatalogueHarness(catalogue)`, `Harness(catalogue=...)`), đừng sửa `CATALOGUE` dùng chung.
+
+See [US-3.5](sprints/stories/US-3.5-skill-evidence-code-matching.md).
+
+## 32. Kiểm chéo trên schema hợp đồng message làm cả kết quả AI vào DLQ
+
+**What happened (0.16.0)**: US-3.6 cần kiểm "một ngôn ngữ không nằm ở cả `required_languages` lẫn `preferred_languages`". Plan đặt `superRefine` này trong `JdRequirementsSchema`, nơi form HR và API cùng dùng. Lúc nối bước bỏ mục trùng vào `jd-analysis.service.ts` mới thấy consumer `ai.results` cũng parse envelope bằng chính schema đó.
+
+**Why**: kết quả AI không qua được schema của envelope thì consumer coi là message hỏng: vào DLQ với `INVALID_MESSAGE`, không ghi `FAILED`, JD kẹt ở trạng thái đang phân tích. Backend định bỏ mục trùng trước khi kiểm, nhưng không kịp chạy vì parse envelope thất bại trước.
+
+**How to avoid**:
+- Schema trong `packages/shared/contracts` mà message dùng chỉ kiểm hình dạng và giới hạn. Luật nghiệp vụ mà đề xuất của AI có thể vi phạm đặt ở schema request của người dùng (`HrJdRequirementsSchema = JdRequirementsSchema.superRefine(...)`) hoặc ở service sau khi parse.
+- Đề xuất AI vi phạm luật thì backend làm sạch (`withoutOverlappingPreferred`) và ghi log, rồi kiểm bằng schema của người dùng; prompt cũng dặn tránh.
+- Có integration test gửi kết quả AI vi phạm luật qua đúng consumer, và test PUT của người dùng nhận 400 cho cùng dữ liệu.
+
+See [US-3.6](sprints/stories/US-3.6-language-cefr-major-match.md), [CONTEXT D45](CONTEXT.md).
+
+## 33. Kết quả AI về trước khi API ghi xong `job_id`, và các message của một job được xử lý song song
+
+**What happened (0.17.0)**: US-3.2 có hai lỗi cùng gốc:
+- Lần chạy cả bộ test đầu tiên, E2E matching đỏ: run đã `SUCCEEDED` mà `pairs_scored` vẫn là 0. Message cuối của job `MATCH` đóng run trước khi chunk kết quả trước nó ghi xong.
+- `/code-review` thấy `match_runs.job_id` chỉ được ghi sau khi `AiGatewayService.dispatch` trả về. Worker trả lời ngay, ví dụ khi mọi cặp đã rời view, thì handler tìm run theo `job_id` không thấy. Run kẹt `RUNNING` và chặn lượt chấm sau bằng 409.
+
+**Why**: consumer `ai.results` đặt `prefetchCount: 10`, nên các message của cùng một job chạy song song, không theo thứ tự. Message bị requeue cũng về sau message gửi sau nó. Còn `dispatch` publish xong mới trả `job_id`, mà từ lúc broker nhận job thì câu trả lời có thể về bất cứ lúc nào.
+
+**How to avoid**:
+- Kết quả cần tìm lại dòng của backend: tạo `job_id` trước, ghi vào dòng trong giao dịch nghiệp vụ, commit, rồi gọi `dispatch(type, input, jobId)`. Đánh dấu "đã gửi" bằng cột riêng (`dispatched_at`), không bằng `job_id` có hay không.
+- Job trả nhiều message: mỗi message ghi idempotent theo dòng. Không suy ra "đã đủ kết quả" từ message cuối; chỗ cần biết thì so số đếm (`pairs_scored + pairs_failed` với `pairs_sent`).
+- Test E2E chờ theo số đếm, không chờ theo trạng thái. Test cho lỗi thứ hai: một listener của `AI_JOB_DISPATCHED` gửi kết quả ngay khi job được publish.
+- (0.23.0) Message cuối cũng không được đóng run khi còn dòng thiếu kết quả: một chunk trước nó vào DLQ thì run `SUCCEEDED` mà các dòng đó không bao giờ có kết quả, và tác vụ quét `STALE` (chỉ xét run `RUNNING`) không cứu được. Đếm dòng còn thiếu; còn thì để run `RUNNING` cho tác vụ quét (`EssayResultsHandler`).
+
+See [US-3.2](sprints/stories/US-3.2-batch-matching-agent.md), [CONTEXT D46](CONTEXT.md).
+
+---
+
+## 34. Việc phải chạy một lần ở mốc pha mà chỉ nằm trong listener `campaign.phase_changed`
+
+**What happened (0.18.0)**: Q6 của US-3.3 (tự gán NV khi hết hạn chọn) ban đầu chỉ chạy trong listener `@OnEvent(CAMPAIGN_PHASE_CHANGED, { async: true })`. `/code-review` chỉ ra ba cách nó bị bỏ sót mà không ai biết:
+- API khởi động lại giữa lần chạy;
+- truy vấn lỗi một lần (listener chỉ ghi log);
+- đợt bị chuyển sang `TESTING` khi lượt chấm còn `RUNNING`, nên SV được gán từ shortlist chưa đủ.
+
+Pha đợt không quay lại, nên không có lần chạy thứ hai.
+
+**Why**: sự kiện của `@nestjs/event-emitter` chỉ sống trong tiến trình, không bền như message RabbitMQ. Listener `async: true` cố ý nuốt lỗi để không ảnh hưởng việc chuyển pha.
+
+**How to avoid**:
+- Viết việc đó idempotent: kiểm lại trong khóa, có unique index chặn trùng ở DB.
+- Thêm tác vụ quét định kỳ (`@Cron` + `withAdvisoryLock`, có `runOnce()` cho test) chạy lại việc đó cho mọi đợt đang ở pha đích. Sự kiện chỉ để việc chạy sớm.
+- Việc đọc dữ liệu còn đang được tính (lượt chấm `RUNNING`) thì bỏ qua phần chưa đủ và để lần quét sau. Không chặn cả đợt.
+- Tác vụ quét đọc ít cột nhất có thể, vì nó chạy suốt pha.
+- Listener chạy lượt chấm khi hết `INTAKE` (US-3.2) có cùng dạng, nhưng Trung tâm chạy lại được bằng endpoint. Listener mới của EPIC-4, EPIC-5 phải chọn một trong hai cách: tác vụ quét, hoặc nút chạy lại.
+- (0.20.0) Nút chạy lại phải bấm được đúng lúc việc bị kẹt. US-4.1 tắt "Sinh câu còn thiếu" khi run `RUNNING`, còn run mất kết quả chỉ được đóng `STALE` trong chính endpoint của nút, nên run đó kẹt mãi (`/code-review`). Việc dọn trạng thái kẹt cũng chạy ở lần đọc mà màn hình gọi.
+
+See [US-3.3](sprints/stories/US-3.3-shortlist-and-preferences.md), [CONTEXT D47](CONTEXT.md).
+
+## 35. Handlebars bỏ dòng chỉ chứa `{{#each}}`: các dòng của email văn bản dính vào nhau
+
+**What happened (0.19.0)**: email văn bản `JD_LOW_PREFERENCES` của US-3.4 ra `…chỉ tiêu:\n- JD 1 …chỉ tiêu- JD 2 …`, mọi JD trên một dòng. Template có `{{#each jds}}` đứng riêng một dòng, rồi `- {{title}} …{{/each}}`. Integration test chỉ kiểm một dòng bằng `toContain`, nên vẫn xanh; `/code-review` mới bắt được.
+
+**Why**: Handlebars coi thẻ khối đứng một mình trên dòng là *standalone* và bỏ cả dòng đó, kể cả ký tự xuống dòng. Ký tự xuống dòng duy nhất nằm trước `{{#each}}`, ngoài khối, nên không lặp lại theo phần tử. Bản HTML không bị vì `<li>` tự xuống dòng.
+
+**How to avoid**:
+- Trong template văn bản, đặt mỗi phần tử trên một dòng nằm giữa hai dòng thẻ: `{{#each xs}}` / `- {{name}}` / `{{/each}}`. Ký tự xuống dòng sau phần tử nằm trong khối nên lặp lại.
+- Test email có danh sách: dựng ít nhất hai phần tử và kiểm cả đoạn có `\n` giữa chúng, không chỉ `toContain` một dòng.
+
+See [US-3.4](sprints/stories/US-3.4-competition-level-and-suggestions.md).
+
+## 36. `emitAsync` không chờ listener `async: true`: test sự kiện trùng xanh mà không kiểm gì
+
+**What happened (0.20.0)**: Test AC-4 của US-4.1 phát `jd.approved` hai lần bằng `EventEmitter2.emitAsync`, rồi kiểm ngân hàng chỉ có một job. Test vẫn xanh. Khi thêm test cho trường hợp màn hình tạo ngân hàng trước listener, test mới đỏ với 0 job: lúc kiểm, listener chưa chạy. Test cũ xanh chỉ vì "không quá một job" vẫn đúng khi listener chưa gửi job nào.
+
+**Why**: `@OnEvent(name, { async: true })` đăng ký listener ở chế độ async của EventEmitter2: thân listener chạy ở lượt sau của event loop, còn hàm bọc trả về ngay. `emitAsync` chỉ chờ giá trị mà các hàm bọc trả về, nên xong trước khi listener làm gì.
+
+**How to avoid**:
+- Test listener `async: true` bằng cách gọi thẳng phương thức của nó (`t.app.get(QuestionBankService).onJdApproved(event)`), hoặc chờ kết quả trong DB bằng `waitFor`.
+- Test "lần sau không sinh thêm" phải chứng minh lần đầu đã sinh đúng một kết quả, rồi mới kiểm lần sau.
+
+See [US-4.1](sprints/stories/US-4.1-exam-blueprint-test-generator.md).
+
+## 37. Nhóm câu gửi LLM lỗi tất định được gửi lại y nguyên mỗi vòng: không bao giờ có kết quả, và câu chờ giữ chỗ của ô
+
+**What happened (0.21.0)**: Review US-4.2 thấy Validator gặp `LLM_INVALID_OUTPUT` thì để cả nhóm chờ vòng sau. `batches()` tất định, nên vòng sau và job sau lại gửi đúng nhóm 15 câu đó. Với `effort: high`, phần suy nghĩ cũng tính vào `max_output_tokens` (16K), nên nhóm đã bị cắt thì sẽ bị cắt mãi, mỗi lần tốn 3 lượt thử. Câu chờ vẫn được tính vào mức 4× của ô, nên ô không xin câu mới: ô thiếu mãi và ngân hàng không khóa được. Nhóm bị từ chối thì được gửi lại từng câu mà không kiểm ngân sách giữa các lượt.
+
+**Why**: Thử lại chỉ có ích với lỗi ngẫu nhiên. Lỗi do chính đầu vào (đầu ra quá dài, một câu làm hỏng JSON) cho cùng kết quả khi gửi lại y nguyên. Còn phần tử "đang chờ" được coi như sắp đạt, nên không ai sinh phần tử thay.
+
+**How to avoid**:
+- Lượt gọi LLM cho một nhóm mà đầu ra sai thì gửi lại phần nhỏ hơn (chia đôi, tới từng phần tử), không gửi lại y nguyên.
+- Giới hạn số lần gửi một phần tử trong một job (`MAX_CHECKS_PER_DRAFT`). Quá giới hạn thì phần tử đó không còn được tính là "đang chờ", để vòng sau sinh phần tử khác thay.
+- Kiểm ngân sách trước mọi lượt gọi phát sinh (gửi lại từng câu, chia đôi), không chỉ trước mỗi nhóm.
+- Đọc lại kết quả LLM đã lưu bằng các trường cần dùng, không parse lại bằng schema đầu ra hiện tại: prompt `vN+1` đổi schema thì các dòng cũ vẫn đọc được.
+
+See [US-4.2](sprints/stories/US-4.2-validator-and-question-bank-lock.md), [CONTEXT D50](CONTEXT.md).
+
+## 38. Đọc bản ghi của module khác ngoài giao dịch rồi chuyển trạng thái không đảo ngược
+
+**What happened (0.21.0)**: `lock()` của ngân hàng câu hỏi đọc phiên bản JD qua `JdService` trước giao dịch, rồi mới lấy advisory lock và khóa dòng ngân hàng. Lưu yêu cầu JD không lấy khóa nào của `assessment`. HR lưu yêu cầu mới giữa hai bước thì ngân hàng vẫn bị khóa theo yêu cầu cũ. Sau khi khóa, `jdOutdated` luôn `false`, nên không sửa lại được.
+
+**Why**: Advisory lock và khóa dòng chỉ xếp hàng những bên cùng lấy chúng. Bản ghi của module khác đổi theo đường của module đó; đọc nó ngoài giao dịch là đọc một ảnh có thể đã cũ khi giao dịch commit.
+
+**How to avoid**:
+- Điều kiện quyết định một chuyển trạng thái không đảo ngược phải được đọc trong cùng giao dịch, có khóa: service của module kia nhận `{ tx }` và đọc `FOR SHARE` (`JdService.getForQuestionBank(jdId, { tx })`, như `CampaignService.assertPhase(..., { tx })`). Lần lưu bên kia hoặc commit trước và được thấy, hoặc phải chờ.
+- Vẫn có thể đọc trước giao dịch để trả 404/409 sớm, nhưng không dùng kết quả đó để quyết định.
+- Test: giao dịch thứ hai UPDATE dòng đó mà chưa commit; gọi API; chờ tới khi `pg_locks` có khóa `not granted`, rồi commit. API phải thấy bản mới. Test này đỏ với bản đọc ngoài giao dịch (`question-bank-lock.int-spec.ts`).
+
+See [US-4.2](sprints/stories/US-4.2-validator-and-question-bank-lock.md).
+
+## 39. Đầu ra của PRNG có seed đi tới client: lộ cả chuỗi, kể cả phần chỉ server được biết
+
+**What happened (0.22.0)**: `drawExam` dùng một chuỗi mulberry32 có seed để chọn câu, xáo câu, xáo phương án, và cả để sinh mã mờ của phương án. Mã nằm trên đề gửi cho SV. mulberry32 có trạng thái 32 bit, mỗi lần gọi cộng một hằng số. Từ một mã có thể dò hết 2^32 trạng thái trong vài phút, rồi suy ngược cả chuỗi: thứ tự xáo và vị trí gốc của mọi phương án. Test Generator lưu phương án theo thứ tự LLM viết, nên vị trí gốc gợi ý được đáp án. Test AC-3 vẫn xanh, vì nó chỉ quét các khóa JSON bị cấm.
+
+**Why**: PRNG nhanh (mulberry32, xorshift, `Math.random`) không có tính mật mã. Một đầu ra là đủ để tái lập cả chuỗi. Seed 31 bit cũng dò hết được khi mã nguồn công khai.
+
+**How to avoid**:
+- Giá trị nào ra khỏi server (mã, token, ID mờ) thì lấy từ `crypto.randomInt` / `randomBytes`, không lấy từ chuỗi có seed. Chuỗi có seed chỉ dùng cho những gì cần tái lập và không bao giờ lộ ra ([CONTEXT D52](CONTEXT.md)).
+- Hàm thuần nhận nguồn ngẫu nhiên đó qua tham số (`drawExam({ codes })`), để test truyền nguồn tất định.
+- Review phần "không lộ X": ngoài việc tìm khóa bị cấm, hỏi thêm X có suy ra được từ dữ liệu đã gửi không.
+
+See [US-4.3](sprints/stories/US-4.3-exam-room.md).
+
+## 40. `PEXPIREAT` theo giờ của `FakeClock`: key Redis hết hạn ngay khi ghi
+
+**What happened (0.22.0)**: `ExamAnswerStore` đặt hạn cho hash phiên bằng `PEXPIREAT deadline_at + 1 ngày`, giờ tính theo `Clock`. Test tích hợp đặt `FakeClock` vào năm 2001, nên mốc đó đã qua với Redis thật. Key bị xóa ngay lúc ghi, và mọi lần lưu sau đó báo `MISSING`.
+
+**Why**: Redis đếm giờ thật của máy chủ Redis. Mốc tuyệt đối tính bằng giờ giả luôn sai lệch đúng bằng độ lệch của `FakeClock`.
+
+**How to avoid**:
+- Đặt hạn tương đối: `PEXPIRE (mốc − clock.now())`, tính bằng `Clock`. Độ dài khoảng hạn thì giờ giả và giờ thật như nhau.
+- Lệnh nhận mốc tuyệt đối (`PEXPIREAT`, `EXPIREAT`, `SET … PXAT`) chỉ dùng với giờ thật, và không dùng ở code có test tua giờ.
+
+See [US-4.3](sprints/stories/US-4.3-exam-room.md); FakeClock dùng mốc năm riêng theo §22.
+
+## 41. Hàng chờ tự lưu: gửi tiếp ngay khi còn thay đổi thì bỏ qua debounce; gộp nhiều câu thì vượt giới hạn body 100 KB
+
+**What happened (0.22.0)**: Bản đầu của `useExamAutosave` có hai lỗi, cả hai chỉ lộ ra khi review:
+
+- Vòng gửi chạy tiếp ngay khi còn thay đổi chờ. SV gõ không nghỉ thì mỗi phản hồi lại có phím mới, nên client gửi một request mỗi vòng mạng, khoảng 300 lần một phút. API trả `429` sau 120 lần, và lần nộp trong phút đó thất bại.
+- Mỗi lượt gửi tối đa 50 câu, nhưng Express mặc định chỉ nhận body JSON tới 100 KB. SV mất mạng rồi viết nhiều câu tự luận 5000 ký tự thì lượt gửi gộp khi có mạng lại bị `413` mãi, và bài không nộp được.
+
+**Why**: Debounce chỉ chặn ở chỗ gọi, không chặn được vòng lặp bên trong. Giới hạn số phần tử của schema không phải giới hạn số byte của body. `NestFactory.create` dùng body-parser với `limit: '100kb'` khi không cấu hình.
+
+**How to avoid**:
+- Lượt tự động gửi xong thì hẹn debounce mới cho phần còn chờ. Chỉ lần flush trước khi nộp mới gửi tới khi hết hàng chờ.
+- Cắt lô theo cả số phần tử lẫn số byte ước tính (UTF-16 → tối đa 3 byte UTF-8), dưới giới hạn body của server.
+- Trong comment, ghi tần suất gửi tối đa và đối chiếu với rate limit của route.
+
+See [US-4.3](sprints/stories/US-4.3-exam-room.md).
+
+## 42. Tra cứu theo phiên bản hiện hành của module khác: hỏng khi phiên bản đổi ở pha mà module đó không chạy lại
+
+**What happened (0.23.0)**: Bản đầu của US-4.4 tính S_final từ S_cv của đúng phiên bản JD hiện hành, theo cùng định nghĩa với shortlist (D47). `/code-review` chỉ ra hai lỗi:
+
+- HR sửa yêu cầu JD trong pha `TESTING` thì JD lên phiên bản mới (BR-18, D35). Matching chỉ chạy tới `PREFERENCE_SELECTION`, nên phiên bản mới không bao giờ có S_cv. Mọi bài test của JD đó trả `NO_SCV` mỗi 5 phút, NV kẹt `PENDING_TEST` và không được phân bổ.
+- Trang kết quả đọc lại S_cv lúc xem, còn S_final đã lưu từ lúc công bố. Chấm lại S_cv sau đó thì hai số trên trang không còn khớp `α·S_cv + β·S_test`.
+
+**Why**: "Phiên bản hiện hành" là định nghĩa của module sở hữu dữ liệu, đúng trong các pha mà module đó còn chạy. Một module khác dùng nó ở pha sau thì kế thừa giả định "mọi phiên bản đều đã được chấm", mà giả định này không còn đúng. Con số tính từ số khác mà không lưu số nguồn thì không giải thích lại được.
+
+**How to avoid**:
+- Đọc dữ liệu của module khác ở pha sau thì kiểm: phiên bản có thể đổi ở pha này không, và ai tạo kết quả cho phiên bản mới. Không ai tạo thì lấy bản mới nhất đã có (`MatchResultsRepository.latestScv`: phiên bản JD ≤ hiện hành, mới nhất trước).
+- Điểm tổng hợp lưu kèm các điểm nguồn đã dùng (`preferences.s_cv` cùng `s_final`, CHECK hai cột cùng có). Trang hiển thị đọc số đã lưu, không tính lại.
+- Test: tăng phiên bản của bản ghi nguồn giữa lúc chấm và lúc công bố (`grading.int-spec.ts`).
+
+See [US-4.4](sprints/stories/US-4.4-grading-stest-sfinal.md), [CONTEXT D53](CONTEXT.md).
+
+## 43. Thêm `row_version` vào bảng đã có hàm ghi: các UPDATE cũ không tăng nó
+
+**What happened (0.24.0)**: US-4.5 thêm `exam_answers.row_version` để khóa lạc quan việc chấm tay. Hàm ghi mới (`writeManualGrade`) tăng cột này, nhưng bốn hàm ghi có sẵn của US-4.4 (`writeAiGrading`, `writeHandoffs`, `writeMcqGrades`, `writeEssayScores`) thì không. `/code-review` chỉ ra rằng `409 ROW_VERSION_CONFLICT` gần như không bao giờ xảy ra: lý do chuyển hay lượt AI đổi mà người chấm đang giữ bản cũ vẫn lưu được.
+
+**Why**: Cột mới có `default 0`, nên migration và test đều xanh. Test của story mới chỉ đi qua hàm ghi mới, và giá trị cứng `rowVersion: 0` sau bước chuyển người chấm còn che lỗi.
+
+**How to avoid**:
+- Thêm `row_version` vào bảng có sẵn thì tìm mọi `.update(<bảng>)` (`grep -rn "update(examAnswers)" apps/api/src`) và cho mỗi lệnh tăng cột, như `nextAnswerVersion` trong `exam-grading.repository.ts`: ``sql`${t.rowVersion} + 1` ``.
+- Test lấy `rowVersion` từ DB hoặc từ response, không viết cứng. Thêm một assert rằng bước ghi trước đó đã tăng nó (`expect(version).toBeGreaterThan(0)` trong `manual-grading.int-spec.ts`).
+
+See [US-4.5](sprints/stories/US-4.5-manual-essay-grading.md), [CONTEXT D54](CONTEXT.md).
+
+## 44. Việc chạy sau commit ném lỗi: API trả `500` cho thao tác đã lưu, bấm lại nhận `409`
+
+**What happened (0.24.0)**: Bản đầu của `ManualGradingService.grade` commit điểm, rồi mới đếm câu chờ, gọi `finalizeIfReady` và đọc lại chi tiết (join bốn bảng, gọi thêm `JdService`). Chỉ `finalizeIfReady` nằm trong `try/catch`. `/code-review` chỉ ra: nếu lệnh đếm hoặc lệnh đọc lại lỗi thì client nhận `500` dù điểm đã lưu. Người chấm bấm "Lưu điểm" lần nữa thì nhận `409 EXAM_ANSWER_ALREADY_GRADED`, kèm câu báo "cán bộ khác đã chấm".
+
+**Why**: Sau commit, thao tác đã xảy ra. Lỗi ở bước sau phải đổi thành một kết quả trong response, không thành lỗi của cả request. Bước đọc lại để dựng response là chỗ dễ quên nhất.
+
+**How to avoid**:
+- Đọc mọi thứ response cần ngay trong giao dịch, dưới khóa dòng; dựng response từ dòng đã khóa cộng với giá trị vừa ghi.
+- Gom các bước sau commit vào một hàm có `try/catch` trả kết quả xấu nhất (ở đây là `NEXT_SWEEP`), và để tác vụ quét làm lưới an toàn (LESSONS §34).
+- Câu báo cho `409` "đã xong" viết trung tính: người nhận có thể chính là người vừa lưu, gửi lại sau khi mất response.
+- Test: `jest.spyOn(repository, 'countWaiting').mockRejectedValueOnce(...)` rồi kiểm `200` và điểm đã lưu.
+
+See [US-4.5](sprints/stories/US-4.5-manual-essay-grading.md), [CONTEXT D54](CONTEXT.md).
+
+## 45. `keepPreviousData` giữ trang của bộ lọc khác trên màn hình
+
+**What happened (0.24.0)**: Hàng đợi chấm tay dùng `placeholderData: keepPreviousData` để trang cũ ở lại trong lúc tải trang sau. Khi đổi đợt hoặc lý do, query key cũng đổi, nên các bài của đợt cũ vẫn hiện dưới tên đợt mới cho tới khi tải xong. Nút "Chấm" lúc đó mở câu của đợt cũ, `isPending` vẫn `false` nên không có skeleton. Nhãn "Bài x–y" tính theo số trang trong URL nên cũng sai trong lúc chờ.
+
+**Why**: `keepPreviousData` giữ dữ liệu của query trước bất kể key khác ở phần nào. Với danh sách tìm kiếm khi gõ thì đó là điều mong muốn, như `useCatalogSkills`. Với danh sách có bộ lọc thì đổi bộ lọc là chuyển sang một danh sách khác.
+
+**How to avoid**:
+- Chỉ giữ dữ liệu cũ khi phần đổi là trang: `placeholderData: (previous, query) => cùng bộ lọc với query?.queryKey ? previous : undefined`, như `useGradingQueue`.
+- Mọi số hiển thị lấy từ dữ liệu đang hiện, không lấy từ URL: `queryFn` trả kèm `offset` đã dùng.
+
+See [US-4.5](sprints/stories/US-4.5-manual-essay-grading.md).
+
+## 46. Đổi lựa chọn mặc định của một màn: link thông báo, email tới màn đó mở sai đợt
+
+**What happened (0.24.1)**: US-1.8 đổi đợt mặc định của `/sv/cv` từ "đợt mới nhất đang nhận CV" sang "đợt đang nhận CV mà SV đã có CV". Thông báo "Đợt thực tập đã mở", "Sắp hết hạn nộp CV" và email "Chưa phân tích được CV" dẫn tới `/sv/cv` không kèm `?campaign=`, tức là ngầm dựa vào mặc định cũ. Sau khi đổi, SV có CV ở đợt 1 bấm thông báo của đợt 6 thì màn mở đợt 1. Plan và execute đều không thấy; `/code-review` mới chỉ ra.
+
+**Why**: Link không mang tham số chỉ đúng khi mặc định của màn trùng với thứ link muốn mở. Thông báo trong app (`shared/notifications/messages.ts`), email (`email-renderer.ts`) và việc cần làm ở trang chủ tự dựng URL ở chỗ khác, nên đổi mặc định của màn không làm test nào đỏ.
+
+**How to avoid**:
+- Link nêu một bản ghi cụ thể (đợt, JD, phiên thi) luôn mang id của bản ghi đó (`?campaign=<id>`), kể cả khi mặc định hiện tại đang đúng.
+- Trước khi đổi mặc định của một route, tìm mọi chỗ dựng URL tới route đó ở cả web và API: `grep -rn "sv/cv" apps/web/src apps/api/src`. Phía API có `DEADLINE_TASKS` của `email-renderer.ts`.
+- Test email kiểm cả query của link (`email-outbox.int-spec.ts`), không chỉ đường dẫn.
+
+See [US-1.8](sprints/stories/US-1.8-profile-default-campaign.md), [CONTEXT D55](CONTEXT.md).
+
+## 47. `core.autocrlf=false` trên working tree CRLF: sửa file nào là cả file thành thay đổi
+
+**What happened (0.24.1)**: Phiên 2 của US-1.8 sửa `cv-page.tsx`, `student-home-page.tsx` và `DESIGN.md`. `git diff --stat` báo +736/−630 dòng, còn `git diff --stat --ignore-cr-at-eol` chỉ +167/−61. Index lưu LF, nhưng working tree của ba file này là CRLF, và khoảng 1 100 file chưa sửa khác cũng vậy. Commit nguyên trạng thì lịch sử git có ba diff cả file, và index có CRLF.
+
+**Why**: Git for Windows đặt `core.autocrlf=true` ở cấu hình hệ thống (`<thư mục Git>/etc/gitconfig`), nên lúc clone git đổi LF thành CRLF trong working tree. Sau đó `~/.gitconfig` đặt `core.autocrlf=false`, ghi đè cấu hình hệ thống, nên khi stage git không đổi CRLF về LF nữa. File chưa sửa không hiện trong `git status` vì stat trong index vẫn khớp. Sửa từng đoạn thì giữ kiểu xuống dòng sẵn có của file (CRLF); file mới trong phiên là LF.
+
+**How to avoid**:
+- Trước khi stage, so `git diff --stat` với `git diff --stat --ignore-cr-at-eol`: hai số phải gần bằng nhau. Kiểm từng file bằng `git ls-files --eol -- <file>`: dòng `i/lf w/crlf` là file sẽ được commit thành CRLF.
+- Đổi về LF bằng `sed -i 's/\r$//' <file>`, chỉ cho file có index `i/lf`.
+- `VERSION` và `apps/api/package.json` cũng là CRLF trong working tree: tăng version xong thì kiểm lại hai file này.
+- Muốn bỏ hẳn bẫy thì thêm `* text=auto eol=lf` vào `.gitattributes`. Việc này chuẩn hóa lại toàn bộ working tree, nên phải hỏi người dùng trước.
+
+See [US-1.8](sprints/stories/US-1.8-profile-default-campaign.md).
+
+## 48. Nới một bất biến cũ: code dựa vào nó vẫn chạy, test vẫn xanh, kết quả sai
+
+**What happened (0.25.0)**: US-1.10 nới hai bất biến: tham số của đợt không còn cố định sau khi mở (trọng số S_cv sửa được trong pha nhận CV), và đợt có thêm trạng thái cuối `CANCELLED` ngoài `CLOSED`. Rà màn ở phiên 2c và `/code-review` ở phiên 3 tìm thấy bốn chỗ code cũ đúng dưới bất biến cũ nhưng sai sau đó:
+- `RecomputeScvService` và `MatchResultsHandler` đọc trọng số ngoài giao dịch rồi mới ghi S_cv dưới khóa dòng. Hai lần sửa trọng số liên tiếp, hoặc kết quả Matching về đúng lúc sửa, để lại S_cv tính theo trọng số cũ, trong khi `campaigns.config` đã giữ trọng số mới.
+- `GET /api/me/exams` lấy đợt mới nhất của SV (`all[0]`). Bản sửa đầu tiên trả trang trống khi đợt đó bị hủy, nên giấu bài test của một đợt cũ hơn đang ở *Làm bài test*.
+- Duyệt JD và sinh câu hỏi không gắn với pha nào nên không gọi `assertPhase`, và vẫn chạy Test Generator (tốn LLM) cho đợt đã hủy.
+
+**Why**: Code và test của các chỗ này viết khi bất biến còn đúng. Không test nào đổi trọng số giữa lúc đọc và lúc ghi, hay tạo đợt hủy mới hơn một đợt đang chạy, nên không có gì đỏ.
+
+**How to avoid**:
+- Story nới một bất biến (cho sửa một giá trị trước đây cố định, thêm một trạng thái cuối) thì liệt kê ngay ở phiên Plan mọi chỗ đọc giá trị đó (`getSettings`, `scvWeightsOf`, `config.`) và mọi chỗ chọn "bản ghi mới nhất" hoặc lọc theo trạng thái. Ghi danh sách vào story và rà hết ở phiên 2.
+- Chỗ đọc rồi ghi kết quả tính từ giá trị đó: đọc trong chính giao dịch ghi, khóa `FOR SHARE` dòng nguồn (`CampaignService.getSettings(id, { tx })`). Lần sửa sẽ chờ giao dịch đó, rồi việc tính lại sau khi sửa chạy sau nó.
+- Chỗ chọn đợt mới nhất của người dùng: bỏ qua đợt bị ẩn (`CANCELLED`) và lấy đợt kế tiếp, không trả trống. `ShortlistService.currentCampaignOf` là mẫu.
+- Thao tác không gắn pha của một đợt: `CampaignService.assertNotFinal`.
+- Mỗi chỗ sửa có một test dựng đúng tình huống mà bất biến cũ loại trừ (đợt hủy mới hơn đợt đang chạy; trọng số đổi giữa hai lần đọc).
+
+See [US-1.10](sprints/stories/US-1.10-campaign-edit-cancel-delete.md), [CONTEXT D56](CONTEXT.md).
+
+## 49. Rewind của Claude Code xóa file tạo bằng Write nhưng giữ file tạo bằng Bash: story chưa commit còn một nửa
+
+**What happened (0.39.0)**: Phiên 2 của US-6.3 tạo 17 file trong `ai-service/evals/` và `tests/evals/`, test xanh, chuyển story sang `review` nhưng chưa commit. Sau một lần rewind (khôi phục checkpoint), phiên sau thấy mất mọi file tạo bằng công cụ Write, còn file tạo bằng heredoc hay script Python trong Bash (`questions.py`, `test_metrics.py`, dữ liệu mẫu) và các sửa tài liệu thì vẫn còn. Story, CHANGELOG ghi "đã xong" trong khi code chỉ còn một phần.
+
+**Why**: Checkpoint của Claude Code chỉ theo dõi Write/Edit; thay đổi do lệnh shell không được hoàn tác.
+
+**How to avoid**:
+- Tiếp tục một story `review` chưa commit: so *Files modified* với `git status` trước khi làm gì khác.
+- Khôi phục: transcript `~/.claude/projects/<repo>/<session>.jsonl` giữ nội dung mọi lệnh Write và Bash. Phát lại theo thứ tự trong một bản sao (`git ls-files` + `tar`), dùng đúng Python và ruff của repo, rồi đối chiếu với file còn sót và với `.pyc` trong `__pycache__` (kích thước nguồn ở byte 12–16 của header).
+- Cuối phiên 2, hỏi người dùng có commit tạm (`wip:`) lên nhánh story không; gộp lại khi commit thật.
+
+See [US-6.3](sprints/stories/US-6.3-labeled-dataset-and-ai-evals.md).

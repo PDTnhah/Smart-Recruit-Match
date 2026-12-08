@@ -1,4 +1,4 @@
-import type { CvProfile, CvProfileView } from '@srm/shared';
+import { type CvProfile, type CvProfileView, fileId } from '@srm/shared';
 import { CircleAlert, CircleCheck, PencilLine, ShieldCheck } from 'lucide-react';
 import { lazy, Suspense, useId, useState } from 'react';
 import { toast } from 'sonner';
@@ -16,7 +16,7 @@ import { ProfileSummary } from './profile-summary';
 type ViewWithProfile = CvProfileView & { profile: CvProfile };
 
 // pdf.js is large: loaded with the review, not with the bundle every portal shares.
-const CvViewer = lazy(() => import('./cv-viewer').then((module) => ({ default: module.CvViewer })));
+const CvViewer = lazy(() => import('@/shared/files/cv-viewer').then((module) => ({ default: module.CvViewer })));
 
 /** "Sửa lại" (AC-12): a new version of the confirmed profile, to edit and confirm again. */
 function ReopenButton({ view }: { view: ViewWithProfile }) {
@@ -93,8 +93,8 @@ function ReadOnlyNotice({ view }: { view: ViewWithProfile }) {
 
 /**
  * The student's review of the profile read from the CV that counts (US-2.6 AC-1, AC-11). From
- * `lg` the CV and the profile sit side by side, wider than the portal's column; below, they are
- * two tabs. One tree for both, with both panels kept mounted, so rotating a tablet or switching
+ * `lg` the CV and the profile sit side by side in the page's wide column; below, they are two
+ * tabs. One tree for both, with both panels kept mounted, so rotating a tablet or switching
  * tabs keeps unsaved edits and the loaded PDF.
  */
 export function ProfileReview({ campaignId }: { campaignId: number }) {
@@ -132,7 +132,7 @@ export function ProfileReview({ campaignId }: { campaignId: number }) {
   return (
     <section
       aria-labelledby={titleId}
-      className="flex min-w-0 flex-col gap-4 lg:relative lg:left-1/2 lg:w-[min(80rem,calc(100vw_-_3rem))] lg:-translate-x-1/2"
+      className="flex min-w-0 flex-col gap-4"
     >
       <div className="flex min-w-0 flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
@@ -160,7 +160,12 @@ export function ProfileReview({ campaignId }: { campaignId: number }) {
           className="min-w-0 data-[state=inactive]:hidden lg:sticky lg:top-20 lg:max-h-[calc(100svh_-_6rem)] lg:overflow-y-auto lg:data-[state=inactive]:block"
         >
           <Suspense fallback={<Skeleton className="aspect-[210/297] w-full" />}>
-            <CvViewer key={view.cvId} cvId={view.cvId} fileName={view.fileName} />
+            <CvViewer
+              key={view.cvId}
+              fileId={fileId('cv', view.cvId)}
+              fileName={view.fileName}
+              hint="Mở file CV ở thẻ mới để đối chiếu khi sửa hồ sơ."
+            />
           </Suspense>
         </TabsContent>
         <TabsContent value="profile" forceMount className="min-w-0 data-[state=inactive]:hidden lg:data-[state=inactive]:block">

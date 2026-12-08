@@ -1,0 +1,15 @@
+{
+  "must_have": [
+    "React",
+    "TypeScript"
+  ],
+  "nice_to_have": [
+    "Python"
+  ],
+  "majors": [],
+  "required_languages": [],
+  "preferred_languages": [],
+  "min_gpa": null,
+  "min_study_year": 3,
+  "position_group": "FRONTEND"
+}

@@ -42,16 +42,24 @@ class Outcome(StrEnum):
 class Provider(StrEnum):
     GEMINI = "GEMINI"
     ANTHROPIC = "ANTHROPIC"
+    OPENAI = "OPENAI"
+    DEEPSEEK = "DEEPSEEK"
     FIXTURE = "FIXTURE"
 
 
 @dataclass(frozen=True)
 class RenderedPrompt:
-    """A prompt file rendered for one call. `system` never holds per-call data (AC-9)."""
+    """A prompt file rendered for one call. `system` never holds per-call data (AC-9).
+
+    `shared` is the optional data block that many calls repeat, e.g. the requirements of one JD for
+    every CV scored against it (US-3.2, CONTEXT D46). It goes first in the user turn, so the cached
+    prefix covers `system` plus `shared`; it is still data, never instructions.
+    """
 
     prompt_version: str
     system: str
     user: str
+    shared: str | None = None
 
     def __post_init__(self) -> None:
         if not PROMPT_VERSION.match(self.prompt_version):
@@ -81,7 +89,8 @@ class DocumentRef:
 @dataclass(frozen=True)
 class Document:
     """A file the model reads before the user prompt, e.g. a scanned CV (US-2.4 AC-4). Claude
-    takes it as a `document` block, Gemini as inline data (CONTEXT D37)."""
+    takes it as a `document` block, Gemini as inline data (CONTEXT D37), OpenAI as a `file` part;
+    DeepSeek cannot take one (CONTEXT D58)."""
 
     media_type: DocumentType
     data: bytes = field(repr=False)
@@ -102,6 +111,8 @@ class LLMRequest:
     max_output_tokens: int
     documents: tuple[DocumentRef, ...] = ()
     """Read by the model before `user`; the bytes reach the provider through `send`."""
+    shared: str | None = None
+    """Data block placed before the documents and `user`, see RenderedPrompt."""
 
 
 class Usage(BaseModel):
@@ -114,6 +125,23 @@ class Usage(BaseModel):
     cache_read_tokens: int = 0
     cache_write_tokens: int = 0
     output_tokens: int = 0
+
+    def __add__(self, other: "Usage") -> "Usage":
+        return Usage(
+            input_tokens=self.input_tokens + other.input_tokens,
+            cache_read_tokens=self.cache_read_tokens + other.cache_read_tokens,
+            cache_write_tokens=self.cache_write_tokens + other.cache_write_tokens,
+            output_tokens=self.output_tokens + other.output_tokens,
+        )
+
+    @property
+    def total_tokens(self) -> int:
+        return (
+            self.input_tokens
+            + self.cache_read_tokens
+            + self.cache_write_tokens
+            + self.output_tokens
+        )
 
 
 class ProviderResponse(BaseModel):
@@ -153,3 +181,6 @@ class LLMResult[T: BaseModel]:
     model: str
     prompt_version: str
     call_id: UUID
+    usage: Usage = field(default_factory=Usage)
+    """Tokens of every attempt of the call, the truncated and invalid ones too, so an agent can
+    bound what one job spends (US-4.1 AC-5, CONTEXT D49)."""

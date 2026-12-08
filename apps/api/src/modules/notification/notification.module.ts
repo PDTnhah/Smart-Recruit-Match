@@ -14,8 +14,10 @@ import {
   EVENT_STREAM_SETTINGS,
   EventStreamService,
 } from './application/event-stream.service.js';
+import { CampaignChangesListener } from './application/listeners/campaign-changes.listener.js';
 import { CampaignOpenedListener } from './application/listeners/campaign-opened.listener.js';
 import { CvAnalysisListener } from './application/listeners/cv-analysis.listener.js';
+import { AccountEmailsListener } from './application/listeners/account-emails.listener.js';
 import { HrInvitedListener } from './application/listeners/hr-invited.listener.js';
 import { NotificationService } from './application/notification.service.js';
 import { CvIntakeReminderSource } from './application/sources/cv-intake.source.js';
@@ -46,8 +48,10 @@ import { RealtimePublisher, RealtimeSubscriber } from './infrastructure/redis-pu
     DeadlineReminderScheduler,
     CvIntakeReminderSource,
     CampaignOpenedListener,
+    CampaignChangesListener,
     CvAnalysisListener,
     HrInvitedListener,
+    AccountEmailsListener,
   ],
   exports: [NotificationService, RealtimePublisher, DeadlineReminderRegistry],
 })

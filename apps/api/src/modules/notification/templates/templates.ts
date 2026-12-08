@@ -63,6 +63,36 @@ Trung tâm quan hệ doanh nghiệp mời bạn dùng hệ thống Smart Recruit
 Đường dẫn dùng được một lần và hết hạn lúc {{expiresAt}} (giờ Việt Nam). Nếu nhận được nhiều email mời, chỉ đường dẫn trong email mới nhất còn dùng được.
 ${TEXT_FOOTER}`,
   },
+  STUDENT_INVITED: {
+    subject: 'Kích hoạt tài khoản Smart Recruit Match',
+    html: `<p>Chào {{recipientName}},</p>
+<p>Trung tâm quan hệ doanh nghiệp đã tạo tài khoản sinh viên cho bạn trên hệ thống Smart Recruit Match, nơi bạn nộp CV, chọn nguyện vọng và làm bài test của các đợt thực tập. Bấm nút dưới đây để đặt mật khẩu và kích hoạt tài khoản.</p>
+${button('Kích hoạt tài khoản')}
+<p>Đường dẫn dùng được một lần và hết hạn lúc <strong>{{expiresAt}}</strong> (giờ Việt Nam). Nếu nhận được nhiều email kích hoạt, chỉ đường dẫn trong email mới nhất còn dùng được.</p>`,
+    text: `Chào {{recipientName}},
+
+Trung tâm quan hệ doanh nghiệp đã tạo tài khoản sinh viên cho bạn trên hệ thống Smart Recruit Match, nơi bạn nộp CV, chọn nguyện vọng và làm bài test của các đợt thực tập. Mở đường dẫn dưới đây để đặt mật khẩu và kích hoạt tài khoản:
+
+{{link}}
+
+Đường dẫn dùng được một lần và hết hạn lúc {{expiresAt}} (giờ Việt Nam). Nếu nhận được nhiều email kích hoạt, chỉ đường dẫn trong email mới nhất còn dùng được.
+${TEXT_FOOTER}`,
+  },
+  PASSWORD_RESET: {
+    subject: 'Đặt lại mật khẩu Smart Recruit Match',
+    html: `<p>Chào {{recipientName}},</p>
+<p>Hệ thống nhận được yêu cầu đặt lại mật khẩu cho tài khoản của bạn. Bấm nút dưới đây để đặt mật khẩu mới.</p>
+${button('Đặt lại mật khẩu')}
+<p>Đường dẫn dùng được một lần và hết hạn lúc <strong>{{expiresAt}}</strong> (giờ Việt Nam). Nếu bạn không yêu cầu, hãy bỏ qua email này: mật khẩu hiện tại vẫn dùng được.</p>`,
+    text: `Chào {{recipientName}},
+
+Hệ thống nhận được yêu cầu đặt lại mật khẩu cho tài khoản của bạn. Mở đường dẫn dưới đây để đặt mật khẩu mới:
+
+{{link}}
+
+Đường dẫn dùng được một lần và hết hạn lúc {{expiresAt}} (giờ Việt Nam). Nếu bạn không yêu cầu, hãy bỏ qua email này: mật khẩu hiện tại vẫn dùng được.
+${TEXT_FOOTER}`,
+  },
   DEADLINE_REMINDER: {
     subject: 'Nhắc hạn: {{task}} cho đợt "{{campaignName}}"',
     html: `<p>Chào {{recipientName}},</p>
@@ -88,6 +118,95 @@ Hệ thống chưa phân tích được CV bạn nộp cho đợt thực tập "
 Hãy tải lên lại CV trước hạn nộp, tốt nhất là file PDF xuất từ Word hoặc trình soạn CV (chọn được chữ trong file), hoặc file DOCX. Nếu vẫn không được, liên hệ Trung tâm quan hệ doanh nghiệp.
 
 Tải lại CV tại: {{link}}
+${TEXT_FOOTER}`,
+  },
+  PREFERENCES_AUTO_ASSIGNED: {
+    subject: 'Hệ thống đã chọn nguyện vọng cho bạn trong đợt "{{campaignName}}"',
+    html: `<p>Chào {{recipientName}},</p>
+<p>Đến hạn chọn nguyện vọng của đợt thực tập <strong>{{campaignName}}</strong>, bạn chưa chọn nguyện vọng nào. Theo quy định của đợt, hệ thống đã chọn cho bạn <strong>{{count}}</strong> JD phù hợp nhất trong danh sách gợi ý; JD có điểm phù hợp cao nhất là NV1.</p>
+<p>Bạn sẽ làm bài test cho các nguyện vọng này.</p>
+${button('Xem nguyện vọng')}`,
+    text: `Chào {{recipientName}},
+
+Đến hạn chọn nguyện vọng của đợt thực tập "{{campaignName}}", bạn chưa chọn nguyện vọng nào. Theo quy định của đợt, hệ thống đã chọn cho bạn {{count}} JD phù hợp nhất trong danh sách gợi ý; JD có điểm phù hợp cao nhất là NV1.
+
+Bạn sẽ làm bài test cho các nguyện vọng này. Xem nguyện vọng tại: {{link}}
+${TEXT_FOOTER}`,
+  },
+  JD_LOW_PREFERENCES: {
+    subject: 'Đợt "{{campaignName}}": {{jdCount}} JD có ít nguyện vọng hơn chỉ tiêu',
+    html: `<p>Chào {{recipientName}},</p>
+<p>Đợt thực tập <strong>{{campaignName}}</strong> đã hết hạn chọn nguyện vọng. Các JD dưới đây có số nguyện vọng ít hơn chỉ tiêu, Trung tâm có thể liên hệ doanh nghiệp để trao đổi về yêu cầu hoặc chỉ tiêu:</p>
+<ul>{{#each jds}}<li><strong>{{title}}</strong> – {{companyName}}: {{nvCount}} nguyện vọng / {{quota}} chỉ tiêu</li>{{/each}}</ul>
+${button('Xem tổng quan đợt')}`,
+    text: `Chào {{recipientName}},
+
+Đợt thực tập "{{campaignName}}" đã hết hạn chọn nguyện vọng. Các JD dưới đây có số nguyện vọng ít hơn chỉ tiêu, Trung tâm có thể liên hệ doanh nghiệp để trao đổi về yêu cầu hoặc chỉ tiêu:
+{{#each jds}}
+- {{title}} – {{companyName}}: {{nvCount}} nguyện vọng / {{quota}} chỉ tiêu
+{{/each}}
+
+Xem tổng quan đợt tại: {{link}}
+${TEXT_FOOTER}`,
+  },
+  EXAM_NOT_TAKEN: {
+    subject: 'Nguyện vọng {{rank}} của bạn trong đợt "{{campaignName}}" đã bị hủy',
+    html: `<p>Chào {{recipientName}},</p>
+<p>Đợt thực tập <strong>{{campaignName}}</strong> đã hết hạn làm bài test, nhưng bạn chưa làm bài test cho nguyện vọng {{rank}}: <strong>{{jdTitle}}</strong> – {{companyName}}. Theo quy định, nguyện vọng này đã bị hủy và không được xét phân bổ.</p>
+<p>Các nguyện vọng bạn đã làm bài test vẫn được xét bình thường.</p>
+${button('Xem bài test')}`,
+    text: `Chào {{recipientName}},
+
+Đợt thực tập "{{campaignName}}" đã hết hạn làm bài test, nhưng bạn chưa làm bài test cho nguyện vọng {{rank}}: {{jdTitle}} – {{companyName}}. Theo quy định, nguyện vọng này đã bị hủy và không được xét phân bổ.
+
+Các nguyện vọng bạn đã làm bài test vẫn được xét bình thường. Xem bài test tại: {{link}}
+${TEXT_FOOTER}`,
+  },
+  CAMPAIGN_DEADLINES_CHANGED: {
+    subject: 'Đợt thực tập "{{campaignName}}" đổi mốc thời gian',
+    html: `<p>Chào {{recipientName}},</p>
+<p>Trung tâm quan hệ doanh nghiệp đã đổi mốc thời gian của đợt thực tập <strong>{{campaignName}}</strong> (giờ Việt Nam):</p>
+<ul>{{#each deadlines}}<li>{{label}}: <strong>{{after}}</strong> (trước đây {{before}})</li>{{/each}}</ul>
+<p>Lý do: {{reason}}</p>
+${button('Mở hệ thống')}`,
+    text: `Chào {{recipientName}},
+
+Trung tâm quan hệ doanh nghiệp đã đổi mốc thời gian của đợt thực tập "{{campaignName}}" (giờ Việt Nam):
+{{#each deadlines}}
+- {{label}}: {{after}} (trước đây {{before}})
+{{/each}}
+
+Lý do: {{reason}}
+
+Mở hệ thống: {{link}}
+${TEXT_FOOTER}`,
+  },
+  CAMPAIGN_CANCELLED: {
+    subject: 'Đợt thực tập "{{campaignName}}" đã bị hủy',
+    html: `<p>Chào {{recipientName}},</p>
+<p>Trung tâm quan hệ doanh nghiệp đã hủy đợt thực tập <strong>{{campaignName}}</strong>. {{consequence}}</p>
+<p>Lý do: {{reason}}</p>
+${button('Mở hệ thống')}`,
+    text: `Chào {{recipientName}},
+
+Trung tâm quan hệ doanh nghiệp đã hủy đợt thực tập "{{campaignName}}". {{consequence}}
+
+Lý do: {{reason}}
+
+Mở hệ thống: {{link}}
+${TEXT_FOOTER}`,
+  },
+  EXAM_RESULT_PUBLISHED: {
+    subject: 'Đã có kết quả bài test nguyện vọng {{rank}} trong đợt "{{campaignName}}"',
+    html: `<p>Chào {{recipientName}},</p>
+<p>Bài test của bạn cho nguyện vọng {{rank}}: <strong>{{jdTitle}}</strong> – {{companyName}} (đợt <strong>{{campaignName}}</strong>) đã được chấm xong.</p>
+<p>Bạn có thể xem điểm test, điểm theo từng kỹ năng, điểm tổng hợp và nhận xét cho từng câu tự luận trên hệ thống.</p>
+${button('Xem kết quả')}`,
+    text: `Chào {{recipientName}},
+
+Bài test của bạn cho nguyện vọng {{rank}}: {{jdTitle}} – {{companyName}} (đợt "{{campaignName}}") đã được chấm xong.
+
+Bạn có thể xem điểm test, điểm theo từng kỹ năng, điểm tổng hợp và nhận xét cho từng câu tự luận tại: {{link}}
 ${TEXT_FOOTER}`,
   },
 };

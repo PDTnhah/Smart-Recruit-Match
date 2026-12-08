@@ -146,12 +146,12 @@ services:
       PII_ENCRYPTION_KEY: ${PII_ENCRYPTION_KEY:?set PII_ENCRYPTION_KEY (32+ chars) in deploy/.env}
       # Cron jobs such as campaign phase changes by deadline (CONTEXT D27).
       SCHEDULER_ENABLED: ${SCHEDULER_ENABLED:-true}
-      # Original CV/JD files; buckets jd-files and cv-files are created on first upload (CONTEXT D28).
+      # Original CV/JD files and campaign reports; buckets jd-files, cv-files and reports are created on first upload (CONTEXT D28).
       MINIO_ENDPOINT: ${MINIO_ENDPOINT:?set MINIO_ENDPOINT in deploy/.env}
       MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY}
       MINIO_SECRET_KEY: ${MINIO_SECRET_KEY}
       # Presigned download URLs are signed for this address, the one browsers reach: by default the
-      # web origin, where nginx forwards /jd-files/ and /cv-files/ to minio (CONTEXT D29).
+      # web origin, where nginx forwards /jd-files/, /cv-files/ and /reports/ to minio (CONTEXT D29).
       MINIO_PUBLIC_ENDPOINT: ${MINIO_PUBLIC_ENDPOINT:-http://localhost:${NGINX_PORT:-8080}}
       # Links in emails (HR invitations, notifications) start with this address (CONTEXT D31).
       WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:${NGINX_PORT:-8080}}
@@ -193,12 +193,18 @@ services:
       # LLM behind LLMClient (CONTEXT D34, D35, D37). `fixture` answers only recorded requests, so
       # the stack starts without a key, every real JD analysis fails into manual entry and every
       # real CV into "Lỗi phân tích". Set LLM_PROVIDER=gemini and GEMINI_API_KEY in deploy/.env to
-      # analyse them (DEPLOY.md).
+      # analyse them, or anthropic, openai, deepseek with their key (DEPLOY.md, CONTEXT D58).
       LLM_PROVIDER: ${LLM_PROVIDER:-fixture}
       LLM_MODEL: ${LLM_MODEL:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
       LLM_FIXTURES_DIR: ${LLM_FIXTURES_DIR:-/tmp/llm-fixtures}
+      # Seconds between two status checks of a provider batch (matching, US-3.2); empty = 60.
+      LLM_BATCH_POLL_SECONDS: ${LLM_BATCH_POLL_SECONDS:-}
+      # DeepSeek has no batch API: requests sent at once when a batch is read (US-2.9); empty = 16.
+      LLM_INLINE_BATCH_CONCURRENCY: ${LLM_INLINE_BATCH_CONCURRENCY:-}
       # Emails and phone numbers of a CV are masked before the LLM (US-2.4 AC-5, NFR-3).
       CV_MASK_CONTACTS: ${CV_MASK_CONTACTS:-true}
       # Skill catalogue and profile embeddings (US-2.5, CONTEXT D39). `hashing` is a fake that needs

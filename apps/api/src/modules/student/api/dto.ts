@@ -10,6 +10,9 @@ import {
   CvProfileViewSchema,
   CvSchema,
   ReopenCvProfileRequestSchema,
+  ReusableCvListSchema,
+  ReusableCvQuerySchema,
+  ReuseCvRequestSchema,
   SaveCvProfileRequestSchema,
   SubmitCvFieldsSchema,
 } from '@srm/shared';
@@ -27,6 +30,9 @@ export class CvDto extends createZodDto(CvSchema) {}
 export class CvListDto extends createZodDto(CvListSchema) {}
 export class CenterCvListQueryDto extends createZodDto(CenterCvListQuerySchema) {}
 export class CenterCvListDto extends createZodDto(CenterCvListSchema) {}
+export class ReusableCvQueryDto extends createZodDto(ReusableCvQuerySchema) {}
+export class ReusableCvListDto extends createZodDto(ReusableCvListSchema) {}
+export class ReuseCvRequestDto extends createZodDto(ReuseCvRequestSchema) {}
 
 export class CvProfileQueryDto extends createZodDto(CvProfileQuerySchema) {}
 export class CvProfileViewDto extends createZodDto(CvProfileViewSchema) {}

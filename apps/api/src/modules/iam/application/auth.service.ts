@@ -58,14 +58,15 @@ export class AuthService {
 
   /** Rotates the refresh token: the presented one stops working whether or not this call succeeds. */
   async refresh(refreshToken: string | undefined): Promise<IssuedSession> {
-    const userId = refreshToken ? await this.refreshTokens.consume(refreshToken) : null;
-    if (userId === null) throw new UnauthenticatedError('Invalid or expired refresh token');
+    const grant = refreshToken ? await this.refreshTokens.consume(refreshToken) : null;
+    if (grant === null) throw new UnauthenticatedError('Invalid or expired refresh token');
     // Re-read the account: it may have been deactivated since the last login.
-    const account = await this.findAccount(eq(users.id, userId));
+    const account = await this.findAccount(eq(users.id, grant.userId));
     if (!account?.passwordHash || !account.isActive) {
       throw new UnauthenticatedError('Invalid or expired refresh token');
     }
-    return this.issue(account);
+    // Same generation: sessions revoked while this refresh ran are not reborn by it.
+    return this.issue(account, grant.generation);
   }
 
   async logout(refreshToken: string | undefined): Promise<void> {
@@ -83,15 +84,17 @@ export class AuthService {
     return row;
   }
 
-  /** Signs an access token and a refresh token for an account that may log in. */
-  async issue(account: AccountRow): Promise<IssuedSession> {
+  /**
+   * Signs an access token and a refresh token for an account that may log in. A rotation passes
+   * the generation of the consumed token, and fails if the user's sessions were revoked since.
+   */
+  async issue(account: AccountRow, generation?: number): Promise<IssuedSession> {
     const user = authUserFromRow(account);
     // The users CHECKs pair HR with a company and STUDENT with a student, so this cannot happen.
     if (!user) throw new Error(`users ${account.id} breaks the role/scope pairing`);
-    const [accessToken, refreshToken] = await Promise.all([
-      this.accessTokens.sign(user),
-      this.refreshTokens.issue(account.id),
-    ]);
+    const refreshToken = await this.refreshTokens.issue(account.id, generation);
+    if (refreshToken === null) throw new UnauthenticatedError('Invalid or expired refresh token');
+    const accessToken = await this.accessTokens.sign(user);
     return {
       session: { accessToken, expiresIn: ACCESS_TOKEN_TTL_SECONDS, user: toMe(account) },
       refreshToken,

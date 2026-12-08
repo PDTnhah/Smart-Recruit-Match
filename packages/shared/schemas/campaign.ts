@@ -1,6 +1,7 @@
 import { z } from 'zod';
-import { CAMPAIGN_STATES, type CampaignStatus } from '../states/campaign.js';
-import { RowVersionSchema } from './common.js';
+import { normalizeAudienceValue } from '../contracts/text.js';
+import { CAMPAIGN_FINAL_STATES, CAMPAIGN_STATES, type CampaignStatus } from '../states/campaign.js';
+import { RowVersionFieldSchema, RowVersionSchema, whenValid } from './common.js';
 
 // Campaign setup (FR-2, PRD GĐ0, CONTEXT D27). The web form and the API validate with these
 // schemas. Keys inside `phaseDeadlines` and `config` are snake_case: they are stored as-is in
@@ -17,6 +18,23 @@ export const PHASE_END_DEADLINE: Readonly<Partial<Record<CampaignStatus, Campaig
   PREFERENCE_SELECTION: 'preference_end',
   TESTING: 'testing_end',
 };
+
+/**
+ * The phase a campaign is actually in at `now`: a deadline that has passed counts as the move to
+ * the next phase even before the scheduler makes it (CONTEXT D27, D56). The API checks edits of an
+ * open campaign against it, and the campaign form offers only what it allows. Each phase of
+ * PHASE_END_DEADLINE moves on to the next state in CAMPAIGN_STATES (checked against the API's
+ * automatic edges in `phase.spec.ts`).
+ */
+export function actualCampaignPhase(status: CampaignStatus, deadlines: CampaignDeadlines, now: Date): CampaignStatus {
+  let phase = status;
+  for (let key = PHASE_END_DEADLINE[phase]; key; key = PHASE_END_DEADLINE[phase]) {
+    const deadline = deadlines[key];
+    if (deadline === undefined || now.getTime() < Date.parse(deadline)) break;
+    phase = CAMPAIGN_STATES[CAMPAIGN_STATES.indexOf(phase) + 1] ?? phase;
+  }
+  return phase;
+}
 
 /** α and β are compared as integers ×100, never as floats (AGENTS › Invariant 9). */
 export function toHundredths(value: number): number {
@@ -37,6 +55,23 @@ const score = (label: string) =>
     .min(0, { error: `${label} phải từ 0 đến 100` })
     .max(100, { error: `${label} phải từ 0 đến 100` });
 
+/** Most preferences a list may hold, whatever N_NV says (CONTEXT D47). */
+export const PREFERENCES_MAX = 20;
+
+/** What happens to a student with no preference at `preference_end` (PRD Q6, CONTEXT D47). */
+export const NO_PREFERENCE_POLICIES = ['AUTO_ASSIGN_TOP_SCV', 'NONE'] as const;
+
+export type NoPreferencePolicy = (typeof NO_PREFERENCE_POLICIES)[number];
+
+/**
+ * PRD Q4, BR-16 (US-5.4, CONTEXT D66): a student who declined an offer, or let it expire, is ranked
+ * after every other student in every remaining round of the campaign (`DEMOTE`), or takes no further
+ * part in it (`EXCLUDE`). US-5.4 records the answer; the supplementary rounds of US-5.5 apply it.
+ */
+export const OFFER_DECLINE_POLICIES = ['DEMOTE', 'EXCLUDE'] as const;
+
+export type OfferDeclinePolicy = (typeof OFFER_DECLINE_POLICIES)[number];
+
 const weight = (label: string) =>
   z
     .number({ error: `${label} phải là một số` })
@@ -44,10 +79,40 @@ const weight = (label: string) =>
     .max(1, { error: `${label} phải từ 0 đến 1` })
     .multipleOf(0.01, { error: `${label} có tối đa hai chữ số thập phân` });
 
+const ratioThreshold = (label: string) =>
+  z
+    .number({ error: `${label} phải là một số` })
+    .positive({ error: `${label} phải lớn hơn 0` })
+    .max(100, { error: `${label} tối đa 100` })
+    .multipleOf(0.01, { error: `${label} có tối đa hai chữ số thập phân` });
+
+const COMPETITION_THRESHOLDS_MESSAGE = 'Ngưỡng cạnh tranh thấp phải nhỏ hơn ngưỡng cạnh tranh cao';
+
+/**
+ * Where the competition level of a JD changes (GĐ4 step 2, US-3.4, CONTEXT D48), as ratios of
+ * preferences to quota: LOW below `low_below`, HIGH from `high_from`, MEDIUM in between. Compared
+ * as integers ×100 (AGENTS › Invariant 9). One object, so the two bounds are always checked together.
+ */
+export const CompetitionThresholdsSchema = z
+  .object({
+    low_below: ratioThreshold('Ngưỡng cạnh tranh thấp'),
+    high_from: ratioThreshold('Ngưỡng cạnh tranh cao'),
+  })
+  .superRefine((thresholds, ctx) => {
+    if (toHundredths(thresholds.low_below) >= toHundredths(thresholds.high_from)) {
+      ctx.addIssue({ code: 'custom', message: COMPETITION_THRESHOLDS_MESSAGE, path: ['high_from'] });
+    }
+  }, whenValid(['low_below', 'high_from']));
+
+export type CompetitionThresholds = z.output<typeof CompetitionThresholdsSchema>;
+
+/** Largest sample of a question bank a reviewer is shown (US-4.9). */
+export const BANK_REVIEW_SAMPLE_MAX = 50;
+
 // Declared once without defaults: the full schema adds PRD defaults, the patch schema stays partial
 // (in Zod 4, `.partial()` would still fill defaults in).
 const CONFIG_FIELDS = {
-  n_nv: positiveInt('N_NV'),
+  n_nv: positiveInt('N_NV').max(PREFERENCES_MAX, { error: `N_NV tối đa ${PREFERENCES_MAX}` }),
   theta_cv: score('θ_cv'),
   theta_test: score('θ_test'),
   alpha: weight('α'),
@@ -57,15 +122,49 @@ const CONFIG_FIELDS = {
   t_test_minutes: positiveInt('T_test'),
   sla_hr_business_days: positiveInt('SLA_HR'),
   t_offer_days: positiveInt('T_offer'),
+  // GĐ9 (US-5.4, CONTEXT D66): calendar days a RESERVE waits for a free place from HR's result on,
+  // and what a declined or expired offer means for the next rounds (Q4).
+  reserve_ttl_days: positiveInt('Thời hạn dự bị').max(60, { error: 'Thời hạn dự bị tối đa 60 ngày' }),
+  offer_decline_policy: z.enum(OFFER_DECLINE_POLICIES, { error: 'Chọn cách xử lý SV từ chối lời mời' }),
   // How long before a deadline students who still have work get a reminder (US-1.7, CONTEXT D31).
   reminder_hours_before: positiveInt('Thời gian nhắc trước hạn').max(168, {
     error: 'Thời gian nhắc trước hạn tối đa 168 giờ (7 ngày)',
   }),
+  // Weights wᵢ of the five S_cv criteria (PRD › S_cv, US-3.1, CONTEXT D41). Flat keys, so the
+  // patch merge and the DRAFT lock of US-1.4 treat them like any other parameter.
+  scv_weight_must_have: weight('Trọng số kỹ năng bắt buộc'),
+  scv_weight_nice_to_have: weight('Trọng số kỹ năng bổ trợ'),
+  scv_weight_project: weight('Trọng số dự án'),
+  scv_weight_education: weight('Trọng số học vấn'),
+  scv_weight_language: weight('Trọng số ngoại ngữ'),
+  // How many JDs of each CV, the best skill_fit first, the Matching Agent scores (US-3.2, CONTEXT D46).
+  match_top_m: positiveInt('Số JD AI chấm cho mỗi CV').max(50, { error: 'Số JD AI chấm cho mỗi CV tối đa 50' }),
+  // Q6 and GĐ4 step 3 (US-3.3, CONTEXT D47): auto-assign at the deadline, and whether a student must
+  // pick min(N_NV, shortlist size) preferences.
+  no_preference_policy: z.enum(NO_PREFERENCE_POLICIES, { error: 'Chọn cách xử lý SV không chọn nguyện vọng' }),
+  require_full_preferences: z.boolean({ error: 'Chọn có bắt buộc chọn đủ N_NV hay không' }),
+  // Competition level of GĐ4 step 2 (US-3.4, CONTEXT D48).
+  competition_thresholds: CompetitionThresholdsSchema,
+  // How long after the results of a test a student may appeal; a preference below θ_test turns
+  // BELOW_THRESHOLD only once it has passed (US-4.4 AC-14, US-4.6, CONTEXT D53).
+  appeal_window_hours: positiveInt('Thời hạn phúc khảo').max(168, {
+    error: 'Thời hạn phúc khảo tối đa 168 giờ (7 ngày)',
+  }),
+  // How many questions of a JD's bank HR or CENTER review as a sample (FR-19, US-4.9).
+  bank_review_sample_size: positiveInt('Số câu của mẫu duyệt đề').max(BANK_REVIEW_SAMPLE_MAX, {
+    error: `Số câu của mẫu duyệt đề tối đa ${BANK_REVIEW_SAMPLE_MAX}`,
+  }),
 };
 
 /**
- * PRD GĐ0 defaults. Q1 (N_NV) and Q3 (k) are still open; these are the PRD proposals.
- * `reminder_hours_before` is not in the PRD table: added by US-1.7 (CONTEXT D31).
+ * PRD GĐ0 defaults. Q3 (k) is still open; this is the PRD proposal. Q1 (N_NV) and Q6
+ * (`no_preference_policy`) are settled as proposed (CONTEXT D47). `reminder_hours_before` is not in
+ * the PRD table: added by US-1.7 (CONTEXT D31). The `scv_weight_*` defaults are the PRD › S_cv
+ * table (US-3.1, CONTEXT D41). `match_top_m` is not in the PRD table: added by US-3.2 (CONTEXT
+ * D46); nor is `require_full_preferences`: added by US-3.3 (CONTEXT D47); nor is
+ * `competition_thresholds`: added by US-3.4 (CONTEXT D48); nor is `appeal_window_hours`: added by
+ * US-4.4 (CONTEXT D53); nor is `bank_review_sample_size`: added by US-4.9; nor is `reserve_ttl_days`:
+ * added by US-5.4 (CONTEXT D66). Q4 (`offer_decline_policy`) is settled as proposed (CONTEXT D66).
  */
 export const DEFAULT_CAMPAIGN_CONFIG = {
   n_nv: 3,
@@ -78,18 +177,36 @@ export const DEFAULT_CAMPAIGN_CONFIG = {
   t_test_minutes: 45,
   sla_hr_business_days: 5,
   t_offer_days: 3,
+  reserve_ttl_days: 7,
+  offer_decline_policy: 'DEMOTE',
   reminder_hours_before: 24,
+  scv_weight_must_have: 0.4,
+  scv_weight_nice_to_have: 0.15,
+  scv_weight_project: 0.2,
+  scv_weight_education: 0.15,
+  scv_weight_language: 0.1,
+  match_top_m: 10,
+  no_preference_policy: 'AUTO_ASSIGN_TOP_SCV',
+  require_full_preferences: false,
+  competition_thresholds: { low_below: 1, high_from: 3 },
+  appeal_window_hours: 48,
+  bank_review_sample_size: 10,
 } as const;
+
+/** The S_cv criteria in PRD table order; the sum error is reported on the last one. */
+export const SCV_WEIGHT_KEYS = [
+  'scv_weight_must_have',
+  'scv_weight_nice_to_have',
+  'scv_weight_project',
+  'scv_weight_education',
+  'scv_weight_language',
+] as const;
+
+export type ScvWeightKey = (typeof SCV_WEIGHT_KEYS)[number];
 
 const WEIGHTS_MESSAGE = 'α + β phải bằng 1';
 
-/**
- * Runs a cross-field check as long as the fields it reads are valid, even when other fields are
- * not, so the form shows every error at once (Zod skips object refinements after any issue).
- */
-const whenValid = (fields: readonly string[]) => ({
-  when: (payload: z.core.ParsePayload) => payload.issues.every((issue) => !fields.includes(String(issue.path?.[0]))),
-});
+const SCV_WEIGHTS_MESSAGE = 'Tổng 5 trọng số S_cv phải bằng 1';
 
 function checkWeights(
   config: { alpha?: number | undefined; beta?: number | undefined },
@@ -99,6 +216,17 @@ function checkWeights(
   if (toHundredths(config.alpha) + toHundredths(config.beta) !== 100) {
     ctx.addIssue({ code: 'custom', message: WEIGHTS_MESSAGE, path: ['beta'] });
   }
+}
+
+/** Checked only when all five weights are present: a patch may change some of them. */
+function checkScvWeights(config: Partial<Record<ScvWeightKey, number | undefined>>, ctx: z.RefinementCtx): void {
+  let sum = 0;
+  for (const key of SCV_WEIGHT_KEYS) {
+    const value = config[key];
+    if (value === undefined) return;
+    sum += toHundredths(value);
+  }
+  if (sum !== 100) ctx.addIssue({ code: 'custom', message: SCV_WEIGHTS_MESSAGE, path: ['scv_weight_language'] });
 }
 
 /** campaigns.config parameters; omitted keys take the PRD defaults. */
@@ -116,24 +244,113 @@ export const CampaignConfigSchema = z
       DEFAULT_CAMPAIGN_CONFIG.sla_hr_business_days,
     ),
     t_offer_days: CONFIG_FIELDS.t_offer_days.default(DEFAULT_CAMPAIGN_CONFIG.t_offer_days),
+    reserve_ttl_days: CONFIG_FIELDS.reserve_ttl_days.default(DEFAULT_CAMPAIGN_CONFIG.reserve_ttl_days),
+    offer_decline_policy: CONFIG_FIELDS.offer_decline_policy.default(DEFAULT_CAMPAIGN_CONFIG.offer_decline_policy),
     reminder_hours_before: CONFIG_FIELDS.reminder_hours_before.default(
       DEFAULT_CAMPAIGN_CONFIG.reminder_hours_before,
     ),
+    scv_weight_must_have: CONFIG_FIELDS.scv_weight_must_have.default(DEFAULT_CAMPAIGN_CONFIG.scv_weight_must_have),
+    scv_weight_nice_to_have: CONFIG_FIELDS.scv_weight_nice_to_have.default(
+      DEFAULT_CAMPAIGN_CONFIG.scv_weight_nice_to_have,
+    ),
+    scv_weight_project: CONFIG_FIELDS.scv_weight_project.default(DEFAULT_CAMPAIGN_CONFIG.scv_weight_project),
+    scv_weight_education: CONFIG_FIELDS.scv_weight_education.default(DEFAULT_CAMPAIGN_CONFIG.scv_weight_education),
+    scv_weight_language: CONFIG_FIELDS.scv_weight_language.default(DEFAULT_CAMPAIGN_CONFIG.scv_weight_language),
+    match_top_m: CONFIG_FIELDS.match_top_m.default(DEFAULT_CAMPAIGN_CONFIG.match_top_m),
+    no_preference_policy: CONFIG_FIELDS.no_preference_policy.default(DEFAULT_CAMPAIGN_CONFIG.no_preference_policy),
+    require_full_preferences: CONFIG_FIELDS.require_full_preferences.default(
+      DEFAULT_CAMPAIGN_CONFIG.require_full_preferences,
+    ),
+    competition_thresholds: CONFIG_FIELDS.competition_thresholds.default(() => ({
+      ...DEFAULT_CAMPAIGN_CONFIG.competition_thresholds,
+    })),
+    appeal_window_hours: CONFIG_FIELDS.appeal_window_hours.default(DEFAULT_CAMPAIGN_CONFIG.appeal_window_hours),
+    bank_review_sample_size: CONFIG_FIELDS.bank_review_sample_size.default(
+      DEFAULT_CAMPAIGN_CONFIG.bank_review_sample_size,
+    ),
   })
-  .superRefine(checkWeights, whenValid(['alpha', 'beta']));
+  .superRefine(checkWeights, whenValid(['alpha', 'beta']))
+  .superRefine(checkScvWeights, whenValid(SCV_WEIGHT_KEYS));
 
 export type CampaignConfig = z.output<typeof CampaignConfigSchema>;
 
+/** The five S_cv weights of a campaign, in the shape `computeScv` takes. */
+export type ScvWeights = Readonly<Record<ScvWeightKey, number>>;
+
+export function scvWeightsOf(config: CampaignConfig): ScvWeights {
+  return Object.fromEntries(SCV_WEIGHT_KEYS.map((key) => [key, config[key]])) as ScvWeights;
+}
+
 /**
  * Changed parameters only. The API merges them into the stored config and parses the result with
- * CampaignConfigSchema, so α + β is always checked on the merged values.
+ * CampaignConfigSchema, so α + β and the S_cv weights are always checked on the merged values.
  */
 export const CampaignConfigPatchSchema = z
   .object(CONFIG_FIELDS)
   .partial()
-  .superRefine(checkWeights, whenValid(['alpha', 'beta']));
+  .superRefine(checkWeights, whenValid(['alpha', 'beta']))
+  .superRefine(checkScvWeights, whenValid(SCV_WEIGHT_KEYS));
 
 export type CampaignConfigPatch = z.output<typeof CampaignConfigPatchSchema>;
+
+/**
+ * The first phase that uses each parameter (US-1.10 › Tham số theo pha, CONTEXT D56). Once the
+ * campaign has reached that phase the parameter is locked, so every student of a campaign is scored
+ * and ranked with the same values (AGENTS › Invariant 9). `INTAKE`: locked when the campaign opens.
+ * `null`: not used for any score or order, editable until the campaign is closed or cancelled.
+ */
+export const CAMPAIGN_CONFIG_USED_FROM = {
+  // The default length of an exam blueprint, taken when the question bank of a JD is created.
+  t_test_minutes: 'INTAKE',
+  // Used by the first matching run, which the center may start during intake (US-3.2 AC-13).
+  match_top_m: 'INTAKE',
+  // S_cv scored during intake is computed again when a weight changes (US-1.10 AC-2).
+  scv_weight_must_have: 'PREFERENCE_SELECTION',
+  scv_weight_nice_to_have: 'PREFERENCE_SELECTION',
+  scv_weight_project: 'PREFERENCE_SELECTION',
+  scv_weight_education: 'PREFERENCE_SELECTION',
+  scv_weight_language: 'PREFERENCE_SELECTION',
+  theta_cv: 'PREFERENCE_SELECTION',
+  n_nv: 'PREFERENCE_SELECTION',
+  require_full_preferences: 'PREFERENCE_SELECTION',
+  no_preference_policy: 'PREFERENCE_SELECTION',
+  competition_thresholds: 'PREFERENCE_SELECTION',
+  theta_test: 'TESTING',
+  alpha: 'TESTING',
+  beta: 'TESTING',
+  appeal_window_hours: 'TESTING',
+  k: 'ALLOCATION_REVIEW',
+  r_max: 'ALLOCATION_REVIEW',
+  sla_hr_business_days: 'ALLOCATION_REVIEW',
+  t_offer_days: 'ALLOCATION_REVIEW',
+  // Every reserve and every declined offer of a campaign is handled with the same values (US-5.4).
+  reserve_ttl_days: 'ALLOCATION_REVIEW',
+  offer_decline_policy: 'ALLOCATION_REVIEW',
+  reminder_hours_before: null,
+  // Only how many questions a reviewer is shown: no score depends on it.
+  bank_review_sample_size: null,
+} as const satisfies Record<keyof CampaignConfig, CampaignStatus | null>;
+
+/** Whether the campaign has reached `phase`, in the order of CAMPAIGN_STATES (CANCELLED is last). */
+function hasReached(status: CampaignStatus, phase: CampaignStatus): boolean {
+  return CAMPAIGN_STATES.indexOf(status) >= CAMPAIGN_STATES.indexOf(phase);
+}
+
+/** Whether a final state: closed or cancelled. */
+export function isCampaignFinal(status: CampaignStatus): boolean {
+  return (CAMPAIGN_FINAL_STATES as readonly CampaignStatus[]).includes(status);
+}
+
+/**
+ * Whether `key` can no longer change in a campaign whose actual phase is `phase` (US-1.10 AC-1).
+ * The actual phase counts a passed deadline as the next phase, like `assertPhase`; the API works
+ * it out, the form passes the status it shows.
+ */
+export function isConfigKeyLocked(key: keyof CampaignConfig, phase: CampaignStatus): boolean {
+  if (isCampaignFinal(phase)) return true;
+  const usedFrom = CAMPAIGN_CONFIG_USED_FROM[key];
+  return usedFrom !== null && hasReached(phase, usedFrom);
+}
 
 // --- Target (khóa, ngành) ---------------------------------------------------------------------
 
@@ -160,10 +377,8 @@ export const CampaignTargetSchema = z.object({
 
 export type CampaignTarget = z.output<typeof CampaignTargetSchema>;
 
-/** Cohorts and majors match ignoring case and surrounding spaces ("cntt" = "CNTT"). */
-export function normalizeAudienceValue(value: string): string {
-  return value.trim().toLocaleLowerCase('vi');
-}
+// Cohorts and majors match ignoring case, extra spaces and the Unicode form of the accents.
+export { normalizeAudienceValue };
 
 // --- Phase deadlines --------------------------------------------------------------------------
 
@@ -227,8 +442,8 @@ export const CreateCampaignRequestSchema = z.object({
 export type CreateCampaignRequest = z.output<typeof CreateCampaignRequestSchema>;
 
 /**
- * Body of `PATCH /api/campaigns/{id}`: only the sections and keys that change. After DRAFT only
- * deadlines may move, later only, with a `reason` (AC-4, CONTEXT D27).
+ * Body of `PATCH /api/campaigns/{id}`: only the sections and keys that change. After DRAFT a change
+ * needs a `reason`, and only what the phase still allows may change (US-1.10, CONTEXT D56).
  */
 export const UpdateCampaignRequestSchema = z.object({
   rowVersion: RowVersionSchema,
@@ -241,18 +456,35 @@ export const UpdateCampaignRequestSchema = z.object({
 
 export type UpdateCampaignRequest = z.output<typeof UpdateCampaignRequestSchema>;
 
-/** Message the API and the form show when a deadline is extended without a reason. */
-export const DEADLINE_REASON_REQUIRED = 'Nhập lý do gia hạn';
+/**
+ * A deadline still ahead may move earlier, but not closer than this to now (US-1.10 AC-4): students
+ * and HR are told, and need time to act on it.
+ */
+export const DEADLINE_MIN_NOTICE_HOURS = 24;
 
-/** Message the API returns when a deadline of a running campaign moves earlier or is cleared. */
-export const DEADLINE_NOT_LATER = 'Chỉ được lùi mốc về sau';
+/**
+ * The earliest a deadline still ahead may move to (US-1.10 AC-4): any time after the current one,
+ * or earlier but at least DEADLINE_MIN_NOTICE_HOURS from `now`.
+ */
+export function earliestDeadlineMove(current: string, now: Date): Date {
+  return new Date(Math.min(Date.parse(current), now.getTime() + DEADLINE_MIN_NOTICE_HOURS * 3_600_000));
+}
+
+/** Message the API and the form show when an open campaign is edited without a reason. */
+export const CAMPAIGN_EDIT_REASON_REQUIRED = 'Nhập lý do sửa đợt';
+
+/** Message the API returns when a deadline moves earlier than DEADLINE_MIN_NOTICE_HOURS from now. */
+export const DEADLINE_TOO_SOON = `Mốc dời sớm phải cách hiện tại ít nhất ${DEADLINE_MIN_NOTICE_HOURS} giờ`;
+
+/** Message the API returns when a deadline of an open campaign is cleared. */
+export const DEADLINE_REQUIRED = 'Đợt đã mở phải có đủ các mốc';
 
 /** The form used once the campaign has left DRAFT: the reason becomes required. */
-export const ExtendDeadlinesRequestSchema = UpdateCampaignRequestSchema.extend({
+export const UpdateRunningCampaignRequestSchema = UpdateCampaignRequestSchema.extend({
   reason: z
     .string()
     .trim()
-    .min(1, { error: DEADLINE_REASON_REQUIRED })
+    .min(1, { error: CAMPAIGN_EDIT_REASON_REQUIRED })
     .max(500, { error: 'Lý do tối đa 500 ký tự' }),
 });
 
@@ -260,6 +492,29 @@ export const ExtendDeadlinesRequestSchema = UpdateCampaignRequestSchema.extend({
 export const OpenCampaignRequestSchema = z.object({ rowVersion: RowVersionSchema });
 
 export type OpenCampaignRequest = z.output<typeof OpenCampaignRequestSchema>;
+
+/** Message the API and the dialog show when a campaign is cancelled without a reason. */
+export const CAMPAIGN_CANCEL_REASON_REQUIRED = 'Nhập lý do hủy đợt';
+
+/**
+ * Body of `POST /api/campaigns/{id}/cancel` (US-1.10 AC-6): students and HR of the campaign are
+ * told the reason.
+ */
+export const CancelCampaignRequestSchema = z.object({
+  rowVersion: RowVersionSchema,
+  reason: z
+    .string()
+    .trim()
+    .min(1, { error: CAMPAIGN_CANCEL_REASON_REQUIRED })
+    .max(500, { error: 'Lý do tối đa 500 ký tự' }),
+});
+
+export type CancelCampaignRequest = z.output<typeof CancelCampaignRequestSchema>;
+
+/** Query of `DELETE /api/campaigns/{id}` (US-1.10 AC-9): a DELETE has no body. */
+export const DeleteCampaignQuerySchema = z.object({ rowVersion: RowVersionFieldSchema });
+
+export type DeleteCampaignQuery = z.output<typeof DeleteCampaignQuerySchema>;
 
 export const CampaignSchema = z.object({
   id: z.number().int(),

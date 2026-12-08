@@ -17,7 +17,14 @@ export const STUDENT_AUDIT_ACTIONS = {
   CV_PROFILE_SAVED: 'CV_PROFILE_SAVED',
   /** "Sửa lại": a new version copies a confirmed one, to be confirmed again (US-2.6 AC-12). */
   CV_PROFILE_REOPENED: 'CV_PROFILE_REOPENED',
+  /** A new version copies a CV confirmed in another campaign, to be confirmed here (US-1.11). */
+  CV_REUSED: 'CV_REUSED',
+  /** The center changed a school record, by hand or by import, with a reason (US-1.14, CONTEXT D74). */
+  SCHOOL_RECORD_UPDATED: 'SCHOOL_RECORD_UPDATED',
 } as const;
+
+/** Audit entity of `students` rows (US-1.14). */
+export const STUDENT_ENTITY = 'student';
 
 /** Audit entity of `consents` rows; CVs use the machine name `cv`. */
 export const CONSENT_ENTITY = 'consent';

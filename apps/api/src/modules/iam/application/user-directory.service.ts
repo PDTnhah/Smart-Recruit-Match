@@ -1,15 +1,17 @@
 import { Inject, Injectable } from '@nestjs/common';
+import type { Role } from '@srm/shared';
 import { and, eq, inArray, isNotNull } from 'drizzle-orm';
 import { users } from '../../../db/schema/index.js';
 import { DRIZZLE } from '../../../db/tokens.js';
 import type { Database } from '../../../db/types.js';
 
-/** How to reach an account, as the notification module needs it (US-1.7). */
+/** How to reach an account, as the notification module needs it (US-1.7), and its role (US-4.13). */
 export interface UserContact {
   id: number;
   email: string;
   fullName: string | null;
   isActive: boolean;
+  role: Role;
 }
 
 /**
@@ -29,6 +31,24 @@ export class UserDirectory {
       .where(and(inArray(users.studentId, [...studentIds]), eq(users.isActive, true)))
       .orderBy(users.id);
     return rows.map((row) => row.id);
+  }
+
+  /** The same accounts, grouped by student: for notices sent to each student on their own. */
+  async userIdsByStudent(studentIds: readonly number[]): Promise<Map<number, number[]>> {
+    const byStudent = new Map<number, number[]>();
+    if (studentIds.length === 0) return byStudent;
+    const rows = await this.db
+      .select({ id: users.id, studentId: users.studentId })
+      .from(users)
+      .where(and(inArray(users.studentId, [...studentIds]), eq(users.isActive, true)))
+      .orderBy(users.id);
+    for (const { id, studentId } of rows) {
+      if (studentId === null) continue;
+      const ids = byStudent.get(studentId);
+      if (ids) ids.push(id);
+      else byStudent.set(studentId, [id]);
+    }
+    return byStudent;
   }
 
   /**
@@ -65,7 +85,7 @@ export class UserDirectory {
   async findContacts(userIds: readonly number[]): Promise<UserContact[]> {
     if (userIds.length === 0) return [];
     return this.db
-      .select({ id: users.id, email: users.email, fullName: users.fullName, isActive: users.isActive })
+      .select({ id: users.id, email: users.email, fullName: users.fullName, isActive: users.isActive, role: users.role })
       .from(users)
       .where(inArray(users.id, [...userIds]));
   }

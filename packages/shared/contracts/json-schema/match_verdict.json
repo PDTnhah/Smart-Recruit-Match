@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./match_verdict.json",
+  "type": "string",
+  "enum": [
+    "MET",
+    "PARTIAL",
+    "NOT_MET"
+  ],
+  "title": "MatchVerdict",
+  "description": "MET = the CV shows the required level; PARTIAL = only listed, below the required level, or a skill of the same family; NOT_MET = no evidence"
+}

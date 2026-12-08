@@ -1,6 +1,6 @@
 {
   "name": "@srm/shared",
-  "version": "0.12.0",
+  "version": "0.44.0",
   "private": true,
   "description": "Zod schemas, state types and message contracts shared by apps/web and apps/api",
   "main": "./dist/index.js",
@@ -21,6 +21,10 @@
     "./contracts": {
       "types": "./dist/contracts/index.d.ts",
       "default": "./dist/contracts/index.js"
+    },
+    "./scoring": {
+      "types": "./dist/scoring/index.d.ts",
+      "default": "./dist/scoring/index.js"
     }
   },
   "files": [

@@ -68,6 +68,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/forgot-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AuthController_forgotPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/reset-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AuthController_resetPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/refresh": {
         parameters: {
             query?: never;
@@ -116,6 +148,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AccountController_profile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["AccountController_updateProfile"];
+        trace?: never;
+    };
+    "/api/me/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AccountController_changePassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/users": {
         parameters: {
             query?: never;
@@ -126,6 +190,102 @@ export interface paths {
         get: operations["AdminUsersController_list"];
         put?: never;
         post: operations["AdminUsersController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/users/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["AdminUsersController_setStatus"];
+        trace?: never;
+    };
+    "/api/students": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["StudentsRosterController_list"];
+        put?: never;
+        post: operations["StudentsRosterController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/students/import-template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["StudentsRosterController_template"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/students/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["StudentsRosterController_import"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/students/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["StudentsRosterController_update"];
+        trace?: never;
+    };
+    "/api/students/{id}/invitation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["StudentsRosterController_resend"];
         delete?: never;
         options?: never;
         head?: never;
@@ -158,6 +318,38 @@ export interface paths {
         get: operations["CvController_listForCenter"];
         put?: never;
         post: operations["CvController_submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cvs/reuse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CvController_reuse"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cvs/me/reusable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CvController_listReusable"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -254,7 +446,7 @@ export interface paths {
         get: operations["CampaignController_get"];
         put?: never;
         post?: never;
-        delete?: never;
+        delete: operations["CampaignController_remove"];
         options?: never;
         head?: never;
         patch: operations["CampaignController_update"];
@@ -270,6 +462,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["CampaignController_open"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CampaignController_cancel"];
         delete?: never;
         options?: never;
         head?: never;
@@ -356,6 +564,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/skills/{id}/taxonomy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["AdminSkillsController_updateTaxonomy"];
+        trace?: never;
+    };
     "/api/companies": {
         parameters: {
             query?: never;
@@ -418,6 +642,22 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/me/company": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MyCompanyController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["MyCompanyController_update"];
         trace?: never;
     };
     "/api/jds": {
@@ -596,6 +836,998 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/campaigns/{id}/matching-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MatchingRunsController_start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/shortlist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MeShortlistController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/jds/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MeJdsController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["MePreferencesController_replace"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/jds/{id}/exam-blueprint": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["BlueprintController_get"];
+        put: operations["BlueprintController_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/jds/{id}/question-bank/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["BlueprintController_generate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/jds/{id}/question-bank/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["BlueprintController_validate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/question-banks/{id}/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["QuestionBankController_listQuestions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/question-banks/{id}/lock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["QuestionBankController_lock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/questions/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["QuestionController_reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/jds/{id}/question-bank/sample": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReviewSampleController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/jds/{id}/question-bank/sample/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ReviewSampleController_review"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/jds/{id}/question-bank/import-template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ManualQuestionsController_template"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/jds/{id}/question-bank/import/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ManualQuestionsController_preview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/jds/{id}/question-bank/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ManualQuestionsController_save"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/jds/{id}/question-bank/manual-questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ManualQuestionsController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/exams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ExamSessionController_overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/preferences/{id}/exam/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ExamSessionController_start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/exam-sessions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ExamSessionController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/exam-sessions/{id}/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["ExamSessionController_saveAnswers"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/exam-sessions/{id}/result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ExamSessionController_result"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/exam-sessions/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ExamSessionController_submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{id}/essay-grading": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["EssayGradingController_dispatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{id}/grading-queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ManualGradingController_queue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/exam-answers/{id}/manual-grading": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ManualGradingController_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/exam-answers/{id}/manual-grade": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["ManualGradingController_grade"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/exam-sessions/{id}/cv-trust": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CvTrustController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/exam-answers/{id}/appeal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AppealController_detail"];
+        put?: never;
+        post: operations["AppealController_appeal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/questions/{id}/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AppealController_report"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{id}/appeals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AppealController_queue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/exam-answers/{id}/appeal/resolution": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AppealController_resolve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{id}/question-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AppealController_reportQueue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/question-reports/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AppealController_reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/question-reports/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AppealController_accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/exam-sessions/{id}/score-remaining-part": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AppealController_scoreRemainingPart"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{id}/allocation-rounds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CampaignAllocationRoundsController_list"];
+        put?: never;
+        post: operations["CampaignAllocationRoundsController_run"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/allocation-rounds/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AllocationRoundsController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/allocation-rounds/{id}/nominations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["AllocationRoundsController_adjust"];
+        trace?: never;
+    };
+    "/api/allocation-rounds/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AllocationRoundsController_publish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/allocation-rounds/{id}/students/{studentId}/explanation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AllocationRoundsController_explain"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/allocation-results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MeAllocationResultsController_mine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{id}/supplementary-rounds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CampaignSupplementaryController_overview"];
+        put?: never;
+        post: operations["CampaignSupplementaryController_open"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CampaignSupplementaryController_close"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/jds/{id}/nominations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["NominationReviewController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/nominations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["NominationReviewController_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/nominations/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["NominationReviewController_decide"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/jds/{id}/supplement-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["NominationReviewController_requestSupplement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/allocation-rounds/{id}/review-deadlines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReviewDeadlinesController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/jds/{id}/review-deadline-extensions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ReviewDeadlinesController_extend"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/nomination-reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MeNominationReviewsController_mine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/interviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["InterviewController_schedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/interviews/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["InterviewController_reschedule"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/interviews/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["InterviewController_confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/interviews/{id}/reschedule-request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["InterviewController_requestReschedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/interviews/{id}/result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["InterviewController_result"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/jds/{id}/interviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["InterviewController_listForJd"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/interviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["InterviewController_mine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/offers/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["OfferController_accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/offers/{id}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["OfferController_decline"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{id}/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DashboardController_dashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{id}/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReportsController_list"];
+        put?: never;
+        post: operations["ReportsController_export"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{id}/reports/{reportId}/url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReportsController_url"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -628,6 +1860,14 @@ export interface components {
             token: string;
             password: string;
         };
+        ForgotPasswordRequestDto: {
+            /** Format: email */
+            email: string;
+        };
+        ResetPasswordRequestDto: {
+            token: string;
+            password: string;
+        };
         MeDto_Output: {
             id: number;
             email: string;
@@ -636,6 +1876,30 @@ export interface components {
             role: "CENTER" | "STUDENT" | "HR" | "ADMIN";
             companyId: number | null;
             studentId: number | null;
+        };
+        MyProfileDto_Output: {
+            id: number;
+            email: string;
+            fullName: string[];
+            phone: string[];
+            /** @enum {string} */
+            role: "CENTER" | "STUDENT" | "HR" | "ADMIN";
+            companyId: number | null;
+            schoolRecord: {
+                studentCode: string;
+                fullName: string;
+                major: string | null;
+                cohort: string | null;
+                gpa: number | null;
+            } | null;
+        };
+        UpdateMyProfileRequestDto: {
+            fullName?: string;
+            phone?: string | null;
+        };
+        ChangePasswordRequestDto: {
+            currentPassword: string;
+            newPassword: string;
         };
         CreateUserRequestDto: {
             /** @enum {string} */
@@ -660,6 +1924,8 @@ export interface components {
             companyId: number | null;
             studentId: number | null;
             isActive: boolean;
+            /** @enum {string} */
+            status: "PENDING" | "ACTIVE" | "LOCKED";
         };
         UserListDto_Output: {
             items: {
@@ -671,7 +1937,68 @@ export interface components {
                 companyId: number | null;
                 studentId: number | null;
                 isActive: boolean;
+                /** @enum {string} */
+                status: "PENDING" | "ACTIVE" | "LOCKED";
             }[];
+            total: number;
+        };
+        UpdateUserStatusRequestDto: {
+            isActive: boolean;
+            reason: string;
+        };
+        RosterListDto_Output: {
+            items: {
+                studentId: number;
+                studentCode: string;
+                fullName: string;
+                major: string | null;
+                cohort: string | null;
+                gpa: number | null;
+                account: {
+                    userId: number;
+                    email: string;
+                    /** @enum {string} */
+                    status: "PENDING" | "ACTIVE" | "LOCKED";
+                } | null;
+            }[];
+            total: number;
+        };
+        RosterImportResultDto_Output: {
+            created: number;
+            updated: number;
+            unchanged: number;
+        };
+        RosterStudentInputDto: {
+            studentCode: string;
+            major: string;
+            cohort: string;
+            gpa: number;
+            fullName: string;
+            /** Format: email */
+            email: string;
+        };
+        RosterStudentDto_Output: {
+            studentId: number;
+            studentCode: string;
+            fullName: string;
+            major: string[];
+            cohort: string[];
+            gpa: number[];
+            account: {
+                userId: number;
+                email: string;
+                /** @enum {string} */
+                status: "PENDING" | "ACTIVE" | "LOCKED";
+            } | null;
+        };
+        UpdateRosterStudentRequestDto: {
+            fullName?: string;
+            /** Format: email */
+            email?: string;
+            major?: string;
+            cohort?: string;
+            gpa?: number;
+            reason: string;
         };
         ConsentListDto_Output: {
             currentTermsVersion: number;
@@ -702,6 +2029,21 @@ export interface components {
             fileName: string;
             /** Format: date-time */
             createdAt: string;
+        };
+        ReuseCvRequestDto: {
+            campaignId: number;
+            sourceCvId: number;
+        };
+        ReusableCvListDto_Output: {
+            items: {
+                cvId: number;
+                campaignId: number;
+                campaignName: string;
+                version: number;
+                fileName: string;
+                /** Format: date-time */
+                createdAt: string;
+            }[];
         };
         CenterCvListDto_Output: {
             items: {
@@ -950,15 +2292,55 @@ export interface components {
                 sla_hr_business_days: number;
                 /** @default 3 */
                 t_offer_days: number;
+                /** @default 7 */
+                reserve_ttl_days: number;
+                /**
+                 * @default DEMOTE
+                 * @enum {string}
+                 */
+                offer_decline_policy: "DEMOTE" | "EXCLUDE";
                 /** @default 24 */
                 reminder_hours_before: number;
+                /** @default 0.4 */
+                scv_weight_must_have: number;
+                /** @default 0.15 */
+                scv_weight_nice_to_have: number;
+                /** @default 0.2 */
+                scv_weight_project: number;
+                /** @default 0.15 */
+                scv_weight_education: number;
+                /** @default 0.1 */
+                scv_weight_language: number;
+                /** @default 10 */
+                match_top_m: number;
+                /**
+                 * @default AUTO_ASSIGN_TOP_SCV
+                 * @enum {string}
+                 */
+                no_preference_policy: "AUTO_ASSIGN_TOP_SCV" | "NONE";
+                /** @default false */
+                require_full_preferences: boolean;
+                /**
+                 * @default {
+                 *       "low_below": 1,
+                 *       "high_from": 3
+                 *     }
+                 */
+                competition_thresholds: {
+                    low_below: number;
+                    high_from: number;
+                };
+                /** @default 48 */
+                appeal_window_hours: number;
+                /** @default 10 */
+                bank_review_sample_size: number;
             };
         };
         CampaignDto_Output: {
             id: number;
             name: string;
             /** @enum {string} */
-            status: "DRAFT" | "INTAKE" | "PREFERENCE_SELECTION" | "TESTING" | "ALLOCATION_REVIEW" | "SUPPLEMENTARY" | "CLOSED";
+            status: "DRAFT" | "INTAKE" | "PREFERENCE_SELECTION" | "TESTING" | "ALLOCATION_REVIEW" | "SUPPLEMENTARY" | "CLOSED" | "CANCELLED";
             target: {
                 cohorts: string[];
                 majors: string[];
@@ -992,8 +2374,48 @@ export interface components {
                 sla_hr_business_days: number;
                 /** @default 3 */
                 t_offer_days: number;
+                /** @default 7 */
+                reserve_ttl_days: number;
+                /**
+                 * @default DEMOTE
+                 * @enum {string}
+                 */
+                offer_decline_policy: "DEMOTE" | "EXCLUDE";
                 /** @default 24 */
                 reminder_hours_before: number;
+                /** @default 0.4 */
+                scv_weight_must_have: number;
+                /** @default 0.15 */
+                scv_weight_nice_to_have: number;
+                /** @default 0.2 */
+                scv_weight_project: number;
+                /** @default 0.15 */
+                scv_weight_education: number;
+                /** @default 0.1 */
+                scv_weight_language: number;
+                /** @default 10 */
+                match_top_m: number;
+                /**
+                 * @default AUTO_ASSIGN_TOP_SCV
+                 * @enum {string}
+                 */
+                no_preference_policy: "AUTO_ASSIGN_TOP_SCV" | "NONE";
+                /** @default false */
+                require_full_preferences: boolean;
+                /**
+                 * @default {
+                 *       "low_below": 1,
+                 *       "high_from": 3
+                 *     }
+                 */
+                competition_thresholds: {
+                    low_below: number;
+                    high_from: number;
+                };
+                /** @default 48 */
+                appeal_window_hours: number;
+                /** @default 10 */
+                bank_review_sample_size: number;
             };
             rowVersion: number;
             /** Format: date-time */
@@ -1006,7 +2428,7 @@ export interface components {
                 id: number;
                 name: string;
                 /** @enum {string} */
-                status: "DRAFT" | "INTAKE" | "PREFERENCE_SELECTION" | "TESTING" | "ALLOCATION_REVIEW" | "SUPPLEMENTARY" | "CLOSED";
+                status: "DRAFT" | "INTAKE" | "PREFERENCE_SELECTION" | "TESTING" | "ALLOCATION_REVIEW" | "SUPPLEMENTARY" | "CLOSED" | "CANCELLED";
                 target: {
                     cohorts: string[];
                     majors: string[];
@@ -1040,8 +2462,48 @@ export interface components {
                     sla_hr_business_days: number;
                     /** @default 3 */
                     t_offer_days: number;
+                    /** @default 7 */
+                    reserve_ttl_days: number;
+                    /**
+                     * @default DEMOTE
+                     * @enum {string}
+                     */
+                    offer_decline_policy: "DEMOTE" | "EXCLUDE";
                     /** @default 24 */
                     reminder_hours_before: number;
+                    /** @default 0.4 */
+                    scv_weight_must_have: number;
+                    /** @default 0.15 */
+                    scv_weight_nice_to_have: number;
+                    /** @default 0.2 */
+                    scv_weight_project: number;
+                    /** @default 0.15 */
+                    scv_weight_education: number;
+                    /** @default 0.1 */
+                    scv_weight_language: number;
+                    /** @default 10 */
+                    match_top_m: number;
+                    /**
+                     * @default AUTO_ASSIGN_TOP_SCV
+                     * @enum {string}
+                     */
+                    no_preference_policy: "AUTO_ASSIGN_TOP_SCV" | "NONE";
+                    /** @default false */
+                    require_full_preferences: boolean;
+                    /**
+                     * @default {
+                     *       "low_below": 1,
+                     *       "high_from": 3
+                     *     }
+                     */
+                    competition_thresholds: {
+                        low_below: number;
+                        high_from: number;
+                    };
+                    /** @default 48 */
+                    appeal_window_hours: number;
+                    /** @default 10 */
+                    bank_review_sample_size: number;
                 };
                 rowVersion: number;
                 /** Format: date-time */
@@ -1076,12 +2538,34 @@ export interface components {
                 t_test_minutes?: number;
                 sla_hr_business_days?: number;
                 t_offer_days?: number;
+                reserve_ttl_days?: number;
+                /** @enum {string} */
+                offer_decline_policy?: "DEMOTE" | "EXCLUDE";
                 reminder_hours_before?: number;
+                scv_weight_must_have?: number;
+                scv_weight_nice_to_have?: number;
+                scv_weight_project?: number;
+                scv_weight_education?: number;
+                scv_weight_language?: number;
+                match_top_m?: number;
+                /** @enum {string} */
+                no_preference_policy?: "AUTO_ASSIGN_TOP_SCV" | "NONE";
+                require_full_preferences?: boolean;
+                competition_thresholds?: {
+                    low_below: number;
+                    high_from: number;
+                };
+                appeal_window_hours?: number;
+                bank_review_sample_size?: number;
             };
             reason?: string;
         };
         OpenCampaignRequestDto: {
             rowVersion: number;
+        };
+        CancelCampaignRequestDto: {
+            rowVersion: number;
+            reason: string;
         };
         CatalogSkillListDto_Output: {
             items: {
@@ -1099,6 +2583,14 @@ export interface components {
                 aliases: string[];
                 /** @enum {string|null} */
                 group: "LANGUAGE" | "FRAMEWORK" | "DATABASE" | "CLOUD_DEVOPS" | "TOOL" | "TESTING" | "DATA_AI" | "METHODOLOGY" | "SOFT_SKILL" | "OTHER" | null;
+                /** @enum {string|null} */
+                family: "SYSTEMS_LANGUAGE" | "MANAGED_LANGUAGE" | "SCRIPTING_LANGUAGE" | "SOFTWARE_DESIGN" | "ALGORITHMS" | "VERSION_CONTROL" | "IDE" | "FOREIGN_LANGUAGE" | "BACKEND_FRAMEWORK" | "ORM" | "WEB_API" | "MESSAGE_BROKER" | "SOFTWARE_ARCHITECTURE" | "JVM_BUILD_TOOL" | "JS_TS" | "WEB_MARKUP_STYLING" | "SPA_FRAMEWORK" | "META_FRAMEWORK" | "DOM_LIBRARY" | "STATE_MANAGEMENT" | "FRONTEND_BUILD" | "UI_DESIGN" | "NATIVE_MOBILE_PLATFORM" | "NATIVE_UI_TOOLKIT" | "MOBILE_LANGUAGE" | "CROSS_PLATFORM_MOBILE" | "SQL" | "RELATIONAL_DB" | "NOSQL_DB" | "AI_FIELD" | "ML_FRAMEWORK" | "PYTHON_DATA_TOOL" | "DATA_ANALYTICS" | "NUMERIC_LANGUAGE" | "BI_TOOL" | "DATA_ENGINEERING" | "BIG_DATA" | "CONTAINERIZATION" | "CLOUD_PROVIDER" | "CI_CD" | "IAC" | "LINUX_SHELL" | "WEB_SERVER" | "MONITORING" | "MANUAL_QA" | "TEST_AUTOMATION" | "UNIT_TESTING" | "API_TESTING" | "PERFORMANCE_TESTING" | "REQUIREMENTS" | "MODELING_NOTATION" | "SOFTWARE_PROCESS" | "PROJECT_TOOL" | "NETWORKING" | "INFORMATION_SECURITY" | "EMBEDDED_SYSTEMS" | "GAME_ENGINE" | "BLOCKCHAIN_PLATFORM" | "COMMUNICATION" | "TEAMWORK" | "LEADERSHIP" | "PROBLEM_SOLVING" | "PRESENTATION" | "CRITICAL_THINKING" | "SELF_LEARNING" | "TIME_MANAGEMENT" | "PROACTIVENESS" | "RESPONSIBILITY" | "ADAPTABILITY" | "ATTENTION_TO_DETAIL" | null;
+                /** @enum {string|null} */
+                zone: "FOUNDATION" | "BACKEND" | "FRONTEND" | "MOBILE" | "DATABASE" | "DATA_AI" | "DEVOPS_CLOUD" | "TESTING_QA" | "BUSINESS_ANALYSIS" | "PROCESS" | "SECURITY_NETWORK" | "EMBEDDED_IOT" | "GAME_DEV" | "BLOCKCHAIN" | "SOFT_SKILL" | null;
+                implies: {
+                    id: number;
+                    canonicalName: string;
+                }[];
                 /** @enum {string} */
                 status: "PENDING" | "APPROVED" | "REJECTED" | "MERGED";
                 mergedInto: {
@@ -1125,6 +2617,13 @@ export interface components {
             canonicalName: string;
             /** @enum {string} */
             group: "LANGUAGE" | "FRAMEWORK" | "DATABASE" | "CLOUD_DEVOPS" | "TOOL" | "TESTING" | "DATA_AI" | "METHODOLOGY" | "SOFT_SKILL" | "OTHER";
+            /**
+             * @default null
+             * @enum {string|null}
+             */
+            family: "SYSTEMS_LANGUAGE" | "MANAGED_LANGUAGE" | "SCRIPTING_LANGUAGE" | "SOFTWARE_DESIGN" | "ALGORITHMS" | "VERSION_CONTROL" | "IDE" | "FOREIGN_LANGUAGE" | "BACKEND_FRAMEWORK" | "ORM" | "WEB_API" | "MESSAGE_BROKER" | "SOFTWARE_ARCHITECTURE" | "JVM_BUILD_TOOL" | "JS_TS" | "WEB_MARKUP_STYLING" | "SPA_FRAMEWORK" | "META_FRAMEWORK" | "DOM_LIBRARY" | "STATE_MANAGEMENT" | "FRONTEND_BUILD" | "UI_DESIGN" | "NATIVE_MOBILE_PLATFORM" | "NATIVE_UI_TOOLKIT" | "MOBILE_LANGUAGE" | "CROSS_PLATFORM_MOBILE" | "SQL" | "RELATIONAL_DB" | "NOSQL_DB" | "AI_FIELD" | "ML_FRAMEWORK" | "PYTHON_DATA_TOOL" | "DATA_ANALYTICS" | "NUMERIC_LANGUAGE" | "BI_TOOL" | "DATA_ENGINEERING" | "BIG_DATA" | "CONTAINERIZATION" | "CLOUD_PROVIDER" | "CI_CD" | "IAC" | "LINUX_SHELL" | "WEB_SERVER" | "MONITORING" | "MANUAL_QA" | "TEST_AUTOMATION" | "UNIT_TESTING" | "API_TESTING" | "PERFORMANCE_TESTING" | "REQUIREMENTS" | "MODELING_NOTATION" | "SOFTWARE_PROCESS" | "PROJECT_TOOL" | "NETWORKING" | "INFORMATION_SECURITY" | "EMBEDDED_SYSTEMS" | "GAME_ENGINE" | "BLOCKCHAIN_PLATFORM" | "COMMUNICATION" | "TEAMWORK" | "LEADERSHIP" | "PROBLEM_SOLVING" | "PRESENTATION" | "CRITICAL_THINKING" | "SELF_LEARNING" | "TIME_MANAGEMENT" | "PROACTIVENESS" | "RESPONSIBILITY" | "ADAPTABILITY" | "ATTENTION_TO_DETAIL" | null;
+            /** @default [] */
+            impliesSkillIds: number[];
         };
         AdminSkillDto_Output: {
             id: number;
@@ -1132,6 +2631,14 @@ export interface components {
             aliases: string[];
             /** @enum {string|null} */
             group: "LANGUAGE" | "FRAMEWORK" | "DATABASE" | "CLOUD_DEVOPS" | "TOOL" | "TESTING" | "DATA_AI" | "METHODOLOGY" | "SOFT_SKILL" | "OTHER" | null;
+            /** @enum {string|null} */
+            family: "SYSTEMS_LANGUAGE" | "MANAGED_LANGUAGE" | "SCRIPTING_LANGUAGE" | "SOFTWARE_DESIGN" | "ALGORITHMS" | "VERSION_CONTROL" | "IDE" | "FOREIGN_LANGUAGE" | "BACKEND_FRAMEWORK" | "ORM" | "WEB_API" | "MESSAGE_BROKER" | "SOFTWARE_ARCHITECTURE" | "JVM_BUILD_TOOL" | "JS_TS" | "WEB_MARKUP_STYLING" | "SPA_FRAMEWORK" | "META_FRAMEWORK" | "DOM_LIBRARY" | "STATE_MANAGEMENT" | "FRONTEND_BUILD" | "UI_DESIGN" | "NATIVE_MOBILE_PLATFORM" | "NATIVE_UI_TOOLKIT" | "MOBILE_LANGUAGE" | "CROSS_PLATFORM_MOBILE" | "SQL" | "RELATIONAL_DB" | "NOSQL_DB" | "AI_FIELD" | "ML_FRAMEWORK" | "PYTHON_DATA_TOOL" | "DATA_ANALYTICS" | "NUMERIC_LANGUAGE" | "BI_TOOL" | "DATA_ENGINEERING" | "BIG_DATA" | "CONTAINERIZATION" | "CLOUD_PROVIDER" | "CI_CD" | "IAC" | "LINUX_SHELL" | "WEB_SERVER" | "MONITORING" | "MANUAL_QA" | "TEST_AUTOMATION" | "UNIT_TESTING" | "API_TESTING" | "PERFORMANCE_TESTING" | "REQUIREMENTS" | "MODELING_NOTATION" | "SOFTWARE_PROCESS" | "PROJECT_TOOL" | "NETWORKING" | "INFORMATION_SECURITY" | "EMBEDDED_SYSTEMS" | "GAME_ENGINE" | "BLOCKCHAIN_PLATFORM" | "COMMUNICATION" | "TEAMWORK" | "LEADERSHIP" | "PROBLEM_SOLVING" | "PRESENTATION" | "CRITICAL_THINKING" | "SELF_LEARNING" | "TIME_MANAGEMENT" | "PROACTIVENESS" | "RESPONSIBILITY" | "ADAPTABILITY" | "ATTENTION_TO_DETAIL" | null;
+            /** @enum {string|null} */
+            zone: "FOUNDATION" | "BACKEND" | "FRONTEND" | "MOBILE" | "DATABASE" | "DATA_AI" | "DEVOPS_CLOUD" | "TESTING_QA" | "BUSINESS_ANALYSIS" | "PROCESS" | "SECURITY_NETWORK" | "EMBEDDED_IOT" | "GAME_DEV" | "BLOCKCHAIN" | "SOFT_SKILL" | null;
+            implies: {
+                id: number;
+                canonicalName: string;
+            }[];
             /** @enum {string} */
             status: "PENDING" | "APPROVED" | "REJECTED" | "MERGED";
             mergedInto: {
@@ -1159,10 +2666,18 @@ export interface components {
         RejectSkillRequestDto: {
             rowVersion: number;
         };
+        UpdateSkillTaxonomyRequestDto: {
+            rowVersion: number;
+            /** @enum {string|null} */
+            family: "SYSTEMS_LANGUAGE" | "MANAGED_LANGUAGE" | "SCRIPTING_LANGUAGE" | "SOFTWARE_DESIGN" | "ALGORITHMS" | "VERSION_CONTROL" | "IDE" | "FOREIGN_LANGUAGE" | "BACKEND_FRAMEWORK" | "ORM" | "WEB_API" | "MESSAGE_BROKER" | "SOFTWARE_ARCHITECTURE" | "JVM_BUILD_TOOL" | "JS_TS" | "WEB_MARKUP_STYLING" | "SPA_FRAMEWORK" | "META_FRAMEWORK" | "DOM_LIBRARY" | "STATE_MANAGEMENT" | "FRONTEND_BUILD" | "UI_DESIGN" | "NATIVE_MOBILE_PLATFORM" | "NATIVE_UI_TOOLKIT" | "MOBILE_LANGUAGE" | "CROSS_PLATFORM_MOBILE" | "SQL" | "RELATIONAL_DB" | "NOSQL_DB" | "AI_FIELD" | "ML_FRAMEWORK" | "PYTHON_DATA_TOOL" | "DATA_ANALYTICS" | "NUMERIC_LANGUAGE" | "BI_TOOL" | "DATA_ENGINEERING" | "BIG_DATA" | "CONTAINERIZATION" | "CLOUD_PROVIDER" | "CI_CD" | "IAC" | "LINUX_SHELL" | "WEB_SERVER" | "MONITORING" | "MANUAL_QA" | "TEST_AUTOMATION" | "UNIT_TESTING" | "API_TESTING" | "PERFORMANCE_TESTING" | "REQUIREMENTS" | "MODELING_NOTATION" | "SOFTWARE_PROCESS" | "PROJECT_TOOL" | "NETWORKING" | "INFORMATION_SECURITY" | "EMBEDDED_SYSTEMS" | "GAME_ENGINE" | "BLOCKCHAIN_PLATFORM" | "COMMUNICATION" | "TEAMWORK" | "LEADERSHIP" | "PROBLEM_SOLVING" | "PRESENTATION" | "CRITICAL_THINKING" | "SELF_LEARNING" | "TIME_MANAGEMENT" | "PROACTIVENESS" | "RESPONSIBILITY" | "ADAPTABILITY" | "ATTENTION_TO_DETAIL" | null;
+            impliesSkillIds: number[];
+        };
         CreateCompanyRequestDto: {
             name: string;
             field?: string | null;
             address?: string | null;
+            description?: string | null;
+            website?: string | null;
             contact?: {
                 name?: string | null;
                 email?: string | null;
@@ -1174,6 +2689,8 @@ export interface components {
             name: string;
             field: string[];
             address: string[];
+            description: string[];
+            website: string[];
             contact: {
                 name: string | null;
                 email: string | null;
@@ -1190,6 +2707,8 @@ export interface components {
                 name: string;
                 field: string | null;
                 address: string | null;
+                description: string | null;
+                website: string | null;
                 contact: {
                     name: string | null;
                     email: string | null;
@@ -1205,6 +2724,8 @@ export interface components {
             name?: string;
             field?: string | null;
             address?: string | null;
+            description?: string | null;
+            website?: string | null;
             contact?: {
                 name?: string | null;
                 email?: string | null;
@@ -1236,6 +2757,17 @@ export interface components {
                 /** @enum {string} */
                 status: "PENDING" | "ACTIVE";
             }[];
+        };
+        UpdateMyCompanyRequestDto: {
+            field?: string | null;
+            address?: string | null;
+            description?: string | null;
+            website?: string | null;
+            contact?: {
+                name?: string | null;
+                email?: string | null;
+                phone?: string | null;
+            };
         };
         CreateJdRequestDto: {
             campaignId: number;
@@ -1354,7 +2886,7 @@ export interface components {
                     skill: string;
                     /**
                      * SkillLevel
-                     * @description BASIC = basic, INTERMEDIATE = working knowledge, ADVANCED = proficient
+                     * @description BASIC = basic: used in at least 1 project, experience or certificate; INTERMEDIATE = working knowledge: used in at least 2 projects or experience entries; ADVANCED = proficient: at least 6 months of work or internship experience using it
                      * @enum {string}
                      */
                     level: "BASIC" | "INTERMEDIATE" | "ADVANCED";
@@ -1367,7 +2899,7 @@ export interface components {
                     skill: string;
                     /**
                      * SkillLevel
-                     * @description BASIC = basic, INTERMEDIATE = working knowledge, ADVANCED = proficient
+                     * @description BASIC = basic: used in at least 1 project, experience or certificate; INTERMEDIATE = working knowledge: used in at least 2 projects or experience entries; ADVANCED = proficient: at least 6 months of work or internship experience using it
                      * @enum {string}
                      */
                     level: "BASIC" | "INTERMEDIATE" | "ADVANCED";
@@ -1388,6 +2920,8 @@ export interface components {
                     /** @description Mandatory foreign languages with any stated level, e.g. "English (TOEIC 550)" */
                     required_languages: string[];
                 };
+                /** @description Foreign languages the JD prefers but does not require, with any stated level; a language is either required or preferred, never both */
+                preferred_languages: string[];
             } | null;
             /**
              * PositionGroup
@@ -1412,7 +2946,7 @@ export interface components {
                     skill: string;
                     /**
                      * SkillLevel
-                     * @description BASIC = basic, INTERMEDIATE = working knowledge, ADVANCED = proficient
+                     * @description BASIC = basic: used in at least 1 project, experience or certificate; INTERMEDIATE = working knowledge: used in at least 2 projects or experience entries; ADVANCED = proficient: at least 6 months of work or internship experience using it
                      * @enum {string}
                      */
                     level: "BASIC" | "INTERMEDIATE" | "ADVANCED";
@@ -1425,7 +2959,7 @@ export interface components {
                     skill: string;
                     /**
                      * SkillLevel
-                     * @description BASIC = basic, INTERMEDIATE = working knowledge, ADVANCED = proficient
+                     * @description BASIC = basic: used in at least 1 project, experience or certificate; INTERMEDIATE = working knowledge: used in at least 2 projects or experience entries; ADVANCED = proficient: at least 6 months of work or internship experience using it
                      * @enum {string}
                      */
                     level: "BASIC" | "INTERMEDIATE" | "ADVANCED";
@@ -1446,6 +2980,8 @@ export interface components {
                     /** @description Mandatory foreign languages with any stated level, e.g. "English (TOEIC 550)" */
                     required_languages: string[];
                 };
+                /** @description Foreign languages the JD prefers but does not require, with any stated level; a language is either required or preferred, never both */
+                preferred_languages: string[];
             };
             /**
              * PositionGroup
@@ -1480,6 +3016,24 @@ export interface components {
                 payload: {
                     companyId: number;
                 };
+            } | {
+                id: number;
+                /** Format: date-time */
+                readAt: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** @enum {string} */
+                type: "STUDENT_INVITED";
+                payload: Record<string, never>;
+            } | {
+                id: number;
+                /** Format: date-time */
+                readAt: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** @enum {string} */
+                type: "PASSWORD_RESET";
+                payload: Record<string, never>;
             } | {
                 id: number;
                 /** Format: date-time */
@@ -1575,12 +3129,2935 @@ export interface components {
                     /** @enum {string} */
                     reason: "ANALYSIS_FAILED" | "HIDDEN_TEXT";
                 };
+            } | {
+                id: number;
+                /** Format: date-time */
+                readAt: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** @enum {string} */
+                type: "PREFERENCES_AUTO_ASSIGNED";
+                payload: {
+                    campaignId: number;
+                    campaignName: string;
+                    count: number;
+                };
+            } | {
+                id: number;
+                /** Format: date-time */
+                readAt: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** @enum {string} */
+                type: "JD_LOW_PREFERENCES";
+                payload: {
+                    campaignId: number;
+                    campaignName: string;
+                    jds: {
+                        jdId: number;
+                        title: string;
+                        companyName: string;
+                        nvCount: number;
+                        quota: number;
+                    }[];
+                };
+            } | {
+                id: number;
+                /** Format: date-time */
+                readAt: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** @enum {string} */
+                type: "EXAM_NOT_TAKEN";
+                payload: {
+                    campaignId: number;
+                    campaignName: string;
+                    preferenceId: number;
+                    rank: number;
+                    jdTitle: string;
+                    companyName: string;
+                };
+            } | {
+                id: number;
+                /** Format: date-time */
+                readAt: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** @enum {string} */
+                type: "EXAM_RESULT_PUBLISHED";
+                payload: {
+                    campaignId: number;
+                    campaignName: string;
+                    sessionId: number;
+                    preferenceId: number;
+                    rank: number;
+                    jdTitle: string;
+                    companyName: string;
+                };
+            } | {
+                id: number;
+                /** Format: date-time */
+                readAt: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** @enum {string} */
+                type: "CAMPAIGN_DEADLINES_CHANGED";
+                payload: {
+                    campaignId: number;
+                    campaignName: string;
+                    /** @enum {string} */
+                    audience: "STUDENT" | "HR";
+                    deadlines: {
+                        /** @enum {string} */
+                        key: "intake_end" | "preference_end" | "testing_end";
+                        /** Format: date-time */
+                        before: string;
+                        /** Format: date-time */
+                        after: string;
+                    }[];
+                    reason: string;
+                };
+            } | {
+                id: number;
+                /** Format: date-time */
+                readAt: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** @enum {string} */
+                type: "CAMPAIGN_CANCELLED";
+                payload: {
+                    campaignId: number;
+                    campaignName: string;
+                    /** @enum {string} */
+                    audience: "STUDENT" | "HR";
+                    reason: string;
+                };
+            } | {
+                id: number;
+                /** Format: date-time */
+                readAt: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** @enum {string} */
+                type: "NOMINATIONS_PUBLISHED";
+                payload: {
+                    /** @enum {string} */
+                    audience: "STUDENT";
+                    campaignId: number;
+                    campaignName: string;
+                    roundNo: number;
+                    jd: {
+                        jdId: number;
+                        title: string;
+                        companyName: string;
+                    } | null;
+                } | {
+                    /** @enum {string} */
+                    audience: "HR";
+                    campaignId: number;
+                    campaignName: string;
+                    roundNo: number;
+                    jd: {
+                        jdId: number;
+                        title: string;
+                    };
+                    nominationCount: number;
+                };
+            } | {
+                id: number;
+                /** Format: date-time */
+                readAt: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** @enum {string} */
+                type: "HR_REVIEW_DUE_SOON";
+                payload: {
+                    campaignId: number;
+                    campaignName: string;
+                    roundNo: number;
+                    jd: {
+                        jdId: number;
+                        title: string;
+                        companyName: string;
+                    };
+                    /** Format: date-time */
+                    dueAt: string;
+                    pendingCount: number;
+                };
+            } | {
+                id: number;
+                /** Format: date-time */
+                readAt: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** @enum {string} */
+                type: "HR_REVIEW_OVERDUE";
+                payload: {
+                    /** @enum {string} */
+                    audience: "HR" | "CENTER";
+                    campaignId: number;
+                    campaignName: string;
+                    roundId: number;
+                    roundNo: number;
+                    jd: {
+                        jdId: number;
+                        title: string;
+                        companyName: string;
+                    };
+                    /** Format: date-time */
+                    dueAt: string;
+                    pendingCount: number;
+                };
+            } | {
+                id: number;
+                /** Format: date-time */
+                readAt: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** @enum {string} */
+                type: "SUPPLEMENT_REQUESTED";
+                payload: {
+                    campaignId: number;
+                    campaignName: string;
+                    jd: {
+                        jdId: number;
+                        title: string;
+                        companyName: string;
+                    };
+                    invitedCount: number;
+                    quota: number;
+                    note: string;
+                };
+            } | {
+                id: number;
+                /** Format: date-time */
+                readAt: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** @enum {string} */
+                type: "INTERVIEW_SCHEDULED";
+                payload: {
+                    /** @enum {string} */
+                    audience: "STUDENT" | "HR";
+                    interviewId: number;
+                    nominationId: number;
+                    jd: {
+                        jdId: number;
+                        title: string;
+                        companyName: string;
+                    };
+                    student: {
+                        studentCode: string;
+                        fullName: string;
+                    };
+                    /** Format: date-time */
+                    scheduledAt: string;
+                    /** @enum {string} */
+                    mode: "ONLINE" | "OFFLINE";
+                    location: string;
+                };
+            } | {
+                id: number;
+                /** Format: date-time */
+                readAt: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** @enum {string} */
+                type: "INTERVIEW_RESCHEDULED";
+                payload: {
+                    /** @enum {string} */
+                    audience: "STUDENT" | "HR";
+                    interviewId: number;
+                    nominationId: number;
+                    jd: {
+                        jdId: number;
+                        title: string;
+                        companyName: string;
+                    };
+                    student: {
+                        studentCode: string;
+                        fullName: string;
+                    };
+                    /** Format: date-time */
+                    scheduledAt: string;
+                    /** @enum {string} */
+                    mode: "ONLINE" | "OFFLINE";
+                    location: string;
+                };
+            } | {
+                id: number;
+                /** Format: date-time */
+                readAt: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** @enum {string} */
+                type: "INTERVIEW_RESCHEDULE_REQUESTED";
+                payload: {
+                    interviewId: number;
+                    nominationId: number;
+                    jd: {
+                        jdId: number;
+                        title: string;
+                        companyName: string;
+                    };
+                    student: {
+                        studentCode: string;
+                        fullName: string;
+                    };
+                    /** Format: date-time */
+                    scheduledAt: string;
+                    note: string;
+                };
+            } | {
+                id: number;
+                /** Format: date-time */
+                readAt: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** @enum {string} */
+                type: "INTERVIEW_RESULT";
+                payload: {
+                    nominationId: number;
+                    jd: {
+                        jdId: number;
+                        title: string;
+                        companyName: string;
+                    };
+                    /** @enum {string} */
+                    status: "PASSED" | "RESERVE" | "INTERVIEW_FAILED";
+                    promoted: boolean;
+                    offer: {
+                        offerId: number;
+                        /** Format: date-time */
+                        expiresAt: string;
+                    } | null;
+                };
+            } | {
+                id: number;
+                /** Format: date-time */
+                readAt: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** @enum {string} */
+                type: "RESERVE_CLOSED";
+                payload: {
+                    nominationId: number;
+                    jd: {
+                        jdId: number;
+                        title: string;
+                        companyName: string;
+                    };
+                    /** @enum {string} */
+                    reason: "RESERVE_EXPIRED" | "JD_FILLED";
+                };
+            } | {
+                id: number;
+                /** Format: date-time */
+                readAt: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** @enum {string} */
+                type: "OFFER_ANSWERED";
+                payload: {
+                    /** @enum {string} */
+                    audience: "HR" | "CENTER";
+                    campaignId: number;
+                    offerId: number;
+                    nominationId: number;
+                    jd: {
+                        jdId: number;
+                        title: string;
+                        companyName: string;
+                    };
+                    student: {
+                        studentCode: string;
+                        fullName: string;
+                    };
+                    /** @enum {string} */
+                    response: "ACCEPTED" | "DECLINED" | "EXPIRED";
+                    promoted: {
+                        studentCode: string;
+                        fullName: string;
+                    } | null;
+                    jdFilled: boolean;
+                };
+            } | {
+                id: number;
+                /** Format: date-time */
+                readAt: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** @enum {string} */
+                type: "SUPPLEMENTARY_ROUND_OPENED";
+                payload: {
+                    campaignId: number;
+                    campaignName: string;
+                    roundNo: number;
+                };
+            } | {
+                id: number;
+                /** Format: date-time */
+                readAt: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** @enum {string} */
+                type: "APPEAL_RESOLVED";
+                payload: {
+                    campaignId: number;
+                    sessionId: number;
+                    jdTitle: string;
+                    companyName: string;
+                    questionNo: number;
+                    maxPoints: number;
+                    oldScore: number;
+                    newScore: number;
+                };
+            } | {
+                id: number;
+                /** Format: date-time */
+                readAt: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** @enum {string} */
+                type: "QUESTION_REPORT_RESOLVED";
+                payload: {
+                    campaignId: number;
+                    sessionId: number;
+                    jdTitle: string;
+                    companyName: string;
+                    questionNo: number;
+                    accepted: boolean;
+                };
+            } | {
+                id: number;
+                /** Format: date-time */
+                readAt: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** @enum {string} */
+                type: "EXAM_REGRADED";
+                payload: {
+                    campaignId: number;
+                    sessionId: number;
+                    jdTitle: string;
+                    companyName: string;
+                    oldSTest: number;
+                    newSTest: number;
+                };
             })[];
             unreadCount: number;
             nextBefore: number | null;
         };
         MarkAllReadResultDto_Output: {
             updated: number;
+        };
+        MatchingRunDto_Output: {
+            runId: number;
+            /** Format: uuid */
+            jobId: string | null;
+            /** @enum {string} */
+            status: "RUNNING" | "SUCCEEDED" | "PARTIAL" | "FAILED";
+            rulesVersion: string;
+            promptVersion: string[];
+            pairsTotal: number;
+            pairsIneligible: number;
+            pairsSkipped: number;
+            pairsCached: number;
+            pairsSent: number;
+        };
+        ShortlistResponseDto_Output: {
+            /** @enum {string} */
+            state: "NO_CONFIRMED_CV" | "SCORING" | "READY";
+            campaign: {
+                id: number;
+                name: string;
+                /** @enum {string} */
+                status: "DRAFT" | "INTAKE" | "PREFERENCE_SELECTION" | "TESTING" | "ALLOCATION_REVIEW" | "SUPPLEMENTARY" | "CLOSED" | "CANCELLED";
+                /** Format: date-time */
+                preferenceEnd: string | null;
+                nNv: number;
+                requireFullPreferences: boolean;
+                editable: boolean;
+            } | null;
+            jds: {
+                jd: {
+                    id: number;
+                    title: string;
+                    companyName: string;
+                    /** @enum {string|null} */
+                    positionGroup: "BACKEND" | "FRONTEND" | "MOBILE" | "DATA_AI" | "TESTER_QA" | "BA" | "DEVOPS" | "OTHER" | null;
+                    location: string | null;
+                    /** @enum {string|null} */
+                    workMode: "ONSITE" | "HYBRID" | "REMOTE" | null;
+                    quota: number;
+                    internshipPeriod: string | null;
+                    allowance: string | null;
+                    hasFile: boolean;
+                };
+                /** @enum {string} */
+                fit: "SUGGESTED" | "BELOW_THRESHOLD" | "INELIGIBLE" | "NOT_SCORED" | "PENDING";
+                ineligibleReasons: ({
+                    /** @enum {string} */
+                    code: "MAJOR_NOT_ALLOWED";
+                    required: string[];
+                    actual: string;
+                } | {
+                    /** @enum {string} */
+                    code: "MAJOR_MISSING";
+                    required: string[];
+                    actual: null;
+                } | {
+                    /** @enum {string} */
+                    code: "YEAR_BELOW_MIN";
+                    required: number;
+                    actual: number;
+                } | {
+                    /** @enum {string} */
+                    code: "YEAR_MISSING";
+                    required: number;
+                    actual: null;
+                } | {
+                    /** @enum {string} */
+                    code: "GPA_BELOW_MIN";
+                    required: number;
+                    actual: number;
+                } | {
+                    /** @enum {string} */
+                    code: "GPA_MISSING";
+                    required: number;
+                    actual: null;
+                } | {
+                    /** @enum {string} */
+                    code: "LANGUAGE_NOT_MET";
+                    required: string;
+                    actual: string[];
+                })[];
+                match: {
+                    sCv: number;
+                    breakdown: {
+                        /** @enum {string} */
+                        criterion: "must_have" | "nice_to_have" | "project" | "education" | "language";
+                        applicable: boolean;
+                        scoreX100: number | null;
+                        weightBp: number;
+                        effectiveWeightBp: number;
+                        contributionX100: number;
+                    }[];
+                    skills: {
+                        must_have: {
+                            /** @description Skill name exactly as the JD requirements list it */
+                            skill: string;
+                            /**
+                             * SkillLevel
+                             * @description BASIC = basic: used in at least 1 project, experience or certificate; INTERMEDIATE = working knowledge: used in at least 2 projects or experience entries; ADVANCED = proficient: at least 6 months of work or internship experience using it
+                             * @enum {string}
+                             */
+                            level_required: "BASIC" | "INTERMEDIATE" | "ADVANCED";
+                            /**
+                             * MatchVerdict
+                             * @description MET = the CV shows the required level; PARTIAL = only listed, below the required level, or a skill of the same family; NOT_MET = no evidence
+                             * @enum {string}
+                             */
+                            verdict: "MET" | "PARTIAL" | "NOT_MET";
+                            /** @description Quote copied from the CV that supports the verdict; null when NOT_MET */
+                            evidence: string | null;
+                            /**
+                             * MatchKind
+                             * @description EXACT = the CV shows the skill itself; IMPLIED = only skills that imply it; FAMILY = a skill of the same family; NONE = no match
+                             * @enum {string}
+                             */
+                            match_kind: "EXACT" | "IMPLIED" | "FAMILY" | "NONE";
+                            /** @description Evidence tier of the matched skill: 0 none, 1 listed, 2 used, 3 used often, 4 proficient (CONTEXT D44) */
+                            tier: number;
+                            /** @description Catalogue skill of the CV the match goes through for IMPLIED and FAMILY; null for EXACT and NONE */
+                            via: string | null;
+                            /** @description CV entries the tier rests on: experience, projects, certificates, then the skills list */
+                            sources: {
+                                /**
+                                 * EvidenceSection
+                                 * @description CV list of a source entry: skills, projects, experience or certificates
+                                 * @enum {string}
+                                 */
+                                section: "SKILLS_LIST" | "PROJECT" | "EXPERIENCE" | "CERTIFICATE";
+                                /** @description Position of the entry in its CV list, from 0 */
+                                index: number;
+                                /** @description The words of the entry that name the skill, copied from the CV */
+                                text: string;
+                            }[];
+                        }[];
+                        nice_to_have: {
+                            /** @description Skill name exactly as the JD requirements list it */
+                            skill: string;
+                            /**
+                             * SkillLevel
+                             * @description BASIC = basic: used in at least 1 project, experience or certificate; INTERMEDIATE = working knowledge: used in at least 2 projects or experience entries; ADVANCED = proficient: at least 6 months of work or internship experience using it
+                             * @enum {string}
+                             */
+                            level_required: "BASIC" | "INTERMEDIATE" | "ADVANCED";
+                            /**
+                             * MatchVerdict
+                             * @description MET = the CV shows the required level; PARTIAL = only listed, below the required level, or a skill of the same family; NOT_MET = no evidence
+                             * @enum {string}
+                             */
+                            verdict: "MET" | "PARTIAL" | "NOT_MET";
+                            /** @description Quote copied from the CV that supports the verdict; null when NOT_MET */
+                            evidence: string | null;
+                            /**
+                             * MatchKind
+                             * @description EXACT = the CV shows the skill itself; IMPLIED = only skills that imply it; FAMILY = a skill of the same family; NONE = no match
+                             * @enum {string}
+                             */
+                            match_kind: "EXACT" | "IMPLIED" | "FAMILY" | "NONE";
+                            /** @description Evidence tier of the matched skill: 0 none, 1 listed, 2 used, 3 used often, 4 proficient (CONTEXT D44) */
+                            tier: number;
+                            /** @description Catalogue skill of the CV the match goes through for IMPLIED and FAMILY; null for EXACT and NONE */
+                            via: string | null;
+                            /** @description CV entries the tier rests on: experience, projects, certificates, then the skills list */
+                            sources: {
+                                /**
+                                 * EvidenceSection
+                                 * @description CV list of a source entry: skills, projects, experience or certificates
+                                 * @enum {string}
+                                 */
+                                section: "SKILLS_LIST" | "PROJECT" | "EXPERIENCE" | "CERTIFICATE";
+                                /** @description Position of the entry in its CV list, from 0 */
+                                index: number;
+                                /** @description The words of the entry that name the skill, copied from the CV */
+                                text: string;
+                            }[];
+                        }[];
+                    };
+                    zones: {
+                        /** @enum {string} */
+                        zone: "FOUNDATION" | "BACKEND" | "FRONTEND" | "MOBILE" | "DATABASE" | "DATA_AI" | "DEVOPS_CLOUD" | "TESTING_QA" | "BUSINESS_ANALYSIS" | "PROCESS" | "SECURITY_NETWORK" | "EMBEDDED_IOT" | "GAME_DEV" | "BLOCKCHAIN" | "SOFT_SKILL";
+                        demandWeightX100: number;
+                        coverageX100: number;
+                    }[];
+                    /**
+                     * MatchLanguageVerdict
+                     * @description How well the languages and certificates meet the JD, computed by code (CONTEXT D42, D45)
+                     */
+                    language: {
+                        /**
+                         * MatchVerdict
+                         * @description MET = the CV shows the required level; PARTIAL = only listed, below the required level, or a skill of the same family; NOT_MET = no evidence
+                         * @enum {string}
+                         */
+                        verdict: "MET" | "PARTIAL" | "NOT_MET";
+                        /** @description Quote copied from the CV that supports the verdict; null when NOT_MET */
+                        evidence: string | null;
+                        /** @description The required and preferred languages of the JD with their CEFR levels, joined by "; " */
+                        required: string;
+                        /** @description The languages and certificates of the student with their CEFR levels, joined by "; "; null when none */
+                        held: string | null;
+                    } | null;
+                    /**
+                     * MatchEducation
+                     * @description Major against the JD, computed by code (CONTEXT D42, D45); the GPA comes from the school record, not from the CV (CONTEXT D41)
+                     */
+                    education: {
+                        /**
+                         * MajorMatch
+                         * @description EXACT = the major the JD asks for, RELATED = a close major, OTHER = unrelated
+                         * @enum {string}
+                         */
+                        major_match: "EXACT" | "RELATED" | "OTHER";
+                        /** @description The major is in no major group, or the student has none, so it counts as OTHER */
+                        major_unrecognized: boolean;
+                    };
+                    project: {
+                        score: number;
+                        reason: string;
+                        quotes: {
+                            quote: string;
+                            matched: boolean;
+                        }[];
+                    };
+                    gaps: {
+                        skill: string;
+                        /** @enum {string} */
+                        group: "must_have" | "nice_to_have";
+                        /**
+                         * SkillLevel
+                         * @description BASIC = basic: used in at least 1 project, experience or certificate; INTERMEDIATE = working knowledge: used in at least 2 projects or experience entries; ADVANCED = proficient: at least 6 months of work or internship experience using it
+                         * @enum {string}
+                         */
+                        levelRequired: "BASIC" | "INTERMEDIATE" | "ADVANCED";
+                        /** @enum {string} */
+                        verdict: "PARTIAL" | "NOT_MET";
+                    }[];
+                    strengths: string[];
+                    suggestions: string[];
+                    summary: string;
+                } | null;
+                preferenceRank: number | null;
+                competition: {
+                    nvCount: number;
+                    quota: number;
+                    /** @enum {string} */
+                    level: "LOW" | "MEDIUM" | "HIGH";
+                };
+                lowCompetitionSuggestion: boolean;
+            }[];
+            preferences: {
+                jdId: number;
+                rank: number;
+                /** @enum {string} */
+                status: "PENDING_TEST" | "TEST_GRADED" | "BELOW_THRESHOLD" | "WAITING_NEXT_ROUND" | "NOMINATED" | "INTERVIEW" | "HR_REJECTED" | "PASSED" | "RESERVE" | "INTERVIEW_FAILED" | "ACCEPTED" | "DECLINED" | "CLOSED";
+            }[];
+        };
+        StudentJdDetailDto_Output: {
+            id: number;
+            campaignId: number;
+            title: string;
+            companyName: string;
+            company: {
+                field: string | null;
+                description: string | null;
+                website: string | null;
+            };
+            quota: number;
+            location: string[];
+            /** @enum {string|null} */
+            workMode: "ONSITE" | "HYBRID" | "REMOTE" | null;
+            internshipPeriod: string[];
+            allowance: string[];
+            description: string[];
+            file: {
+                name: string;
+            } | null;
+        };
+        ReplacePreferencesRequestDto: {
+            campaignId: number;
+            preferences: {
+                jdId: number;
+                rank: number;
+            }[];
+        };
+        PreferenceListDto_Output: {
+            campaignId: number;
+            preferences: {
+                jdId: number;
+                rank: number;
+                /** @enum {string} */
+                status: "PENDING_TEST" | "TEST_GRADED" | "BELOW_THRESHOLD" | "WAITING_NEXT_ROUND" | "NOMINATED" | "INTERVIEW" | "HR_REJECTED" | "PASSED" | "RESERVE" | "INTERVIEW_FAILED" | "ACCEPTED" | "DECLINED" | "CLOSED";
+            }[];
+        };
+        ExamBlueprintViewDto_Output: {
+            jdId: number;
+            bankId: number;
+            jdVersion: number;
+            jdOutdated: boolean;
+            rowVersion: number;
+            /** @enum {string} */
+            status: "OPEN" | "LOCKED";
+            locked: boolean;
+            version: number;
+            /** Format: date-time */
+            lockedAt: string | null;
+            lock: {
+                allowed: boolean;
+                blockers: ("LOCKED" | "GENERATION_RUNNING" | "JD_OUTDATED" | "INCOMPLETE")[];
+            };
+            editable: boolean;
+            /**
+             * ExamBlueprint
+             * @description Exam blueprint of a JD (BR-05)
+             */
+            blueprint: {
+                /** @description Time a student has for the exam, in minutes */
+                duration_minutes: number;
+                /** @description Part A draws MCQ questions, part B ESSAY questions */
+                parts: {
+                    /**
+                     * ExamPartBlueprint
+                     * @description Part A: multiple choice (MCQ)
+                     */
+                    A: {
+                        /** @description Share of the part in S_test, in percent; the parts add up to 100 */
+                        weight_percent: number;
+                        /** @description Questions of the part in each exam; the counts of its cells add up to it */
+                        question_count: number;
+                        /** @description Skill × difficulty cells, each once */
+                        cells: {
+                            /** @description Skill name as the JD requirements write it */
+                            skill: string;
+                            /**
+                             * QuestionDifficulty
+                             * @description EASY, MEDIUM or HARD (PRD GĐ5)
+                             * @enum {string}
+                             */
+                            difficulty: "EASY" | "MEDIUM" | "HARD";
+                            /** @description Questions of this skill and difficulty drawn for each exam */
+                            count: number;
+                        }[];
+                    };
+                    /**
+                     * ExamPartBlueprint
+                     * @description Part B: essays (ESSAY)
+                     */
+                    B: {
+                        /** @description Share of the part in S_test, in percent; the parts add up to 100 */
+                        weight_percent: number;
+                        /** @description Questions of the part in each exam; the counts of its cells add up to it */
+                        question_count: number;
+                        /** @description Skill × difficulty cells, each once */
+                        cells: {
+                            /** @description Skill name as the JD requirements write it */
+                            skill: string;
+                            /**
+                             * QuestionDifficulty
+                             * @description EASY, MEDIUM or HARD (PRD GĐ5)
+                             * @enum {string}
+                             */
+                            difficulty: "EASY" | "MEDIUM" | "HARD";
+                            /** @description Questions of this skill and difficulty drawn for each exam */
+                            count: number;
+                        }[];
+                    };
+                };
+            };
+            cvVerification: {
+                enabled: boolean;
+                questionCount: number;
+            };
+            /**
+             * JdRequirements
+             * @description Normalised requirements of a JD (FR-9)
+             */
+            requirements: {
+                /** @description Must-have skills */
+                must_have: {
+                    /** @description Skill name as written in the JD */
+                    skill: string;
+                    /**
+                     * SkillLevel
+                     * @description BASIC = basic: used in at least 1 project, experience or certificate; INTERMEDIATE = working knowledge: used in at least 2 projects or experience entries; ADVANCED = proficient: at least 6 months of work or internship experience using it
+                     * @enum {string}
+                     */
+                    level: "BASIC" | "INTERMEDIATE" | "ADVANCED";
+                    /** @description Relative importance within its group, greater than 0 and at most 10 */
+                    weight: number;
+                }[];
+                /** @description Nice-to-have skills; never repeats a must-have skill */
+                nice_to_have: {
+                    /** @description Skill name as written in the JD */
+                    skill: string;
+                    /**
+                     * SkillLevel
+                     * @description BASIC = basic: used in at least 1 project, experience or certificate; INTERMEDIATE = working knowledge: used in at least 2 projects or experience entries; ADVANCED = proficient: at least 6 months of work or internship experience using it
+                     * @enum {string}
+                     */
+                    level: "BASIC" | "INTERMEDIATE" | "ADVANCED";
+                    /** @description Relative importance within its group, greater than 0 and at most 10 */
+                    weight: number;
+                }[];
+                /**
+                 * JdHardConditions
+                 * @description Eligibility conditions checked by code, not scored (US-3.1)
+                 */
+                hard_conditions: {
+                    /** @description Accepted majors; empty when the JD accepts any major */
+                    majors: string[];
+                    /** @description Lowest year of study accepted (1 = first year); null when the JD states none */
+                    min_study_year: number | null;
+                    /** @description Minimum GPA on a 4-point scale; null when the JD states none */
+                    min_gpa: number | null;
+                    /** @description Mandatory foreign languages with any stated level, e.g. "English (TOEIC 550)" */
+                    required_languages: string[];
+                };
+                /** @description Foreign languages the JD prefers but does not require, with any stated level; a language is either required or preferred, never both */
+                preferred_languages: string[];
+            };
+            coverage: {
+                /** @enum {string} */
+                part: "A" | "B";
+                /** @enum {string} */
+                type: "MCQ" | "ESSAY";
+                skill: string;
+                /** @enum {string} */
+                difficulty: "EASY" | "MEDIUM" | "HARD";
+                needed: number;
+                drafted: number;
+                validated: number;
+                rejected: number;
+                pending: number;
+                usable: number;
+                rejectReasons: {
+                    [key: string]: number;
+                };
+                min: number;
+                max: number;
+            }[];
+            questionCount: number;
+            run: {
+                runId: number;
+                /** @enum {string} */
+                kind: "GENERATE" | "VALIDATE";
+                /** @enum {string} */
+                status: "RUNNING" | "SUCCEEDED" | "PARTIAL" | "FAILED";
+                missingCells: {
+                    /**
+                     * QuestionType
+                     * @description MCQ: 4 options, one correct; ESSAY: graded by rubric
+                     * @enum {string}
+                     */
+                    type: "MCQ" | "ESSAY";
+                    /** @description Skill of the blueprint cell */
+                    skill: string;
+                    /**
+                     * QuestionDifficulty
+                     * @description EASY, MEDIUM or HARD (PRD GĐ5)
+                     * @enum {string}
+                     */
+                    difficulty: "EASY" | "MEDIUM" | "HARD";
+                    /** @description Drafts the bank holds for the cell, rejected ones too */
+                    drafted: number;
+                    /** @description Drafts of the cell the Validator passed */
+                    validated: number;
+                    /** @description Drafts of the cell not rejected: those not checked yet and the VALIDATED ones */
+                    usable: number;
+                    /** @description Usable drafts the cell needs: 3 × its count */
+                    required: number;
+                }[] | null;
+                questionsReceived: number;
+                errorCode: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                finishedAt: string | null;
+            } | null;
+            validationRun: {
+                runId: number;
+                /** @enum {string} */
+                kind: "GENERATE" | "VALIDATE";
+                /** @enum {string} */
+                status: "RUNNING" | "SUCCEEDED" | "PARTIAL" | "FAILED";
+                missingCells: {
+                    /**
+                     * QuestionType
+                     * @description MCQ: 4 options, one correct; ESSAY: graded by rubric
+                     * @enum {string}
+                     */
+                    type: "MCQ" | "ESSAY";
+                    /** @description Skill of the blueprint cell */
+                    skill: string;
+                    /**
+                     * QuestionDifficulty
+                     * @description EASY, MEDIUM or HARD (PRD GĐ5)
+                     * @enum {string}
+                     */
+                    difficulty: "EASY" | "MEDIUM" | "HARD";
+                    /** @description Drafts the bank holds for the cell, rejected ones too */
+                    drafted: number;
+                    /** @description Drafts of the cell the Validator passed */
+                    validated: number;
+                    /** @description Drafts of the cell not rejected: those not checked yet and the VALIDATED ones */
+                    usable: number;
+                    /** @description Usable drafts the cell needs: 3 × its count */
+                    required: number;
+                }[] | null;
+                questionsReceived: number;
+                errorCode: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                finishedAt: string | null;
+            } | null;
+        };
+        UpdateExamBlueprintRequestDto: {
+            rowVersion: number;
+            /**
+             * ExamBlueprint
+             * @description Exam blueprint of a JD (BR-05)
+             */
+            blueprint: {
+                /** @description Time a student has for the exam, in minutes */
+                duration_minutes: number;
+                /** @description Part A draws MCQ questions, part B ESSAY questions */
+                parts: {
+                    /**
+                     * ExamPartBlueprint
+                     * @description Part A: multiple choice (MCQ)
+                     */
+                    A: {
+                        /** @description Share of the part in S_test, in percent; the parts add up to 100 */
+                        weight_percent: number;
+                        /** @description Questions of the part in each exam; the counts of its cells add up to it */
+                        question_count: number;
+                        /** @description Skill × difficulty cells, each once */
+                        cells: {
+                            /** @description Skill name as the JD requirements write it */
+                            skill: string;
+                            /**
+                             * QuestionDifficulty
+                             * @description EASY, MEDIUM or HARD (PRD GĐ5)
+                             * @enum {string}
+                             */
+                            difficulty: "EASY" | "MEDIUM" | "HARD";
+                            /** @description Questions of this skill and difficulty drawn for each exam */
+                            count: number;
+                        }[];
+                    };
+                    /**
+                     * ExamPartBlueprint
+                     * @description Part B: essays (ESSAY)
+                     */
+                    B: {
+                        /** @description Share of the part in S_test, in percent; the parts add up to 100 */
+                        weight_percent: number;
+                        /** @description Questions of the part in each exam; the counts of its cells add up to it */
+                        question_count: number;
+                        /** @description Skill × difficulty cells, each once */
+                        cells: {
+                            /** @description Skill name as the JD requirements write it */
+                            skill: string;
+                            /**
+                             * QuestionDifficulty
+                             * @description EASY, MEDIUM or HARD (PRD GĐ5)
+                             * @enum {string}
+                             */
+                            difficulty: "EASY" | "MEDIUM" | "HARD";
+                            /** @description Questions of this skill and difficulty drawn for each exam */
+                            count: number;
+                        }[];
+                    };
+                };
+            };
+            cvVerification?: {
+                enabled: boolean;
+                questionCount: number;
+            };
+        };
+        QuestionGenerationRunDto_Output: {
+            runId: number;
+            /** @enum {string} */
+            kind: "GENERATE" | "VALIDATE";
+            /** @enum {string} */
+            status: "RUNNING" | "SUCCEEDED" | "PARTIAL" | "FAILED";
+            missingCells: {
+                /**
+                 * QuestionType
+                 * @description MCQ: 4 options, one correct; ESSAY: graded by rubric
+                 * @enum {string}
+                 */
+                type: "MCQ" | "ESSAY";
+                /** @description Skill of the blueprint cell */
+                skill: string;
+                /**
+                 * QuestionDifficulty
+                 * @description EASY, MEDIUM or HARD (PRD GĐ5)
+                 * @enum {string}
+                 */
+                difficulty: "EASY" | "MEDIUM" | "HARD";
+                /** @description Drafts the bank holds for the cell, rejected ones too */
+                drafted: number;
+                /** @description Drafts of the cell the Validator passed */
+                validated: number;
+                /** @description Drafts of the cell not rejected: those not checked yet and the VALIDATED ones */
+                usable: number;
+                /** @description Usable drafts the cell needs: 3 × its count */
+                required: number;
+            }[] | null;
+            questionsReceived: number;
+            errorCode: string[];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            finishedAt: string | null;
+        };
+        BankQuestionListDto_Output: {
+            bankId: number;
+            jdId: number;
+            /** @enum {string} */
+            status: "OPEN" | "LOCKED";
+            version: number;
+            questions: {
+                id: number;
+                rowVersion: number;
+                /** @enum {string} */
+                status: "DRAFT" | "VALIDATED" | "REJECTED" | "RETIRED";
+                /** @enum {string} */
+                part: "A" | "B";
+                /** @enum {string} */
+                type: "MCQ" | "ESSAY";
+                skill: string;
+                /** @enum {string} */
+                difficulty: "EASY" | "MEDIUM" | "HARD";
+                stem: string;
+                options: string[] | null;
+                correctOption: number | null;
+                explanation: string;
+                sampleAnswer: string | null;
+                rubric: {
+                    /** @description What the grader looks for */
+                    criterion: string;
+                    /** @description Points this criterion is worth at most */
+                    max_points: number;
+                }[] | null;
+                inBlueprint: boolean;
+                aiCheck: {
+                    /** @enum {string} */
+                    status: "VALIDATED" | "REJECTED";
+                    reasons: ("ANSWER_MISMATCH" | "MULTIPLE_CORRECT" | "OFF_SKILL" | "ANSWER_LEAKED" | "WEAK_DISTRACTORS" | "UNCLEAR" | "RUBRIC_MISMATCH" | "DIFFICULTY_MISMATCH" | "DUPLICATE" | "VALIDATOR_REFUSAL")[];
+                    correctOptions: number[] | null;
+                    /** @enum {string|null} */
+                    estimatedDifficulty: "EASY" | "MEDIUM" | "HARD" | null;
+                    note: string | null;
+                    model: string;
+                    promptVersion: string;
+                } | null;
+                manualRejection: {
+                    /** @enum {string} */
+                    reason: "ANSWER_MISMATCH" | "MULTIPLE_CORRECT" | "OFF_SKILL" | "ANSWER_LEAKED" | "WEAK_DISTRACTORS" | "UNCLEAR" | "RUBRIC_MISMATCH" | "DIFFICULTY_MISMATCH" | "DUPLICATE";
+                    note: string | null;
+                    rejectedBy: {
+                        id: number;
+                        name: string;
+                    };
+                    /** Format: date-time */
+                    rejectedAt: string;
+                } | null;
+                /** @enum {string} */
+                source: "AI" | "MANUAL";
+                createdBy: {
+                    id: number;
+                    name: string;
+                    /** @enum {string} */
+                    role: "CENTER" | "HR";
+                } | null;
+                model: string | null;
+                promptVersion: string | null;
+                /** Format: date-time */
+                createdAt: string;
+            }[];
+        };
+        LockQuestionBankRequestDto: {
+            rowVersion: number;
+        };
+        RejectQuestionRequestDto: {
+            /** @enum {string} */
+            reason: "ANSWER_MISMATCH" | "MULTIPLE_CORRECT" | "OFF_SKILL" | "ANSWER_LEAKED" | "WEAK_DISTRACTORS" | "UNCLEAR" | "RUBRIC_MISMATCH" | "DIFFICULTY_MISMATCH" | "DUPLICATE";
+            note?: string;
+            rowVersion: number;
+        };
+        RejectQuestionResultDto_Output: {
+            questionId: number;
+            /** @enum {string} */
+            status: "REJECTED" | "RETIRED";
+            rowVersion: number;
+            bank: {
+                id: number;
+                /** @enum {string} */
+                status: "OPEN" | "LOCKED";
+                version: number;
+            };
+            cell: {
+                /** @enum {string} */
+                part: "A" | "B";
+                /** @enum {string} */
+                type: "MCQ" | "ESSAY";
+                skill: string;
+                /** @enum {string} */
+                difficulty: "EASY" | "MEDIUM" | "HARD";
+                needed: number;
+                drafted: number;
+                validated: number;
+                rejected: number;
+                pending: number;
+                usable: number;
+                rejectReasons: {
+                    [key: string]: number;
+                };
+                min: number;
+                max: number;
+            } | null;
+        };
+        QuestionReviewSampleDto_Output: {
+            jdId: number;
+            bank: {
+                id: number;
+                /** @enum {string} */
+                status: "OPEN" | "LOCKED";
+                version: number;
+            } | null;
+            sampleSize: number;
+            questions: {
+                id: number;
+                rowVersion: number;
+                /** @enum {string} */
+                status: "DRAFT" | "VALIDATED" | "REJECTED" | "RETIRED";
+                /** @enum {string} */
+                part: "A" | "B";
+                /** @enum {string} */
+                type: "MCQ" | "ESSAY";
+                skill: string;
+                /** @enum {string} */
+                difficulty: "EASY" | "MEDIUM" | "HARD";
+                stem: string;
+                options: string[] | null;
+                correctOption: number | null;
+                explanation: string;
+                sampleAnswer: string | null;
+                rubric: {
+                    /** @description What the grader looks for */
+                    criterion: string;
+                    /** @description Points this criterion is worth at most */
+                    max_points: number;
+                }[] | null;
+                review: {
+                    /** @enum {string} */
+                    verdict: "OK" | "ERROR";
+                    reason: string | null;
+                    /** Format: date-time */
+                    reviewedAt: string;
+                    mine: boolean;
+                } | null;
+            }[];
+        };
+        SubmitQuestionReviewRequestDto: {
+            questionId: number;
+            /** @enum {string} */
+            verdict: "OK" | "ERROR";
+            reason?: string;
+            rowVersion?: number;
+        };
+        QuestionImportPreviewDto_Output: {
+            jdId: number;
+            fileName: string;
+            rows: {
+                row: number;
+                type: string;
+                skill: string;
+                difficulty: string;
+                stem: string;
+                question: ({
+                    /** @enum {string} */
+                    type: "MCQ";
+                    skill: string;
+                    /** @enum {string} */
+                    difficulty: "EASY" | "MEDIUM" | "HARD";
+                    stem: string;
+                    explanation: string;
+                    options: string[];
+                    correctOption: number;
+                } | {
+                    /** @enum {string} */
+                    type: "ESSAY";
+                    skill: string;
+                    /** @enum {string} */
+                    difficulty: "EASY" | "MEDIUM" | "HARD";
+                    stem: string;
+                    explanation: string;
+                    rubric: {
+                        criterion: string;
+                        maxPoints: number;
+                    }[];
+                    sampleAnswer: string;
+                }) | null;
+                issues: {
+                    column: string | null;
+                    /** @enum {string} */
+                    code: "INVALID" | "FORMULA" | "UNKNOWN_CELL" | "CELL_FULL" | "BANK_FULL" | "DUPLICATE";
+                    message: string;
+                }[];
+            }[];
+        };
+        SaveManualQuestionsRequestDto: {
+            /** @enum {string} */
+            origin: "FORM" | "IMPORT";
+            fileName?: string;
+            questions: ({
+                /** @enum {string} */
+                type: "MCQ";
+                skill: string;
+                /** @enum {string} */
+                difficulty: "EASY" | "MEDIUM" | "HARD";
+                stem: string;
+                explanation: string;
+                options: string[];
+                correctOption: number;
+            } | {
+                /** @enum {string} */
+                type: "ESSAY";
+                skill: string;
+                /** @enum {string} */
+                difficulty: "EASY" | "MEDIUM" | "HARD";
+                stem: string;
+                explanation: string;
+                rubric: {
+                    criterion: string;
+                    maxPoints: number;
+                }[];
+                sampleAnswer: string;
+            })[];
+        };
+        SaveManualQuestionsResultDto_Output: {
+            bankId: number;
+            questionIds: number[];
+        };
+        ManualQuestionListDto_Output: {
+            jdId: number;
+            bank: {
+                id: number;
+                /** @enum {string} */
+                status: "OPEN" | "LOCKED";
+                version: number;
+                jdOutdated: boolean;
+            } | null;
+            cells: {
+                /** @enum {string} */
+                type: "MCQ" | "ESSAY";
+                skill: string;
+                /** @enum {string} */
+                difficulty: "EASY" | "MEDIUM" | "HARD";
+                usable: number;
+                room: number;
+            }[];
+            questions: {
+                id: number;
+                rowVersion: number;
+                /** @enum {string} */
+                status: "DRAFT" | "VALIDATED" | "REJECTED" | "RETIRED";
+                /** @enum {string} */
+                part: "A" | "B";
+                /** @enum {string} */
+                type: "MCQ" | "ESSAY";
+                skill: string;
+                /** @enum {string} */
+                difficulty: "EASY" | "MEDIUM" | "HARD";
+                stem: string;
+                options: string[] | null;
+                correctOption: number | null;
+                explanation: string;
+                sampleAnswer: string | null;
+                rubric: {
+                    /** @description What the grader looks for */
+                    criterion: string;
+                    /** @description Points this criterion is worth at most */
+                    max_points: number;
+                }[] | null;
+                createdBy: {
+                    id: number;
+                    name: string;
+                    /** @enum {string} */
+                    role: "CENTER" | "HR";
+                };
+                /** Format: date-time */
+                createdAt: string;
+                rejection: {
+                    /** @enum {string} */
+                    reason: "ANSWER_MISMATCH" | "MULTIPLE_CORRECT" | "OFF_SKILL" | "ANSWER_LEAKED" | "WEAK_DISTRACTORS" | "UNCLEAR" | "RUBRIC_MISMATCH" | "DIFFICULTY_MISMATCH" | "DUPLICATE";
+                    note: string | null;
+                    /** Format: date-time */
+                    rejectedAt: string;
+                } | null;
+            }[];
+        };
+        MyExamsResponseDto_Output: {
+            campaign: {
+                id: number;
+                name: string;
+                /** Format: date-time */
+                testingEnd: string | null;
+                testingOpen: boolean;
+            } | null;
+            items: {
+                preferenceId: number;
+                rank: number;
+                jdId: number;
+                jdTitle: string;
+                companyName: string;
+                /** @enum {string} */
+                examStatus: "NOT_STARTED" | "IN_PROGRESS" | "SUBMITTED" | "EXPIRED" | "CLOSED";
+                sessionId: number | null;
+                durationMinutes: number | null;
+                questionCount: number | null;
+                /** Format: date-time */
+                deadlineAt: string | null;
+                /** Format: date-time */
+                submittedAt: string | null;
+                canStart: boolean;
+                secondsIfStartedNow: number | null;
+                /** @enum {string|null} */
+                resultState: "GRADING" | "PUBLISHED" | null;
+            }[];
+            /** Format: date-time */
+            serverNow: string;
+        };
+        ExamPaperDto_Output: {
+            sessionId: number;
+            /** @enum {string} */
+            status: "IN_PROGRESS" | "SUBMITTED" | "EXPIRED";
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            deadlineAt: string;
+            /** Format: date-time */
+            submittedAt: string | null;
+            /** Format: date-time */
+            serverNow: string;
+            questions: {
+                questionId: number;
+                no: number;
+                /** @enum {string} */
+                part: "A" | "B" | "C";
+                /** @enum {string} */
+                type: "MCQ" | "ESSAY";
+                stem: string;
+                options: {
+                    code: string;
+                    text: string;
+                }[] | null;
+            }[];
+            answers: {
+                questionId: number;
+                answer: {
+                    optionCode: string;
+                } | {
+                    text: string;
+                };
+            }[];
+            reportedQuestionIds: number[];
+        };
+        SaveExamAnswersRequestDto: {
+            answers: {
+                questionId: number;
+                answer: ({
+                    optionCode: string;
+                } | {
+                    text: string;
+                }) | null;
+            }[];
+        };
+        SaveExamAnswersResultDto_Output: {
+            /** Format: date-time */
+            deadlineAt: string;
+            /** Format: date-time */
+            serverNow: string;
+        };
+        ExamResultDto_Output: {
+            /** @enum {string} */
+            state: "GRADING" | "PUBLISHED";
+            sessionId: number;
+            jdTitle: string;
+            companyName: string;
+            /** Format: date-time */
+            submittedAt: string;
+            scores: {
+                /** Format: date-time */
+                publishedAt: string;
+                /** Format: date-time */
+                appealDeadline: string;
+                appealOpen: boolean;
+                sTest: number;
+                partA: number;
+                partB: number;
+                /** @enum {string|null} */
+                uncountedPart: "A" | "B" | null;
+                awaitingReview: boolean;
+                skills: {
+                    skill: string;
+                    score: number | null;
+                }[];
+                preference: {
+                    preferenceId: number;
+                    rank: number;
+                    sCv: number | null;
+                    sFinal: number | null;
+                    /** @enum {string} */
+                    status: "PENDING_TEST" | "TEST_GRADED" | "BELOW_THRESHOLD" | "WAITING_NEXT_ROUND" | "NOMINATED" | "INTERVIEW" | "HR_REJECTED" | "PASSED" | "RESERVE" | "INTERVIEW_FAILED" | "ACCEPTED" | "DECLINED" | "CLOSED";
+                } | null;
+                essays: {
+                    questionId: number;
+                    answerId: number | null;
+                    no: number;
+                    stem: string;
+                    points: number;
+                    maxPoints: number;
+                    criteria: {
+                        no: number;
+                        points: number;
+                        maxPoints: number;
+                        reason: string;
+                    }[];
+                    counted: boolean;
+                    appeal: {
+                        appealId: number;
+                        /** @enum {string} */
+                        status: "REQUESTED" | "RESOLVED";
+                        reason: string;
+                        /** Format: date-time */
+                        requestedAt: string;
+                        oldScore: number;
+                        newScore: number | null;
+                        note: string | null;
+                        /** Format: date-time */
+                        resolvedAt: string | null;
+                    } | null;
+                }[];
+                questions: {
+                    questionId: number;
+                    no: number;
+                    /** @enum {string} */
+                    part: "A" | "B";
+                    /** @enum {string} */
+                    type: "MCQ" | "ESSAY";
+                    skill: string;
+                    counted: boolean;
+                    report: {
+                        reportId: number;
+                        questionId: number;
+                        /** @enum {string} */
+                        status: "OPEN" | "REJECTED" | "ACCEPTED";
+                        reason: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                        resolutionNote: string | null;
+                        /** Format: date-time */
+                        resolvedAt: string | null;
+                    } | null;
+                }[];
+            } | null;
+        };
+        ExamSubmissionDto_Output: {
+            sessionId: number;
+            /** @enum {string} */
+            status: "SUBMITTED" | "EXPIRED";
+            /** Format: date-time */
+            submittedAt: string;
+            answeredCount: number;
+            questionCount: number;
+        };
+        EssayGradingDispatchDto_Output: {
+            runs: {
+                runId: number;
+                sessionCount: number;
+                sent: boolean;
+            }[];
+        };
+        GradingQueueDto_Output: {
+            items: {
+                sessionId: number;
+                jdTitle: string;
+                companyName: string;
+                /** Format: date-time */
+                submittedAt: string;
+                answers: {
+                    answerId: number;
+                    questionNo: number;
+                    skill: string;
+                    maxPoints: number;
+                    reasons: ("RUNS_DIVERGE" | "LOW_CONFIDENCE" | "FLAGGED" | "AI_FAILED" | "NEAR_THRESHOLD")[];
+                }[];
+            }[];
+            totalSessions: number;
+            totalAnswers: number;
+        };
+        ManualGradingDetailDto_Output: {
+            answerId: number;
+            sessionId: number;
+            rowVersion: number;
+            jdTitle: string;
+            companyName: string;
+            questionNo: number;
+            skill: string;
+            stem: string;
+            rubric: {
+                criterion: string;
+                maxPoints: number;
+            }[];
+            maxPoints: number;
+            sampleAnswer: string[];
+            answerText: string;
+            reasons: ("RUNS_DIVERGE" | "LOW_CONFIDENCE" | "FLAGGED" | "AI_FAILED" | "NEAR_THRESHOLD")[];
+            aiPasses: {
+                passNo: number;
+                points: number | null;
+                /** @enum {string|null} */
+                confidence: "LOW" | "MEDIUM" | "HIGH" | null;
+                flags: "INSTRUCTION_IN_ANSWER"[];
+                criteria: {
+                    index: number;
+                    points: number;
+                    reason: string;
+                }[];
+                failureCode: string | null;
+            }[];
+            manualGrade: {
+                criteria: {
+                    index: number;
+                    points: number;
+                }[];
+                note: string | null;
+                finalScore: number;
+                /** Format: date-time */
+                gradedAt: string;
+            } | null;
+        };
+        ManualGradeRequestDto: {
+            rowVersion: number;
+            criteria: {
+                index: number;
+                points: number;
+            }[];
+            note?: string | null;
+        };
+        ManualGradeResultDto_Output: {
+            detail: {
+                answerId: number;
+                sessionId: number;
+                rowVersion: number;
+                jdTitle: string;
+                companyName: string;
+                questionNo: number;
+                skill: string;
+                stem: string;
+                rubric: {
+                    criterion: string;
+                    maxPoints: number;
+                }[];
+                maxPoints: number;
+                sampleAnswer: string | null;
+                answerText: string;
+                reasons: ("RUNS_DIVERGE" | "LOW_CONFIDENCE" | "FLAGGED" | "AI_FAILED" | "NEAR_THRESHOLD")[];
+                aiPasses: {
+                    passNo: number;
+                    points: number | null;
+                    /** @enum {string|null} */
+                    confidence: "LOW" | "MEDIUM" | "HIGH" | null;
+                    flags: "INSTRUCTION_IN_ANSWER"[];
+                    criteria: {
+                        index: number;
+                        points: number;
+                        reason: string;
+                    }[];
+                    failureCode: string | null;
+                }[];
+                manualGrade: {
+                    criteria: {
+                        index: number;
+                        points: number;
+                    }[];
+                    note: string | null;
+                    finalScore: number;
+                    /** Format: date-time */
+                    gradedAt: string;
+                } | null;
+            };
+            session: {
+                remainingAnswers: number;
+                /** @enum {string} */
+                publication: "PUBLISHED" | "AFTER_TESTING_END" | "WAITING_OTHER_ANSWERS" | "NEXT_SWEEP";
+            };
+        };
+        CvTrustViewDto_Output: {
+            /** @enum {string} */
+            state: "NONE" | "PENDING" | "FAILED" | "DONE";
+            trustScore: number | null;
+            /** @enum {string|null} */
+            trustLevel: "HIGH" | "MEDIUM" | "LOW" | null;
+            questions: {
+                no: number;
+                stem: string;
+                /** @enum {string} */
+                claimSection: "PROJECT" | "EXPERIENCE" | "SKILLS_LIST";
+                claimLabel: string;
+                answer: string | null;
+                /** @enum {string|null} */
+                verdict: "CONSISTENT" | "PARTIAL" | "INCONSISTENT" | "NO_ANSWER" | null;
+                quote: string | null;
+                reason: string | null;
+            }[];
+        };
+        AppealRequestDto: {
+            reason: string;
+        };
+        ExamAppealDto_Output: {
+            appealId: number;
+            /** @enum {string} */
+            status: "REQUESTED" | "RESOLVED";
+            reason: string;
+            /** Format: date-time */
+            requestedAt: string;
+            oldScore: number;
+            newScore: number | null;
+            note: string[];
+            /** Format: date-time */
+            resolvedAt: string | null;
+        };
+        QuestionReportRequestDto: {
+            reason: string;
+        };
+        MyQuestionReportDto_Output: {
+            reportId: number;
+            questionId: number;
+            /** @enum {string} */
+            status: "OPEN" | "REJECTED" | "ACCEPTED";
+            reason: string;
+            /** Format: date-time */
+            createdAt: string;
+            resolutionNote: string[];
+            /** Format: date-time */
+            resolvedAt: string | null;
+        };
+        AppealQueueDto_Output: {
+            items: {
+                appealId: number;
+                answerId: number;
+                sessionId: number;
+                jdTitle: string;
+                companyName: string;
+                questionNo: number;
+                skill: string;
+                maxPoints: number;
+                /** @enum {string} */
+                status: "REQUESTED" | "RESOLVED";
+                reason: string;
+                /** Format: date-time */
+                requestedAt: string;
+                oldScore: number;
+                newScore: number | null;
+                /** Format: date-time */
+                resolvedAt: string | null;
+            }[];
+            total: number;
+            sessionsToScore: {
+                sessionId: number;
+                rowVersion: number;
+                jdTitle: string;
+                companyName: string;
+                /** @enum {string} */
+                emptyPart: "A" | "B";
+                sTest: number;
+            }[];
+        };
+        AppealDetailDto_Output: {
+            answerId: number;
+            sessionId: number;
+            rowVersion: number;
+            jdTitle: string;
+            companyName: string;
+            questionNo: number;
+            skill: string;
+            stem: string;
+            rubric: {
+                criterion: string;
+                maxPoints: number;
+            }[];
+            maxPoints: number;
+            sampleAnswer: string[];
+            answerText: string;
+            reasons: ("RUNS_DIVERGE" | "LOW_CONFIDENCE" | "FLAGGED" | "AI_FAILED" | "NEAR_THRESHOLD")[];
+            aiPasses: {
+                passNo: number;
+                points: number | null;
+                /** @enum {string|null} */
+                confidence: "LOW" | "MEDIUM" | "HIGH" | null;
+                flags: "INSTRUCTION_IN_ANSWER"[];
+                criteria: {
+                    index: number;
+                    points: number;
+                    reason: string;
+                }[];
+                failureCode: string | null;
+            }[];
+            manualGrade: {
+                criteria: {
+                    index: number;
+                    points: number;
+                }[];
+                note: string | null;
+                finalScore: number;
+                /** Format: date-time */
+                gradedAt: string;
+            } | null;
+            appealId: number;
+            /** @enum {string} */
+            status: "REQUESTED" | "RESOLVED";
+            appealReason: string;
+            /** Format: date-time */
+            requestedAt: string;
+            oldScore: number;
+            resolution: {
+                criteria: {
+                    index: number;
+                    points: number;
+                }[];
+                note: string | null;
+                newScore: number;
+                /** Format: date-time */
+                resolvedAt: string;
+            } | null;
+        };
+        AppealResolutionRequestDto: {
+            rowVersion: number;
+            criteria: {
+                index: number;
+                points: number;
+            }[];
+            note?: string | null;
+        };
+        AppealResolutionResultDto_Output: {
+            detail: {
+                answerId: number;
+                sessionId: number;
+                rowVersion: number;
+                jdTitle: string;
+                companyName: string;
+                questionNo: number;
+                skill: string;
+                stem: string;
+                rubric: {
+                    criterion: string;
+                    maxPoints: number;
+                }[];
+                maxPoints: number;
+                sampleAnswer: string | null;
+                answerText: string;
+                reasons: ("RUNS_DIVERGE" | "LOW_CONFIDENCE" | "FLAGGED" | "AI_FAILED" | "NEAR_THRESHOLD")[];
+                aiPasses: {
+                    passNo: number;
+                    points: number | null;
+                    /** @enum {string|null} */
+                    confidence: "LOW" | "MEDIUM" | "HIGH" | null;
+                    flags: "INSTRUCTION_IN_ANSWER"[];
+                    criteria: {
+                        index: number;
+                        points: number;
+                        reason: string;
+                    }[];
+                    failureCode: string | null;
+                }[];
+                manualGrade: {
+                    criteria: {
+                        index: number;
+                        points: number;
+                    }[];
+                    note: string | null;
+                    finalScore: number;
+                    /** Format: date-time */
+                    gradedAt: string;
+                } | null;
+                appealId: number;
+                /** @enum {string} */
+                status: "REQUESTED" | "RESOLVED";
+                appealReason: string;
+                /** Format: date-time */
+                requestedAt: string;
+                oldScore: number;
+                resolution: {
+                    criteria: {
+                        index: number;
+                        points: number;
+                    }[];
+                    note: string | null;
+                    newScore: number;
+                    /** Format: date-time */
+                    resolvedAt: string;
+                } | null;
+            };
+            session: {
+                sTest: number;
+                sFinal: number | null;
+            };
+        };
+        QuestionReportQueueDto_Output: {
+            items: {
+                id: number;
+                /** @enum {string} */
+                status: "DRAFT" | "VALIDATED" | "REJECTED" | "RETIRED";
+                /** @enum {string} */
+                part: "A" | "B";
+                /** @enum {string} */
+                type: "MCQ" | "ESSAY";
+                skill: string;
+                /** @enum {string} */
+                difficulty: "EASY" | "MEDIUM" | "HARD";
+                stem: string;
+                options: string[] | null;
+                correctOption: number | null;
+                explanation: string;
+                sampleAnswer: string | null;
+                rubric: {
+                    /** @description What the grader looks for */
+                    criterion: string;
+                    /** @description Points this criterion is worth at most */
+                    max_points: number;
+                }[] | null;
+                jdId: number;
+                jdTitle: string;
+                companyName: string;
+                openCount: number;
+                reports: {
+                    reportId: number;
+                    rowVersion: number;
+                    /** @enum {string} */
+                    status: "OPEN" | "REJECTED" | "ACCEPTED";
+                    reason: string;
+                    /** Format: date-time */
+                    createdAt: string;
+                    resolutionNote: string | null;
+                    /** Format: date-time */
+                    resolvedAt: string | null;
+                }[];
+            }[];
+        };
+        RejectQuestionReportRequestDto: {
+            rowVersion: number;
+            note: string;
+        };
+        QuestionReportDecisionDto_Output: {
+            reportId: number;
+            /** @enum {string} */
+            status: "OPEN" | "REJECTED" | "ACCEPTED";
+            questionId: number;
+            /** @enum {string} */
+            questionStatus: "DRAFT" | "VALIDATED" | "REJECTED" | "RETIRED";
+            bankVersion: number;
+            closedReports: number;
+            regradedSessions: number | null;
+        };
+        AcceptQuestionReportRequestDto: {
+            rowVersion: number;
+            note?: string | null;
+        };
+        ScoreRemainingPartRequestDto: {
+            rowVersion: number;
+        };
+        ScoreRemainingPartResultDto_Output: {
+            sessionId: number;
+            sTest: number;
+            sFinal: number | null;
+        };
+        RunAllocationRequestDto: {
+            rowVersion: number | null;
+        };
+        AllocationRoundViewDto_Output: {
+            id: number;
+            campaignId: number;
+            roundNo: number;
+            /** @enum {string} */
+            status: "DRAFT" | "PUBLISHED";
+            /** Format: date-time */
+            ranAt: string;
+            /** Format: date-time */
+            publishedAt: string | null;
+            rowVersion: number;
+            campaignName: string;
+            counts: {
+                students: number;
+                nominated: number;
+                unassigned: number;
+                excludedPairs: number;
+            };
+            jds: {
+                jdId: number;
+                title: string;
+                companyName: string;
+                quota: number;
+                capacity: number;
+                nominated: number;
+                fillPercent: number | null;
+                short: boolean;
+                nominations: {
+                    id: number;
+                    studentId: number;
+                    studentCode: string;
+                    fullName: string;
+                    sFinal: number;
+                    rank: number;
+                    preferenceRank: number;
+                    /** @enum {string} */
+                    status: "NOMINATED" | "INTERVIEW" | "HR_REJECTED" | "PASSED" | "RESERVE" | "INTERVIEW_FAILED" | "ACCEPTED" | "DECLINED" | "CLOSED";
+                    overrideReason: string | null;
+                }[];
+            }[];
+            unassigned: {
+                studentId: number;
+                studentCode: string;
+                fullName: string;
+                preferences: {
+                    preferenceRank: number;
+                    jdId: number;
+                    title: string;
+                    companyName: string;
+                    /** @enum {string} */
+                    reason: "FULL_WITH_HIGHER_RANKED" | "ZERO_CAPACITY" | "NOT_ELIGIBLE" | "DEMOTED" | "MANUAL_ADJUSTMENT";
+                    exclusionReasons: ("HARD_FILTER" | "BELOW_THETA_CV" | "BELOW_THETA_TEST" | "TEST_NOT_TAKEN")[];
+                }[];
+            }[];
+            adjustments: {
+                /** @enum {string} */
+                op: "add" | "remove" | "move";
+                studentId: number;
+                studentCode: string;
+                fromJdId: number | null;
+                toJdId: number | null;
+                reason: string;
+                actorId: number | null;
+                /** Format: date-time */
+                at: string;
+            }[];
+            warnings: {
+                studentId: number;
+                studentCode: string;
+                jdId: number;
+                outranksStudentId: number | null;
+                outranksStudentCode: string | null;
+            }[];
+        };
+        AllocationRoundListDto_Output: {
+            items: {
+                id: number;
+                campaignId: number;
+                roundNo: number;
+                /** @enum {string} */
+                status: "DRAFT" | "PUBLISHED";
+                /** Format: date-time */
+                ranAt: string;
+                /** Format: date-time */
+                publishedAt: string | null;
+                rowVersion: number;
+            }[];
+        };
+        AdjustNominationsRequestDto: {
+            rowVersion: number;
+            operations: ({
+                /** @enum {string} */
+                op: "add";
+                studentId: number;
+                jdId: number;
+                reason: string;
+            } | {
+                /** @enum {string} */
+                op: "remove";
+                nominationId: number;
+                reason: string;
+            } | {
+                /** @enum {string} */
+                op: "move";
+                nominationId: number;
+                jdId: number;
+                reason: string;
+            })[];
+        };
+        PublishAllocationRoundRequestDto: {
+            rowVersion: number;
+        };
+        AllocationExplanationDto_Output: {
+            roundId: number;
+            studentId: number;
+            studentCode: string;
+            fullName: string;
+            nominatedJdId: number | null;
+            items: {
+                preferenceRank: number;
+                jdId: number;
+                title: string;
+                companyName: string;
+                /** @enum {string} */
+                reason: "FULL_WITH_HIGHER_RANKED" | "ZERO_CAPACITY" | "NOT_ELIGIBLE" | "DEMOTED" | "MANUAL_ADJUSTMENT";
+                exclusionReasons: ("HARD_FILTER" | "BELOW_THETA_CV" | "BELOW_THETA_TEST" | "TEST_NOT_TAKEN")[];
+                sFinal: number | null;
+                capacity: number;
+                held: number;
+                lowestHeld: {
+                    studentCode: string;
+                    sFinal: number;
+                } | null;
+            }[];
+        };
+        MyAllocationResultsDto_Output: {
+            items: {
+                campaignId: number;
+                campaignName: string;
+                roundNo: number;
+                /** Format: date-time */
+                publishedAt: string;
+                nomination: {
+                    nominationId: number;
+                    jdId: number;
+                    title: string;
+                    companyName: string;
+                    /** @enum {string} */
+                    status: "NOMINATED" | "INTERVIEW" | "HR_REJECTED" | "PASSED" | "RESERVE" | "INTERVIEW_FAILED" | "ACCEPTED" | "DECLINED" | "CLOSED";
+                } | null;
+                preferences: {
+                    preferenceRank: number;
+                    jdId: number;
+                    title: string;
+                    companyName: string;
+                    /** @enum {string} */
+                    reason: "FULL_WITH_HIGHER_RANKED" | "ZERO_CAPACITY" | "NOT_ELIGIBLE" | "DEMOTED" | "MANUAL_ADJUSTMENT";
+                    exclusionReasons: ("HARD_FILTER" | "BELOW_THETA_CV" | "BELOW_THETA_TEST" | "TEST_NOT_TAKEN")[];
+                    sFinal: number | null;
+                }[];
+            }[];
+        };
+        SupplementaryOverviewDto_Output: {
+            campaignId: number;
+            /** @enum {string} */
+            campaignStatus: "DRAFT" | "INTAKE" | "PREFERENCE_SELECTION" | "TESTING" | "ALLOCATION_REVIEW" | "SUPPLEMENTARY" | "CLOSED" | "CANCELLED";
+            campaignRowVersion: number;
+            rMax: number;
+            roundsRun: number;
+            roundsLeft: number;
+            latestRound: {
+                id: number;
+                roundNo: number;
+                /** @enum {string} */
+                status: "DRAFT" | "PUBLISHED";
+            } | null;
+            nextRound: {
+                roundNo: number;
+                opened: boolean;
+                /** Format: date-time */
+                openedAt: string | null;
+            } | null;
+            queue: {
+                students: number;
+                demoted: number;
+                excluded: number;
+            };
+            jds: {
+                jdId: number;
+                title: string;
+                companyName: string;
+                quota: number;
+                accepted: number;
+                inProcess: number;
+                capacity: number;
+                supplementRequested: boolean;
+            }[];
+            open: {
+                allowed: boolean;
+                blockers: ("CAMPAIGN_PHASE" | "LATEST_ROUND_NOT_PUBLISHED" | "ROUND_ALREADY_OPEN" | "R_MAX_REACHED" | "REVIEW_PENDING" | "QUEUE_EMPTY" | "NO_CAPACITY")[];
+                reviewPending: number;
+                /** Format: date-time */
+                reviewDueAt: string | null;
+            };
+            close: {
+                allowed: boolean;
+                blockers: ("CAMPAIGN_PHASE" | "NO_PUBLISHED_ROUND" | "DRAFT_ROUND" | "ACTIVE_NOMINATIONS")[];
+                running: {
+                    nominationId: number;
+                    roundNo: number;
+                    studentId: number;
+                    studentCode: string;
+                    fullName: string;
+                    jdId: number;
+                    jdTitle: string;
+                    /** @enum {string} */
+                    status: "NOMINATED" | "INTERVIEW" | "HR_REJECTED" | "PASSED" | "RESERVE" | "INTERVIEW_FAILED" | "ACCEPTED" | "DECLINED" | "CLOSED";
+                }[];
+                unplaced: {
+                    studentId: number;
+                    studentCode: string;
+                    fullName: string;
+                }[];
+            };
+        };
+        CloseCampaignRequestDto: {
+            rowVersion: number;
+        };
+        CloseCampaignResultDto_Output: {
+            campaignId: number;
+            /** @enum {string} */
+            status: "CLOSED";
+            /** Format: date-time */
+            closedAt: string;
+            closedPreferences: number;
+            unplaced: {
+                studentId: number;
+                studentCode: string;
+                fullName: string;
+            }[];
+        };
+        JdNominationListDto_Output: {
+            jd: {
+                jdId: number;
+                title: string;
+                quota: number;
+                campaignId: number;
+            };
+            invitedCount: number;
+            supplement: {
+                /** @enum {string|null} */
+                blockedBy: "NO_PUBLISHED_ROUND" | "QUOTA_REACHED" | "ALREADY_REQUESTED" | "PHASE_CLOSED" | null;
+                /** Format: date-time */
+                requestedAt: string | null;
+            };
+            items: {
+                nominationId: number;
+                roundNo: number;
+                /** Format: date-time */
+                publishedAt: string;
+                student: {
+                    studentId: number;
+                    studentCode: string;
+                    fullName: string;
+                };
+                sCv: number | null;
+                sTest: number | null;
+                sFinal: number;
+                /** @enum {string} */
+                status: "NOMINATED" | "INTERVIEW" | "HR_REJECTED" | "PASSED" | "RESERVE" | "INTERVIEW_FAILED" | "ACCEPTED" | "DECLINED" | "CLOSED";
+                /** Format: date-time */
+                reviewDueAt: string;
+                rowVersion: number;
+                review: {
+                    /** @enum {string} */
+                    decision: "INVITE" | "REJECT";
+                    /** @enum {string|null} */
+                    reasonCode: "MISSING_SKILLS" | "TEST_BELOW_EXPECTATION" | "POSITION_FILLED" | "OTHER" | null;
+                    note: string | null;
+                    /** Format: date-time */
+                    decidedAt: string;
+                } | null;
+            }[];
+        };
+        NominationDetailDto_Output: {
+            nominationId: number;
+            rowVersion: number;
+            /** @enum {string} */
+            status: "NOMINATED" | "INTERVIEW" | "HR_REJECTED" | "PASSED" | "RESERVE" | "INTERVIEW_FAILED" | "ACCEPTED" | "DECLINED" | "CLOSED";
+            roundNo: number;
+            /** Format: date-time */
+            publishedAt: string;
+            /** Format: date-time */
+            reviewDueAt: string;
+            jd: {
+                jdId: number;
+                title: string;
+            };
+            student: {
+                studentId: number;
+                studentCode: string;
+                fullName: string;
+            };
+            scores: {
+                sCv: number | null;
+                sTest: number | null;
+                sFinal: number;
+            };
+            cv: {
+                fileId: string;
+                fileName: string;
+                /**
+                 * CvProfile
+                 * @description Competence profile of a CV, without its personal section; skills mapped to the catalogue (FR-11)
+                 */
+                profile: {
+                    /** @description Career objective or summary as written; no personal details */
+                    summary: string | null;
+                    /** @description Education, most recent first */
+                    education: {
+                        /** @description School or university */
+                        institution: string;
+                        /** @description Degree or programme level, e.g. "Kỹ sư", "Cử nhân" */
+                        degree: string | null;
+                        /** @description Major or field of study */
+                        major: string | null;
+                        /** @description Start as written */
+                        start: string | null;
+                        /** @description End as written; "hiện tại" when ongoing */
+                        end: string | null;
+                        /** @description GPA as written, with its scale, e.g. "3.2/4" */
+                        gpa: string | null;
+                    }[];
+                    /** @description Skills, one entry each */
+                    skills: {
+                        /** @description Skill name as the CV writes it */
+                        name: string;
+                        /** @description Name of the catalogue skill it maps to; null when match is NEW */
+                        canonical_name: string | null;
+                        /**
+                         * SkillMatch
+                         * @description ALIAS = its key equals the key of a catalogue name or alias, EMBEDDING = cosine to a catalogue skill at or above the threshold, NEW = not in the catalogue
+                         * @enum {string}
+                         */
+                        match: "ALIAS" | "EMBEDDING" | "NEW";
+                    }[];
+                    /** @description Projects */
+                    projects: {
+                        /** @description Project name */
+                        name: string;
+                        /** @description The student's role in the project */
+                        role: string | null;
+                        /** @description What the project does and what the student did, as written */
+                        description: string | null;
+                        /** @description Languages, frameworks and tools the project used */
+                        technologies: string[];
+                        /** @description Start as written */
+                        start: string | null;
+                        /** @description End as written */
+                        end: string | null;
+                    }[];
+                    /** @description Work experience */
+                    experience: {
+                        /** @description Company or organisation */
+                        organization: string;
+                        /** @description Job title */
+                        position: string | null;
+                        /** @description Work done, as written */
+                        description: string | null;
+                        /** @description Start as written */
+                        start: string | null;
+                        /** @description End as written; "hiện tại" when ongoing */
+                        end: string | null;
+                    }[];
+                    /** @description Foreign languages */
+                    languages: {
+                        /** @description Language, e.g. "Tiếng Anh" */
+                        language: string;
+                        /** @description Level or certificate as written, e.g. "TOEIC 650", "N3" */
+                        level: string | null;
+                    }[];
+                    /** @description Certificates and awards */
+                    certificates: {
+                        /** @description Certificate or award */
+                        name: string;
+                        /** @description Who issued it */
+                        issuer: string | null;
+                        /** @description When, as written */
+                        year: string | null;
+                    }[];
+                } | null;
+            } | null;
+            match: {
+                sCv: number;
+                breakdown: {
+                    /** @enum {string} */
+                    criterion: "must_have" | "nice_to_have" | "project" | "education" | "language";
+                    applicable: boolean;
+                    scoreX100: number | null;
+                    weightBp: number;
+                    effectiveWeightBp: number;
+                    contributionX100: number;
+                }[];
+                skills: {
+                    must_have: {
+                        /** @description Skill name exactly as the JD requirements list it */
+                        skill: string;
+                        /**
+                         * SkillLevel
+                         * @description BASIC = basic: used in at least 1 project, experience or certificate; INTERMEDIATE = working knowledge: used in at least 2 projects or experience entries; ADVANCED = proficient: at least 6 months of work or internship experience using it
+                         * @enum {string}
+                         */
+                        level_required: "BASIC" | "INTERMEDIATE" | "ADVANCED";
+                        /**
+                         * MatchVerdict
+                         * @description MET = the CV shows the required level; PARTIAL = only listed, below the required level, or a skill of the same family; NOT_MET = no evidence
+                         * @enum {string}
+                         */
+                        verdict: "MET" | "PARTIAL" | "NOT_MET";
+                        /** @description Quote copied from the CV that supports the verdict; null when NOT_MET */
+                        evidence: string | null;
+                        /**
+                         * MatchKind
+                         * @description EXACT = the CV shows the skill itself; IMPLIED = only skills that imply it; FAMILY = a skill of the same family; NONE = no match
+                         * @enum {string}
+                         */
+                        match_kind: "EXACT" | "IMPLIED" | "FAMILY" | "NONE";
+                        /** @description Evidence tier of the matched skill: 0 none, 1 listed, 2 used, 3 used often, 4 proficient (CONTEXT D44) */
+                        tier: number;
+                        /** @description Catalogue skill of the CV the match goes through for IMPLIED and FAMILY; null for EXACT and NONE */
+                        via: string | null;
+                        /** @description CV entries the tier rests on: experience, projects, certificates, then the skills list */
+                        sources: {
+                            /**
+                             * EvidenceSection
+                             * @description CV list of a source entry: skills, projects, experience or certificates
+                             * @enum {string}
+                             */
+                            section: "SKILLS_LIST" | "PROJECT" | "EXPERIENCE" | "CERTIFICATE";
+                            /** @description Position of the entry in its CV list, from 0 */
+                            index: number;
+                            /** @description The words of the entry that name the skill, copied from the CV */
+                            text: string;
+                        }[];
+                    }[];
+                    nice_to_have: {
+                        /** @description Skill name exactly as the JD requirements list it */
+                        skill: string;
+                        /**
+                         * SkillLevel
+                         * @description BASIC = basic: used in at least 1 project, experience or certificate; INTERMEDIATE = working knowledge: used in at least 2 projects or experience entries; ADVANCED = proficient: at least 6 months of work or internship experience using it
+                         * @enum {string}
+                         */
+                        level_required: "BASIC" | "INTERMEDIATE" | "ADVANCED";
+                        /**
+                         * MatchVerdict
+                         * @description MET = the CV shows the required level; PARTIAL = only listed, below the required level, or a skill of the same family; NOT_MET = no evidence
+                         * @enum {string}
+                         */
+                        verdict: "MET" | "PARTIAL" | "NOT_MET";
+                        /** @description Quote copied from the CV that supports the verdict; null when NOT_MET */
+                        evidence: string | null;
+                        /**
+                         * MatchKind
+                         * @description EXACT = the CV shows the skill itself; IMPLIED = only skills that imply it; FAMILY = a skill of the same family; NONE = no match
+                         * @enum {string}
+                         */
+                        match_kind: "EXACT" | "IMPLIED" | "FAMILY" | "NONE";
+                        /** @description Evidence tier of the matched skill: 0 none, 1 listed, 2 used, 3 used often, 4 proficient (CONTEXT D44) */
+                        tier: number;
+                        /** @description Catalogue skill of the CV the match goes through for IMPLIED and FAMILY; null for EXACT and NONE */
+                        via: string | null;
+                        /** @description CV entries the tier rests on: experience, projects, certificates, then the skills list */
+                        sources: {
+                            /**
+                             * EvidenceSection
+                             * @description CV list of a source entry: skills, projects, experience or certificates
+                             * @enum {string}
+                             */
+                            section: "SKILLS_LIST" | "PROJECT" | "EXPERIENCE" | "CERTIFICATE";
+                            /** @description Position of the entry in its CV list, from 0 */
+                            index: number;
+                            /** @description The words of the entry that name the skill, copied from the CV */
+                            text: string;
+                        }[];
+                    }[];
+                };
+                zones: {
+                    /** @enum {string} */
+                    zone: "FOUNDATION" | "BACKEND" | "FRONTEND" | "MOBILE" | "DATABASE" | "DATA_AI" | "DEVOPS_CLOUD" | "TESTING_QA" | "BUSINESS_ANALYSIS" | "PROCESS" | "SECURITY_NETWORK" | "EMBEDDED_IOT" | "GAME_DEV" | "BLOCKCHAIN" | "SOFT_SKILL";
+                    demandWeightX100: number;
+                    coverageX100: number;
+                }[];
+                /**
+                 * MatchLanguageVerdict
+                 * @description How well the languages and certificates meet the JD, computed by code (CONTEXT D42, D45)
+                 */
+                language: {
+                    /**
+                     * MatchVerdict
+                     * @description MET = the CV shows the required level; PARTIAL = only listed, below the required level, or a skill of the same family; NOT_MET = no evidence
+                     * @enum {string}
+                     */
+                    verdict: "MET" | "PARTIAL" | "NOT_MET";
+                    /** @description Quote copied from the CV that supports the verdict; null when NOT_MET */
+                    evidence: string | null;
+                    /** @description The required and preferred languages of the JD with their CEFR levels, joined by "; " */
+                    required: string;
+                    /** @description The languages and certificates of the student with their CEFR levels, joined by "; "; null when none */
+                    held: string | null;
+                } | null;
+                /**
+                 * MatchEducation
+                 * @description Major against the JD, computed by code (CONTEXT D42, D45); the GPA comes from the school record, not from the CV (CONTEXT D41)
+                 */
+                education: {
+                    /**
+                     * MajorMatch
+                     * @description EXACT = the major the JD asks for, RELATED = a close major, OTHER = unrelated
+                     * @enum {string}
+                     */
+                    major_match: "EXACT" | "RELATED" | "OTHER";
+                    /** @description The major is in no major group, or the student has none, so it counts as OTHER */
+                    major_unrecognized: boolean;
+                };
+                project: {
+                    score: number;
+                    reason: string;
+                    quotes: {
+                        quote: string;
+                        matched: boolean;
+                    }[];
+                };
+                gaps: {
+                    skill: string;
+                    /** @enum {string} */
+                    group: "must_have" | "nice_to_have";
+                    /**
+                     * SkillLevel
+                     * @description BASIC = basic: used in at least 1 project, experience or certificate; INTERMEDIATE = working knowledge: used in at least 2 projects or experience entries; ADVANCED = proficient: at least 6 months of work or internship experience using it
+                     * @enum {string}
+                     */
+                    levelRequired: "BASIC" | "INTERMEDIATE" | "ADVANCED";
+                    /** @enum {string} */
+                    verdict: "PARTIAL" | "NOT_MET";
+                }[];
+            } | null;
+            test: {
+                /** Format: date-time */
+                submittedAt: string | null;
+                skills: {
+                    skill: string;
+                    score: number | null;
+                }[];
+            } | null;
+            cvTrust: {
+                /** @enum {string} */
+                state: "NONE" | "PENDING" | "FAILED" | "DONE";
+                trustScore: number | null;
+                /** @enum {string|null} */
+                trustLevel: "HIGH" | "MEDIUM" | "LOW" | null;
+                questions: {
+                    no: number;
+                    stem: string;
+                    /** @enum {string} */
+                    claimSection: "PROJECT" | "EXPERIENCE" | "SKILLS_LIST";
+                    claimLabel: string;
+                    answer: string | null;
+                    /** @enum {string|null} */
+                    verdict: "CONSISTENT" | "PARTIAL" | "INCONSISTENT" | "NO_ANSWER" | null;
+                    quote: string | null;
+                    reason: string | null;
+                }[];
+            };
+            warnings: {
+                /** @enum {string} */
+                code: "INSTRUCTION_IN_ANSWER";
+                count: number;
+            }[];
+            review: {
+                /** @enum {string} */
+                decision: "INVITE" | "REJECT";
+                /** @enum {string|null} */
+                reasonCode: "MISSING_SKILLS" | "TEST_BELOW_EXPECTATION" | "POSITION_FILLED" | "OTHER" | null;
+                note: string | null;
+                /** Format: date-time */
+                decidedAt: string;
+            } | null;
+        };
+        HrDecisionRequestDto: {
+            /** @enum {string} */
+            decision: "INVITE" | "REJECT";
+            rowVersion: number;
+            /** @enum {string|null} */
+            reasonCode?: "MISSING_SKILLS" | "TEST_BELOW_EXPECTATION" | "POSITION_FILLED" | "OTHER" | null;
+            note?: string | null;
+        };
+        HrDecisionResultDto_Output: {
+            nominationId: number;
+            /** @enum {string} */
+            status: "NOMINATED" | "INTERVIEW" | "HR_REJECTED" | "PASSED" | "RESERVE" | "INTERVIEW_FAILED" | "ACCEPTED" | "DECLINED" | "CLOSED";
+            rowVersion: number;
+            review: {
+                /** @enum {string} */
+                decision: "INVITE" | "REJECT";
+                /** @enum {string|null} */
+                reasonCode: "MISSING_SKILLS" | "TEST_BELOW_EXPECTATION" | "POSITION_FILLED" | "OTHER" | null;
+                note: string | null;
+                /** Format: date-time */
+                decidedAt: string;
+            };
+        };
+        SupplementRequestBodyDto: {
+            note: string;
+        };
+        SupplementRequestDto_Output: {
+            id: number;
+            campaignId: number;
+            jdId: number;
+            roundId: number;
+            note: string;
+            invitedCount: number;
+            quota: number;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ReviewDeadlineListDto_Output: {
+            items: {
+                roundId: number;
+                jdId: number;
+                jdTitle: string;
+                companyName: string;
+                /** Format: date-time */
+                dueAt: string;
+                extended: boolean;
+                pendingCount: number;
+                nominationCount: number;
+            }[];
+        };
+        ReviewDeadlineExtensionRequestDto: {
+            roundId: number;
+            /** Format: date-time */
+            dueAt: string;
+            reason: string;
+        };
+        ReviewDeadlineDto_Output: {
+            roundId: number;
+            jdId: number;
+            jdTitle: string;
+            companyName: string;
+            /** Format: date-time */
+            dueAt: string;
+            extended: boolean;
+            pendingCount: number;
+            nominationCount: number;
+        };
+        MyNominationReviewsDto_Output: {
+            items: {
+                nominationId: number;
+                /** @enum {string} */
+                decision: "INVITE" | "REJECT";
+                /** @enum {string|null} */
+                reasonCode: "MISSING_SKILLS" | "TEST_BELOW_EXPECTATION" | "POSITION_FILLED" | "OTHER" | null;
+            }[];
+        };
+        ScheduleInterviewRequestDto: {
+            /** Format: date-time */
+            scheduledAt: string;
+            /** @enum {string} */
+            mode: "ONLINE" | "OFFLINE";
+            location: string;
+            nominationId: number;
+        };
+        StaffInterviewViewDto_Output: {
+            interviewId: number;
+            nominationId: number;
+            /** @enum {string} */
+            status: "SCHEDULED" | "CONFIRMED" | "RESCHEDULE_REQUESTED" | "DONE";
+            /** Format: date-time */
+            scheduledAt: string;
+            /** @enum {string} */
+            mode: "ONLINE" | "OFFLINE";
+            location: string;
+            /** Format: date-time */
+            confirmedAt: string | null;
+            /** Format: date-time */
+            rescheduleRequestedAt: string | null;
+            rescheduleNote: string[];
+            /** @enum {string|null} */
+            result: "PASSED" | "RESERVE" | "FAILED" | "ABSENT" | null;
+            /** Format: date-time */
+            resultAt: string | null;
+            rowVersion: number;
+            resultNote: string[];
+        };
+        RescheduleInterviewRequestDto: {
+            /** Format: date-time */
+            scheduledAt: string;
+            /** @enum {string} */
+            mode: "ONLINE" | "OFFLINE";
+            location: string;
+            rowVersion: number;
+        };
+        RowVersionBodyDto: {
+            rowVersion: number;
+        };
+        InterviewViewDto_Output: {
+            interviewId: number;
+            nominationId: number;
+            /** @enum {string} */
+            status: "SCHEDULED" | "CONFIRMED" | "RESCHEDULE_REQUESTED" | "DONE";
+            /** Format: date-time */
+            scheduledAt: string;
+            /** @enum {string} */
+            mode: "ONLINE" | "OFFLINE";
+            location: string;
+            /** Format: date-time */
+            confirmedAt: string | null;
+            /** Format: date-time */
+            rescheduleRequestedAt: string | null;
+            rescheduleNote: string[];
+            /** @enum {string|null} */
+            result: "PASSED" | "RESERVE" | "FAILED" | "ABSENT" | null;
+            /** Format: date-time */
+            resultAt: string | null;
+            rowVersion: number;
+        };
+        RescheduleRequestBodyDto: {
+            rowVersion: number;
+            note: string;
+        };
+        InterviewResultRequestDto: {
+            /** @enum {string} */
+            result: "PASSED" | "RESERVE" | "FAILED" | "ABSENT";
+            note?: string | null;
+            rowVersion: number;
+        };
+        InterviewResultResponseDto_Output: {
+            nominationId: number;
+            /** @enum {string} */
+            nominationStatus: "NOMINATED" | "INTERVIEW" | "HR_REJECTED" | "PASSED" | "RESERVE" | "INTERVIEW_FAILED" | "ACCEPTED" | "DECLINED" | "CLOSED";
+            reservedForQuota: boolean;
+            interview: {
+                interviewId: number;
+                nominationId: number;
+                /** @enum {string} */
+                status: "SCHEDULED" | "CONFIRMED" | "RESCHEDULE_REQUESTED" | "DONE";
+                /** Format: date-time */
+                scheduledAt: string;
+                /** @enum {string} */
+                mode: "ONLINE" | "OFFLINE";
+                location: string;
+                /** Format: date-time */
+                confirmedAt: string | null;
+                /** Format: date-time */
+                rescheduleRequestedAt: string | null;
+                rescheduleNote: string | null;
+                /** @enum {string|null} */
+                result: "PASSED" | "RESERVE" | "FAILED" | "ABSENT" | null;
+                /** Format: date-time */
+                resultAt: string | null;
+                rowVersion: number;
+                resultNote: string | null;
+            };
+            offer: {
+                offerId: number;
+                nominationId: number;
+                /** @enum {string} */
+                status: "PENDING" | "ACCEPTED" | "DECLINED" | "EXPIRED";
+                /** Format: date-time */
+                sentAt: string;
+                /** Format: date-time */
+                expiresAt: string;
+                /** Format: date-time */
+                respondedAt: string | null;
+                rowVersion: number;
+            } | null;
+            slots: {
+                quota: number;
+                accepted: number;
+                passed: number;
+                reserve: number;
+            };
+        };
+        JdInterviewListDto_Output: {
+            jd: {
+                jdId: number;
+                title: string;
+                campaignId: number;
+            };
+            slots: {
+                quota: number;
+                accepted: number;
+                passed: number;
+                reserve: number;
+            };
+            items: {
+                nominationId: number;
+                /** @enum {string} */
+                nominationStatus: "NOMINATED" | "INTERVIEW" | "HR_REJECTED" | "PASSED" | "RESERVE" | "INTERVIEW_FAILED" | "ACCEPTED" | "DECLINED" | "CLOSED";
+                student: {
+                    studentId: number;
+                    studentCode: string;
+                    fullName: string;
+                };
+                sFinal: number;
+                interview: {
+                    interviewId: number;
+                    nominationId: number;
+                    /** @enum {string} */
+                    status: "SCHEDULED" | "CONFIRMED" | "RESCHEDULE_REQUESTED" | "DONE";
+                    /** Format: date-time */
+                    scheduledAt: string;
+                    /** @enum {string} */
+                    mode: "ONLINE" | "OFFLINE";
+                    location: string;
+                    /** Format: date-time */
+                    confirmedAt: string | null;
+                    /** Format: date-time */
+                    rescheduleRequestedAt: string | null;
+                    rescheduleNote: string | null;
+                    /** @enum {string|null} */
+                    result: "PASSED" | "RESERVE" | "FAILED" | "ABSENT" | null;
+                    /** Format: date-time */
+                    resultAt: string | null;
+                    rowVersion: number;
+                    resultNote: string | null;
+                } | null;
+                offer: {
+                    offerId: number;
+                    nominationId: number;
+                    /** @enum {string} */
+                    status: "PENDING" | "ACCEPTED" | "DECLINED" | "EXPIRED";
+                    /** Format: date-time */
+                    sentAt: string;
+                    /** Format: date-time */
+                    expiresAt: string;
+                    /** Format: date-time */
+                    respondedAt: string | null;
+                    rowVersion: number;
+                } | null;
+            }[];
+        };
+        MyInterviewsDto_Output: {
+            items: {
+                nominationId: number;
+                /** @enum {string} */
+                nominationStatus: "NOMINATED" | "INTERVIEW" | "HR_REJECTED" | "PASSED" | "RESERVE" | "INTERVIEW_FAILED" | "ACCEPTED" | "DECLINED" | "CLOSED";
+                jd: {
+                    jdId: number;
+                    title: string;
+                    companyName: string;
+                };
+                interview: {
+                    interviewId: number;
+                    nominationId: number;
+                    /** @enum {string} */
+                    status: "SCHEDULED" | "CONFIRMED" | "RESCHEDULE_REQUESTED" | "DONE";
+                    /** Format: date-time */
+                    scheduledAt: string;
+                    /** @enum {string} */
+                    mode: "ONLINE" | "OFFLINE";
+                    location: string;
+                    /** Format: date-time */
+                    confirmedAt: string | null;
+                    /** Format: date-time */
+                    rescheduleRequestedAt: string | null;
+                    rescheduleNote: string | null;
+                    /** @enum {string|null} */
+                    result: "PASSED" | "RESERVE" | "FAILED" | "ABSENT" | null;
+                    /** Format: date-time */
+                    resultAt: string | null;
+                    rowVersion: number;
+                } | null;
+                offer: {
+                    offerId: number;
+                    nominationId: number;
+                    /** @enum {string} */
+                    status: "PENDING" | "ACCEPTED" | "DECLINED" | "EXPIRED";
+                    /** Format: date-time */
+                    sentAt: string;
+                    /** Format: date-time */
+                    expiresAt: string;
+                    /** Format: date-time */
+                    respondedAt: string | null;
+                    rowVersion: number;
+                } | null;
+                /** @enum {string} */
+                offerDeclinePolicy: "DEMOTE" | "EXCLUDE";
+            }[];
+        };
+        OfferAnswerResponseDto_Output: {
+            offer: {
+                offerId: number;
+                nominationId: number;
+                /** @enum {string} */
+                status: "PENDING" | "ACCEPTED" | "DECLINED" | "EXPIRED";
+                /** Format: date-time */
+                sentAt: string;
+                /** Format: date-time */
+                expiresAt: string;
+                /** Format: date-time */
+                respondedAt: string | null;
+                rowVersion: number;
+            };
+            /** @enum {string} */
+            nominationStatus: "NOMINATED" | "INTERVIEW" | "HR_REJECTED" | "PASSED" | "RESERVE" | "INTERVIEW_FAILED" | "ACCEPTED" | "DECLINED" | "CLOSED";
+        };
+        CampaignDashboardDto_Output: {
+            campaign: {
+                id: number;
+                name: string;
+                /** @enum {string} */
+                status: "DRAFT" | "INTAKE" | "PREFERENCE_SELECTION" | "TESTING" | "ALLOCATION_REVIEW" | "SUPPLEMENTARY" | "CLOSED" | "CANCELLED";
+            };
+            funnel: {
+                /** @enum {string} */
+                stage: "CV_SUBMITTED" | "PROFILE_CONFIRMED" | "PREFERENCES_CHOSEN" | "TEST_SUBMITTED" | "NOMINATED" | "INTERVIEW_INVITED" | "INTERVIEW_PASSED" | "OFFER_ACCEPTED";
+                students: number;
+                conversion: {
+                    numerator: number;
+                    denominator: number;
+                } | null;
+            }[];
+            fillRates: {
+                rows: {
+                    jdId: number;
+                    title: string;
+                    companyName: string;
+                    /** @enum {string} */
+                    jdStatus: "DRAFT" | "PENDING_HR_CONFIRMATION" | "PENDING_APPROVAL" | "APPROVED" | "RECRUITING" | "FILLED" | "CLOSED";
+                    quota: number;
+                    accepted: number;
+                    inProgress: number;
+                    rate: {
+                        numerator: number;
+                        denominator: number;
+                    } | null;
+                }[];
+                total: {
+                    quota: number;
+                    accepted: number;
+                    inProgress: number;
+                    rate: {
+                        numerator: number;
+                        denominator: number;
+                    } | null;
+                };
+            };
+            preferenceHeatmap: {
+                ranks: number[];
+                rows: {
+                    jdId: number;
+                    title: string;
+                    companyName: string;
+                    /** @enum {string} */
+                    jdStatus: "DRAFT" | "PENDING_HR_CONFIRMATION" | "PENDING_APPROVAL" | "APPROVED" | "RECRUITING" | "FILLED" | "CLOSED";
+                    quota: number;
+                    cells: {
+                        rank: number;
+                        count: number;
+                        ratio: {
+                            numerator: number;
+                            denominator: number;
+                        } | null;
+                        /** @enum {string|null} */
+                        level: "LOW" | "MEDIUM" | "HIGH" | null;
+                    }[];
+                    total: {
+                        count: number;
+                        ratio: {
+                            numerator: number;
+                            denominator: number;
+                        } | null;
+                        /** @enum {string|null} */
+                        level: "LOW" | "MEDIUM" | "HIGH" | null;
+                    };
+                    underSubscribed: boolean;
+                }[];
+            };
+            underSubscribedJds: {
+                jdId: number;
+                title: string;
+                companyName: string;
+                nvCount: number;
+                quota: number;
+            }[];
+            /** Format: date-time */
+            generatedAt: string;
+        };
+        ExportCampaignReportRequestDto: {
+            /** @enum {string} */
+            format: "xlsx" | "pdf";
+        };
+        CampaignReportDto_Output: {
+            reportId: string;
+            /** @enum {string} */
+            format: "xlsx" | "pdf";
+            /** Format: date-time */
+            exportedAt: string;
+            exportedBy: {
+                userId: number;
+                fullName: string | null;
+            };
+            sizeBytes: number;
+        };
+        CampaignReportListDto_Output: {
+            items: {
+                reportId: string;
+                /** @enum {string} */
+                format: "xlsx" | "pdf";
+                /** Format: date-time */
+                exportedAt: string;
+                exportedBy: {
+                    userId: number;
+                    fullName: string | null;
+                };
+                sizeBytes: number;
+            }[];
+        };
+        CampaignReportUrlDto_Output: {
+            /** Format: uri */
+            url: string;
+            /** Format: date-time */
+            expiresAt: string;
         };
     };
     responses: never;
@@ -1776,6 +6253,48 @@ export interface operations {
             };
         };
     };
+    AuthController_forgotPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ForgotPasswordRequestDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthController_resetPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResetPasswordRequestDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     AuthController_refresh: {
         parameters: {
             query?: never;
@@ -1831,10 +6350,77 @@ export interface operations {
             };
         };
     };
+    AccountController_profile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyProfileDto_Output"];
+                };
+            };
+        };
+    };
+    AccountController_updateProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMyProfileRequestDto"];
+            };
+        };
+        responses: {
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyProfileDto_Output"];
+                };
+            };
+        };
+    };
+    AccountController_changePassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePasswordRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthSessionDto_Output"];
+                };
+            };
+        };
+    };
     AdminUsersController_list: {
         parameters: {
             query?: {
                 role?: "CENTER" | "STUDENT" | "HR" | "ADMIN";
+                query?: string;
+                status?: "PENDING" | "ACTIVE" | "LOCKED";
                 limit?: number;
                 offset?: number;
             };
@@ -1874,6 +6460,167 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["UserSummaryDto_Output"];
                 };
+            };
+        };
+    };
+    AdminUsersController_setStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateUserStatusRequestDto"];
+            };
+        };
+        responses: {
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserSummaryDto_Output"];
+                };
+            };
+        };
+    };
+    StudentsRosterController_list: {
+        parameters: {
+            query?: {
+                query?: string;
+                status?: "PENDING" | "ACTIVE" | "LOCKED";
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RosterListDto_Output"];
+                };
+            };
+        };
+    };
+    StudentsRosterController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RosterStudentInputDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RosterStudentDto_Output"];
+                };
+            };
+        };
+    };
+    StudentsRosterController_template: {
+        parameters: {
+            query?: {
+                format?: "xlsx" | "csv";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StudentsRosterController_import: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RosterImportResultDto_Output"];
+                };
+            };
+        };
+    };
+    StudentsRosterController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateRosterStudentRequestDto"];
+            };
+        };
+        responses: {
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RosterStudentDto_Output"];
+                };
+            };
+        };
+    };
+    StudentsRosterController_resend: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -1966,6 +6713,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CvDto_Output"];
+                };
+            };
+        };
+    };
+    CvController_reuse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReuseCvRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CvDto_Output"];
+                };
+            };
+        };
+    };
+    CvController_listReusable: {
+        parameters: {
+            query: {
+                campaignId: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReusableCvListDto_Output"];
                 };
             };
         };
@@ -2144,6 +6935,27 @@ export interface operations {
             };
         };
     };
+    CampaignController_remove: {
+        parameters: {
+            query: {
+                rowVersion: string;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     CampaignController_update: {
         parameters: {
             query?: never;
@@ -2194,6 +7006,31 @@ export interface operations {
             };
         };
     };
+    CampaignController_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelCampaignRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignDto_Output"];
+                };
+            };
+        };
+    };
     SkillsController_search: {
         parameters: {
             query?: {
@@ -2220,6 +7057,7 @@ export interface operations {
         parameters: {
             query?: {
                 status?: "PENDING" | "APPROVED" | "REJECTED" | "MERGED";
+                zone?: "FOUNDATION" | "BACKEND" | "FRONTEND" | "MOBILE" | "DATABASE" | "DATA_AI" | "DEVOPS_CLOUD" | "TESTING_QA" | "BUSINESS_ANALYSIS" | "PROCESS" | "SECURITY_NETWORK" | "EMBEDDED_IOT" | "GAME_DEV" | "BLOCKCHAIN" | "SOFT_SKILL";
             };
             header?: never;
             path?: never;
@@ -2299,6 +7137,31 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["RejectSkillRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminSkillDto_Output"];
+                };
+            };
+        };
+    };
+    AdminSkillsController_updateTaxonomy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSkillTaxonomyRequestDto"];
             };
         };
         responses: {
@@ -2442,6 +7305,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HrAccountListDto_Output"];
+                };
+            };
+        };
+    };
+    MyCompanyController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyDto_Output"];
+                };
+            };
+        };
+    };
+    MyCompanyController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMyCompanyRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyDto_Output"];
                 };
             };
         };
@@ -2763,6 +7668,1534 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    MatchingRunsController_start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchingRunDto_Output"];
+                };
+            };
+        };
+    };
+    MeShortlistController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShortlistResponseDto_Output"];
+                };
+            };
+        };
+    };
+    MeJdsController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentJdDetailDto_Output"];
+                };
+            };
+        };
+    };
+    MePreferencesController_replace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplacePreferencesRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreferenceListDto_Output"];
+                };
+            };
+        };
+    };
+    BlueprintController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamBlueprintViewDto_Output"];
+                };
+            };
+        };
+    };
+    BlueprintController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateExamBlueprintRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamBlueprintViewDto_Output"];
+                };
+            };
+        };
+    };
+    BlueprintController_generate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionGenerationRunDto_Output"];
+                };
+            };
+        };
+    };
+    BlueprintController_validate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionGenerationRunDto_Output"];
+                };
+            };
+        };
+    };
+    QuestionBankController_listQuestions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankQuestionListDto_Output"];
+                };
+            };
+        };
+    };
+    QuestionBankController_lock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LockQuestionBankRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamBlueprintViewDto_Output"];
+                };
+            };
+        };
+    };
+    QuestionController_reject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RejectQuestionRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RejectQuestionResultDto_Output"];
+                };
+            };
+        };
+    };
+    ReviewSampleController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionReviewSampleDto_Output"];
+                };
+            };
+        };
+    };
+    ReviewSampleController_review: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitQuestionReviewRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionReviewSampleDto_Output"];
+                };
+            };
+        };
+    };
+    ManualQuestionsController_template: {
+        parameters: {
+            query?: {
+                format?: "xlsx" | "csv";
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ManualQuestionsController_preview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionImportPreviewDto_Output"];
+                };
+            };
+        };
+    };
+    ManualQuestionsController_save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveManualQuestionsRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaveManualQuestionsResultDto_Output"];
+                };
+            };
+        };
+    };
+    ManualQuestionsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManualQuestionListDto_Output"];
+                };
+            };
+        };
+    };
+    ExamSessionController_overview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyExamsResponseDto_Output"];
+                };
+            };
+        };
+    };
+    ExamSessionController_start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamPaperDto_Output"];
+                };
+            };
+        };
+    };
+    ExamSessionController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamPaperDto_Output"];
+                };
+            };
+        };
+    };
+    ExamSessionController_saveAnswers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveExamAnswersRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaveExamAnswersResultDto_Output"];
+                };
+            };
+        };
+    };
+    ExamSessionController_result: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamResultDto_Output"];
+                };
+            };
+        };
+    };
+    ExamSessionController_submit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamSubmissionDto_Output"];
+                };
+            };
+        };
+    };
+    EssayGradingController_dispatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EssayGradingDispatchDto_Output"];
+                };
+            };
+        };
+    };
+    ManualGradingController_queue: {
+        parameters: {
+            query?: {
+                reason?: "RUNS_DIVERGE" | "LOW_CONFIDENCE" | "FLAGGED" | "AI_FAILED" | "NEAR_THRESHOLD";
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingQueueDto_Output"];
+                };
+            };
+        };
+    };
+    ManualGradingController_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManualGradingDetailDto_Output"];
+                };
+            };
+        };
+    };
+    ManualGradingController_grade: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ManualGradeRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManualGradeResultDto_Output"];
+                };
+            };
+        };
+    };
+    CvTrustController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CvTrustViewDto_Output"];
+                };
+            };
+        };
+    };
+    AppealController_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppealDetailDto_Output"];
+                };
+            };
+        };
+    };
+    AppealController_appeal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppealRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamAppealDto_Output"];
+                };
+            };
+        };
+    };
+    AppealController_report: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuestionReportRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyQuestionReportDto_Output"];
+                };
+            };
+        };
+    };
+    AppealController_queue: {
+        parameters: {
+            query?: {
+                status?: "REQUESTED" | "ALL";
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppealQueueDto_Output"];
+                };
+            };
+        };
+    };
+    AppealController_resolve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppealResolutionRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppealResolutionResultDto_Output"];
+                };
+            };
+        };
+    };
+    AppealController_reportQueue: {
+        parameters: {
+            query?: {
+                status?: "OPEN" | "ALL";
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionReportQueueDto_Output"];
+                };
+            };
+        };
+    };
+    AppealController_reject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RejectQuestionReportRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionReportDecisionDto_Output"];
+                };
+            };
+        };
+    };
+    AppealController_accept: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptQuestionReportRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionReportDecisionDto_Output"];
+                };
+            };
+        };
+    };
+    AppealController_scoreRemainingPart: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScoreRemainingPartRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoreRemainingPartResultDto_Output"];
+                };
+            };
+        };
+    };
+    CampaignAllocationRoundsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllocationRoundListDto_Output"];
+                };
+            };
+        };
+    };
+    CampaignAllocationRoundsController_run: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RunAllocationRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllocationRoundViewDto_Output"];
+                };
+            };
+        };
+    };
+    AllocationRoundsController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllocationRoundViewDto_Output"];
+                };
+            };
+        };
+    };
+    AllocationRoundsController_adjust: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdjustNominationsRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllocationRoundViewDto_Output"];
+                };
+            };
+        };
+    };
+    AllocationRoundsController_publish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublishAllocationRoundRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllocationRoundViewDto_Output"];
+                };
+            };
+        };
+    };
+    AllocationRoundsController_explain: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                studentId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllocationExplanationDto_Output"];
+                };
+            };
+        };
+    };
+    MeAllocationResultsController_mine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyAllocationResultsDto_Output"];
+                };
+            };
+        };
+    };
+    CampaignSupplementaryController_overview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplementaryOverviewDto_Output"];
+                };
+            };
+        };
+    };
+    CampaignSupplementaryController_open: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplementaryOverviewDto_Output"];
+                };
+            };
+        };
+    };
+    CampaignSupplementaryController_close: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CloseCampaignRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CloseCampaignResultDto_Output"];
+                };
+            };
+        };
+    };
+    NominationReviewController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JdNominationListDto_Output"];
+                };
+            };
+        };
+    };
+    NominationReviewController_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NominationDetailDto_Output"];
+                };
+            };
+        };
+    };
+    NominationReviewController_decide: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HrDecisionRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HrDecisionResultDto_Output"];
+                };
+            };
+        };
+    };
+    NominationReviewController_requestSupplement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplementRequestBodyDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplementRequestDto_Output"];
+                };
+            };
+        };
+    };
+    ReviewDeadlinesController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewDeadlineListDto_Output"];
+                };
+            };
+        };
+    };
+    ReviewDeadlinesController_extend: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewDeadlineExtensionRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewDeadlineDto_Output"];
+                };
+            };
+        };
+    };
+    MeNominationReviewsController_mine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyNominationReviewsDto_Output"];
+                };
+            };
+        };
+    };
+    InterviewController_schedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduleInterviewRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffInterviewViewDto_Output"];
+                };
+            };
+        };
+    };
+    InterviewController_reschedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RescheduleInterviewRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffInterviewViewDto_Output"];
+                };
+            };
+        };
+    };
+    InterviewController_confirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RowVersionBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterviewViewDto_Output"];
+                };
+            };
+        };
+    };
+    InterviewController_requestReschedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RescheduleRequestBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterviewViewDto_Output"];
+                };
+            };
+        };
+    };
+    InterviewController_result: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InterviewResultRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterviewResultResponseDto_Output"];
+                };
+            };
+        };
+    };
+    InterviewController_listForJd: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JdInterviewListDto_Output"];
+                };
+            };
+        };
+    };
+    InterviewController_mine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyInterviewsDto_Output"];
+                };
+            };
+        };
+    };
+    OfferController_accept: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RowVersionBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfferAnswerResponseDto_Output"];
+                };
+            };
+        };
+    };
+    OfferController_decline: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RowVersionBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfferAnswerResponseDto_Output"];
+                };
+            };
+        };
+    };
+    DashboardController_dashboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignDashboardDto_Output"];
+                };
+            };
+        };
+    };
+    ReportsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignReportListDto_Output"];
+                };
+            };
+        };
+    };
+    ReportsController_export: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExportCampaignReportRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignReportDto_Output"];
+                };
+            };
+        };
+    };
+    ReportsController_url: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                reportId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignReportUrlDto_Output"];
+                };
             };
         };
     };

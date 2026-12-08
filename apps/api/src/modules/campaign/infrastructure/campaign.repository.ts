@@ -8,9 +8,9 @@ import {
   CampaignTargetSchema,
   PhaseDeadlinesSchema,
 } from '@srm/shared';
-import { and, desc, eq, inArray, ne } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, ne } from 'drizzle-orm';
 import { RowVersionConflictError } from '../../../common/errors/index.js';
-import { campaigns } from '../../../db/schema/index.js';
+import { campaigns, campaignSupplementaryRounds } from '../../../db/schema/index.js';
 import { DRIZZLE } from '../../../db/tokens.js';
 import type { Database, DbTx } from '../../../db/types.js';
 import { AUTO_PHASES } from '../domain/phase.js';
@@ -37,6 +37,13 @@ export interface CampaignPhaseRow {
   status: CampaignStatus;
   phaseDeadlines: CampaignDeadlines;
   rowVersion: number;
+}
+
+/** A supplementary round the center opened (US-5.5, CONTEXT D67). */
+export interface SupplementaryRoundRecord {
+  roundNo: number;
+  openedAt: Date;
+  openedBy: number | null;
 }
 
 export interface FindOptions {
@@ -117,6 +124,31 @@ export class CampaignRepository {
       .returning();
     if (!row) throw new RowVersionConflictError('campaign', id, expectedRowVersion);
     return toRecord(row);
+  }
+
+  /**
+   * Deletes the row. Rows of other modules that still refer to it make PostgreSQL refuse with a
+   * foreign key violation (23503), which the caller turns into a 409 (US-1.10 AC-9).
+   */
+  async delete(tx: DbTx, id: number): Promise<void> {
+    await tx.delete(campaigns).where(eq(campaigns.id, id));
+  }
+
+  async insertSupplementaryRound(tx: DbTx, campaignId: number, round: SupplementaryRoundRecord): Promise<void> {
+    await tx.insert(campaignSupplementaryRounds).values({ campaignId, ...round });
+  }
+
+  /** Oldest first. */
+  async listSupplementaryRounds(campaignId: number, tx: DbTx | Database = this.db): Promise<SupplementaryRoundRecord[]> {
+    return tx
+      .select({
+        roundNo: campaignSupplementaryRounds.roundNo,
+        openedAt: campaignSupplementaryRounds.openedAt,
+        openedBy: campaignSupplementaryRounds.openedBy,
+      })
+      .from(campaignSupplementaryRounds)
+      .where(eq(campaignSupplementaryRounds.campaignId, campaignId))
+      .orderBy(asc(campaignSupplementaryRounds.roundNo));
   }
 
   private parseOrSkip(row: CampaignRow): CampaignRecord[] {

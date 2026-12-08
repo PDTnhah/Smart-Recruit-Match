@@ -42,6 +42,7 @@ LLM_CALL_COLUMNS = (
     "cost_usd",
     "latency_ms",
     "log_key",
+    "batch_id",
 )
 """Every column the AI Service writes; `id` and `created_at` come from the database."""
 
@@ -68,6 +69,8 @@ class CallRecord:
     cost_usd: Decimal | None
     latency_ms: int
     log_key: str
+    batch_id: int | None = None
+    """ai.llm_batches.id when the request went in a batch (US-3.2 AC-14)."""
 
     def row(self) -> tuple[Any, ...]:
         """Values in LLM_CALL_COLUMNS order. Enumerations are UPPER_SNAKE like the CHECKs."""
@@ -89,15 +92,31 @@ class CallRecord:
             self.cost_usd,
             self.latency_ms,
             self.log_key,
+            self.batch_id,
         )
 
 
 class ObjectStore(Protocol):
     async def put_json(self, key: str, document: dict[str, Any]) -> None: ...
 
+    async def get_json(self, key: str) -> dict[str, Any]: ...
+
+
+TOKENS_SPENT_SQL = (
+    "SELECT coalesce(sum(input_tokens + cache_read_tokens + cache_write_tokens + output_tokens), "
+    "0) FROM ai.llm_calls WHERE job_id = %s"
+)
+"""Tokens as Usage.total_tokens counts them, over every call logged for the job."""
+
 
 class LlmCallStore(Protocol):
     async def insert(self, record: CallRecord) -> None: ...
+
+
+class LlmSpend(Protocol):
+    async def tokens_spent(self, job_id: UUID) -> int:
+        """Tokens of every LLM call logged for the job so far, earlier attempts included."""
+        ...
 
 
 class CallRecorder:
@@ -120,6 +139,12 @@ class PostgresLlmCallStore:
         async with self._pool.connection() as conn:
             await conn.execute(INSERT_SQL, record.row())
 
+    async def tokens_spent(self, job_id: UUID) -> int:
+        async with self._pool.connection() as conn:
+            cursor = await conn.execute(TOKENS_SPENT_SQL, (job_id,))
+            row = await cursor.fetchone()
+        return int(row[0]) if row else 0
+
 
 class MinioObjectStore:
     """The llm-logs bucket. Created on first write with SSE-S3, because cv_parser logs hold the
@@ -139,6 +164,17 @@ class MinioObjectStore:
     async def put_json(self, key: str, document: dict[str, Any]) -> None:
         data = json.dumps(document, ensure_ascii=False, sort_keys=True, default=str).encode()
         await anyio.to_thread.run_sync(self._put, key, data)
+
+    async def get_json(self, key: str) -> dict[str, Any]:
+        return json.loads(await anyio.to_thread.run_sync(self._get, key))
+
+    def _get(self, key: str) -> bytes:
+        response = self._client.get_object(self._bucket, key)
+        try:
+            return response.read()
+        finally:
+            response.close()
+            response.release_conn()
 
     def _put(self, key: str, data: bytes) -> None:
         if not self._ready:

@@ -5,15 +5,39 @@ import { runMigrations } from '../../src/db/migrate.js';
 import { ownerDatabaseUrl } from '../helpers/db.js';
 
 const CORE_TABLES = [
+  'allocation_rounds',
   'audit_logs',
+  'campaign_supplementary_rounds',
   'campaigns',
   'companies',
   'consents',
+  'cv_verification_questions',
+  'cv_verifications',
   'cvs',
+  'essay_grading_runs',
+  'exam_answers',
+  'exam_appeals',
+  'exam_events',
+  'exam_sessions',
+  'hr_reviews',
+  'interviews',
   'job_descriptions',
+  'match_results',
+  'match_runs',
+  'nominations',
   'notifications',
+  'offers',
+  'preferences',
+  'question_banks',
+  'question_generation_runs',
+  'question_reports',
+  'question_reviews',
+  'questions',
+  'review_deadline_extensions',
+  'skill_implications',
   'skills',
   'students',
+  'supplement_requests',
   'users',
 ];
 
@@ -54,7 +78,7 @@ describe('AD-9: migrations apply on empty DB and create core tables with constra
     await admin?.end();
   });
 
-  it('creates exactly the ten core tables', async () => {
+  it('creates exactly the eleven core tables', async () => {
     const { rows } = await client.query<{ table_name: string }>(
       "SELECT table_name FROM information_schema.tables WHERE table_schema = 'core' AND table_type = 'BASE TABLE' ORDER BY table_name",
     );
@@ -80,7 +104,24 @@ describe('AD-9: migrations apply on empty DB and create core tables with constra
        WHERE table_schema = 'core' AND column_name = 'row_version' ORDER BY table_name`,
     );
     expect(rows).toEqual(
-      ['campaigns', 'cvs', 'job_descriptions', 'skills'].map((table_name) => ({
+      [
+        'allocation_rounds',
+        'campaigns',
+        'cv_verifications',
+        'cvs',
+        'exam_answers',
+        'exam_appeals',
+        'exam_sessions',
+        'interviews',
+        'job_descriptions',
+        'nominations',
+        'offers',
+        'preferences',
+        'question_banks',
+        'question_reports',
+        'questions',
+        'skills',
+      ].map((table_name) => ({
         table_name,
         column_default: '0',
         is_nullable: 'NO',

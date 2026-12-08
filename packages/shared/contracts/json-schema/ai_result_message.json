@@ -10,6 +10,27 @@
     },
     {
       "$ref": "./skill_normalize_result.json"
+    },
+    {
+      "$ref": "./match_run_result.json"
+    },
+    {
+      "$ref": "./questions_generate_result.json"
+    },
+    {
+      "$ref": "./questions_validate_result.json"
+    },
+    {
+      "$ref": "./essay_grade_result.json"
+    },
+    {
+      "$ref": "./cv_verify_generate_result.json"
+    },
+    {
+      "$ref": "./cv_verify_evaluate_result.json"
+    },
+    {
+      "$ref": "./rejection_summarize_result.json"
     }
   ],
   "title": "AiResultMessage",

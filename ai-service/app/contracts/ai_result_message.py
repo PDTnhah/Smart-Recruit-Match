@@ -6,7 +6,18 @@ from typing import Annotated
 
 from pydantic import Field, RootModel
 
-from . import cv_parse_result, jd_analyze_result, skill_normalize_result
+from . import (
+    cv_parse_result,
+    cv_verify_evaluate_result,
+    cv_verify_generate_result,
+    essay_grade_result,
+    jd_analyze_result,
+    match_run_result,
+    questions_generate_result,
+    questions_validate_result,
+    rejection_summarize_result,
+    skill_normalize_result,
+)
 
 
 class AiResultMessage(
@@ -14,10 +25,17 @@ class AiResultMessage(
         cv_parse_result.CvParseResult
         | jd_analyze_result.JdAnalyzeResult
         | skill_normalize_result.SkillNormalizeResult
+        | match_run_result.MatchRunResult
+        | questions_generate_result.QuestionsGenerateResult
+        | questions_validate_result.QuestionsValidateResult
+        | essay_grade_result.EssayGradeResult
+        | cv_verify_generate_result.CvVerifyGenerateResult
+        | cv_verify_evaluate_result.CvVerifyEvaluateResult
+        | rejection_summarize_result.RejectionSummarizeResult
     ]
 ):
     root: Annotated[
-        cv_parse_result.CvParseResult | jd_analyze_result.JdAnalyzeResult | skill_normalize_result.SkillNormalizeResult,
+        cv_parse_result.CvParseResult | jd_analyze_result.JdAnalyzeResult | skill_normalize_result.SkillNormalizeResult | match_run_result.MatchRunResult | questions_generate_result.QuestionsGenerateResult | questions_validate_result.QuestionsValidateResult | essay_grade_result.EssayGradeResult | cv_verify_generate_result.CvVerifyGenerateResult | cv_verify_evaluate_result.CvVerifyEvaluateResult | rejection_summarize_result.RejectionSummarizeResult,
         Field(title='AiResultMessage'),
     ]
     """

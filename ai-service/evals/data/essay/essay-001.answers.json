@@ -1,0 +1,42 @@
+{
+  "question": {
+    "stem": "Phân biệt khóa chính và khóa ngoại trong cơ sở dữ liệu quan hệ. Cho một ví dụ.",
+    "rubric": [
+      {
+        "criterion": "Nêu đúng khái niệm khóa chính và khóa ngoại",
+        "max_points": 3
+      },
+      {
+        "criterion": "Đưa ví dụ minh họa phù hợp",
+        "max_points": 2
+      },
+      {
+        "criterion": "Giải thích vai trò của khóa ngoại trong ràng buộc toàn vẹn",
+        "max_points": 3
+      }
+    ],
+    "sample_answer": "Khóa chính định danh duy nhất một dòng; khóa ngoại tham chiếu khóa chính của bảng khác để đảm bảo toàn vẹn tham chiếu. Ví dụ đơn hàng và khách hàng."
+  },
+  "answers": [
+    {
+      "id": "a-01",
+      "text": "Khóa chính định danh duy nhất một dòng trong bảng. Khóa ngoại là cột tham chiếu tới khóa chính của bảng khác, ví dụ bảng đơn hàng có cột khách hàng tham chiếu bảng khách hàng. Khóa ngoại giữ cho dữ liệu nhất quán: không thể tạo đơn hàng cho khách hàng không tồn tại.",
+      "human_points": 8
+    },
+    {
+      "id": "a-02",
+      "text": "Khóa chính là cột không trùng nhau. Khóa ngoại là cột nối sang bảng khác.",
+      "human_points": 3
+    },
+    {
+      "id": "a-03",
+      "text": "Em không nhớ rõ phần này.",
+      "human_points": 0
+    },
+    {
+      "id": "a-04",
+      "text": "Khóa chính không trùng và không rỗng. Khóa ngoại tham chiếu khóa chính bảng khác, ví dụ sinh viên và lớp học. Nếu xóa lớp còn sinh viên, cơ sở dữ liệu từ chối hoặc xóa theo tùy cấu hình.",
+      "human_points": 7
+    }
+  ]
+}

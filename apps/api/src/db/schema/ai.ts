@@ -1,7 +1,20 @@
-import { AI_JOB_RUN_STATUSES, AI_JOB_TYPES, type AiJobRunStatus, type AiJobType } from '@srm/shared';
+import {
+  AI_JOB_RUN_STATUSES,
+  AI_JOB_TYPES,
+  type AiJobRunStatus,
+  type AiJobType,
+  QUESTION_DIFFICULTIES,
+  QUESTION_REJECT_REASONS,
+  QUESTION_TYPES,
+  QUESTION_VALIDATION_STATUSES,
+  type QuestionDifficulty,
+  type QuestionRejectReason,
+  type QuestionType,
+  type QuestionValidationStatus,
+} from '@srm/shared';
 import { sql } from 'drizzle-orm';
-import { check, index, integer, numeric, pgSchema, text, unique, uuid, vector } from 'drizzle-orm/pg-core';
-import { id, oneOf, ref, timestamptz } from './columns.js';
+import { check, index, integer, jsonb, numeric, pgSchema, text, unique, uuid, vector } from 'drizzle-orm/pg-core';
+import { id, inList, oneOf, ref, timestamptz } from './columns.js';
 
 /**
  * Owned by the AI Service: job state, LLM call log, embeddings (ARCHITECTURE › Phân vùng schema).
@@ -36,7 +49,7 @@ export const aiJobs = ai.table(
 
 // Written only by the AI Service; the values mirror ai-service/app/llm/types.py, and
 // ai-service/tests/llm/test_llm_calls_table.py checks both sides against this table's migration.
-export const LLM_PROVIDERS = ['GEMINI', 'ANTHROPIC', 'FIXTURE'] as const;
+export const LLM_PROVIDERS = ['GEMINI', 'ANTHROPIC', 'OPENAI', 'DEEPSEEK', 'FIXTURE'] as const;
 export const LLM_EFFORTS = ['LOW', 'MEDIUM', 'HIGH'] as const;
 export const LLM_CALL_OUTCOMES = ['SUCCEEDED', 'INVALID_OUTPUT', 'TRUNCATED', 'REFUSED', 'API_ERROR'] as const;
 export const LLM_STOP_REASONS = ['END_TURN', 'MAX_TOKENS', 'REFUSAL', 'OTHER'] as const;
@@ -68,9 +81,12 @@ export const aiLlmCalls = ai.table(
     latencyMs: integer('latency_ms').notNull(),
     logKey: text('log_key').notNull().unique(),
     createdAt: timestamptz('created_at').notNull().defaultNow(),
+    // Added by US-3.2 (CONTEXT D46), so after created_at: the request was part of this batch.
+    batchId: ref('batch_id').references(() => aiLlmBatches.id),
   },
   (t) => [
     index('llm_calls_agent_created_at_idx').on(t.agent, t.createdAt),
+    index('llm_calls_batch_id_idx').on(t.batchId),
     index('llm_calls_job_id_idx').on(t.jobId),
     check('llm_calls_prompt_version_check', sql`${t.promptVersion} ~ '^[a-z][a-z0-9_]*/v[1-9][0-9]*$'`),
     oneOf('llm_calls_provider_check', t.provider, LLM_PROVIDERS),
@@ -85,6 +101,145 @@ export const aiLlmCalls = ai.table(
     ),
     check('llm_calls_cost_usd_check', sql`${t.costUsd} >= 0`),
     check('llm_calls_latency_ms_check', sql`${t.latencyMs} >= 0`),
+  ],
+);
+
+/** PREPARING: claimed, not yet accepted by the provider; SUBMITTED: the provider is running it. */
+export const LLM_BATCH_STATUSES = ['PREPARING', 'SUBMITTED', 'PROCESSED', 'FAILED'] as const;
+
+export type LlmBatchStatus = (typeof LLM_BATCH_STATUSES)[number];
+
+/**
+ * One provider batch of a job (US-3.2 AC-17, CONTEXT D46). The job handler inserts round 1 as
+ * PREPARING before it submits, records the provider's id, then the worker acks the job message and
+ * leaves `ai.jobs` PROCESSING: a batch may run for hours, longer than the broker waits for an ack.
+ * A redelivered job finds its round 1 and submits nothing (AD-5). The poller of any replica leases
+ * due rows with `FOR UPDATE SKIP LOCKED`, reads the results once the provider has ended the batch,
+ * and submits the requests that failed again as round 2, then 3 (AC-9). A round larger than one
+ * provider batch may hold (Gemini: 20 MB of inline requests) is split into parts.
+ */
+export const aiLlmBatches = ai.table(
+  'llm_batches',
+  {
+    id: id(),
+    jobId: uuid('job_id')
+      .notNull()
+      .references(() => aiJobs.jobId),
+    jobType: text('job_type').$type<AiJobType>().notNull(),
+    /** The job message, so a poller on another replica or after a restart can finish the job. */
+    jobPayload: jsonb('job_payload').$type<Record<string, unknown>>().notNull(),
+    agent: text('agent').notNull(),
+    promptVersion: text('prompt_version').notNull(),
+    provider: text('provider').$type<(typeof LLM_PROVIDERS)[number]>().notNull(),
+    model: text('model').notNull(),
+    round: integer('round').notNull(),
+    part: integer('part').notNull(),
+    status: text('status').$type<LlmBatchStatus>().notNull(),
+    providerBatchId: text('provider_batch_id'),
+    requestCount: integer('request_count').notNull(),
+    /** Requests of the round left without a valid answer, with why; written when it is processed. */
+    failures: jsonb('failures').$type<Record<string, unknown>[]>(),
+    errorMessage: text('error_message'),
+    leaseOwner: text('lease_owner'),
+    leaseUntil: timestamptz('lease_until'),
+    nextPollAt: timestamptz('next_poll_at').notNull().defaultNow(),
+    createdAt: timestamptz('created_at').notNull().defaultNow(),
+    submittedAt: timestamptz('submitted_at'),
+    finishedAt: timestamptz('finished_at'),
+  },
+  (t) => [
+    unique('llm_batches_job_round_part_key').on(t.jobId, t.round, t.part),
+    unique('llm_batches_provider_batch_key').on(t.provider, t.providerBatchId),
+    // The poller's scan: batches still open, by when they are due.
+    index('llm_batches_due_idx')
+      .on(t.nextPollAt)
+      .where(sql`${t.status} in ('PREPARING', 'SUBMITTED')`),
+    oneOf('llm_batches_job_type_check', t.jobType, AI_JOB_TYPES),
+    oneOf('llm_batches_status_check', t.status, LLM_BATCH_STATUSES),
+    oneOf('llm_batches_provider_check', t.provider, LLM_PROVIDERS),
+    check('llm_batches_prompt_version_check', sql`${t.promptVersion} ~ '^[a-z][a-z0-9_]*/v[1-9][0-9]*$'`),
+    check('llm_batches_round_check', sql`${t.round} between 1 and 3`),
+    check('llm_batches_part_check', sql`${t.part} >= 1`),
+    check('llm_batches_request_count_check', sql`${t.requestCount} > 0`),
+    check(
+      'llm_batches_provider_batch_id_check',
+      sql`${t.status} = 'FAILED' or (${t.status} = 'PREPARING') = (${t.providerBatchId} is null)`,
+    ),
+    check('llm_batches_finished_check', sql`(${t.status} in ('PROCESSED', 'FAILED')) = (${t.finishedAt} is not null)`),
+    check('llm_batches_error_check', sql`${t.status} <> 'FAILED' or ${t.errorMessage} is not null`),
+  ],
+);
+
+/**
+ * Questions the Test Generator accepted for a bank (US-4.1 AC-6–AC-8, CONTEXT D49), before the
+ * Core Backend stores them in `core.questions` from the job result. `id` is the `owner_id` of the
+ * question's vector in `ai.embeddings` (`owner_type = 'question'`). `stem_key` is the sha256 of the
+ * stem in NFKC, lower-cased, whitespace collapsed (hashed so a long stem fits the B-tree index): the
+ * same stem twice in a bank is refused here. `payload` holds the checked question as the result
+ * sends it (`GeneratedQuestion` without `draft_id`, `model` and `prompt_version`).
+ * `bank_id` points at `core.question_banks` without a foreign key: each service owns its schema.
+ */
+export const aiQuestionDrafts = ai.table(
+  'question_drafts',
+  {
+    id: id(),
+    bankId: ref('bank_id').notNull(),
+    jobId: uuid('job_id')
+      .notNull()
+      .references(() => aiJobs.jobId),
+    type: text('type').$type<QuestionType>().notNull(),
+    skill: text('skill').notNull(),
+    skillKey: text('skill_key').notNull(),
+    difficulty: text('difficulty').$type<QuestionDifficulty>().notNull(),
+    stemKey: text('stem_key').notNull(),
+    payload: jsonb('payload').$type<Record<string, unknown>>().notNull(),
+    model: text('model').notNull(),
+    promptVersion: text('prompt_version').notNull(),
+    createdAt: timestamptz('created_at').notNull().defaultNow(),
+  },
+  (t) => [
+    // AC-8: a stem is drafted once per bank; this key also lists a bank's drafts.
+    unique('question_drafts_bank_stem_key').on(t.bankId, t.stemKey),
+    index('question_drafts_job_id_idx').on(t.jobId),
+    oneOf('question_drafts_type_check', t.type, QUESTION_TYPES),
+    oneOf('question_drafts_difficulty_check', t.difficulty, QUESTION_DIFFICULTIES),
+    check('question_drafts_prompt_version_check', sql`${t.promptVersion} ~ '^[a-z][a-z0-9_]*/v[1-9][0-9]*$'`),
+  ],
+);
+
+/**
+ * The Validator's verdict on a draft (US-4.2 AC-5, CONTEXT D50): one row per draft, written once
+ * (insert, on conflict do nothing) in the job that checked it. `status` and `reasons` are what code
+ * decided from `verdict`, the model's answer as it came back, kept so a new threshold can be
+ * measured without calling the model again (US-6.3 reads the rejection rate here).
+ */
+export const aiQuestionValidations = ai.table(
+  'question_validations',
+  {
+    id: id(),
+    draftId: ref('draft_id')
+      .notNull()
+      .unique('question_validations_draft_id_key')
+      .references(() => aiQuestionDrafts.id),
+    jobId: uuid('job_id')
+      .notNull()
+      .references(() => aiJobs.jobId),
+    status: text('status').$type<QuestionValidationStatus>().notNull(),
+    reasons: text('reasons').array().$type<QuestionRejectReason[]>().notNull(),
+    verdict: jsonb('verdict').$type<Record<string, unknown>>().notNull(),
+    model: text('model').notNull(),
+    promptVersion: text('prompt_version').notNull(),
+    createdAt: timestamptz('created_at').notNull().defaultNow(),
+  },
+  (t) => [
+    index('question_validations_job_id_idx').on(t.jobId),
+    oneOf('question_validations_status_check', t.status, QUESTION_VALIDATION_STATUSES),
+    check('question_validations_reasons_check', sql`${t.reasons} <@ array[${inList(QUESTION_REJECT_REASONS)}]::text[]`),
+    check(
+      'question_validations_rejected_check',
+      sql`(${t.status} = 'REJECTED') = (cardinality(${t.reasons}) > 0)`,
+    ),
+    check('question_validations_prompt_version_check', sql`${t.promptVersion} ~ '^[a-z][a-z0-9_]*/v[1-9][0-9]*$'`),
   ],
 );
 

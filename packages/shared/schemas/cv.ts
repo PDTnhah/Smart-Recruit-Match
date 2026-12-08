@@ -124,6 +124,44 @@ export const ReopenCvProfileRequestSchema = z.object({
 
 export type ReopenCvProfileRequest = z.output<typeof ReopenCvProfileRequestSchema>;
 
+// --- Reuse of a CV confirmed in another campaign (US-1.11, CONTEXT D72) -------------------------
+
+/** Query of `GET /api/cvs/me/reusable`: the campaign the student would use the CV in. */
+export const ReusableCvQuerySchema = z.object({
+  campaignId: z.coerce.number().int().positive(),
+});
+
+export type ReusableCvQuery = z.output<typeof ReusableCvQuerySchema>;
+
+/** The newest version the student confirmed in another campaign, one per campaign (AC-2). */
+export const ReusableCvSchema = z.object({
+  cvId: z.number().int(),
+  campaignId: z.number().int(),
+  campaignName: z.string(),
+  version: z.number().int(),
+  /** Name of the uploaded file; the screen shows it through `GET /api/files/cv:{id}/url`. */
+  fileName: z.string(),
+  createdAt: z.iso.datetime(),
+});
+
+export type ReusableCv = z.output<typeof ReusableCvSchema>;
+
+/** Body of `GET /api/cvs/me/reusable`: newest first. */
+export const ReusableCvListSchema = z.object({ items: z.array(ReusableCvSchema) });
+
+export type ReusableCvList = z.output<typeof ReusableCvListSchema>;
+
+/**
+ * Body of `POST /api/cvs/reuse` (AC-1): a new version in `campaignId` copies `sourceCvId` with its
+ * analysis, so no AI job runs; it awaits the student's confirmation in that campaign (BR-01).
+ */
+export const ReuseCvRequestSchema = z.object({
+  campaignId: z.number().int().positive(),
+  sourceCvId: z.number().int().positive(),
+});
+
+export type ReuseCvRequest = z.output<typeof ReuseCvRequestSchema>;
+
 /** `value` with every blank string, nested in objects and arrays, turned into null. */
 function blankToNull(value: unknown): unknown {
   if (typeof value === 'string') return value.trim() === '' ? null : value;

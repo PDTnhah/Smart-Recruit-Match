@@ -1,0 +1,150 @@
+{
+ "config_hash": "5d7e5b1869f7",
+ "definitions": {
+  "blocking_pairs": "Số cặp bất ổn định (SV a, JD x): a xếp x trên kết quả của mình (hoặc chưa có đề cử) và x còn suất hoặc đang giữ người xếp dưới a; đếm bằng checkStability() của engine.",
+  "fill_rate_capacity": "Tỷ lệ lấp đầy theo sức chứa: Σ_j min(đề cử_j, C_j) / Σ_j C_j.",
+  "fill_rate_quota": "Tỷ lệ lấp đầy theo chỉ tiêu: Σ_j min(đề cử_j, chỉ tiêu_j) / Σ_j chỉ tiêu_j.",
+  "nv1_rate": "Tỷ lệ vào NV1: số SV được xếp vào NV1 của mình / tổng số SV.",
+  "placed_rate": "Tỷ lệ SV có đề cử: số SV được xếp vào một JD / tổng số SV.",
+  "received_ratio_std": "Độ lệch chuẩn (tổng thể) của hồ sơ JD nhận / chỉ tiêu_j giữa các JD. Hồ sơ JD nhận: mọi hồ sơ nộp tới JD ở tự do ứng tuyển, số đề cử ở các phương án còn lại.",
+  "top3_rate": "Tỷ lệ vào top-3: số SV được xếp vào NV1, NV2 hoặc NV3 / tổng số SV.",
+  "total_s_final": "Tổng S_final của các cặp được xếp (điểm), mục tiêu của phương án tối ưu."
+ },
+ "free_application_assumption": "Tự do ứng tuyển: SV nộp hồ sơ cho chỉ NV1; mỗi JD chọn một lần C_j hồ sơ xếp hạng cao nhất trong số hồ sơ nhận được (thứ tự compareAt của engine), không biết JD khác chọn ai; SV được nhiều JD chọn giữ JD có NV cao nhất; suất bị bỏ không được lấp lại.",
+ "global_optimum": [
+  {
+   "best_bound_x100": 33900,
+   "objective_x100": 33900,
+   "seed": 0,
+   "skew": 0.0,
+   "status": "OPTIMAL"
+  }
+ ],
+ "rows": [
+  {
+   "blocking_pairs": 0,
+   "fill_rate_capacity": 1.0,
+   "fill_rate_quota": 1.0,
+   "method": "deferred_acceptance",
+   "nv1_hot_share": null,
+   "nv1_rate": 0.25,
+   "placed_rate": 1.0,
+   "received_ratio_std": 0.0,
+   "scenario_sha256": "16180a90c354474fe0471e6f8b5f7ad87817cb1f1cc87b6c6c5a1681d2818e5f",
+   "seed": 0,
+   "skew": 0.0,
+   "top3_rate": 1.0,
+   "total_s_final": 339.0
+  },
+  {
+   "blocking_pairs": 3,
+   "fill_rate_capacity": 0.5,
+   "fill_rate_quota": 0.5,
+   "method": "free_application",
+   "nv1_hot_share": null,
+   "nv1_rate": 0.5,
+   "placed_rate": 0.5,
+   "received_ratio_std": 1.312335,
+   "scenario_sha256": "16180a90c354474fe0471e6f8b5f7ad87817cb1f1cc87b6c6c5a1681d2818e5f",
+   "seed": 0,
+   "skew": 0.0,
+   "top3_rate": 0.5,
+   "total_s_final": 157.0
+  },
+  {
+   "blocking_pairs": 0,
+   "fill_rate_capacity": 1.0,
+   "fill_rate_quota": 1.0,
+   "method": "greedy_pairs",
+   "nv1_hot_share": null,
+   "nv1_rate": 0.25,
+   "placed_rate": 1.0,
+   "received_ratio_std": 0.0,
+   "scenario_sha256": "16180a90c354474fe0471e6f8b5f7ad87817cb1f1cc87b6c6c5a1681d2818e5f",
+   "seed": 0,
+   "skew": 0.0,
+   "top3_rate": 1.0,
+   "total_s_final": 339.0
+  },
+  {
+   "blocking_pairs": 0,
+   "fill_rate_capacity": 1.0,
+   "fill_rate_quota": 1.0,
+   "method": "global_optimum",
+   "nv1_hot_share": null,
+   "nv1_rate": 0.25,
+   "placed_rate": 1.0,
+   "received_ratio_std": 0.0,
+   "scenario_sha256": "16180a90c354474fe0471e6f8b5f7ad87817cb1f1cc87b6c6c5a1681d2818e5f",
+   "seed": 0,
+   "skew": 0.0,
+   "top3_rate": 1.0,
+   "total_s_final": 339.0
+  }
+ ],
+ "scenario_id": "prd-example-5d7e5b18",
+ "scenarios": [
+  {
+   "seed": 0,
+   "skew": 0.0
+  }
+ ],
+ "summary": [
+  {
+   "blocking_pairs": 0.0,
+   "fill_rate_capacity": 1.0,
+   "fill_rate_quota": 1.0,
+   "method": "deferred_acceptance",
+   "nv1_hot_share": null,
+   "nv1_rate": 0.25,
+   "placed_rate": 1.0,
+   "received_ratio_std": 0.0,
+   "runs": 1,
+   "skew": 0.0,
+   "top3_rate": 1.0,
+   "total_s_final": 339.0
+  },
+  {
+   "blocking_pairs": 3.0,
+   "fill_rate_capacity": 0.5,
+   "fill_rate_quota": 0.5,
+   "method": "free_application",
+   "nv1_hot_share": null,
+   "nv1_rate": 0.5,
+   "placed_rate": 0.5,
+   "received_ratio_std": 1.312335,
+   "runs": 1,
+   "skew": 0.0,
+   "top3_rate": 0.5,
+   "total_s_final": 157.0
+  },
+  {
+   "blocking_pairs": 0.0,
+   "fill_rate_capacity": 1.0,
+   "fill_rate_quota": 1.0,
+   "method": "greedy_pairs",
+   "nv1_hot_share": null,
+   "nv1_rate": 0.25,
+   "placed_rate": 1.0,
+   "received_ratio_std": 0.0,
+   "runs": 1,
+   "skew": 0.0,
+   "top3_rate": 1.0,
+   "total_s_final": 339.0
+  },
+  {
+   "blocking_pairs": 0.0,
+   "fill_rate_capacity": 1.0,
+   "fill_rate_quota": 1.0,
+   "method": "global_optimum",
+   "nv1_hot_share": null,
+   "nv1_rate": 0.25,
+   "placed_rate": 1.0,
+   "received_ratio_std": 0.0,
+   "runs": 1,
+   "skew": 0.0,
+   "top3_rate": 1.0,
+   "total_s_final": 339.0
+  }
+ ]
+}

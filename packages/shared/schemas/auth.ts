@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { GPA_SCALE_MAX } from '../contracts/jd.js';
 import { ROLES } from './roles.js';
 
 // Login, session and account schemas (FR-1, CONTEXT D25). The web form and the API
@@ -65,10 +66,11 @@ export const StudentProfileInputSchema = z.object({
   studentCode: z.string().trim().min(1, { error: 'Vui lòng nhập mã sinh viên' }).max(32),
   major: z.string().trim().min(1, { error: 'Vui lòng nhập ngành' }).max(200),
   cohort: z.string().trim().min(1, { error: 'Vui lòng nhập khóa' }).max(32),
+  // 4-point scale, as the JD's min_gpa (US-3.1, CONTEXT D41).
   gpa: z
     .number()
-    .min(0, { error: 'GPA phải từ 0 đến 10' })
-    .max(10, { error: 'GPA phải từ 0 đến 10' })
+    .min(0, { error: `GPA phải từ 0 đến ${GPA_SCALE_MAX}` })
+    .max(GPA_SCALE_MAX, { error: `GPA phải từ 0 đến ${GPA_SCALE_MAX}` })
     .multipleOf(0.01, { error: 'GPA có tối đa hai chữ số thập phân' }),
 });
 
@@ -93,6 +95,14 @@ export const CreateUserRequestSchema = z
 
 export type CreateUserRequest = z.infer<typeof CreateUserRequestSchema>;
 
+/**
+ * State of an account (US-1.14, US-1.15): PENDING has no password yet (an invitation or activation
+ * email is out), ACTIVE can log in, LOCKED was deactivated.
+ */
+export const ACCOUNT_STATUSES = ['PENDING', 'ACTIVE', 'LOCKED'] as const;
+
+export type AccountStatus = (typeof ACCOUNT_STATUSES)[number];
+
 export const UserSummarySchema = z.object({
   id: z.number().int(),
   email: z.string(),
@@ -101,18 +111,34 @@ export const UserSummarySchema = z.object({
   companyId: z.number().int().nullable(),
   studentId: z.number().int().nullable(),
   isActive: z.boolean(),
+  status: z.enum(ACCOUNT_STATUSES),
 });
 
 export type UserSummary = z.infer<typeof UserSummarySchema>;
 
 export const ListUsersQuerySchema = z.object({
   role: z.enum(ROLES).optional(),
+  /** Part of the email or the name (US-1.15). */
+  query: z.string().trim().max(200).optional(),
+  status: z.enum(ACCOUNT_STATUSES).optional(),
   limit: z.coerce.number().int().min(1).max(200).default(50),
   offset: z.coerce.number().int().min(0).default(0),
 });
 
 export type ListUsersQuery = z.infer<typeof ListUsersQuerySchema>;
 
-export const UserListSchema = z.object({ items: z.array(UserSummarySchema) });
+export const UserListSchema = z.object({ items: z.array(UserSummarySchema), total: z.number().int() });
 
 export type UserList = z.infer<typeof UserListSchema>;
+
+/** `PATCH /api/admin/users/{id}/status` (US-1.15): lock or unlock an account, with a reason. */
+export const UpdateUserStatusRequestSchema = z.object({
+  isActive: z.boolean(),
+  reason: z
+    .string()
+    .trim()
+    .min(1, { error: 'Vui lòng nhập lý do' })
+    .max(500, { error: 'Lý do tối đa 500 ký tự' }),
+});
+
+export type UpdateUserStatusRequest = z.infer<typeof UpdateUserStatusRequestSchema>;

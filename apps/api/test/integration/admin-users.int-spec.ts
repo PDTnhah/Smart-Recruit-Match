@@ -11,8 +11,16 @@ import {
   SEED_STUDENTS,
   seedDev,
 } from '../../src/db/seed/dev-seed.js';
-import { api, type AuthTestApp, createAuthTestApp, type LoggedIn } from '../helpers/auth.js';
+import {
+  api,
+  type AuthTestApp,
+  createAuthTestApp,
+  type LoggedIn,
+  refreshCookieFrom,
+  TEST_PASSWORD,
+} from '../helpers/auth.js';
 import { uniqueValue } from '../helpers/factories.js';
+import { auditEntries } from '../helpers/state.js';
 
 const PASSWORD = 'Initial-Password-1';
 
@@ -134,6 +142,39 @@ describe('FR-1: account administration (US-1.3 AC-7)', () => {
     expect(list.items.every((item) => item.role === 'CENTER')).toBe(true);
     expect(JSON.stringify(res.body)).not.toMatch(/passwordHash|scrypt/);
     await admin.agent.get(api('admin/users')).query({ limit: 0 }).expect(400);
+  });
+
+  describe('US-1.15: locking and unlocking accounts', () => {
+    const setStatus = (agent: LoggedIn['agent'], id: number, isActive: boolean) =>
+      agent.patch(api(`admin/users/${id}/status`)).send({ isActive, reason: 'Kiểm thử khóa tài khoản' });
+
+    it('FR-1 US-1.15: a locked account cannot log in or refresh; unlocking lets it log in again', async () => {
+      const user = await t.createLoginUser('CENTER');
+      const login = await t.http().post(api('auth/login')).send({ email: user.email, password: TEST_PASSWORD }).expect(200);
+      const cookie = refreshCookieFrom(login.headers['set-cookie']);
+
+      const locked = UserSummarySchema.parse((await setStatus(admin.agent, user.id, false).expect(200)).body);
+      expect(locked).toMatchObject({ isActive: false, status: 'LOCKED' });
+      const [audit] = await auditEntries(t.db, 'user', user.id);
+      expect(audit).toMatchObject({ action: 'USER_LOCKED', after: { reason: 'Kiểm thử khóa tài khoản' } });
+      await t.http().post(api('auth/refresh')).set('Cookie', `srm_refresh=${cookie}`).expect(401);
+      await t.http().post(api('auth/login')).send({ email: user.email, password: TEST_PASSWORD }).expect(401);
+
+      const list = UserListSchema.parse(
+        (await admin.agent.get(api('admin/users')).query({ query: user.email, status: 'LOCKED' }).expect(200)).body,
+      );
+      expect(list).toMatchObject({ total: 1, items: [{ id: user.id }] });
+
+      await setStatus(admin.agent, user.id, true).expect(200);
+      await t.http().post(api('auth/login')).send({ email: user.email, password: TEST_PASSWORD }).expect(200);
+    });
+
+    it('US-1.15: an ADMIN cannot lock themself (409); only ADMIN reaches the route (403)', async () => {
+      const res = await setStatus(admin.agent, admin.user.id, false).expect(409);
+      expect(ApiErrorSchema.parse(res.body).code).toBe('CANNOT_LOCK_SELF');
+      const center = await t.loginAs('CENTER');
+      await setStatus(center.agent, admin.user.id, false).expect(403);
+    });
   });
 });
 

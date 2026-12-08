@@ -1,0 +1,7 @@
+HỒ SƠ SINH VIÊN (dữ liệu tổng hợp)
+Mục tiêu: thực tập sinh backend.
+Học vấn: Trường Đại học Mẫu A, ngành Công nghệ thông tin, GPA 3.2/4, 2022 - nay.
+Kỹ năng: Java, SpringBoot, Postgres, Docker.
+Dự án: Hệ thống quản lý thư viện (backend). Xây dựng REST API bằng Spring Boot cho 200 người dùng thử nghiệm.
+Ngoại ngữ: Tiếng Anh (TOEIC 650).
+Chứng chỉ: Oracle Java Foundations.

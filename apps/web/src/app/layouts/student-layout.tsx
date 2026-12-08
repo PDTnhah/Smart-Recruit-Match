@@ -9,8 +9,10 @@ import { NotificationBell } from '@/shared/notifications/notification-bell';
 
 /**
  * Student portal shell, mobile first (DESIGN.md §5, §12): header plus a fixed bottom bar under
- * `md`; links in the header from `md` up. Content is one column, max-w-3xl. The header holds the
- * notification bell; the SSE stream stays open while the portal is shown (US-1.7).
+ * `md`; links in the header from `md` up. Header and content share one 80rem column on every page,
+ * so the brand, the links and the page keep one edge when the student switches pages; from `lg` a
+ * page lays its blocks out in two columns rather than stretch one (DESIGN.md §4). The header holds
+ * the notification bell; the SSE stream stays open while the portal is shown (US-1.7).
  */
 export function StudentLayout() {
   const user = useCurrentUser();
@@ -20,7 +22,7 @@ export function StudentLayout() {
     <EventStreamProvider>
       <div className="flex min-h-svh flex-col">
         <header className="sticky top-0 z-10 border-b bg-background">
-          <div className="mx-auto flex h-14 w-full max-w-3xl items-center gap-4 px-4">
+          <div className="mx-auto flex h-14 w-full max-w-7xl items-center gap-4 px-4 md:px-6">
             <Link to="/sv" className="min-w-0 truncate font-heading font-semibold">
               Smart Recruit Match
             </Link>
@@ -44,7 +46,7 @@ export function StudentLayout() {
           </div>
         </header>
 
-        <main className="mx-auto flex w-full max-w-3xl min-w-0 flex-1 flex-col gap-6 p-4 pb-24 md:p-6">
+        <main className="mx-auto flex w-full max-w-7xl min-w-0 flex-1 flex-col gap-6 p-4 pb-24 md:p-6">
           <Outlet />
         </main>
 

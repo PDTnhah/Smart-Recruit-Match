@@ -1,10 +1,14 @@
 import { S3Client } from '@aws-sdk/client-s3';
 import type { Env } from '../config/env.js';
 
-/** Buckets (ARCHITECTURE › Lưu trữ file, CONTEXT D28). Both use SSE-S3 by default. */
+/**
+ * Buckets (ARCHITECTURE › Lưu trữ file, CONTEXT D28). All use SSE-S3 by default. `reports` holds the
+ * campaign close reports, which list students by name and code (US-6.5, CONTEXT D71).
+ */
 export const BUCKETS = {
   JD_FILES: 'jd-files',
   CV_FILES: 'cv-files',
+  REPORTS: 'reports',
 } as const;
 
 export type Bucket = (typeof BUCKETS)[keyof typeof BUCKETS];

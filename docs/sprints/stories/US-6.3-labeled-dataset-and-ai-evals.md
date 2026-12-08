@@ -2,19 +2,29 @@
 id: US-6.3
 title: "Tập gán nhãn và bộ đánh giá AI"
 epic: EPIC-6
-status: backlog
+status: review
 priority: P1
 points: 8
-sprint:
-version_shipped:
+sprint: sprint-2026-W47
+version_shipped: 0.39.0
 prd_ref: [FR-35]
-depends_on: [US-2.3, US-2.4, US-3.2, US-4.2, US-4.4]
+depends_on: [US-2.3, US-2.4, US-3.2, US-3.5, US-4.2, US-4.4]
 assignee:
-commit:
+commit: 7c0186a
 created: 2026-10-07
-updated: 2026-10-07
+updated: 2026-11-30
 external_deps: [labeled_dataset, anthropic_api]
 ---
+
+## Story refresh — 2026-11-02 (CONTEXT D42)
+
+Verdict kỹ năng, ngoại ngữ và ngành giờ do code tính ([US-3.5](US-3.5-skill-evidence-code-matching.md), [US-3.6](US-3.6-language-cefr-major-match.md)); Matching Agent chỉ chấm tiêu chí dự án. Bộ đánh giá Matching đổi như sau:
+
+- **Verdict kỹ năng của code** so với nhãn chuyên gia theo từng kỹ năng (accuracy, Cohen's kappa ba mức), tách theo kiểu khớp (`EXACT`, `IMPLIED`, `FAMILY`). Kết quả này cho biết họ và quan hệ kéo theo của US-2.7 có giúp hay làm sai.
+- **Điểm dự án của LLM** so với nhãn 0–4 (MAE, kappa có trọng số).
+- **Xếp hạng S_cv** (Spearman, NDCG@k) như spec gốc.
+- **Gợi ý thực nghiệm cho báo cáo (tùy chọn):** ablation trên tập mẫu, so verdict kỹ năng do code với verdict do LLM (chạy `matching/v1` cũ trong `ai-service/evals/`, có chi phí API). Hỏi người dùng trước khi chạy.
+- Đổi `matching-rules/v1` hay `language-cefr/v1` cũng phải chạy lại bộ đánh giá, như khi đổi prompt.
 
 ## Goal
 
@@ -35,46 +45,47 @@ Dữ liệu đến từ Track B ([sprints/README › Lộ trình](../README.md#l
 
 Ba ràng buộc định hình story. Một: API thật chỉ chạy trong `ai-service/evals/`, khởi động thủ công, không chạy trong CI (AGENTS › *Gọi Claude API*; ARCH › CI). Hai: dữ liệu đánh giá đã ẩn danh, CV thật cần sinh viên đồng ý (NFR-2; ARCH › *Lưu trữ file và thời hạn dữ liệu* cho phép giữ dữ liệu đã ẩn danh để đánh giá mô hình). Ba: kết quả chỉ dùng để hiệu chỉnh cho đợt sau, không đổi trọng số hay prompt của đợt đang chạy (PRD › *Vòng phản hồi*). CONTEXT D10 chọn một model cho mọi agent để có "một bộ đánh giá"; D12 cố định prompt theo phiên bản, nên mỗi số liệu phải gắn với `model` và `prompt_version` mới tái hiện được.
 
-**Lessons applied**: none — LESSONS.md mới có §1 (Claude Code chỉ nạp skill từ `.claude/skills`), không liên quan nội dung story này; đọc lại khi bắt đầu story.
+**Lessons applied**: §19 (chặn mạng của pytest: replay đi qua `FixtureProvider`, không client mạng), §31 (fixture khóa theo prompt: replay chỉ chạy được với đúng prompt đã ghi), §47 (CRLF: file dữ liệu mẫu ghi LF, hash tính trên byte).
 
 ## Acceptance criteria
 
-- [ ] **AC-1** — `ai-service/evals/data/` có manifest (đề xuất `manifest.json`) ghi `dataset_version` và, cho từng mục: `id`, loại (`cv`, `jd`, `cv_jd_ranking`, `essay`, `question_review`), nguồn (`real` / `synthetic`), `consent` (với CV thật), `anonymized`, `sha256` của file. **Given** một file bị sửa mà `dataset_version` không đổi, **When** loader đọc tập dữ liệu, **Then** dừng và báo tên file có hash lệch.
-- [ ] **AC-2** — **Given** một mục nguồn `real` thiếu `consent: true` hoặc chưa `anonymized`, **When** loader đọc, **Then** dừng với lỗi ghi `id` của mục và không gửi gì cho LLM **And** mục đã đánh dấu ẩn danh mà hàm che PII của US-2.4 vẫn tìm thấy email hoặc số điện thoại thì cũng dừng.
-- [ ] **AC-3** — **Given** nhãn tay cho các trường của hồ sơ năng lực (CV) và yêu cầu chuẩn hóa (JD), **When** chạy eval cho `cv_parser` và `jd_analyzer`, **Then** báo cáo có Precision, Recall, F1 cho từng trường, kèm trung bình micro và macro **And** trường dạng danh sách (VD kỹ năng) so như tập hợp sau khi chuẩn hóa tên theo danh mục kỹ năng của US-2.5; trường đơn so khớp chính xác sau chuẩn hóa **And** quy tắc đếm TP/FP/FN được in trong báo cáo.
-- [ ] **AC-4** — **Given** xếp hạng độc lập của 2–3 người đánh giá trên các cặp CV–JD mẫu, **When** chạy eval cho `matching`, **Then** với mỗi JD, AI xếp hạng theo S_cv tính bằng chính hàm S_cv của US-3.1 từ verdict của Matching Agent (không viết lại công thức) **And** báo cáo có Spearman ρ và NDCG@k (k là tham số, đề xuất 3, 5, 10) giữa AI và từng người, giữa AI và xếp hạng trung bình của người **And** có Spearman giữa các người đánh giá với nhau làm mốc trần.
-- [ ] **AC-5** — **Given** bộ cặp CV / bằng chứng đúng và bịa của US-3.2, **When** chạy eval, **Then** báo cáo có tỷ lệ bằng chứng bịa bị hạ về `NOT_MET` và tỷ lệ bằng chứng đúng bị hạ nhầm (ngưỡng RapidFuzz 85) **And** trên đầu ra thật của Matching Agent, báo cáo tỷ lệ verdict `MET`/`PARTIAL` bị hạ vì trích dẫn không khớp văn bản CV.
-- [ ] **AC-6** — **Given** ngân hàng câu hỏi đã khóa (US-4.2), đánh giá của chuyên gia trên một mẫu câu và dữ liệu làm bài thử, **When** chạy eval câu hỏi, **Then** báo cáo có: tỷ lệ câu hợp lệ theo chuyên gia; độ đồng thuận giữa kết luận của Validator và của chuyên gia; độ khó thực tế (tỷ lệ làm đúng) theo từng mức khó được gán; độ phân biệt của từng câu trắc nghiệm (đề xuất chỉ số nhóm trên − nhóm dưới, mỗi nhóm 27%).
-- [ ] **AC-7** — **Given** bài tự luận có điểm của người chấm, **When** chạy eval cho `grader`, **Then** báo cáo có MAE giữa điểm AI và điểm người theo thang của từng câu, Cohen's kappa có trọng số (đề xuất trọng số bậc hai) **And** tỷ lệ bài bị chuyển người chấm theo quy tắc của US-4.4 và độ lệch trung bình giữa hai lần chấm độc lập.
-- [ ] **AC-8** — Mỗi lần chạy tạo `ai-service/evals/reports/<run_id>/` gồm số liệu dạng JSON và bảng tóm tắt Markdown cho chương thực nghiệm **And** mỗi số liệu ghi kèm `dataset_version`, `model`, `prompt_version` và `effort` của từng agent, commit git, thời điểm chạy, tham số (k, ngưỡng) **And** báo cáo có tổng token và chi phí của lần chạy lấy từ `usage` mà `LLMClient` trả về.
-- [ ] **AC-9** — Chế độ gọi API thật chỉ chạy khi người dùng bật cờ rõ ràng và có `ANTHROPIC_API_KEY`; **Given** biến môi trường `CI` có giá trị, **When** khởi động chế độ thật, **Then** từ chối chạy **And** mọi lượt gọi đi qua `LLMClient`, `ai-service/evals/` không import SDK `anthropic` trực tiếp **And** lượt có `stop_reason == "refusal"` được ghi là `refused`, đếm riêng, không làm dừng cả lần chạy.
-- [ ] **AC-10** — Phản hồi của lần chạy thật được ghi lại. **Given** bản ghi của một lần chạy, **When** chạy lại ở chế độ replay, **Then** ra đúng số liệu cũ mà không gọi API. CI chỉ dùng chế độ replay hoặc fixture.
-- [ ] **AC-11** — Hàm tính chỉ số có unit test trên giá trị biết trước: Spearman của hai xếp hạng trùng nhau = 1, đảo ngược = −1; NDCG trên ví dụ tính tay; kappa có trọng số trên một ví dụ công bố sẵn; P/R/F1 khi tập dự đoán hoặc tập nhãn rỗng có quy ước rõ, không chia cho 0. Đường MAE/kappa chạy được trên fixture Grader của US-4.4.
-- [ ] **AC-12** — Bộ đánh giá không đổi gì của hệ thống đang chạy: không ghi schema `core`, không sửa file prompt đã có, không đổi `campaigns.config` (PRD › *Vòng phản hồi*) **And** Matching và Grader chỉ nhận dữ liệu đã che PII (`profile_masked`, bài làm không kèm danh tính) theo BR-03.
+- [x] **AC-1** — `ai-service/evals/data/` có manifest (đề xuất `manifest.json`) ghi `dataset_version` và, cho từng mục: `id`, loại (`cv`, `jd`, `cv_jd_ranking`, `essay`, `question_review`), nguồn (`real` / `synthetic`), `consent` (với CV thật), `anonymized`, `sha256` của file. **Given** một file bị sửa mà `dataset_version` không đổi, **When** loader đọc tập dữ liệu, **Then** dừng và báo tên file có hash lệch.
+- [x] **AC-2** — **Given** một mục nguồn `real` thiếu `consent: true` hoặc chưa `anonymized`, **When** loader đọc, **Then** dừng với lỗi ghi `id` của mục và không gửi gì cho LLM **And** mục đã đánh dấu ẩn danh mà hàm che PII của US-2.4 vẫn tìm thấy email hoặc số điện thoại thì cũng dừng.
+- [x] **AC-3** — **Given** nhãn tay cho các trường của hồ sơ năng lực (CV) và yêu cầu chuẩn hóa (JD), **When** chạy eval cho `cv_parser` và `jd_analyzer`, **Then** báo cáo có Precision, Recall, F1 cho từng trường, kèm trung bình micro và macro **And** trường dạng danh sách (VD kỹ năng) so như tập hợp sau khi chuẩn hóa tên theo danh mục kỹ năng của US-2.5; trường đơn so khớp chính xác sau chuẩn hóa **And** quy tắc đếm TP/FP/FN được in trong báo cáo.
+- [x] **AC-4** — **Given** xếp hạng độc lập của 2–3 người đánh giá trên các cặp CV–JD mẫu, **When** chạy eval cho `matching`, **Then** với mỗi JD, AI xếp hạng theo S_cv tính bằng chính hàm S_cv của US-3.1 từ verdict của Matching Agent (không viết lại công thức) **And** báo cáo có Spearman ρ và NDCG@k (k là tham số, đề xuất 3, 5, 10) giữa AI và từng người, giữa AI và xếp hạng trung bình của người **And** có Spearman giữa các người đánh giá với nhau làm mốc trần.
+- [x] **AC-5** — **Given** bộ cặp CV / bằng chứng đúng và bịa của US-3.2, **When** chạy eval, **Then** báo cáo có tỷ lệ bằng chứng bịa bị hạ về `NOT_MET` và tỷ lệ bằng chứng đúng bị hạ nhầm (ngưỡng RapidFuzz 85) **And** trên đầu ra thật của Matching Agent, báo cáo tỷ lệ verdict `MET`/`PARTIAL` bị hạ vì trích dẫn không khớp văn bản CV.
+- [x] **AC-6** — **Given** ngân hàng câu hỏi đã khóa (US-4.2), đánh giá của chuyên gia trên một mẫu câu và dữ liệu làm bài thử, **When** chạy eval câu hỏi, **Then** báo cáo có: tỷ lệ câu hợp lệ theo chuyên gia; độ đồng thuận giữa kết luận của Validator và của chuyên gia; độ khó thực tế (tỷ lệ làm đúng) theo từng mức khó được gán; độ phân biệt của từng câu trắc nghiệm (đề xuất chỉ số nhóm trên − nhóm dưới, mỗi nhóm 27%).
+- [x] **AC-7** — **Given** bài tự luận có điểm của người chấm, **When** chạy eval cho `grader`, **Then** báo cáo có MAE giữa điểm AI và điểm người theo thang của từng câu, Cohen's kappa có trọng số (đề xuất trọng số bậc hai) **And** tỷ lệ bài bị chuyển người chấm theo quy tắc của US-4.4 và độ lệch trung bình giữa hai lần chấm độc lập.
+- [x] **AC-8** — Mỗi lần chạy tạo `ai-service/evals/reports/<run_id>/` gồm số liệu dạng JSON và bảng tóm tắt Markdown cho chương thực nghiệm **And** mỗi số liệu ghi kèm `dataset_version`, `model`, `prompt_version` và `effort` của từng agent, commit git, thời điểm chạy, tham số (k, ngưỡng) **And** báo cáo có tổng token và chi phí của lần chạy lấy từ `usage` mà `LLMClient` trả về.
+- [x] **AC-9** — Chế độ gọi API thật chỉ chạy khi người dùng bật cờ rõ ràng và có `ANTHROPIC_API_KEY`; **Given** biến môi trường `CI` có giá trị, **When** khởi động chế độ thật, **Then** từ chối chạy **And** mọi lượt gọi đi qua `LLMClient`, `ai-service/evals/` không import SDK `anthropic` trực tiếp **And** lượt có `stop_reason == "refusal"` được ghi là `refused`, đếm riêng, không làm dừng cả lần chạy.
+- [x] **AC-10** — Phản hồi của lần chạy thật được ghi lại. **Given** bản ghi của một lần chạy, **When** chạy lại ở chế độ replay, **Then** ra đúng số liệu cũ mà không gọi API. CI chỉ dùng chế độ replay hoặc fixture.
+- [x] **AC-11** — Hàm tính chỉ số có unit test trên giá trị biết trước: Spearman của hai xếp hạng trùng nhau = 1, đảo ngược = −1; NDCG trên ví dụ tính tay; kappa có trọng số trên một ví dụ công bố sẵn; P/R/F1 khi tập dự đoán hoặc tập nhãn rỗng có quy ước rõ, không chia cho 0. Đường MAE/kappa chạy được trên fixture Grader của US-4.4.
+- [x] **AC-12** — Bộ đánh giá không đổi gì của hệ thống đang chạy: không ghi schema `core`, không sửa file prompt đã có, không đổi `campaigns.config` (PRD › *Vòng phản hồi*) **And** Matching và Grader chỉ nhận dữ liệu đã che PII (`profile_masked`, bài làm không kèm danh tính) theo BR-03.
 
 ## Tasks
 
-- [ ] **TASK-6.3.1** — Dùng skill `claude-api` trước khi viết code gọi LLM; xác nhận `LLMClient` (US-2.2) có chế độ thật, fixture và ghi lại phản hồi dùng được cho evals (AC: 9, 10)
-  - [ ] Subtask 6.3.1.1 — Nếu `LLMClient` chưa có chế độ ghi lại (record), thêm vào `ai-service/app/llm/` thay vì viết lớp gọi riêng trong `ai-service/evals/`.
-- [ ] **TASK-6.3.2** — Định dạng tập dữ liệu và loader có chặn đồng ý, PII (AC: 1, 2)
-  - [ ] Subtask 6.3.2.1 — `ai-service/evals/data/`: manifest, thư mục con theo loại mục; thống nhất định dạng nhãn với người gán nhãn của Track B trước T5.
-  - [ ] Subtask 6.3.2.2 — `ai-service/evals/dataset.py`: đọc manifest, kiểm hash, kiểm `consent`/`anonymized`, gọi hàm che PII của `ai-service/app/parsing/` (US-2.4).
+- [x] **TASK-6.3.1** — Dùng skill `claude-api` trước khi viết code gọi LLM; xác nhận `LLMClient` (US-2.2) có chế độ thật, fixture và ghi lại phản hồi dùng được cho evals (AC: 9, 10)
+  - [x] Subtask 6.3.1.1 — Nếu `LLMClient` chưa có chế độ ghi lại (record), thêm vào `ai-service/app/llm/` thay vì viết lớp gọi riêng trong `ai-service/evals/`.
+- [x] **TASK-6.3.2** — Định dạng tập dữ liệu và loader có chặn đồng ý, PII (AC: 1, 2)
+  - [x] Subtask 6.3.2.1 — `ai-service/evals/data/`: manifest, thư mục con theo loại mục; thống nhất định dạng nhãn với người gán nhãn của Track B trước T5.
+  - [x] Subtask 6.3.2.2 — `ai-service/evals/dataset.py`: đọc manifest, kiểm hash, kiểm `consent`/`anonymized`, gọi hàm che PII của `ai-service/app/parsing/` (US-2.4).
   - [ ] Subtask 6.3.2.3 — Hỏi người dùng chỗ lưu file CV thật đã ẩn danh (commit vào git hay để ngoài repo) trước khi thêm file đầu tiên.
-- [ ] **TASK-6.3.3** — Thư viện chỉ số và unit test (AC: 11)
-  - [ ] Subtask 6.3.3.1 — `ai-service/evals/metrics.py`: P/R/F1, Spearman, NDCG@k, MAE, kappa có trọng số, độ phân biệt câu hỏi.
-  - [ ] Subtask 6.3.3.2 — `ai-service/tests/evals/test_metrics.py`. Hỏi người dùng trước nếu muốn dùng scipy hoặc scikit-learn (không có trong ARCH › Tech stack).
-- [ ] **TASK-6.3.4** — Eval trích xuất CV và JD (AC: 3, 8)
-  - [ ] Subtask 6.3.4.1 — `ai-service/evals/extraction.py`: gọi agent `cv_parser` và `jd_analyzer` qua đúng đường code mà worker dùng, so với nhãn, chuẩn hóa kỹ năng bằng `ai-service/app/embedding/` (US-2.5).
-- [ ] **TASK-6.3.5** — Eval matching và kiểm tra trích dẫn (AC: 4, 5, 12)
-  - [ ] Subtask 6.3.5.1 — `ai-service/evals/matching.py`: gọi agent `matching` trên `profile_masked`, chạy bước kiểm tra trích dẫn của US-3.2, lấy S_cv từ hàm của US-3.1 (xem Dev notes › Architecture constraints về cách gọi hàm TS).
-  - [ ] Subtask 6.3.5.2 — Dùng lại bộ test trích dẫn (bằng chứng đúng và bịa) của US-3.2, không tạo bộ thứ hai.
-- [ ] **TASK-6.3.6** — Eval câu hỏi và Grader (AC: 6, 7, 12)
-  - [ ] Subtask 6.3.6.1 — `ai-service/evals/questions.py`: đọc ngân hàng đã khóa, đánh giá của chuyên gia, dữ liệu làm bài thử.
-  - [ ] Subtask 6.3.6.2 — `ai-service/evals/grader.py`: chấm 2 lần qua agent `grader`, áp quy tắc chuyển người chấm của US-4.4, so với điểm người; dùng fixture `ai-service/tests/fixtures/grader/` cho test.
-- [ ] **TASK-6.3.7** — Runner, báo cáo, record/replay (AC: 8, 9, 10)
-  - [ ] Subtask 6.3.7.1 — `ai-service/evals/run.py`: chọn agent, chế độ (`live` / `replay`), tham số; chặn chế độ `live` khi có biến `CI`.
-  - [ ] Subtask 6.3.7.2 — Ghi `ai-service/evals/reports/<run_id>/` (JSON + Markdown) kèm siêu dữ liệu ở AC-8.
-  - [ ] Subtask 6.3.7.3 — `ai-service/tests/evals/test_runner.py`: replay trên bản ghi mẫu, kiểm siêu dữ liệu và việc chặn `CI`.
+- [x] **TASK-6.3.3** — Thư viện chỉ số và unit test (AC: 11)
+  - [x] Subtask 6.3.3.1 — `ai-service/evals/metrics.py`: P/R/F1, Spearman, NDCG@k, MAE, kappa có trọng số, độ phân biệt câu hỏi.
+  - [x] Subtask 6.3.3.2 — `ai-service/tests/evals/test_metrics.py`. Hỏi người dùng trước nếu muốn dùng scipy hoặc scikit-learn (không có trong ARCH › Tech stack).
+- [x] **TASK-6.3.4** — Eval trích xuất CV và JD (AC: 3, 8)
+  - [x] Subtask 6.3.4.1 — `ai-service/evals/extraction.py`: gọi agent `cv_parser` và `jd_analyzer` qua đúng đường code mà worker dùng, so với nhãn, chuẩn hóa kỹ năng bằng `ai-service/app/embedding/` (US-2.5).
+- [x] **TASK-6.3.5** — Eval matching và kiểm tra trích dẫn (AC: 4, 5, 12)
+  - [x] Subtask 6.3.5.1 — `ai-service/evals/matching.py`: gọi agent `matching` trên `profile_masked`, chạy bước kiểm tra trích dẫn của US-3.2, lấy S_cv từ hàm của US-3.1 (xem Dev notes › Architecture constraints về cách gọi hàm TS).
+  - [x] Subtask 6.3.5.2 — Dùng lại bộ test trích dẫn (bằng chứng đúng và bịa) của US-3.2, không tạo bộ thứ hai.
+  - [x] Subtask 6.3.5.3 — (Story refresh D42) Verdict code của cặp qua `judgePair` thật; verdict kỹ năng so với nhãn (accuracy, kappa ba mức, theo kiểu khớp) và điểm dự án so với nhãn 0–4 (MAE, kappa trọng số).
+- [x] **TASK-6.3.6** — Eval câu hỏi và Grader (AC: 6, 7, 12)
+  - [x] Subtask 6.3.6.1 — `ai-service/evals/questions.py`: đọc ngân hàng đã khóa, đánh giá của chuyên gia, dữ liệu làm bài thử.
+  - [x] Subtask 6.3.6.2 — `ai-service/evals/grader.py`: chấm 2 lần qua agent `grader`, áp quy tắc chuyển người chấm của US-4.4, so với điểm người; dùng fixture `ai-service/tests/fixtures/grader/` cho test.
+- [x] **TASK-6.3.7** — Runner, báo cáo, record/replay (AC: 8, 9, 10)
+  - [x] Subtask 6.3.7.1 — `ai-service/evals/run.py`: chọn agent, chế độ (`live` / `replay`), tham số; chặn chế độ `live` khi có biến `CI`.
+  - [x] Subtask 6.3.7.2 — Ghi `ai-service/evals/reports/<run_id>/` (JSON + Markdown) kèm siêu dữ liệu ở AC-8.
+  - [x] Subtask 6.3.7.3 — `ai-service/tests/evals/test_runner.py`: replay trên bản ghi mẫu, kiểm siêu dữ liệu và việc chặn `CI`.
 - [ ] **TASK-6.3.8** — Chạy thật một lần trên toàn bộ tập dữ liệu, lưu báo cáo, viết bảng số liệu cho chương thực nghiệm (AC: 8)
   - [ ] Subtask 6.3.8.1 — Ghi đường dẫn báo cáo và chi phí thật vào Implementation notes.
 
@@ -156,23 +167,47 @@ Lệnh chạy cụ thể sẽ điền khi US-1.1 tạo script (AGENTS › Lệnh
 | AC-10 | `ai-service/tests/evals/test_runner.py` › `test_replay_reproduces_recorded_metrics_without_api` |
 | AC-11 | `ai-service/tests/evals/test_metrics.py` (toàn bộ file) |
 | AC-12 | `ai-service/tests/evals/test_matching_eval.py` › `test_br03_matching_eval_reads_profile_masked_only`; `git diff --stat main -- ai-service/app/prompts` chỉ có file mới, không sửa file cũ |
+| Story refresh (D42) | `test_matching_eval.py` › `test_d42_code_skill_verdicts_and_project_score_against_expert_labels`; `test_d42_skill_verdicts_split_by_match_kind`; `test_gd3_an_ineligible_candidate_is_not_sent_and_ranks_last`; `test_gd3_real_typescript_verdicts_and_scv_order_the_candidates` (cầu nối Node thật) |
 
 ## Changelog entry
 
 ### Added
-- Bộ đánh giá AI trong `ai-service/evals/` (FR-35): P/R/F1 theo trường cho CV Parser và JD Analyzer; Spearman, NDCG@k cho Matching; tỷ lệ câu hợp lệ, độ khó thực tế, độ phân biệt cho ngân hàng câu hỏi; MAE và kappa có trọng số cho Grader.
+- Bộ đánh giá AI trong `ai-service/evals/` (FR-35): P/R/F1 theo trường cho CV Parser và JD Analyzer; verdict kỹ năng của code và điểm dự án so với nhãn chuyên gia, Spearman, NDCG@k cho Matching; tỷ lệ câu hợp lệ, độ khó thực tế, độ phân biệt cho ngân hàng câu hỏi; MAE và kappa có trọng số cho Grader.
 - Tập dữ liệu gán nhãn có manifest, phiên bản và hash; loader chặn CV thật chưa có đồng ý hoặc chưa ẩn danh.
 - Báo cáo mỗi lần chạy ghi `model`, `prompt_version`, phiên bản tập dữ liệu và chi phí; chạy lại ở chế độ replay không gọi API. Chế độ gọi API thật chỉ chạy thủ công, bị chặn trong CI.
 
-**Commit**:
+**Commit**: `7c0186a`
 
 ## Implementation notes
 
-_Chưa bắt đầu._
+Ba điểm "cần hỏi" của Dev notes chưa được người dùng trả lời; code theo **Đề xuất** của chính story, đổi được mà không đụng chỗ khác:
+
+- **Hàm TS từ Python**: `evals/domain_bridge.mjs` chạy trên bản build `apps/api/dist` (cần `pnpm --filter @srm/api build`), nhận JSON trên stdin, trả JSON; `evals/domain_bridge.py` là lớp bọc (`NodeDomainBridge`). Gọi `judgePair` (điều kiện cứng và mọi verdict code của cặp, như `RunMatchingService`), `pairScv` (S_cv của US-3.1), `RULES_VERSION` và `decideNeedsHuman` (luật chuyển người chấm của US-4.4), không chép logic sang Python. Taxonomy dựng từ danh mục của tập dữ liệu (`family`, `implies` tùy chọn) bằng `skillMatchKey`, `zoneOf`, `implicationClosure` của backend. Bản `decideNeedsHuman` chạy với θ_test rất xa nên **không có NEAR_THRESHOLD** (luật đó xét cả phiên); báo cáo nói rõ.
+- **Thư viện thống kê**: tự viết ở `evals/metrics.py` (không thêm scipy/scikit-learn), kiểm bằng giá trị biết trước (ví dụ NDCG của Wikipedia, kappa 0,4 công bố, ví dụ tay cho kappa trọng số).
+- **Chỗ lưu dữ liệu thật**: repo chỉ commit dữ liệu tổng hợp (`evals/data/`). `--data <thư mục>` trỏ tới thư mục ngoài git có `manifest.json` riêng cho CV thật đã ẩn danh. **Chưa hỏi người dùng** (Subtask 6.3.2.3) vì chưa có file thật nào.
+
+Quyết định khác:
+- **Ghi/phát lại** = `RecordingProvider` (`app/llm/providers/recording_provider.py`, thêm mới): bọc provider thật, ghi phản hồi đúng định dạng fixture; phát lại bằng `FixtureProvider` có sẵn. Chạy thật ghi vào `reports/<run_id>/recording/`; `--replay <run_id>` đọc lại, ra đúng `metrics` cũ. Giá khi phát lại tính theo `DEFAULT_PRICES`, không theo `LLM_PRICING` của lần chạy gốc.
+- **Nhà cung cấp**: story viết cho Claude, nhưng AGENTS › *Gọi LLM* nay có bốn nhà cung cấp (CONTEXT D58). Chế độ thật dùng `LLM_PROVIDER` hiện hành và đòi key của nó (không riêng `ANTHROPIC_API_KEY`); `--model` đo model khác mà không đổi hệ thống.
+- **Đi qua đường code của worker**: CV Parser, JD Analyzer gọi đúng lớp `CvParser`, `JdAnalyzer` với file là văn bản trong tập dữ liệu và đồ giả trong bộ nhớ (`evals/support.py`). Matching, Grader dùng `MatchingAgent._render` và `EssayGrader.requests` (prompt giống worker) rồi gọi `LLMClient.generate` từng lượt, **không qua Message Batches** (đo chất lượng, không đo đường chạy; bỏ giảm giá 50%). Chuẩn hóa kỹ năng chỉ khớp tên/alias theo danh mục (`skill-catalogue.json`), không nạp model embedding.
+- **Ca không có đáp án** (từ chối, sai schema): không dừng lần chạy; CV/JD tính mọi nhãn là FN, Matching bỏ ứng viên khỏi mọi xếp hạng của JD đó, Grader coi lượt chấm là hỏng (AI_FAILED, chuyển người). Quy tắc đếm in trong báo cáo (AC-3).
+- **AC-5, trích dẫn**: D46 giữ điểm dự án dù trích dẫn không khớp, nên "verdict bị hạ" ở đầu ra thật là tỷ lệ trích dẫn/cặp **sẽ** bị hạ nếu bỏ ngoại lệ đó. Bộ trích dẫn đúng và bịa của US-3.2 lấy từ `tests/agents/matching/matching_support.py` bằng `importlib` (không có bộ thứ hai), cộng `genuine_quotes`/`fabricated_quotes` tùy chọn của từng ứng viên trong tập dữ liệu.
+- **Câu hỏi (AC-6)**: không gọi LLM; kết luận của Validator là dữ liệu của mục `question_review`.
+- **Matching theo Story refresh (phiên 3)**: `criteria` không còn viết tay trong dữ liệu (bộ mẫu cũ còn trái schema, VD `EXACT` với `tier 0`); người gán nhãn chỉ cho `student`, `ref_date`, xếp hạng và nhãn tùy chọn `labels.skills` (verdict theo tên kỹ năng của JD), `labels.project_score` (0–4), kiểm trước mọi lượt gọi. Cặp trượt điều kiện cứng không gửi agent (như lần chạy thật) và xếp cuối, đồng hạng. Bộ mẫu lên `sample-synthetic.2`, có đủ ca `EXACT`, `IMPLIED` (Java qua Spring Boot), `FAMILY` (PostgreSQL qua MySQL).
+- `.gitignore` chặn `evals/reports/*/recording/` (phản hồi model trích văn bản CV); `report.json`, `summary.md` vẫn commit được.
+- Ghi `pythonpath = ["."]` vào `pyproject.toml` để test import `evals`.
+- **Replay khớp lần chạy thật**: `RecordingProvider` trả lại phản hồi đã ghi cho yêu cầu trùng (usage 0) và ghi cả lượt gọi lỗi (`{"error": ...}`, `FixtureProvider` ném lại `ProviderCallError`); replay thiếu phản hồi thì dừng, không đếm thành ca lỗi. Tham số, dữ liệu matching/essay và cầu nối Node kiểm trước lượt gọi đầu tiên; lỗi giữa chừng vẫn ghi `report.json` kèm `error` để replay được.
+- Trường trích xuất không ca nào gán nhãn hay dự đoán thì không có điểm và không vào trung bình macro.
+- **Chưa làm**: TASK-6.3.8 (chạy thật một lần, lưu báo cáo, bảng số liệu). Cần `external_deps`: tập gán nhãn thật của Track B, 2–3 người xếp hạng, API key và ngân sách. Làm xong thì ghi đường dẫn báo cáo và chi phí thật vào đây rồi mới chuyển story sang `done`. Bộ ablation tùy chọn (verdict kỹ năng code so với LLM, Story refresh D42) chưa làm; hỏi người dùng trước khi chạy vì có chi phí API.
+
+Lessons: §49 — rewind xóa file tạo bằng Write nhưng giữ file tạo bằng Bash; cách khôi phục từ transcript.
 
 ## Files modified
 
-_Chưa bắt đầu._
+- `ai-service/evals/` (mới): bộ đánh giá, cầu nối Node, `data/` bộ mẫu tổng hợp.
+- `ai-service/app/llm/providers/`: `RecordingProvider` (mới), `FixtureProvider` phát lại lượt gọi lỗi; `ai-service/pyproject.toml` (`pythonpath`).
+- `ai-service/tests/evals/` (mới).
+- Tài liệu, cấu hình: story này, CHANGELOG, VERSION, AGENTS (*Mẫu có sẵn*), LESSONS §49; `.gitignore`, `.gitattributes`.
 
 ## Cross-references
 
