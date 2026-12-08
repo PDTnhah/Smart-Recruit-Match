@@ -1,5 +1,5 @@
 // Locked question bank seed (US-4.2 AC-9, EPIC-4 › Cross-story testing requirements): on top of the
-// dev seed, one campaign, one approved JD of "Công ty Demo Alpha" and its question bank, LOCKED with
+// dev seed, one campaign, one approved JD of "Công ty Cổ phần Công nghệ Minh Phát" and its question bank, LOCKED with
 // VALIDATED questions 3× every cell of the default blueprint. The exam room (US-4.3) and the demo
 // (US-6.6) get a bank to draw from without calling an LLM. Deterministic and idempotent: a second
 // run finds the locked bank and changes nothing.
@@ -53,7 +53,7 @@ export const LOCKED_BANK_REQUIREMENTS: JdRequirements = {
  * `transitionTo`, so the bank's audit shows when it was locked.
  */
 export const LOCKED_BANK_JD = {
-  company: 'Công ty Demo Alpha' satisfies (typeof SEED_COMPANIES)[number],
+  company: 'Công ty Cổ phần Công nghệ Minh Phát' satisfies (typeof SEED_COMPANIES)[number],
   title: 'Thực tập sinh Backend Java (ngân hàng câu hỏi mẫu)',
   quota: 2,
   location: 'Cầu Giấy, Hà Nội',

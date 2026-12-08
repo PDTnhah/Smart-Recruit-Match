@@ -20,6 +20,8 @@
     "db:migrate": "tsc -p tsconfig.build.json && node dist/db/migrate.js",
     "db:seed": "tsc -p tsconfig.build.json && node dist/db/seed/dev-seed.js",
     "db:seed:question-bank": "tsc -p tsconfig.build.json && node dist/db/seed/locked-question-bank.js",
+    "db:seed:people": "tsc -p tsconfig.build.json && node dist/db/seed/demo-people.js",
+    "db:seed:cvs-jds": "tsc -p tsconfig.build.json && node dist/db/seed/demo-cvs-jds.js",
     "cv:redispatch": "tsc -p tsconfig.build.json && node dist/cli/cv-parse-redispatch.js",
     "openapi:export": "tsc -p tsconfig.build.json && node dist/openapi/export.js"
   },
