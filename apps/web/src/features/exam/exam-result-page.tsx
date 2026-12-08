@@ -235,18 +235,22 @@ function ResultBody({ result }: { result: ExamResult }) {
           </AlertDescription>
         </Alert>
       ) : (
-        <>
-          <ScoresCard scores={result.scores} />
-          <PreferenceCard preference={result.scores.preference} />
-          <SkillsCard skills={result.scores.skills} />
-          <EssaysCard scores={result.scores} sessionId={result.sessionId} />
-          <QuestionReportsCard
-            sessionId={result.sessionId}
-            questions={result.scores.questions}
-            open={result.scores.appealOpen}
-            deadline={result.scores.appealDeadline}
-          />
-        </>
+        <div className="flex min-w-0 flex-col gap-6 lg:grid lg:grid-cols-2 lg:items-start">
+          <div className="flex min-w-0 flex-col gap-6">
+            <ScoresCard scores={result.scores} />
+            <PreferenceCard preference={result.scores.preference} />
+            <SkillsCard skills={result.scores.skills} />
+          </div>
+          <div className="flex min-w-0 flex-col gap-6">
+            <EssaysCard scores={result.scores} sessionId={result.sessionId} />
+            <QuestionReportsCard
+              sessionId={result.sessionId}
+              questions={result.scores.questions}
+              open={result.scores.appealOpen}
+              deadline={result.scores.appealDeadline}
+            />
+          </div>
+        </div>
       )}
     </>
   );
@@ -286,7 +290,7 @@ function ResultView({ sessionId }: { sessionId: number }) {
  * the Grader's reasons by criterion number; until then, that the test is being graded. Nothing of
  * the answer key or the rubric reaches the page (the API leaves them out). US-4.6 AC-8: an appeal
  * per essay and a report per question until the appeal deadline. Four states of DESIGN.md §7; one
- * column at 360 px (§5).
+ * column at 360 px (§5), from `lg` the scores beside the essays and the reports.
  */
 export function ExamResultPage() {
   const sessionId = Number(useParams().sessionId);

@@ -61,19 +61,27 @@ export function AccountPage() {
 
   return (
     <Page>
-      {/* Remount when the saved values change, so the form starts from what the API returned. */}
-      <ProfileForm key={`${profile.data.fullName}|${profile.data.phone}`} profile={profile.data} />
-      {profile.data.schoolRecord && <SchoolRecordCard record={profile.data.schoolRecord} />}
-      <PasswordForm />
+      <div className="grid gap-6 @4xl:grid-cols-2 @4xl:items-start">
+        <div className="flex min-w-0 flex-col gap-6">
+          {/* Remount when the saved values change, so the form starts from what the API returned. */}
+          <ProfileForm key={`${profile.data.fullName}|${profile.data.phone}`} profile={profile.data} />
+          {profile.data.schoolRecord && <SchoolRecordCard record={profile.data.schoolRecord} />}
+        </div>
+        <PasswordForm />
+      </div>
     </Page>
   );
 }
 
 function Page({ children }: { children: ReactNode }) {
   return (
-    <div className="flex w-full max-w-3xl flex-col gap-6">
-      <h1 className="font-heading text-xl font-semibold md:text-2xl">Tài khoản</h1>
-      {children}
+    // Two columns once the page is wide enough (56rem: the student portal from `lg`, beside the
+    // sidebar of the other portals from `xl`); until then one readable column.
+    <div className="@container w-full">
+      <div className="flex w-full max-w-3xl flex-col gap-6 @4xl:max-w-none">
+        <h1 className="font-heading text-xl font-semibold md:text-2xl">Tài khoản</h1>
+        {children}
+      </div>
     </div>
   );
 }

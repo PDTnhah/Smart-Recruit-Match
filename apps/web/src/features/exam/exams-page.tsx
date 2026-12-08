@@ -265,17 +265,19 @@ export function ExamsPage() {
           </AlertDescription>
         </Alert>
       )}
-      {view.items.map((item) => (
-        <ExamCard
-          key={item.preferenceId}
-          item={item}
-          testingOpen={campaign.testingOpen}
-          onStart={() => {
-            setStartError(null);
-            setConfirmingId(item.preferenceId);
-          }}
-        />
-      ))}
+      <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+        {view.items.map((item) => (
+          <ExamCard
+            key={item.preferenceId}
+            item={item}
+            testingOpen={campaign.testingOpen}
+            onStart={() => {
+              setStartError(null);
+              setConfirmingId(item.preferenceId);
+            }}
+          />
+        ))}
+      </div>
       <ConfirmActionDialog
         open={confirming !== null}
         onClose={() => setConfirmingId(null)}

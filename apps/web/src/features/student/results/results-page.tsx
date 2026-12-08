@@ -107,7 +107,7 @@ function ResultCard({
           Vòng {formatNumber(result.roundNo)} · công bố lúc {formatDateTime(result.publishedAt)}
         </CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-col gap-6">
+      <CardContent className="flex flex-col gap-6 lg:grid lg:grid-cols-2 lg:items-start">
         {nomination ? (
           <div className="flex flex-col gap-2">
             <span className="flex flex-wrap items-center gap-2">
@@ -144,7 +144,7 @@ function ResultCard({
             </p>
           </div>
         )}
-        {result.preferences.length > 0 && <Separator />}
+        {result.preferences.length > 0 && <Separator className="lg:hidden" />}
         <Reasons result={result} />
       </CardContent>
     </Card>
@@ -156,7 +156,7 @@ function ResultCard({
  * after each published round, or that they wait, with the reason for each NV ranked above; what HR
  * decided, a rejection with its catalogue reason only (US-5.3 AC-6); the interview and the offer of
  * the nomination (US-5.4 AC-12). Cards,
- * one column, for a 360 px phone (DESIGN.md §5).
+ * one column, for a 360 px phone (DESIGN.md §5); from `lg` a card puts the outcome beside the reasons.
  */
 export function ResultsPage() {
   const results = useMyAllocationResults();

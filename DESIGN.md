@@ -61,7 +61,7 @@ Màu trạng thái nghiệp vụ (đạt, chờ, trượt…) chưa có token ri
 - Thang 4 px của Tailwind.
 - **Lề trang:** `p-4` trên điện thoại, `md:p-6` từ 768 px.
 - **Khoảng cách:** giữa các khối trong trang `gap-6`; giữa phần tử trong một khối `gap-4`; trong nhóm nhỏ (nhãn và ô nhập, icon và chữ) `gap-2`.
-- **Chiều rộng nội dung:** form đứng một mình `max-w-sm`; trang đọc `max-w-3xl`; bảng dùng hết chiều rộng. Màn cổng SV đặt hai phần cạnh nhau (màn Hồ sơ: CV | hồ sơ năng lực, US-2.6; màn Nguyện vọng: JD của đợt | Nguyện vọng, US-3.3, US-3.7) khai `handle: { wide: true }` ở route: từ `lg` cả header lẫn nội dung của `StudentLayout` rộng tới `max-w-7xl` (80rem) để mọi khối cùng mép, không kéo riêng một khối tràn khỏi cột. Phần dưới của màn Hồ sơ (dùng lại, nộp CV | lịch sử phiên bản) cũng thành hai cột từ `lg`, thẳng với hai cột phía trên.
+- **Chiều rộng nội dung:** form đứng một mình `max-w-sm`; trang đọc `max-w-3xl`; bảng dùng hết chiều rộng. Màn cổng SV đặt hai phần cạnh nhau (màn Hồ sơ: CV | hồ sơ năng lực, US-2.6; màn Nguyện vọng: JD của đợt | Nguyện vọng, US-3.3, US-3.7) chia hai cột từ `lg`, mọi khối cùng mép, không kéo riêng một khối tràn khỏi cột. Cổng SV: header và nội dung của `StudentLayout` chung một cột `max-w-7xl` (80rem) ở mọi màn, để tên hệ thống, liên kết và mép nội dung không nhảy chỗ khi SV chuyển màn; từ `lg` mỗi màn xếp khối thành hai cột thay vì kéo giãn một khối (Trang chủ: mỗi việc cần làm một thẻ rộng hết cột; Bài test: thẻ hai cột; Kết quả: kết quả | lý do trong thẻ; Kết quả bài test: điểm | tự luận và báo lỗi câu; Tài khoản: hai cột khi vùng nội dung rộng từ 56rem, dùng container query vì màn này chung cho mọi cổng). Phần dưới của màn Hồ sơ (dùng lại, nộp CV | lịch sử phiên bản) cũng thành hai cột từ `lg`, thẳng với hai cột phía trên.
 - **Bo góc:** `--radius` = `0.625rem`. Nút, ô nhập dùng `rounded-lg`; `Card` dùng `rounded-xl` (mặc định của primitive). Không tự đặt bo góc khác.
 
 ## 5. Breakpoint và điện thoại
@@ -200,7 +200,7 @@ Một SPA, điều hướng theo vai trò (ARCH › *Frontend*, CONTEXT D25). H�
 
 | Cổng | Vai trò | Khung | Điều hướng |
 |---|---|---|---|
-| `/sv` | `STUDENT` | `StudentLayout`: header (tên hệ thống + menu tài khoản) và nội dung một cột `max-w-3xl` (route có `handle: { wide: true }`, như màn Hồ sơ và Nguyện vọng, từ `lg` rộng tới `max-w-7xl` cả header, §4) | Dưới `md`: thanh dưới cố định, tối đa 5 mục, icon + nhãn. Từ `md`: liên kết ngang trong header |
+| `/sv` | `STUDENT` | `StudentLayout`: header (tên hệ thống + menu tài khoản) và nội dung chung một cột `max-w-7xl` ở mọi màn; từ `lg` các màn chia hai cột (§4) | Dưới `md`: thanh dưới cố định, tối đa 5 mục, icon + nhãn. Từ `md`: liên kết ngang trong header |
 | `/hr` | `HR` | `PortalSidebarLayout`: `Sidebar` thu thành icon trên desktop; `SidebarInset` có header (nút thu gọn, tiêu đề trang, menu tài khoản) | Thanh bên; dưới `md` là `Sheet` |
 | `/admin` | `CENTER`, `ADMIN` | Như `/hr` | Menu khác nhau theo vai trò |
 
