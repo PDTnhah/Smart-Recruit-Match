@@ -1,5 +1,6 @@
-import { LogOut } from 'lucide-react';
-import { useNavigate } from 'react-router';
+import { portalForRole } from '@srm/shared';
+import { LogOut, UserRound } from 'lucide-react';
+import { Link, useNavigate } from 'react-router';
 import { ROLE_LABELS } from '@/app/roles';
 import { useCurrentUser, useSessionActions } from '@/app/session';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -21,7 +22,7 @@ function initials(name: string): string {
   return `${first.charAt(0)}${last.charAt(0)}`.toUpperCase() || '?';
 }
 
-/** Account button with name, role and sign-out (every portal header). */
+/** Account button with name, role, the account page (US-1.12) and sign-out (every portal header). */
 export function AccountMenu() {
   const user = useCurrentUser();
   const { signOut } = useSessionActions();
@@ -50,6 +51,12 @@ export function AccountMenu() {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
+          <DropdownMenuItem asChild>
+            <Link to={`${portalForRole(user.role)}/account`}>
+              <UserRound />
+              Tài khoản
+            </Link>
+          </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => void handleSignOut()}>
             <LogOut />
             Đăng xuất

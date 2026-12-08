@@ -300,6 +300,12 @@ export const StudentJdDetailSchema = z.object({
   campaignId: recordId(),
   title: z.string(),
   companyName: z.string(),
+  /** The company's own profile (US-1.12 AC-4). */
+  company: z.object({
+    field: z.string().nullable(),
+    description: z.string().nullable(),
+    website: z.string().nullable(),
+  }),
   quota: recordId(),
   location: z.string().nullable(),
   workMode: z.enum(WORK_MODES).nullable(),

@@ -3,7 +3,8 @@ import { EmailSchema } from './auth.js';
 import { optionalText } from './common.js';
 
 // Companies and HR invitations (FR-3, US-1.5, CONTEXT D28). The center creates companies, which
-// count as approved, and invites their HR accounts; HR never registers on its own.
+// count as approved, and invites their HR accounts; HR never registers on its own. HR edits its
+// own company's profile except the name (US-1.12, CONTEXT D74).
 
 /**
  * Contact email: may be left empty, valid when given. A refined string rather than a union with
@@ -31,12 +32,30 @@ const CompanyNameSchema = z
   .min(1, { error: 'Vui lòng nhập tên doanh nghiệp' })
   .max(200, { error: 'Tên doanh nghiệp tối đa 200 ký tự' });
 
+/** Website: may be left empty; otherwise an http(s) URL. */
+const OptionalWebsiteSchema = z
+  .string()
+  .trim()
+  .max(500, { error: 'Website tối đa 500 ký tự' })
+  .refine((value) => value === '' || /^https?:\/\/[^\s/$.?#][^\s]*$/i.test(value), {
+    error: 'Website phải bắt đầu bằng http:// hoặc https://',
+  })
+  .nullable()
+  .optional();
+
+/** What HR may edit of its own company (US-1.12, CONTEXT D74): everything but the name. */
+const CompanyProfileFields = {
+  field: optionalText('Lĩnh vực', 200),
+  address: optionalText('Địa chỉ', 500),
+  description: optionalText('Giới thiệu', 4000),
+  website: OptionalWebsiteSchema,
+  contact: CompanyContactSchema.optional(),
+};
+
 /** Body of `POST /api/companies`. */
 export const CreateCompanyRequestSchema = z.object({
   name: CompanyNameSchema,
-  field: optionalText('Lĩnh vực', 200),
-  address: optionalText('Địa chỉ', 500),
-  contact: CompanyContactSchema.optional(),
+  ...CompanyProfileFields,
 });
 
 export type CreateCompanyRequest = z.output<typeof CreateCompanyRequestSchema>;
@@ -46,11 +65,18 @@ export const UpdateCompanyRequestSchema = CreateCompanyRequestSchema.partial();
 
 export type UpdateCompanyRequest = z.output<typeof UpdateCompanyRequestSchema>;
 
+/** Body of `PATCH /api/me/company` (HR, US-1.12): strict, so a `name` is refused with 400. */
+export const UpdateMyCompanyRequestSchema = z.object(CompanyProfileFields).strict();
+
+export type UpdateMyCompanyRequest = z.output<typeof UpdateMyCompanyRequestSchema>;
+
 export const CompanySchema = z.object({
   id: z.number().int(),
   name: z.string(),
   field: z.string().nullable(),
   address: z.string().nullable(),
+  description: z.string().nullable(),
+  website: z.string().nullable(),
   contact: z.object({
     name: z.string().nullable(),
     email: z.string().nullable(),

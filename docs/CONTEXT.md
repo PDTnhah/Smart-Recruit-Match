@@ -80,6 +80,7 @@
 - D71 · Báo cáo đóng đợt (US-6.5): mẫu số các tỷ lệ, view che tên SV trong ghi chú HR, bucket `reports` SSE-S3 không tự xóa, chỉ đợt `CLOSED`, job tổng hợp ở `review`, `pdfmake` 0.2
 - D72 · Dùng lại CV đã xác nhận ở đợt khác (US-1.11): chép thành phiên bản mới của đợt mới như D40, không gọi AI, SV xác nhận lại
 - D73 · SV xem mọi JD và chọn NV ở mọi JD (US-3.7): sửa BR-04, BR-07 (chỉ còn θ_test), chấm bổ sung cặp được chọn, SV xem nội dung và file JD
+- D74 · Tài khoản tự phục vụ (US-1.12…1.15): SV vào bằng import danh sách + link kích hoạt, học vụ chỉ Trung tâm sửa (không tính lại S_cv), HR sửa hồ sơ công ty trừ tên, đổi/quên mật khẩu thu hồi mọi phiên, ADMIN khóa tài khoản
 
 ---
 
@@ -2895,3 +2896,25 @@ Lúc điều tra còn thấy hai lỗi khác, không gây ra sự cố này:
 
 **Date**: 2026-12-07
 **Version**: 0.43.0
+
+### D74. Tài khoản tự phục vụ: hồ sơ, đổi và quên mật khẩu; Trung tâm import danh sách SV kèm link kích hoạt; ADMIN quản lý tài khoản (US-1.12…US-1.15) (thêm story; sửa PRD GĐ1, D25 › tài khoản STUDENT)
+
+**Context**: Người dùng cần làm phần tạo tài khoản, đăng ký và sửa hồ sơ cho SV, HR và công ty. Hiện SV chỉ có từ seed hoặc `POST /api/admin/users`; không có đổi hay quên mật khẩu; SV, HR không sửa được thông tin của mình; menu "Tài khoản" của ADMIN chưa có màn. Ngành, khóa, GPA của SV được dùng để lọc đợt, điều kiện cứng, S_cv và phá hòa khi phân bổ.
+
+**Decision** (người dùng chốt ngày 2026-12-07):
+
+- **Tài khoản SV:** Trung tâm import danh sách học vụ (`.xlsx`/`.csv`) hoặc thêm từng SV. Tài khoản tạo ra chưa có mật khẩu, kèm email link kích hoạt theo cơ chế nonce của lời mời HR (D28, D29, D32). Không có trang tự đăng ký. PRD GĐ1 bỏ "tài khoản trường".
+- **Doanh nghiệp:** giữ D28 (Trung tâm tạo công ty, chỉ Trung tâm mời HR). HR sửa được hồ sơ công ty của mình (lĩnh vực, địa chỉ, mô tả, website, người liên hệ), không sửa tên.
+- **Hồ sơ:** mọi vai trò tự sửa họ tên hiển thị và SĐT. Mã SV, họ tên chính thức, ngành, khóa, GPA chỉ Trung tâm sửa.
+- **Trung tâm sửa học vụ** khi SV đang ở đợt đã qua INTAKE: cho sửa, bắt buộc lý do, ghi audit, **không tính lại** S_cv đã chấm; phân bổ vòng sau đọc giá trị mới.
+- **Mật khẩu:** đổi mật khẩu cần mật khẩu cũ. Quên mật khẩu: link một lần hạn 60 phút, route luôn trả 204. Đổi, đặt lại mật khẩu hay khóa tài khoản đều thu hồi mọi refresh token của user, kể cả token cấp trước bản này.
+- **ADMIN:** màn quản lý tài khoản, tạo CENTER/ADMIN, khóa và mở khóa có lý do, không tự khóa mình hay khóa ADMIN cuối cùng.
+
+**Rationale**: Dữ liệu học vụ đi vào điểm nên phải từ nguồn của trường, không do SV tự khai. Dùng lại nonce, token ký và email outbox thì không thêm bảng hay thư viện. Thu hồi phiên ngay khi đổi mật khẩu là điều người dùng chờ đợi khi nghi bị lộ mật khẩu.
+
+**Alternatives considered**: SV tự đăng ký rồi đối chiếu danh sách, hoặc tự đăng ký chờ duyệt: người dùng không chọn. Doanh nghiệp tự đăng ký chờ duyệt: người dùng không chọn. Chặn sửa học vụ khi SV đang ở đợt chạy: người dùng không chọn.
+
+**Impact**: PRD GĐ1, UC-02, FR-43 (tài khoản tự phục vụ), FR-44 (danh sách SV, kích hoạt), bảng EPIC-1; ARCH › *Security architecture*, *Redis*; migration thêm cột cho `users`, `companies` và hai loại thông báo. Thêm US-1.12, US-1.13, US-1.14, US-1.15.
+
+**Date**: 2026-12-07
+**Version**: 0.44.0

@@ -84,6 +84,25 @@ function JdInfo({ jdId, open }: { jdId: number; open: boolean }) {
           <p className="text-sm text-muted-foreground">Doanh nghiệp không nhập mô tả; xem file JD gốc.</p>
         )}
       </Section>
+      {(jd.company.description || jd.company.field || jd.company.website) && (
+        <Section title="Về doanh nghiệp">
+          {/* The company's own profile (US-1.12 AC-4): plain text, the website only as a link. */}
+          {jd.company.field && <p className="text-sm text-muted-foreground">{jd.company.field}</p>}
+          {jd.company.description && (
+            <p className="text-sm break-words whitespace-pre-wrap">{jd.company.description}</p>
+          )}
+          {jd.company.website && (
+            <a
+              href={jd.company.website}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-sm break-all text-primary hover:underline"
+            >
+              {jd.company.website}
+            </a>
+          )}
+        </Section>
+      )}
       {jd.file ? (
         <ViewFileButton fileId={fileId('student-jd', jd.id)} label={`Xem file JD gốc: ${jd.file.name}`} />
       ) : (

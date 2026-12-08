@@ -109,6 +109,14 @@ export const API_ERROR_CODES = [
   'NOMINATION_PAIR_ENDED',
   // Deleting a campaign that other rows still refer to (US-1.10, CONTEXT D56).
   'CAMPAIGN_HAS_DATA',
+  // Own account, password reset, student roster, account administration (US-1.12…1.15, CONTEXT D74).
+  'CURRENT_PASSWORD_WRONG',
+  'RESET_TOKEN_INVALID',
+  'ROSTER_IMPORT_INVALID',
+  'ROSTER_EMAIL_NOT_EDITABLE',
+  'ACCOUNT_ALREADY_ACTIVE',
+  'CANNOT_LOCK_SELF',
+  'LAST_ADMIN',
   'RATE_LIMITED',
   'INTERNAL_ERROR',
 ] as const;

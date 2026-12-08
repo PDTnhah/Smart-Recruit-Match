@@ -4,6 +4,7 @@ import type {
   MissingCell,
   PreferenceRejectionCode,
   QuestionImportFileError,
+  RosterImportIssues,
   SupplementBlock,
 } from '@srm/shared';
 
@@ -145,6 +146,79 @@ export class RoleNotAllowedError extends DomainError {
 
   constructor(role: string, message: string) {
     super(message, { role });
+  }
+}
+
+/** Changing one's password: the current password typed is wrong (US-1.12, CONTEXT D74). */
+export class CurrentPasswordWrongError extends DomainError {
+  readonly code = 'CURRENT_PASSWORD_WRONG';
+  readonly httpStatus = 422;
+
+  constructor() {
+    super('The current password is wrong');
+  }
+}
+
+/** A password-reset link is malformed, expired, replaced by a newer one or already used (US-1.13). */
+export class ResetTokenInvalidError extends DomainError {
+  readonly code = 'RESET_TOKEN_INVALID';
+  readonly httpStatus = 422;
+
+  constructor() {
+    super('The password reset link is invalid, expired or already used');
+  }
+}
+
+/**
+ * A student roster file was refused (US-1.14 AC-1, AC-2): the file as a whole, or the problems of
+ * every row. Nothing was written.
+ */
+export class RosterImportInvalidError extends DomainError {
+  readonly code = 'ROSTER_IMPORT_INVALID';
+  readonly httpStatus = 400;
+
+  constructor(issues: RosterImportIssues) {
+    super('The student roster has errors; nothing was imported', { ...issues });
+  }
+}
+
+/** A student's email changes only while the account is not activated (US-1.14 AC-4). */
+export class RosterEmailNotEditableError extends DomainError {
+  readonly code = 'ROSTER_EMAIL_NOT_EDITABLE';
+  readonly httpStatus = 409;
+
+  constructor(studentId: number) {
+    super(`the account of student ${studentId} is activated; its email cannot change here`, { studentId });
+  }
+}
+
+/** US-1.15: an ADMIN cannot lock their own account. */
+export class CannotLockSelfError extends DomainError {
+  readonly code = 'CANNOT_LOCK_SELF';
+  readonly httpStatus = 409;
+
+  constructor() {
+    super('an administrator cannot lock their own account');
+  }
+}
+
+/** US-1.15: locking this ADMIN would leave no active ADMIN. */
+export class LastAdminError extends DomainError {
+  readonly code = 'LAST_ADMIN';
+  readonly httpStatus = 409;
+
+  constructor(userId: number) {
+    super(`account ${userId} is the last active administrator`, { userId });
+  }
+}
+
+/** No activation link to send again: the account set its password already, or is locked. */
+export class AccountAlreadyActiveError extends DomainError {
+  readonly code = 'ACCOUNT_ALREADY_ACTIVE';
+  readonly httpStatus = 409;
+
+  constructor(userId: number) {
+    super(`account ${userId} has no pending activation`, { userId });
   }
 }
 

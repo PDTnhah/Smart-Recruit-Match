@@ -68,6 +68,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/forgot-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AuthController_forgotPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/reset-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AuthController_resetPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/refresh": {
         parameters: {
             query?: never;
@@ -116,6 +148,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AccountController_profile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["AccountController_updateProfile"];
+        trace?: never;
+    };
+    "/api/me/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AccountController_changePassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/users": {
         parameters: {
             query?: never;
@@ -126,6 +190,102 @@ export interface paths {
         get: operations["AdminUsersController_list"];
         put?: never;
         post: operations["AdminUsersController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/users/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["AdminUsersController_setStatus"];
+        trace?: never;
+    };
+    "/api/students": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["StudentsRosterController_list"];
+        put?: never;
+        post: operations["StudentsRosterController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/students/import-template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["StudentsRosterController_template"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/students/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["StudentsRosterController_import"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/students/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["StudentsRosterController_update"];
+        trace?: never;
+    };
+    "/api/students/{id}/invitation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["StudentsRosterController_resend"];
         delete?: never;
         options?: never;
         head?: never;
@@ -482,6 +642,22 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/me/company": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MyCompanyController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["MyCompanyController_update"];
         trace?: never;
     };
     "/api/jds": {
@@ -1684,6 +1860,14 @@ export interface components {
             token: string;
             password: string;
         };
+        ForgotPasswordRequestDto: {
+            /** Format: email */
+            email: string;
+        };
+        ResetPasswordRequestDto: {
+            token: string;
+            password: string;
+        };
         MeDto_Output: {
             id: number;
             email: string;
@@ -1692,6 +1876,30 @@ export interface components {
             role: "CENTER" | "STUDENT" | "HR" | "ADMIN";
             companyId: number | null;
             studentId: number | null;
+        };
+        MyProfileDto_Output: {
+            id: number;
+            email: string;
+            fullName: string[];
+            phone: string[];
+            /** @enum {string} */
+            role: "CENTER" | "STUDENT" | "HR" | "ADMIN";
+            companyId: number | null;
+            schoolRecord: {
+                studentCode: string;
+                fullName: string;
+                major: string | null;
+                cohort: string | null;
+                gpa: number | null;
+            } | null;
+        };
+        UpdateMyProfileRequestDto: {
+            fullName?: string;
+            phone?: string | null;
+        };
+        ChangePasswordRequestDto: {
+            currentPassword: string;
+            newPassword: string;
         };
         CreateUserRequestDto: {
             /** @enum {string} */
@@ -1716,6 +1924,8 @@ export interface components {
             companyId: number | null;
             studentId: number | null;
             isActive: boolean;
+            /** @enum {string} */
+            status: "PENDING" | "ACTIVE" | "LOCKED";
         };
         UserListDto_Output: {
             items: {
@@ -1727,7 +1937,68 @@ export interface components {
                 companyId: number | null;
                 studentId: number | null;
                 isActive: boolean;
+                /** @enum {string} */
+                status: "PENDING" | "ACTIVE" | "LOCKED";
             }[];
+            total: number;
+        };
+        UpdateUserStatusRequestDto: {
+            isActive: boolean;
+            reason: string;
+        };
+        RosterListDto_Output: {
+            items: {
+                studentId: number;
+                studentCode: string;
+                fullName: string;
+                major: string | null;
+                cohort: string | null;
+                gpa: number | null;
+                account: {
+                    userId: number;
+                    email: string;
+                    /** @enum {string} */
+                    status: "PENDING" | "ACTIVE" | "LOCKED";
+                } | null;
+            }[];
+            total: number;
+        };
+        RosterImportResultDto_Output: {
+            created: number;
+            updated: number;
+            unchanged: number;
+        };
+        RosterStudentInputDto: {
+            studentCode: string;
+            major: string;
+            cohort: string;
+            gpa: number;
+            fullName: string;
+            /** Format: email */
+            email: string;
+        };
+        RosterStudentDto_Output: {
+            studentId: number;
+            studentCode: string;
+            fullName: string;
+            major: string[];
+            cohort: string[];
+            gpa: number[];
+            account: {
+                userId: number;
+                email: string;
+                /** @enum {string} */
+                status: "PENDING" | "ACTIVE" | "LOCKED";
+            } | null;
+        };
+        UpdateRosterStudentRequestDto: {
+            fullName?: string;
+            /** Format: email */
+            email?: string;
+            major?: string;
+            cohort?: string;
+            gpa?: number;
+            reason: string;
         };
         ConsentListDto_Output: {
             currentTermsVersion: number;
@@ -2405,6 +2676,8 @@ export interface components {
             name: string;
             field?: string | null;
             address?: string | null;
+            description?: string | null;
+            website?: string | null;
             contact?: {
                 name?: string | null;
                 email?: string | null;
@@ -2416,6 +2689,8 @@ export interface components {
             name: string;
             field: string[];
             address: string[];
+            description: string[];
+            website: string[];
             contact: {
                 name: string | null;
                 email: string | null;
@@ -2432,6 +2707,8 @@ export interface components {
                 name: string;
                 field: string | null;
                 address: string | null;
+                description: string | null;
+                website: string | null;
                 contact: {
                     name: string | null;
                     email: string | null;
@@ -2447,6 +2724,8 @@ export interface components {
             name?: string;
             field?: string | null;
             address?: string | null;
+            description?: string | null;
+            website?: string | null;
             contact?: {
                 name?: string | null;
                 email?: string | null;
@@ -2478,6 +2757,17 @@ export interface components {
                 /** @enum {string} */
                 status: "PENDING" | "ACTIVE";
             }[];
+        };
+        UpdateMyCompanyRequestDto: {
+            field?: string | null;
+            address?: string | null;
+            description?: string | null;
+            website?: string | null;
+            contact?: {
+                name?: string | null;
+                email?: string | null;
+                phone?: string | null;
+            };
         };
         CreateJdRequestDto: {
             campaignId: number;
@@ -2726,6 +3016,24 @@ export interface components {
                 payload: {
                     companyId: number;
                 };
+            } | {
+                id: number;
+                /** Format: date-time */
+                readAt: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** @enum {string} */
+                type: "STUDENT_INVITED";
+                payload: Record<string, never>;
+            } | {
+                id: number;
+                /** Format: date-time */
+                readAt: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** @enum {string} */
+                type: "PASSWORD_RESET";
+                payload: Record<string, never>;
             } | {
                 id: number;
                 /** Format: date-time */
@@ -3503,6 +3811,11 @@ export interface components {
             campaignId: number;
             title: string;
             companyName: string;
+            company: {
+                field: string | null;
+                description: string | null;
+                website: string | null;
+            };
             quota: number;
             location: string[];
             /** @enum {string|null} */
@@ -5940,6 +6253,48 @@ export interface operations {
             };
         };
     };
+    AuthController_forgotPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ForgotPasswordRequestDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthController_resetPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResetPasswordRequestDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     AuthController_refresh: {
         parameters: {
             query?: never;
@@ -5995,10 +6350,77 @@ export interface operations {
             };
         };
     };
+    AccountController_profile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyProfileDto_Output"];
+                };
+            };
+        };
+    };
+    AccountController_updateProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMyProfileRequestDto"];
+            };
+        };
+        responses: {
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyProfileDto_Output"];
+                };
+            };
+        };
+    };
+    AccountController_changePassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePasswordRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthSessionDto_Output"];
+                };
+            };
+        };
+    };
     AdminUsersController_list: {
         parameters: {
             query?: {
                 role?: "CENTER" | "STUDENT" | "HR" | "ADMIN";
+                query?: string;
+                status?: "PENDING" | "ACTIVE" | "LOCKED";
                 limit?: number;
                 offset?: number;
             };
@@ -6038,6 +6460,167 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["UserSummaryDto_Output"];
                 };
+            };
+        };
+    };
+    AdminUsersController_setStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateUserStatusRequestDto"];
+            };
+        };
+        responses: {
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserSummaryDto_Output"];
+                };
+            };
+        };
+    };
+    StudentsRosterController_list: {
+        parameters: {
+            query?: {
+                query?: string;
+                status?: "PENDING" | "ACTIVE" | "LOCKED";
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RosterListDto_Output"];
+                };
+            };
+        };
+    };
+    StudentsRosterController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RosterStudentInputDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RosterStudentDto_Output"];
+                };
+            };
+        };
+    };
+    StudentsRosterController_template: {
+        parameters: {
+            query?: {
+                format?: "xlsx" | "csv";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StudentsRosterController_import: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RosterImportResultDto_Output"];
+                };
+            };
+        };
+    };
+    StudentsRosterController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateRosterStudentRequestDto"];
+            };
+        };
+        responses: {
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RosterStudentDto_Output"];
+                };
+            };
+        };
+    };
+    StudentsRosterController_resend: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -6722,6 +7305,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HrAccountListDto_Output"];
+                };
+            };
+        };
+    };
+    MyCompanyController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyDto_Output"];
+                };
+            };
+        };
+    };
+    MyCompanyController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMyCompanyRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyDto_Output"];
                 };
             };
         };

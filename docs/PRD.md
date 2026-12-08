@@ -192,7 +192,7 @@ flowchart TD
 **Cán bộ Trung tâm**
 
 - UC-01 Tạo và cấu hình đợt thực tập
-- UC-02 Quản lý doanh nghiệp, cấp tài khoản HR
+- UC-02 Quản lý doanh nghiệp, cấp tài khoản HR; quản lý danh sách sinh viên và tài khoản sinh viên ([CONTEXT D74](CONTEXT.md))
 - UC-03 Duyệt JD
 - UC-04 Theo dõi tiến độ đợt (dashboard)
 - UC-05 Chạy phân bổ, xem dự thảo, điều chỉnh và công bố
@@ -324,7 +324,7 @@ Quy tắc: JD chỉ được dùng để chấm phù hợp khi đã được duy
 
 #### GĐ2 – Sinh viên nộp CV
 
-1. Sinh viên đăng nhập (tài khoản trường) và đồng ý điều khoản xử lý dữ liệu cá nhân: CV được AI phân tích và được chia sẻ cho doanh nghiệp mà sinh viên được đề cử.
+1. Sinh viên kích hoạt tài khoản bằng link trong email (Trung tâm đã import danh sách từ phòng đào tạo, [CONTEXT D74](CONTEXT.md)), đăng nhập và đồng ý điều khoản xử lý dữ liệu cá nhân: CV được AI phân tích và được chia sẻ cho doanh nghiệp mà sinh viên được đề cử.
 2. Tải CV (PDF/DOCX; ảnh scan thì chạy OCR). Thông tin học vụ (MSSV, ngành, GPA) lấy từ hệ thống đào tạo nếu có tích hợp; nếu không, sinh viên tự khai và Trung tâm kiểm tra.
 3. **CV Parser Agent** trích xuất hồ sơ năng lực theo schema, chuẩn hóa tên kỹ năng theo danh mục (VD: "ReactJS", "React.js" → `React`).
 4. Sinh viên xem lại, sửa chỗ trích xuất sai và **xác nhận**. Chỉ hồ sơ đã xác nhận mới được chấm.
@@ -942,6 +942,8 @@ Mọi thông báo đều hiện trong ứng dụng (chuông ở ba cổng, cập
 | FR-40 | Khớp kỹ năng CV–JD bằng code, không dùng LLM: bậc bằng chứng của từng kỹ năng (cả kỹ năng mềm), khớp đúng / kéo theo / cùng họ, quy đổi ngoại ngữ theo CEFR (cả điều kiện cứng), ngoại ngữ ưu tiên của JD, mức khớp ngành, độ phủ theo vùng; mọi verdict kèm nguồn trong CV (GĐ3, NFR-4, [CONTEXT D42, D45](CONTEXT.md)) | P0 | 🚧 In progress | EPIC-3 |
 | FR-41 | Cán bộ Trung tâm sửa đợt sau khi mở (tên, thêm đối tượng, tham số của pha chưa bắt đầu, dời mốc chưa tới); hủy đợt đã có dữ liệu; xóa đợt chưa có dữ liệu; SV và HR của đợt được báo khi mốc đổi hoặc đợt bị hủy (GĐ0, [CONTEXT D56](CONTEXT.md)) | P1 | 🚧 In progress | EPIC-1 |
 | FR-42 | Cán bộ Trung tâm hoặc HR (JD của công ty mình) tự thêm câu hỏi vào ngân hàng chưa khóa bằng form hoặc import file `.xlsx`/`.csv` theo mẫu: xem trước có lỗi theo dòng, lưu tất cả hoặc không; code kiểm như câu AI sinh; câu thêm tay dùng được ngay và được tính vào độ phủ; HR chỉ thấy câu của công ty mình, Trung tâm thấy và loại được mọi câu (GĐ5, BR-11, [CONTEXT D62](CONTEXT.md)) | P1 | 👀 review | EPIC-4 |
+| FR-43 | Tài khoản tự phục vụ: mọi người dùng xem và sửa họ tên hiển thị, số điện thoại; đổi mật khẩu (các phiên khác bị đăng xuất); quên mật khẩu qua link email dùng một lần, hạn 60 phút; HR sửa hồ sơ công ty của mình trừ tên; ADMIN tìm, tạo tài khoản CENTER/ADMIN, khóa và mở khóa tài khoản có lý do ([CONTEXT D74](CONTEXT.md)) | P1 | 👀 review | EPIC-1 |
+| FR-44 | Cán bộ Trung tâm quản lý danh sách sinh viên: import `.xlsx`/`.csv` theo mẫu (lỗi theo dòng, ghi tất cả hoặc không), thêm và sửa từng sinh viên (sửa học vụ cần lý do, không tính lại điểm đã chấm), gửi lại link kích hoạt; sinh viên mới nhận email kích hoạt và tự đặt mật khẩu; không có trang tự đăng ký ([CONTEXT D74](CONTEXT.md)) | P1 | 👀 review | EPIC-1 |
 
 Priority: `P0` = bắt buộc cho MVP, `P1` = nên có, `P2` = tùy chọn, `P3` = mở rộng. Status: `✅ shipped (vX.Y.Z)` / `🚧 in-progress` / `📋 backlog` / `⏪ reverted in vX.Y.Z` / `🗑️ deprecated vX.Y.Z`.
 
@@ -998,7 +1000,7 @@ Priority: `P0` = bắt buộc cho MVP, `P1` = nên có, `P2` = tùy chọn, `P3`
 
 ## Epics & User Stories
 
-Mỗi epic tương ứng một giai đoạn trong [ARCHITECTURE.md › Implementation roadmap](ARCHITECTURE.md#implementation-roadmap). Chi tiết epic ở `docs/sprints/epics/EPIC-N.md`; file story của cả 53 story nằm ở `docs/sprints/stories/` ([CONTEXT D21](CONTEXT.md); US-2.7, US-3.5, US-3.6 thêm theo [CONTEXT D42](CONTEXT.md); US-1.8, US-1.9, US-2.8 thêm theo [CONTEXT D55](CONTEXT.md); US-1.10 theo [CONTEXT D56](CONTEXT.md); US-2.9 theo [CONTEXT D58](CONTEXT.md); US-4.10, US-4.11, US-4.12 theo [CONTEXT D60](CONTEXT.md); US-4.13 theo [CONTEXT D62](CONTEXT.md); US-1.11 theo [CONTEXT D72](CONTEXT.md); US-3.7 theo [CONTEXT D73](CONTEXT.md)). Lịch theo tuần và thứ tự làm ở [sprints/README › Lộ trình](sprints/README.md#lộ-trình) ([CONTEXT D20](CONTEXT.md)).
+Mỗi epic tương ứng một giai đoạn trong [ARCHITECTURE.md › Implementation roadmap](ARCHITECTURE.md#implementation-roadmap). Chi tiết epic ở `docs/sprints/epics/EPIC-N.md`; file story của cả 57 story nằm ở `docs/sprints/stories/` ([CONTEXT D21](CONTEXT.md); US-2.7, US-3.5, US-3.6 thêm theo [CONTEXT D42](CONTEXT.md); US-1.8, US-1.9, US-2.8 thêm theo [CONTEXT D55](CONTEXT.md); US-1.10 theo [CONTEXT D56](CONTEXT.md); US-2.9 theo [CONTEXT D58](CONTEXT.md); US-4.10, US-4.11, US-4.12 theo [CONTEXT D60](CONTEXT.md); US-4.13 theo [CONTEXT D62](CONTEXT.md); US-1.11 theo [CONTEXT D72](CONTEXT.md); US-3.7 theo [CONTEXT D73](CONTEXT.md); US-1.12 – US-1.15 theo [CONTEXT D74](CONTEXT.md)). Lịch theo tuần và thứ tự làm ở [sprints/README › Lộ trình](sprints/README.md#lộ-trình) ([CONTEXT D20](CONTEXT.md)).
 
 ### EPIC-1: Nền tảng, tài khoản và đợt thực tập
 
@@ -1006,7 +1008,7 @@ Mỗi epic tương ứng một giai đoạn trong [ARCHITECTURE.md › Implement
 
 **Status**: 📋 backlog
 
-**FR**: FR-1 – FR-8 · **Lịch**: T1–T4 (05/10–01/11/2026) · [EPIC-1](sprints/epics/EPIC-1.md)
+**FR**: FR-1 – FR-8, FR-41, FR-43, FR-44 · **Lịch**: T1–T4 (05/10–01/11/2026) · [EPIC-1](sprints/epics/EPIC-1.md)
 
 | Story | Title | Status | Version |
 |-------|-------|--------|---------|
@@ -1021,6 +1023,10 @@ Mỗi epic tương ứng một giai đoạn trong [ARCHITECTURE.md › Implement
 | US-1.9 | Phiên đăng nhập nhất quán giữa các tab | 📋 backlog | — |
 | US-1.10 | Sửa, hủy và xóa đợt sau khi mở | 👀 review | 0.25.0 |
 | US-1.11 | Dùng lại CV đã xác nhận ở đợt trước | 👀 review | 0.42.0 |
+| US-1.12 | Tài khoản của tôi, đổi mật khẩu, hồ sơ công ty của HR | 👀 review | 0.44.0 |
+| US-1.13 | Quên mật khẩu qua email | 👀 review | 0.44.0 |
+| US-1.14 | Danh sách sinh viên của Trung tâm và kích hoạt tài khoản | 👀 review | 0.44.0 |
+| US-1.15 | Quản lý tài khoản của ADMIN | 👀 review | 0.44.0 |
 
 ### EPIC-2: Phân tích CV và JD bằng AI
 

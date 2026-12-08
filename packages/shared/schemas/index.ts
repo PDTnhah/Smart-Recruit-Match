@@ -5,6 +5,8 @@ export * from './errors.js';
 export * from './common.js';
 export * from './audit.js';
 export * from './auth.js';
+export * from './account.js';
+export * from './student-roster.js';
 export * from './portal.js';
 export * from './campaign.js';
 export * from './files.js';

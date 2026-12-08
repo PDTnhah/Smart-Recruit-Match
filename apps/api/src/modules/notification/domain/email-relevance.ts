@@ -12,7 +12,9 @@ export function emailStillRelevant(content: NotificationContent, now: Date): boo
     case 'DEADLINE_REMINDER':
       return Date.parse(content.payload.deadline) > now.getTime();
     case 'HR_INVITED':
-      // Checked against iam when the link is issued: no pending invitation, no email.
+    case 'STUDENT_INVITED':
+    case 'PASSWORD_RESET':
+      // Checked against iam when the link is issued: no pending invitation or reset, no email.
       return true;
     case 'CV_ANALYSIS_FAILED':
       // A failure stays true; asking to upload again is harmless after a newer upload (D37).

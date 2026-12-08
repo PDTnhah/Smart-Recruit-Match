@@ -14,6 +14,7 @@ import {
   SaveJdRequirementsRequestSchema,
   UpdateCompanyRequestSchema,
   UpdateJdRequestSchema,
+  UpdateMyCompanyRequestSchema,
   UploadJdFileFieldsSchema,
 } from '@srm/shared';
 import { createZodDto } from 'nestjs-zod';
@@ -22,6 +23,7 @@ import { createZodDto } from 'nestjs-zod';
 
 export class CreateCompanyRequestDto extends createZodDto(CreateCompanyRequestSchema) {}
 export class UpdateCompanyRequestDto extends createZodDto(UpdateCompanyRequestSchema) {}
+export class UpdateMyCompanyRequestDto extends createZodDto(UpdateMyCompanyRequestSchema) {}
 export class CompanyDto extends createZodDto(CompanySchema) {}
 export class CompanyListDto extends createZodDto(CompanyListSchema) {}
 export class InviteHrRequestDto extends createZodDto(InviteHrRequestSchema) {}

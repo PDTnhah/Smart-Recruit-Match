@@ -12,6 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
+import { Textarea } from '@/components/ui/textarea';
 import { apiErrorMessage } from '@/shared/api/errors';
 import { applyServerFieldErrors } from '@/shared/forms/server-errors';
 import { useCreateCompany, useUpdateCompany } from './api';
@@ -23,13 +24,16 @@ interface TextField {
   name: FieldPath<FormInput>;
   label: string;
   autoComplete?: string;
-  type?: 'email' | 'tel';
+  type?: 'email' | 'tel' | 'url';
+  multiline?: boolean;
 }
 
 const COMPANY_FIELDS: readonly TextField[] = [
   { name: 'name', label: 'Tên doanh nghiệp', autoComplete: 'organization' },
   { name: 'field', label: 'Lĩnh vực' },
   { name: 'address', label: 'Địa chỉ', autoComplete: 'street-address' },
+  { name: 'website', label: 'Website', type: 'url', autoComplete: 'url' },
+  { name: 'description', label: 'Giới thiệu', multiline: true },
 ];
 
 const CONTACT_FIELDS: readonly TextField[] = [
@@ -46,6 +50,8 @@ function defaultsOf(company: Company | undefined): FormInput {
     name: company?.name ?? '',
     field: company?.field ?? '',
     address: company?.address ?? '',
+    website: company?.website ?? '',
+    description: company?.description ?? '',
     contact: {
       name: company?.contact.name ?? '',
       email: company?.contact.email ?? '',
@@ -88,7 +94,7 @@ export function CompanyForm({ company }: { company?: Company }) {
 
   const submitting = form.formState.isSubmitting;
 
-  const renderField = ({ name, label, autoComplete, type }: TextField, autoFocus = false) => (
+  const renderField = ({ name, label, autoComplete, type, multiline }: TextField, autoFocus = false) => (
     <Controller
       key={name}
       name={name}
@@ -96,15 +102,25 @@ export function CompanyForm({ company }: { company?: Company }) {
       render={({ field, fieldState }) => (
         <Field data-invalid={fieldState.invalid}>
           <FieldLabel htmlFor={`company-${name}`}>{label}</FieldLabel>
-          <Input
-            {...field}
-            value={typeof field.value === 'string' ? field.value : ''}
-            id={`company-${name}`}
-            type={type ?? 'text'}
-            autoComplete={autoComplete ?? 'off'}
-            autoFocus={autoFocus}
-            aria-invalid={fieldState.invalid}
-          />
+          {multiline ? (
+            <Textarea
+              {...field}
+              value={typeof field.value === 'string' ? field.value : ''}
+              id={`company-${name}`}
+              rows={5}
+              aria-invalid={fieldState.invalid}
+            />
+          ) : (
+            <Input
+              {...field}
+              value={typeof field.value === 'string' ? field.value : ''}
+              id={`company-${name}`}
+              type={type ?? 'text'}
+              autoComplete={autoComplete ?? 'off'}
+              autoFocus={autoFocus}
+              aria-invalid={fieldState.invalid}
+            />
+          )}
           {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
         </Field>
       )}

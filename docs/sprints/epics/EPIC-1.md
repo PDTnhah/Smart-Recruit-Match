@@ -12,6 +12,8 @@ prd_ref:
   - FR-7
   - FR-8
   - FR-41
+  - FR-43
+  - FR-44
 arch_ref:
   - AD-3
   - AD-4
@@ -20,7 +22,7 @@ arch_ref:
   - AD-13
   - AD-14
 created: 2026-10-07
-updated: 2026-10-07
+updated: 2026-12-07
 ---
 
 ## Goal
@@ -40,7 +42,7 @@ Epic này **không** gọi LLM. Phân tích JD/CV bằng AI thuộc [EPIC-2](EPI
 | # | Pillar | Stories | Purpose |
 |---|---|---|---|
 | 1 | **Nền móng kỹ thuật** | US-1.1, US-1.2 | Monorepo, Docker Compose, CI, cổng commit; lược đồ `core`, `transitionTo`, nhật ký append-only |
-| 2 | **Danh tính và giao diện nền** | US-1.3, US-1.9 | Đăng nhập JWT, RBAC + kiểm tra cấp bản ghi, `DESIGN.md`, khung 3 cổng |
+| 2 | **Danh tính và giao diện nền** | US-1.3, US-1.9, US-1.12, US-1.13, US-1.14, US-1.15 | Đăng nhập JWT, RBAC + kiểm tra cấp bản ghi, `DESIGN.md`, khung 3 cổng; tài khoản tự phục vụ, quên mật khẩu, danh sách SV và kích hoạt, quản lý tài khoản ([CONTEXT D74](../../CONTEXT.md)) |
 | 3 | **Vận hành đợt** | US-1.4, US-1.5, US-1.10 | Cấu hình đợt và trạng thái theo mốc; sửa, hủy, xóa đợt sau khi mở; doanh nghiệp, tài khoản HR, đăng và duyệt JD |
 | 4 | **Tiếp nhận sinh viên** | US-1.6, US-1.8, US-1.11 | Đồng ý xử lý dữ liệu, nộp CV có phiên bản, dùng lại CV đã xác nhận ở đợt khác |
 | 5 | **Thông báo** | US-1.7 | Thông báo trong app, SSE, email outbox, nhắc hạn |
@@ -62,6 +64,10 @@ Lộ trình chung ở [sprints/README › Lộ trình](../README.md#lộ-trình)
 | US-1.9 | 3 | backlog ([CONTEXT D55](../../CONTEXT.md)) | – | US-1.3, US-1.7 |
 | US-1.10 | 8 | W46 ([CONTEXT D56](../../CONTEXT.md)) | A | US-1.4, US-1.7, US-3.2 |
 | US-1.11 | 3 | W49 ([CONTEXT D72](../../CONTEXT.md)) | A | US-1.6, US-2.6 |
+| US-1.12 | 5 | W50 ([CONTEXT D74](../../CONTEXT.md)) | A | US-1.3, US-1.5 |
+| US-1.13 | 3 | W50 ([CONTEXT D74](../../CONTEXT.md)) | A | US-1.7, US-1.12 |
+| US-1.14 | 8 | W50 ([CONTEXT D74](../../CONTEXT.md)) | A | US-1.5, US-1.7, US-1.12 |
+| US-1.15 | 3 | W50 ([CONTEXT D74](../../CONTEXT.md)) | A | US-1.3, US-1.12 |
 
 ### Out of scope
 
@@ -83,6 +89,8 @@ Lộ trình chung ở [sprints/README › Lộ trình](../README.md#lộ-trình)
 | FR-7 | US-1.2 | ✅ done |
 | FR-8 | US-1.7 | ✅ done |
 | FR-41 | US-1.10 | 👀 review |
+| FR-43 | US-1.12, US-1.13, US-1.15 | 👀 review |
+| FR-44 | US-1.14 | 👀 review |
 
 ## AD Coverage
 
@@ -112,6 +120,10 @@ Lộ trình chung ở [sprints/README › Lộ trình](../README.md#lộ-trình)
 | US-1.9 | Phiên đăng nhập nhất quán giữa các tab | Token của một tab luôn thuộc tài khoản tab đó đang hiện | 📋 backlog | — |
 | US-1.10 | Sửa, hủy và xóa đợt sau khi mở | Trung tâm sửa đợt đã mở mà điểm không lệch giữa các SV; hủy đợt có dữ liệu, xóa đợt trống | 👀 review | 0.25.0 |
 | US-1.11 | Dùng lại CV đã xác nhận ở đợt trước | SV nộp CV vào đợt mới bằng CV đã xác nhận ở đợt khác, không chờ AI phân tích lại | 👀 review | 0.42.0 |
+| US-1.12 | Tài khoản của tôi, đổi mật khẩu, hồ sơ công ty của HR | Người dùng tự sửa tên, SĐT, mật khẩu; HR sửa hồ sơ công ty | 👀 review | 0.44.0 |
+| US-1.13 | Quên mật khẩu qua email | Người dùng lấy lại tài khoản bằng link email dùng một lần | 👀 review | 0.44.0 |
+| US-1.14 | Danh sách sinh viên của Trung tâm và kích hoạt tài khoản | Trung tâm đưa danh sách SV vào hệ thống; SV tự kích hoạt tài khoản | 👀 review | 0.44.0 |
+| US-1.15 | Quản lý tài khoản của ADMIN | ADMIN tìm, tạo, khóa và mở khóa tài khoản | 👀 review | 0.44.0 |
 
 ## Object map & user-story interactions
 
@@ -130,6 +142,10 @@ Lộ trình chung ở [sprints/README › Lộ trình](../README.md#lộ-trình)
 | US-1.9 | `apps/web/src/shared/api/` (`refresh.ts`, `token.ts`, `client.ts`, `upload.ts`); `app/session.ts`; `shared/notifications/event-stream.ts` | FR-1 |
 | US-1.10 | module `campaign` (`running-edit.ts`, `cancel`, `delete`); `campaigns.status` (`CANCELLED`); listener `campaign.updated` / `campaign.cancelled` ở `matching`, `notification`, `company` | FR-41 |
 | US-1.11 | module `student` (`CvService.reuse`, `CvRepository.insertCopy`); `cvs`; `features/student/profile/cv-reuse-card.tsx` | FR-6, FR-12 |
+| US-1.12 | module `iam` (`AccountService`, `/api/me/profile`, `/api/me/password`, `RefreshTokenStore.revokeAll`); module `company` (`/api/me/company`); `users.phone`, `companies.description`, `companies.website`; `features/account/`, `features/hr/company/` | FR-43 |
+| US-1.13 | module `iam` (`PasswordResetService`, `/api/auth/forgot-password`, `/api/auth/reset-password`); `users.password_reset_nonce`; thông báo `PASSWORD_RESET` | FR-43 |
+| US-1.14 | module `iam` (`StudentAccountsService`, `/api/students`); module `student` (`domain/roster.ts`, `updateSchoolRecord`); `common/import/tabular-file.ts`; thông báo `STUDENT_INVITED`; `features/center/students/` | FR-44 |
+| US-1.15 | module `iam` (`AdminUsersService.setStatus`, `domain/account-lock.ts`, `PATCH /api/admin/users/{id}/status`); `features/center/users/` | FR-43 |
 
 ## Cross-cutting invariants
 

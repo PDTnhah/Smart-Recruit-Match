@@ -22,6 +22,7 @@ import {
   RUBRIC_MAX_CRITERIA,
   rubricImportColumns,
 } from '@srm/shared';
+import { hasImportContent, type ImportCell, type ImportRow } from '../../../common/import/import-cells.js';
 import { type BlueprintCellRef, cellKeyOf, cellsOf } from './blueprint.js';
 import { type ManualStoredQuestion, toManualStoredQuestion } from './stored-question.js';
 
@@ -121,21 +122,8 @@ export function planManualQuestions(
 // The import file (AC-3, AC-4).
 
 /** One cell of the sheet: its text, or a formula, which is never computed. */
-export interface ImportCell {
-  text: string;
-  formula: boolean;
-}
-
-/** A row of the sheet: its number in the sheet (1 holds the headers) and its cells, column A first. */
-export interface ImportRow {
-  row: number;
-  cells: readonly ImportCell[];
-}
-
-/** Whether a row holds anything: text, or a formula (reported, never read). */
-export function hasImportContent(cells: readonly ImportCell[]): boolean {
-  return cells.some((cell) => cell.formula || cell.text.trim() !== '');
-}
+// The cells of an import file, read in `common/import/tabular-file.ts`.
+export type { ImportCell, ImportRow } from '../../../common/import/import-cells.js';
 
 export type ImportSheetResult =
   | { ok: true; rows: QuestionImportRow[] }

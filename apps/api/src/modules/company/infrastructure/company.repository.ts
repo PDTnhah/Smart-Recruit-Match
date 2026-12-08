@@ -9,6 +9,8 @@ export interface CompanyContent {
   name: string;
   field: string | null;
   address: string | null;
+  description: string | null;
+  website: string | null;
   contact: CompanyContact;
 }
 
@@ -54,6 +56,8 @@ function toRecord(row: typeof companies.$inferSelect): CompanyRecord {
     name: row.name,
     field: row.field,
     address: row.address,
+    description: row.description,
+    website: row.website,
     contact: row.contact ?? {},
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
