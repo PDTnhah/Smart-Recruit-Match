@@ -41,10 +41,14 @@ const HR_ROUTES = [
   'GET jds/:id/question-bank/sample',
   'GET jds/:id/requirements',
   'GET me',
+  'GET me/company', // its own company only (US-1.12)
+  'GET me/profile', // its own account only (US-1.12)
   'GET nominations/:id',
   'GET notifications',
   'GET skills',
   'PATCH jds/:id',
+  'PATCH me/company',
+  'PATCH me/profile',
   'POST interviews',
   'POST jds',
   'POST jds/:id/question-bank/import/preview',
@@ -52,6 +56,7 @@ const HR_ROUTES = [
   'POST jds/:id/question-bank/sample/reviews',
   'POST jds/:id/submit',
   'POST jds/:id/supplement-requests',
+  'POST me/password',
   'POST nominations/:id/decision',
   'POST notifications/:id/read',
   'POST notifications/read-all',
