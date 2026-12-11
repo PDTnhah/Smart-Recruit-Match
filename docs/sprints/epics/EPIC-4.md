@@ -35,7 +35,7 @@ Ranh giới mà epic này giữ: chấm trắc nghiệm, tính S_test, S_final v
 
 | # | Pillar | Stories | Purpose |
 |---|---|---|---|
-| 1 | **Ngân hàng câu hỏi** | US-4.1, US-4.2, US-4.9, US-4.10, US-4.11, US-4.12, US-4.13 | Ma trận đề, Test Generator (vòng lặp do code điều khiển, [CONTEXT D49](../../CONTEXT.md)), Validator chạy khi Trung tâm yêu cầu, Trung tâm xem và loại câu, Trung tâm và HR tự thêm câu, khóa ngân hàng, duyệt mẫu |
+| 1 | **Ngân hàng câu hỏi** | US-4.1, US-4.2, US-4.9, US-4.10, US-4.11, US-4.12, US-4.13, US-4.14 | Ma trận đề, Test Generator (vòng lặp do code điều khiển, [CONTEXT D49](../../CONTEXT.md)), Validator chạy khi Trung tâm yêu cầu, Trung tâm xem và loại câu, Trung tâm và HR tự thêm câu, khóa ngân hàng, duyệt mẫu |
 | 2 | **Phòng thi** | US-4.3, US-4.7 | Rút đề, đồng hồ server, tự lưu, làm tiếp; tín hiệu gian lận chỉ để cảnh báo |
 | 3 | **Chấm và tính điểm** | US-4.4, US-4.5 | Chấm trắc nghiệm, Grader 2 lần, chuyển người chấm, S_test, S_final, bản đồ năng lực |
 | 4 | **Khiếu nại và độ tin cậy** | US-4.6, US-4.8 | Phúc khảo, báo lỗi câu hỏi; câu hỏi xác minh CV và chỉ số tin cậy |
@@ -57,6 +57,7 @@ Ranh giới mà epic này giữ: chấm trắc nghiệm, tính S_test, S_final v
 | US-4.10 | 8 | T8 (W48) | A | US-4.2 |
 | US-4.11 | 5 | T9 (W49) | A | US-4.10 |
 | US-4.13 | 8 | T9 (W49) | A | US-4.11, US-4.9 |
+| US-4.14 | 5 | T10 (W50) | A | US-4.2, US-4.10, US-3.3 |
 
 ### Out of scope
 
@@ -105,6 +106,7 @@ Ranh giới mà epic này giữ: chấm trắc nghiệm, tính S_test, S_final v
 | US-4.11 | Tab Ngân hàng câu hỏi: xem toàn bộ câu và loại câu sai | Trung tâm xem mọi câu đã sinh và loại câu sai | ✅ done | 0.30.0 |
 | US-4.12 | Sửa giao diện ngân hàng câu hỏi: ô độ phủ và đổi phần D thành C | Ô độ phủ dễ đọc; các phần đánh chữ A, B, C | ✅ done | 0.27.1 |
 | US-4.13 | Trung tâm và HR tự thêm câu hỏi: điền form hoặc import file | Ngân hàng chứa được câu do người viết, qua cùng luật kiểm với câu AI | ✅ done | 0.31.0 |
+| US-4.14 | Tự khóa ngân hàng câu hỏi khi hết hạn chọn nguyện vọng | SV làm được bài ngay khi sang pha Làm test dù Trung tâm quên khóa | 🔄 in-progress | — |
 
 ## Object map & user-story interactions
 
@@ -125,6 +127,7 @@ Ranh giới mà epic này giữ: chấm trắc nghiệm, tính S_test, S_final v
 | US-4.11 | `GET /api/question-banks/{id}/questions`, `questions.manual_rejection`, view `core.v_ai_question_rejections`; web `center/question-bank/` | FR-18 |
 | US-4.12 | `CV_VERIFICATION_PART` = `C`; ô độ phủ; nhãn web | FR-18, FR-25 |
 | US-4.13 | `questions.source`, `created_by`; file mẫu, xem trước và import `.xlsx`/`.csv` (exceljs); view `core.v_ai_manual_questions`; web `center/question-bank/` và trang JD của HR | FR-42, FR-18 |
+| US-4.14 | `question_banks.auto_lock_at`, `auto_lock_result`; tác vụ quét `question-bank-auto-lock`; nguồn nhắc `question-bank-lock`; thông báo `QUESTION_BANKS_AUTO_LOCKED`, `QUESTION_BANKS_LOCK_REMINDER` ([CONTEXT D75](../../CONTEXT.md)) | FR-18 |
 
 ## Cross-cutting invariants
 
@@ -166,6 +169,7 @@ Ranh giới mà epic này giữ: chấm trắc nghiệm, tính S_test, S_final v
 - [ ] Trung tâm xem mọi câu của ngân hàng và loại câu sai (US-4.11)
 - [ ] Ô độ phủ không còn dạng "Đạt 4/3"; các phần đánh chữ A, B, C (US-4.12)
 - [ ] Trung tâm và HR (JD của công ty mình) thêm câu bằng form hoặc import `.xlsx`/`.csv` trước khi khóa; câu thêm tay được tính vào độ phủ (US-4.13)
+- [ ] Ngân hàng còn mở lúc hết hạn chọn NV được tự khóa khi mỗi ô đủ câu cho một đề; Trung tâm được nhắc trước hạn và báo ngân hàng không khóa được (US-4.14)
 - [ ] SV làm bài 1 lần, giờ do server tính, tự lưu, làm tiếp được khi mất kết nối; response không chứa đáp án (US-4.3)
 - [ ] Trắc nghiệm được chấm tự động; tự luận được chấm 2 lần; có S_test, bản đồ năng lực, S_final (US-4.4)
 - [ ] Câu cần người chấm vào hàng đợi; điểm chấm tay cập nhật S_test/S_final (US-4.5)

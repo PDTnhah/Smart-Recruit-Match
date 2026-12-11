@@ -385,7 +385,7 @@ Ví dụ ma trận đề phần A — JD "Thực tập sinh Backend Java":
    (Tùy chọn) Trước khi khóa, Cán bộ Trung tâm hoặc HR (JD của công ty mình) tự thêm câu bằng form hoặc import file `.xlsx`/`.csv` theo mẫu. File có bước xem trước, báo lỗi theo dòng, và chỉ được lưu khi mọi dòng hợp lệ. Câu thêm tay qua cùng luật kiểm của code, dùng được ngay và được tính vào độ phủ, nên Test Generator chỉ sinh phần còn thiếu. HR chỉ thấy câu do HR của công ty thêm ([CONTEXT D62](CONTEXT.md)).
 2. (Tùy chọn) Cán bộ Trung tâm bấm **"Kiểm câu bằng AI"**: Validator Agent kiểm các câu chưa kiểm: đúng chủ đề, chỉ một đáp án đúng, phương án nhiễu hợp lý, không trùng lặp, không lộ đáp án trong đề, độ khó khớp nhãn. Câu không đạt bị loại.
 3. Cán bộ Trung tâm xem toàn bộ câu của ngân hàng và loại câu sai kèm lý do. (Tùy chọn) HR hoặc giảng viên duyệt một mẫu ngẫu nhiên của ngân hàng. Ô thiếu câu sau khi loại thì Trung tâm cho sinh bù.
-4. Khóa ngân hàng câu hỏi; mọi thay đổi sau đó đều được ghi phiên bản.
+4. Cán bộ Trung tâm khóa ngân hàng câu hỏi khi mỗi ô có đủ 3 lần số câu cần rút; mọi thay đổi sau đó đều được ghi phiên bản. Ngân hàng còn mở lúc hết hạn chọn NV được hệ thống tự khóa một lần nếu mỗi ô đủ câu cho một đề; ngân hàng không khóa được (thiếu câu, JD có yêu cầu mới) giữ nguyên và Trung tâm được báo lý do. Trung tâm được nhắc trước hạn chọn NV về ngân hàng còn mở ([CONTEXT D75](CONTEXT.md)).
 
 **Tổ chức thi:**
 
@@ -917,7 +917,7 @@ Mọi thông báo đều hiện trong ứng dụng (chuông ở ba cổng, cập
 | FR-15 | Sinh viên xem shortlist kèm S_cv, kỹ năng còn thiếu và gợi ý cải thiện; xem mọi JD đang tuyển của đợt cùng nội dung và file JD gốc (UC-12, [CONTEXT D73](CONTEXT.md)) | P0 | ✅ done | EPIC-3 |
 | FR-16 | Sinh viên chọn và sắp thứ tự tối đa N_NV nguyện vọng trong các JD đang tuyển của đợt; danh sách khóa khi hết hạn (UC-13, BR-04, GĐ4) | P0 | ✅ done | EPIC-3 |
 | FR-17 | Hiển thị mức cạnh tranh theo thời gian thực, gợi ý "phù hợp – ít cạnh tranh"; báo Trung tâm các JD có tỷ lệ NV/chỉ tiêu < 1 | P1 | ✅ done | EPIC-3 |
-| FR-18 | AI sinh ngân hàng câu hỏi theo ma trận đề (trắc nghiệm, tự luận kèm rubric); code kiểm định dạng, trùng lặp; Validator kiểm định khi Trung tâm yêu cầu; Trung tâm xem toàn bộ câu và loại câu sai; khóa và ghi phiên bản ngân hàng (UC-32, BR-05, GĐ5) | P0 | ✅ done | EPIC-4 |
+| FR-18 | AI sinh ngân hàng câu hỏi theo ma trận đề (trắc nghiệm, tự luận kèm rubric); code kiểm định dạng, trùng lặp; Validator kiểm định khi Trung tâm yêu cầu; Trung tâm xem toàn bộ câu và loại câu sai; khóa và ghi phiên bản ngân hàng; ngân hàng còn mở lúc hết hạn chọn NV được tự khóa nếu mỗi ô đủ câu cho một đề (UC-32, BR-05, GĐ5, [CONTEXT D75](CONTEXT.md)) | P0 | ✅ done | EPIC-4 |
 | FR-19 | HR hoặc giảng viên duyệt một mẫu ngẫu nhiên của ngân hàng câu hỏi (UC-22); giảng viên dùng tài khoản Trung tâm, câu bị báo lỗi bị loại ngay, không bước nào chờ duyệt ([CONTEXT D61](CONTEXT.md)) | P2 | ✅ done | EPIC-4 |
 | FR-20 | Sinh viên làm bài test: rút đề ngẫu nhiên theo ma trận, giới hạn T_test, tự lưu, làm tiếp khi mất kết nối, chỉ làm 1 lần (UC-14, BR-06) | P0 | ✅ done | EPIC-4 |
 | FR-21 | Ghi nhận tín hiệu gian lận (chuyển tab, thoát toàn màn hình, copy/paste, bài tự luận tương đồng), chỉ dùng để cảnh báo | P1 | 📋 backlog | EPIC-4 |
@@ -1000,7 +1000,7 @@ Priority: `P0` = bắt buộc cho MVP, `P1` = nên có, `P2` = tùy chọn, `P3`
 
 ## Epics & User Stories
 
-Mỗi epic tương ứng một giai đoạn trong [ARCHITECTURE.md › Implementation roadmap](ARCHITECTURE.md#implementation-roadmap). Chi tiết epic ở `docs/sprints/epics/EPIC-N.md`; file story của cả 57 story nằm ở `docs/sprints/stories/` ([CONTEXT D21](CONTEXT.md); US-2.7, US-3.5, US-3.6 thêm theo [CONTEXT D42](CONTEXT.md); US-1.8, US-1.9, US-2.8 thêm theo [CONTEXT D55](CONTEXT.md); US-1.10 theo [CONTEXT D56](CONTEXT.md); US-2.9 theo [CONTEXT D58](CONTEXT.md); US-4.10, US-4.11, US-4.12 theo [CONTEXT D60](CONTEXT.md); US-4.13 theo [CONTEXT D62](CONTEXT.md); US-1.11 theo [CONTEXT D72](CONTEXT.md); US-3.7 theo [CONTEXT D73](CONTEXT.md); US-1.12 – US-1.15 theo [CONTEXT D74](CONTEXT.md)). Lịch theo tuần và thứ tự làm ở [sprints/README › Lộ trình](sprints/README.md#lộ-trình) ([CONTEXT D20](CONTEXT.md)).
+Mỗi epic tương ứng một giai đoạn trong [ARCHITECTURE.md › Implementation roadmap](ARCHITECTURE.md#implementation-roadmap). Chi tiết epic ở `docs/sprints/epics/EPIC-N.md`; file story của cả 59 story nằm ở `docs/sprints/stories/` ([CONTEXT D21](CONTEXT.md); US-2.7, US-3.5, US-3.6 thêm theo [CONTEXT D42](CONTEXT.md); US-1.8, US-1.9, US-2.8 thêm theo [CONTEXT D55](CONTEXT.md); US-1.10 theo [CONTEXT D56](CONTEXT.md); US-2.9 theo [CONTEXT D58](CONTEXT.md); US-4.10, US-4.11, US-4.12 theo [CONTEXT D60](CONTEXT.md); US-4.13 theo [CONTEXT D62](CONTEXT.md); US-1.11 theo [CONTEXT D72](CONTEXT.md); US-3.7 theo [CONTEXT D73](CONTEXT.md); US-1.12 – US-1.15 theo [CONTEXT D74](CONTEXT.md); US-4.14 theo [CONTEXT D75](CONTEXT.md); US-5.8 theo [CONTEXT D76](CONTEXT.md)). Lịch theo tuần và thứ tự làm ở [sprints/README › Lộ trình](sprints/README.md#lộ-trình) ([CONTEXT D20](CONTEXT.md)).
 
 ### EPIC-1: Nền tảng, tài khoản và đợt thực tập
 
@@ -1089,6 +1089,7 @@ Mỗi epic tương ứng một giai đoạn trong [ARCHITECTURE.md › Implement
 | US-4.11 | Tab Ngân hàng câu hỏi: xem toàn bộ câu và loại câu sai | ✅ done | 0.30.0 |
 | US-4.12 | Sửa giao diện ngân hàng câu hỏi: ô độ phủ và đổi phần D thành C | ✅ done | 0.27.1 |
 | US-4.13 | Trung tâm và HR tự thêm câu hỏi: điền form hoặc import file | ✅ done | 0.31.0 |
+| US-4.14 | Tự khóa ngân hàng câu hỏi khi hết hạn chọn nguyện vọng | 🔄 in-progress | — |
 
 ### EPIC-5: Phân bổ, HR duyệt và phỏng vấn
 
@@ -1109,6 +1110,7 @@ Thuật toán phân bổ là hàm thuần, không phụ thuộc epic khác, nên
 | US-5.5 | Vòng bổ sung và đóng đợt | ✅ done | 0.36.0 |
 | US-5.6 | Tóm tắt hồ sơ đề cử bằng AI cho HR (chưa quyết làm, [CONTEXT D65](CONTEXT.md)) | 📋 backlog | — |
 | US-5.7 | Thêm nguyện vọng và bài test ngắn ở vòng bổ sung (tách từ US-5.5, [CONTEXT D67](CONTEXT.md)) | 📋 backlog | — |
+| US-5.8 | Màn Ứng viên được đề cử và Phỏng vấn của HR, chọn theo đợt ([CONTEXT D76](CONTEXT.md)) | 🔄 in-progress | — |
 
 ### EPIC-6: Báo cáo, đánh giá và thực nghiệm
 

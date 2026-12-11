@@ -1,14 +1,14 @@
 # Sprint Status
 
 > **AUTO-GENERATED** by `koni-docs status`. Do not hand-edit (RULE-5).
-> Last generated: 2026-12-08 04:08:55 UTC
-> Total stories: 57
+> Last generated: 2026-12-10 03:24:16 UTC
+> Total stories: 59
 
 ## ⏰ Deadlines (0)
 
 _No stories carry an explicit deadline._
 
-## 📋 Backlog (6)
+## 📋 Backlog (7)
 
 | ID | Title | Epic | Pri | Points | Sprint | Assignee |
 |---|---|---|---|---|---|---|
@@ -16,6 +16,7 @@ _No stories carry an explicit deadline._
 | US-4.7 | Tín hiệu gian lận | EPIC-4 | P1 | 3 | — | — |
 | US-5.6 | Tóm tắt hồ sơ đề cử bằng AI cho HR | EPIC-5 | P2 | 5 | — | — |
 | US-5.7 | Thêm nguyện vọng và bài test ngắn ở vòng bổ sung | EPIC-5 | P1 | 8 | — | — |
+| US-5.8 | Màn Ứng viên được đề cử và Phỏng vấn của HR, chọn theo đợt | EPIC-5 | P1 | 8 | sprint-2026-W50 | PDTnhah |
 | US-6.2 | Theo dõi chi phí LLM | EPIC-6 | P1 | 3 | — | — |
 | US-6.6 | Dữ liệu demo, E2E, kiểm thử tải | EPIC-6 | P0 | 5 | — | — |
 
@@ -23,9 +24,11 @@ _No stories carry an explicit deadline._
 
 _No stories_
 
-## 🟡 In Progress (0)
+## 🟡 In Progress (1)
 
-_No stories_
+| ID | Title | Epic | Pri | Points | Sprint | Assignee |
+|---|---|---|---|---|---|---|
+| US-4.14 | Tự khóa ngân hàng câu hỏi khi hết hạn chọn nguyện vọng | EPIC-4 | P1 | 5 | sprint-2026-W50 | PDTnhah |
 
 ## 👀 Review (0)
 
@@ -99,14 +102,14 @@ _No stories_
 
 ## Summary
 
-- 📋 **Backlog**: 6
+- 📋 **Backlog**: 7
 - 🟢 **Ready**: 0
-- 🟡 **In Progress**: 0
+- 🟡 **In Progress**: 1
 - 👀 **Review**: 0
 - ✅ **Done**: 51
 - 🚫 **Blocked**: 0
 - 🗑️ **Deprecated**: 0
 
-✓ WIP: 0/3 stories in-progress.
+✓ WIP: 1/3 stories in-progress.
 
 ✓ No overdue stories.
