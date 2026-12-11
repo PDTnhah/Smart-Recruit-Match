@@ -32,6 +32,9 @@ const HR_ROUTES = [
   'GET campaigns/:id',
   'GET events/stream',
   'GET files/:id/url', // `cv:` answers 404 to HR; `nomination:` only for its own JDs
+  'GET hr/campaigns', // campaigns with a JD of its company (US-5.8)
+  'GET hr/interviews', // `jds/:id/interviews` of its own JDs in one campaign (US-5.8)
+  'GET hr/nominations', // `jds/:id/nominations` of its own JDs in one campaign (US-5.8)
   'GET jds',
   'GET jds/:id',
   'GET jds/:id/interviews',
