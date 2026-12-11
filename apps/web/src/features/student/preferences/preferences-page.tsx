@@ -16,6 +16,7 @@ import { CAMPAIGN_STATUS_BADGE, CAMPAIGN_STATUS_LABELS } from '@/features/center
 import { ConfirmActionDialog } from '@/features/student/profile/confirm-action-dialog';
 import { PROFILE_PATH } from '@/features/student/profile/intake';
 import { formatDateTime } from '@/lib/format';
+import { searchKey } from '@/lib/search';
 import { ApiRequestError, apiErrorMessage } from '@/shared/api/errors';
 import { useCompetitionUpdates, useReplacePreferences, useShortlist } from './api';
 import { addToDraft, type Draft, draftOf, removeFromDraft, requestOf, sameDraft } from './draft';
@@ -92,16 +93,6 @@ function CompanyHeading({ name, count }: { name: string; count: number }) {
       <span className="shrink-0 text-muted-foreground tabular-nums">({count} JD)</span>
     </h3>
   );
-}
-
-/** Case and accent-insensitive text to search in: "Ngân hàng" matches "ngan hang". */
-function searchKey(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .replace(/đ/g, 'd')
-    .replace(/Đ/g, 'D')
-    .toLowerCase();
 }
 
 function matchesFilter(item: StudentJdItem, filter: JdFilter, needle: string): boolean {

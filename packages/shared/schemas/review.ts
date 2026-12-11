@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { CvProfileSchema } from '../contracts/cv.js';
+import { CAMPAIGN_STATES } from '../states/campaign.js';
 import { NOMINATION_STATES } from '../states/nomination.js';
 import { optionalText, RowVersionSchema, whenValid } from './common.js';
 import { CvTrustViewSchema } from './cv-trust.js';
@@ -267,3 +268,52 @@ export const MyNominationReviewsSchema = z.object({
 });
 
 export type MyNominationReviews = z.output<typeof MyNominationReviewsSchema>;
+
+// --- HR overview of a campaign (US-5.8, CONTEXT D76) ---------------------------------------------
+//
+// "Ứng viên được đề cử" and "Phỏng vấn" of the HR portal show every JD of the company in one
+// campaign the HR picks. Read-only routes; every action still goes through the routes per JD or
+// nomination, so record-level access (BR-11) is checked where it always was.
+
+/** Query of `GET /api/hr/nominations` and `GET /api/hr/interviews`. */
+export const HrCampaignQuerySchema = z.object({ campaignId: z.coerce.number().int().positive() });
+
+export type HrCampaignQuery = z.output<typeof HrCampaignQuerySchema>;
+
+/**
+ * `GET /api/hr/campaigns`: campaigns with a JD of the caller's company, newest first; a draft or a
+ * cancelled campaign is never listed (US-1.10 AC-7). `hasPublishedRound` picks the default.
+ */
+export const HrCampaignListSchema = z.object({
+  items: z.array(
+    z.object({ id, name: z.string(), status: z.enum(CAMPAIGN_STATES), hasPublishedRound: z.boolean() }),
+  ),
+});
+
+export type HrCampaignList = z.output<typeof HrCampaignListSchema>;
+export type HrCampaign = HrCampaignList['items'][number];
+
+/** The JD a row of the HR overview belongs to. */
+export const HrRowJdSchema = z.object({ jdId: id, title: z.string() });
+
+export const HrNominationItemSchema = NominationListItemSchema.extend({ jd: HrRowJdSchema });
+
+export type HrNominationItem = z.output<typeof HrNominationItemSchema>;
+
+/**
+ * `GET /api/hr/nominations?campaignId=`: the nominations of published rounds of every JD of the
+ * caller's company in the campaign, review deadline first, then S_final (US-5.8 AC-1). `jds` lists
+ * the JDs with at least one nomination, with what the "Đề cử" tab of each shows above its table.
+ */
+export const HrNominationListSchema = z.object({
+  campaignId: id,
+  jds: z.array(
+    JdNominationListSchema.shape.jd.omit({ campaignId: true }).extend({
+      invitedCount: JdNominationListSchema.shape.invitedCount,
+      supplement: JdNominationListSchema.shape.supplement,
+    }),
+  ),
+  items: z.array(HrNominationItemSchema),
+});
+
+export type HrNominationList = z.output<typeof HrNominationListSchema>;

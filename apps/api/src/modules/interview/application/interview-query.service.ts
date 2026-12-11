@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { JdInterviewList, MyInterviews, NominationStatus, OfferDeclinePolicy } from '@srm/shared';
+import type { HrInterviewList, JdInterviewList, MyInterviews, NominationStatus, OfferDeclinePolicy } from '@srm/shared';
 import type { AuthUser } from '../../../common/auth/index.js';
 import { NominationService } from '../../allocation/index.js';
 import { CampaignService } from '../../campaign/index.js';
@@ -52,6 +52,21 @@ export class InterviewQueryService {
           offer: offer ? offerView(offer) : null,
         };
       }),
+    };
+  }
+
+  /**
+   * US-5.8 AC-2 (CONTEXT D76): `GET /api/hr/interviews?campaignId=`, the "Phỏng vấn" tab of every JD
+   * of the caller's company in the campaign, JD by JD. The JDs come from the record-scoped JD list
+   * (BR-11); JDs with nobody invited are left out. The screen orders rows by interview time.
+   */
+  async listForCampaign(user: AuthUser, campaignId: number): Promise<HrInterviewList> {
+    const { items: jds } = await this.jds.list(user, { campaignId });
+    const lists = (await Promise.all(jds.map((jd) => this.listForJd(user, jd.id)))).filter((list) => list.items.length > 0);
+    return {
+      campaignId,
+      jds: lists.map((list) => ({ jdId: list.jd.jdId, title: list.jd.title, slots: list.slots })),
+      items: lists.flatMap((list) => list.items.map((item) => ({ ...item, jd: { jdId: list.jd.jdId, title: list.jd.title } }))),
     };
   }
 

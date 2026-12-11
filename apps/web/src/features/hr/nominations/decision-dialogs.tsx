@@ -31,7 +31,6 @@ import { applyServerFieldErrors } from '@/shared/forms/server-errors';
 import { useDecideNomination } from './api';
 
 interface DecisionProps {
-  jdId: number;
   nomination: NominationDetail;
 }
 
@@ -47,8 +46,8 @@ function closeOnConflict(caught: unknown, close: () => void): boolean {
  * "Mời phỏng vấn" (GĐ8 step 2, US-5.3 AC-5): HR confirms, the nomination becomes "Mời phỏng vấn"
  * for the student too. Sends the nomination's `rowVersion` from when the dialog opened (LESSONS §25).
  */
-export function InviteDialog({ jdId, nomination }: DecisionProps) {
-  const decide = useDecideNomination(jdId, nomination.nominationId);
+export function InviteDialog({ nomination }: DecisionProps) {
+  const decide = useDecideNomination(nomination.nominationId);
   const [open, setOpen] = useState(false);
   const [rowVersion, setRowVersion] = useState(nomination.rowVersion);
   const [error, setError] = useState<string | null>(null);
@@ -116,8 +115,8 @@ type RejectInput = z.input<typeof HrRejectFormSchema>;
  * "Từ chối" (GĐ8 step 2, BR-12, US-5.3 AC-6): a reason of the catalogue and a note, both required.
  * The student sees the reason's label only; the note stays with HR and the center.
  */
-export function RejectDialog({ jdId, nomination }: DecisionProps) {
-  const decide = useDecideNomination(jdId, nomination.nominationId);
+export function RejectDialog({ nomination }: DecisionProps) {
+  const decide = useDecideNomination(nomination.nominationId);
   const [open, setOpen] = useState(false);
   const [rowVersion, setRowVersion] = useState(nomination.rowVersion);
   const [error, setError] = useState<string | null>(null);

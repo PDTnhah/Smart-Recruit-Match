@@ -24,9 +24,9 @@ import { INTERVIEW_STATUS_STYLE, NOT_SCHEDULED_STYLE, OFFER_STATUS_STYLE } from 
 
 type Item = JdInterviewList['items'][number];
 
-type Open = { kind: 'slot' | 'result'; nominationId: number } | null;
+export type OpenInterview = { kind: 'slot' | 'result'; nominationId: number } | null;
 
-function Slots({ slots }: { slots: JdInterviewList['slots'] }) {
+export function Slots({ slots }: { slots: JdInterviewList['slots'] }) {
   const entries = [
     { label: 'Chỉ tiêu', value: slots.quota },
     { label: 'Đã nhận', value: slots.accepted },
@@ -45,7 +45,7 @@ function Slots({ slots }: { slots: JdInterviewList['slots'] }) {
   );
 }
 
-function InterviewCell({ item }: { item: Item }) {
+export function InterviewCell({ item }: { item: Item }) {
   const { interview } = item;
   if (!interview) return <IconBadge style={NOT_SCHEDULED_STYLE}>Chưa có lịch</IconBadge>;
   return (
@@ -66,7 +66,7 @@ function InterviewCell({ item }: { item: Item }) {
   );
 }
 
-function OfferCell({ item }: { item: Item }) {
+export function OfferCell({ item }: { item: Item }) {
   const { offer } = item;
   if (!offer) return <span className="text-muted-foreground">–</span>;
   return (
@@ -93,7 +93,7 @@ function OfferCell({ item }: { item: Item }) {
  */
 export function InterviewsPanel({ jdId, readOnly }: { jdId: number; readOnly: boolean }) {
   const query = useJdInterviews(jdId);
-  const [open, setOpen] = useState<Open>(null);
+  const [open, setOpen] = useState<OpenInterview>(null);
 
   if (query.isPending) {
     return (
@@ -208,7 +208,6 @@ export function InterviewsPanel({ jdId, readOnly }: { jdId: number; readOnly: bo
       )}
       {open?.kind === 'slot' && selected && (
         <InterviewSlotSheet
-          jdId={jdId}
           nominationId={selected.nominationId}
           studentName={nameOf(selected)}
           interview={selected.interview ?? undefined}
@@ -217,7 +216,6 @@ export function InterviewsPanel({ jdId, readOnly }: { jdId: number; readOnly: bo
       )}
       {open?.kind === 'result' && selected?.interview && (
         <InterviewResultDialog
-          jdId={jdId}
           studentName={nameOf(selected)}
           interview={selected.interview}
           slots={slots}

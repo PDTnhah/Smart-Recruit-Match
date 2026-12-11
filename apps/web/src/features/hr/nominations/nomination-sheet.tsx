@@ -171,7 +171,7 @@ function NoCv({ title }: { title: string }) {
   );
 }
 
-function Body({ jdId, nomination, readOnly }: { jdId: number; nomination: NominationDetail; readOnly: boolean }) {
+function Body({ nomination, readOnly }: { nomination: NominationDetail; readOnly: boolean }) {
   const [tab, setTab] = useState<SheetTab>('review');
   // The CV loads once its tab is opened, then stays mounted (DESIGN.md §6 › tabs).
   const [cvOpened, setCvOpened] = useState(false);
@@ -224,8 +224,8 @@ function Body({ jdId, nomination, readOnly }: { jdId: number; nomination: Nomina
       <SheetFooter className="sm:flex-row sm:justify-end">
         {decidable && (
           <>
-            <RejectDialog jdId={jdId} nomination={nomination} />
-            <InviteDialog jdId={jdId} nomination={nomination} />
+            <RejectDialog nomination={nomination} />
+            <InviteDialog nomination={nomination} />
           </>
         )}
         <SheetClose asChild>
@@ -255,12 +255,10 @@ function Frame({ children }: { children: ReactNode }) {
  * phones, a wide side sheet from `md` (DESIGN.md §5 item 7, §6 › sheet).
  */
 export function NominationSheet({
-  jdId,
   nominationId,
   readOnly,
   onClose,
 }: {
-  jdId: number;
   nominationId: number | null;
   /** The campaign is over: read only. */
   readOnly: boolean;
@@ -295,7 +293,7 @@ export function NominationSheet({
       </Frame>
     );
   } else {
-    content = <Body key={detail.data.nominationId} jdId={jdId} nomination={detail.data} readOnly={readOnly} />;
+    content = <Body key={detail.data.nominationId} nomination={detail.data} readOnly={readOnly} />;
   }
   return (
     <Sheet open={nominationId !== null} onOpenChange={(open) => !open && onClose()}>

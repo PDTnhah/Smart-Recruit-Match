@@ -1588,6 +1588,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/hr/campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["HrNominationOverviewController_campaigns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/hr/nominations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["HrNominationOverviewController_nominations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/allocation-rounds/{id}/review-deadlines": {
         parameters: {
             query?: never;
@@ -1724,6 +1756,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["InterviewController_listForJd"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/hr/interviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["InterviewController_listForCampaign"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5659,6 +5707,62 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
+        HrCampaignListDto_Output: {
+            items: {
+                id: number;
+                name: string;
+                /** @enum {string} */
+                status: "DRAFT" | "INTAKE" | "PREFERENCE_SELECTION" | "TESTING" | "ALLOCATION_REVIEW" | "SUPPLEMENTARY" | "CLOSED" | "CANCELLED";
+                hasPublishedRound: boolean;
+            }[];
+        };
+        HrNominationListDto_Output: {
+            campaignId: number;
+            jds: {
+                jdId: number;
+                title: string;
+                quota: number;
+                invitedCount: number;
+                supplement: {
+                    /** @enum {string|null} */
+                    blockedBy: "NO_PUBLISHED_ROUND" | "QUOTA_REACHED" | "ALREADY_REQUESTED" | "PHASE_CLOSED" | null;
+                    /** Format: date-time */
+                    requestedAt: string | null;
+                };
+            }[];
+            items: {
+                nominationId: number;
+                roundNo: number;
+                /** Format: date-time */
+                publishedAt: string;
+                student: {
+                    studentId: number;
+                    studentCode: string;
+                    fullName: string;
+                };
+                sCv: number | null;
+                sTest: number | null;
+                sFinal: number;
+                /** @enum {string} */
+                status: "NOMINATED" | "INTERVIEW" | "HR_REJECTED" | "PASSED" | "RESERVE" | "INTERVIEW_FAILED" | "ACCEPTED" | "DECLINED" | "CLOSED";
+                /** Format: date-time */
+                reviewDueAt: string;
+                rowVersion: number;
+                review: {
+                    /** @enum {string} */
+                    decision: "INVITE" | "REJECT";
+                    /** @enum {string|null} */
+                    reasonCode: "MISSING_SKILLS" | "TEST_BELOW_EXPECTATION" | "POSITION_FILLED" | "OTHER" | null;
+                    note: string | null;
+                    /** Format: date-time */
+                    decidedAt: string;
+                } | null;
+                jd: {
+                    jdId: number;
+                    title: string;
+                };
+            }[];
+        };
         ReviewDeadlineListDto_Output: {
             items: {
                 roundId: number;
@@ -5874,6 +5978,69 @@ export interface components {
                     respondedAt: string | null;
                     rowVersion: number;
                 } | null;
+            }[];
+        };
+        HrInterviewListDto_Output: {
+            campaignId: number;
+            jds: {
+                jdId: number;
+                title: string;
+                slots: {
+                    quota: number;
+                    accepted: number;
+                    passed: number;
+                    reserve: number;
+                };
+            }[];
+            items: {
+                nominationId: number;
+                /** @enum {string} */
+                nominationStatus: "NOMINATED" | "INTERVIEW" | "HR_REJECTED" | "PASSED" | "RESERVE" | "INTERVIEW_FAILED" | "ACCEPTED" | "DECLINED" | "CLOSED";
+                student: {
+                    studentId: number;
+                    studentCode: string;
+                    fullName: string;
+                };
+                sFinal: number;
+                interview: {
+                    interviewId: number;
+                    nominationId: number;
+                    /** @enum {string} */
+                    status: "SCHEDULED" | "CONFIRMED" | "RESCHEDULE_REQUESTED" | "DONE";
+                    /** Format: date-time */
+                    scheduledAt: string;
+                    /** @enum {string} */
+                    mode: "ONLINE" | "OFFLINE";
+                    location: string;
+                    /** Format: date-time */
+                    confirmedAt: string | null;
+                    /** Format: date-time */
+                    rescheduleRequestedAt: string | null;
+                    rescheduleNote: string | null;
+                    /** @enum {string|null} */
+                    result: "PASSED" | "RESERVE" | "FAILED" | "ABSENT" | null;
+                    /** Format: date-time */
+                    resultAt: string | null;
+                    rowVersion: number;
+                    resultNote: string | null;
+                } | null;
+                offer: {
+                    offerId: number;
+                    nominationId: number;
+                    /** @enum {string} */
+                    status: "PENDING" | "ACCEPTED" | "DECLINED" | "EXPIRED";
+                    /** Format: date-time */
+                    sentAt: string;
+                    /** Format: date-time */
+                    expiresAt: string;
+                    /** Format: date-time */
+                    respondedAt: string | null;
+                    rowVersion: number;
+                } | null;
+                jd: {
+                    jdId: number;
+                    title: string;
+                };
             }[];
         };
         MyInterviewsDto_Output: {
@@ -8832,6 +8999,46 @@ export interface operations {
             };
         };
     };
+    HrNominationOverviewController_campaigns: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HrCampaignListDto_Output"];
+                };
+            };
+        };
+    };
+    HrNominationOverviewController_nominations: {
+        parameters: {
+            query: {
+                campaignId: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HrNominationListDto_Output"];
+                };
+            };
+        };
+    };
     ReviewDeadlinesController_list: {
         parameters: {
             query?: never;
@@ -9037,6 +9244,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JdInterviewListDto_Output"];
+                };
+            };
+        };
+    };
+    InterviewController_listForCampaign: {
+        parameters: {
+            query: {
+                campaignId: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HrInterviewListDto_Output"];
                 };
             };
         };

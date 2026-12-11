@@ -1,4 +1,6 @@
 import {
+  HrCampaignQuerySchema,
+  HrInterviewListSchema,
   InterviewResultRequestSchema,
   InterviewResultResponseSchema,
   InterviewViewSchema,
@@ -34,5 +36,9 @@ export class InterviewResultResponseDto extends createZodDto(InterviewResultResp
 export class OfferAnswerResponseDto extends createZodDto(OfferAnswerResponseSchema) {}
 
 export class JdInterviewListDto extends createZodDto(JdInterviewListSchema) {}
+
+export class HrInterviewListDto extends createZodDto(HrInterviewListSchema) {}
+
+export class HrInterviewQueryDto extends createZodDto(HrCampaignQuerySchema) {}
 
 export class MyInterviewsDto extends createZodDto(MyInterviewsSchema) {}

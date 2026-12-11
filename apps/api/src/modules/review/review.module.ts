@@ -12,6 +12,7 @@ import { NotificationModule } from '../notification/index.js';
 import { StudentModule } from '../student/index.js';
 import {
   MeNominationReviewsController,
+  HrNominationOverviewController,
   NominationReviewController,
   ReviewDeadlinesController,
 } from './api/nomination-review.controller.js';
@@ -46,7 +47,7 @@ import { ReviewRepository } from './infrastructure/review.repository.js';
     IamModule,
     NotificationModule,
   ],
-  controllers: [NominationReviewController, ReviewDeadlinesController, MeNominationReviewsController],
+  controllers: [NominationReviewController, HrNominationOverviewController, ReviewDeadlinesController, MeNominationReviewsController],
   providers: [
     ReviewRepository,
     ReviewDeadlineService,

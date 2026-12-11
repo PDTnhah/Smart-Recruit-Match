@@ -1,6 +1,7 @@
-import { Body, Controller, Get, HttpCode, Param, Post, Put } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import type {
+  HrInterviewList,
   InterviewResultResponse,
   InterviewView,
   JdInterviewList,
@@ -16,6 +17,8 @@ import { InterviewResultService } from '../application/interview-result.service.
 import { InterviewScheduleService } from '../application/interview-schedule.service.js';
 import { OfferService } from '../application/offer.service.js';
 import {
+  HrInterviewListDto,
+  HrInterviewQueryDto,
   InterviewResultRequestDto,
   InterviewResultResponseDto,
   InterviewViewDto,
@@ -99,6 +102,14 @@ export class InterviewController {
   @ZodResponse({ status: 200, type: JdInterviewListDto })
   listForJd(@CurrentUser() user: AuthUser, @Param() { id }: IdParamDto): Promise<JdInterviewList> {
     return this.query.listForJd(user, id);
+  }
+
+  /** US-5.8 AC-2 (CONTEXT D76): every JD of the caller's company in one campaign. */
+  @Roles('HR')
+  @Get('hr/interviews')
+  @ZodResponse({ status: 200, type: HrInterviewListDto })
+  listForCampaign(@CurrentUser() user: AuthUser, @Query() { campaignId }: HrInterviewQueryDto): Promise<HrInterviewList> {
+    return this.query.listForCampaign(user, campaignId);
   }
 
   /** No parameter, so no other student's interviews can be asked for (IDOR). */

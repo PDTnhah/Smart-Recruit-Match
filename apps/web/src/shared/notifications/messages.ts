@@ -10,7 +10,7 @@ import { examResultPath } from '@/features/exam/paths';
 import { centerCvsPath } from '@/features/center/cvs/paths';
 import { jdApprovalPath } from '@/features/center/jd-approval/paths';
 import { allocationPath } from '@/features/center/allocation/paths';
-import { HR_JDS_PATH, hrJdInterviewsPath, hrJdNominationsPath, hrJdPath } from '@/features/hr/jds/paths';
+import { HR_JDS_PATH, hrInterviewsPath, hrJdInterviewsPath, hrJdPath, hrNominationsPath } from '@/features/hr/jds/paths';
 import { STUDENT_RESULTS_PATH } from '@/features/student/results/paths';
 import { formatX100 } from '@/features/student/preferences/labels';
 import { formatDateTime } from '@/lib/format';
@@ -189,7 +189,7 @@ export function describeNotification(notification: Notification): NotificationVi
         return {
           title: 'Có danh sách đề cử mới',
           body: `Vòng phân bổ ${payload.roundNo} của đợt "${payload.campaignName}" đã công bố ${payload.nominationCount} sinh viên được đề cử vào "${payload.jd.title}".`,
-          href: hrJdNominationsPath(payload.jd.jdId),
+          href: hrNominationsPath(payload.campaignId, payload.jd.jdId),
         };
       }
       return payload.jd
@@ -205,11 +205,11 @@ export function describeNotification(notification: Notification): NotificationVi
           };
     }
     case 'HR_REVIEW_DUE_SOON': {
-      const { jd, dueAt, pendingCount } = notification.payload;
+      const { campaignId, jd, dueAt, pendingCount } = notification.payload;
       return {
         title: 'Sắp hết hạn duyệt đề cử',
         body: `"${jd.title}" còn ${pendingCount} sinh viên được đề cử chưa có quyết định. Hạn phản hồi: ${formatDateTime(dueAt)}.`,
-        href: hrJdNominationsPath(jd.jdId),
+        href: hrNominationsPath(campaignId, jd.jdId),
       };
     }
     case 'HR_REVIEW_OVERDUE': {
@@ -218,7 +218,7 @@ export function describeNotification(notification: Notification): NotificationVi
         ? {
             title: 'Quá hạn duyệt đề cử',
             body: `"${jd.title}" còn ${pendingCount} sinh viên được đề cử chưa có quyết định, đã quá hạn ${formatDateTime(dueAt)}. Trung tâm sẽ liên hệ hoặc gia hạn.`,
-            href: hrJdNominationsPath(jd.jdId),
+            href: hrNominationsPath(campaignId, jd.jdId),
           }
         : {
             title: 'Doanh nghiệp quá hạn duyệt đề cử',
@@ -305,7 +305,7 @@ export function describeNotification(notification: Notification): NotificationVi
       return {
         title: response === 'ACCEPTED' ? 'Sinh viên nhận lời mời thực tập' : 'Lời mời thực tập không được nhận',
         body: `${audience === 'CENTER' ? `${jd.companyName} – ` : ''}"${jd.title}": ${who} ${what}.${after}`,
-        href: audience === 'HR' ? hrJdInterviewsPath(jd.jdId) : allocationPath(campaignId),
+        href: audience === 'HR' ? hrInterviewsPath(campaignId, jd.jdId) : allocationPath(campaignId),
       };
     }
     case 'SUPPLEMENT_REQUESTED': {

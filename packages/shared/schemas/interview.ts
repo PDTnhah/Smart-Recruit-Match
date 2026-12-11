@@ -4,6 +4,7 @@ import { NOMINATION_STATES } from '../states/nomination.js';
 import { OFFER_STATES } from '../states/offer.js';
 import { OFFER_DECLINE_POLICIES } from './campaign.js';
 import { optionalText, RowVersionSchema } from './common.js';
+import { HrRowJdSchema } from './review.js';
 
 // Interviews and internship offers (PRD GĐ9, FR-30, FR-31, BR-13…BR-16, US-5.4, CONTEXT D66): HR
 // schedules an interview for a nomination it invited, the student confirms or asks once for another
@@ -205,3 +206,19 @@ export const MyInterviewsSchema = z.object({
 });
 
 export type MyInterviews = z.output<typeof MyInterviewsSchema>;
+
+export type JdInterviewItem = JdInterviewList['items'][number];
+
+/**
+ * `GET /api/hr/interviews?campaignId=` (US-5.8 AC-2, CONTEXT D76): the invited nominations of every
+ * JD of the caller's company in the campaign, JD by JD as `GET /api/jds/{id}/interviews` lists them,
+ * each with its JD; `jds` has the places of each JD with at least one invited nomination.
+ */
+export const HrInterviewListSchema = z.object({
+  campaignId: id,
+  jds: z.array(HrRowJdSchema.extend({ slots: JdSlotsSchema })),
+  items: z.array(JdInterviewListSchema.shape.items.element.extend({ jd: HrRowJdSchema })),
+});
+
+export type HrInterviewList = z.output<typeof HrInterviewListSchema>;
+export type HrInterviewItem = HrInterviewList['items'][number];

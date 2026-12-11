@@ -7,6 +7,7 @@
 // real time, moved forward for expiries.
 import {
   ApiErrorSchema,
+  HrInterviewListSchema,
   InterviewResultResponseSchema,
   InterviewViewSchema,
   JdInterviewListSchema,
@@ -103,6 +104,23 @@ describe('GĐ9 interviews, reserves and offers (US-5.4)', () => {
   const decline = (student: LoggedIn, offer: { offerId: number; rowVersion: number }) =>
     student.agent.post(api(`offers/${offer.offerId}/decline`)).send({ rowVersion: offer.rowVersion });
   const sweep = () => t.app.get(InterviewSweepScheduler).runOnce();
+
+  it('BR-11 US-5.8 HR overview lists invited nominations with interviews of the campaign; another company sees none (AC-2, AC-4)', async () => {
+    const { seed, hr, students, nominationOf, jdId } = await invited([90, 80], 2);
+    const interview = await schedule(hr, nominationOf(0));
+    const overview = (who: LoggedIn) => who.agent.get(api(`hr/interviews?campaignId=${seed.campaignId}`));
+
+    const body = HrInterviewListSchema.parse((await overview(hr).expect(200)).body);
+    expect(body.jds).toEqual([expect.objectContaining({ jdId, slots: { quota: 2, accepted: 0, passed: 0, reserve: 0 } })]);
+    expect(body.items.map((item) => [item.nominationId, item.jd.jdId, item.interview?.interviewId ?? null])).toEqual([
+      [nominationOf(0), jdId, interview.interviewId],
+      [nominationOf(1), jdId, null],
+    ]);
+
+    const outsider = await t.loginAs('HR');
+    expect(HrInterviewListSchema.parse((await overview(outsider).expect(200)).body)).toMatchObject({ jds: [], items: [] });
+    await overview(students[0]!).expect(403);
+  });
 
   it('GĐ9 HR schedules interview for INTERVIEW nomination; duplicate → 409 (AC-1)', async () => {
     const { hr, students, nominationOf } = await invited([90]);
