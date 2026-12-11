@@ -15,6 +15,21 @@ Lịch sử phát hành của Smart Recruit Match. Mỗi commit ship code tăng 
 
 ---
 
+## [0.45.0] — 2026-12-11 — Màn Ứng viên được đề cử và Phỏng vấn của HR theo đợt — v0.45.0
+
+US-5.8 (FR-28 – FR-31). Hai mục menu "Ứng viên được đề cử" và "Phỏng vấn" của cổng HR thành màn thật: gộp mọi JD của công ty trong một đợt HR chọn ([CONTEXT D76](CONTEXT.md)). Không có migration.
+
+### Added
+- **Ứng viên được đề cử** (`/hr/nominations?campaign=`): thẻ chờ duyệt, sắp hết hạn (24 giờ), quá hạn, đã mời / chỉ tiêu; lọc JD, trạng thái (có "Quá hạn duyệt"), tìm SV không cần dấu; bấm dòng mở hồ sơ đề cử để quyết định; "Yêu cầu bổ sung" khi lọc một JD.
+- **Phỏng vấn** (`/hr/interviews?campaign=`): thẻ hôm nay, sắp tới, chưa xếp lịch, chờ nhập kết quả, lời mời chờ trả lời; nhóm theo việc cần làm (chờ kết quả → sắp tới → chưa xếp lịch → đã có kết quả); tạo, đổi lịch và nhập kết quả ngay trên màn; suất của JD khi lọc một JD.
+- API chỉ đọc cho HR: `GET /api/hr/campaigns` (đợt có JD của công ty, không có đợt nháp hay đã hủy), `GET /api/hr/nominations?campaignId=`, `GET /api/hr/interviews?campaignId=` (chỉ JD của công ty người gọi, BR-11).
+
+### Changed
+- Thông báo `NOMINATIONS_PUBLISHED`, `HR_REVIEW_DUE_SOON`, `HR_REVIEW_OVERDUE`, `OFFER_ANSWERED` của HR mở màn mới đúng đợt và JD; thông báo lịch phỏng vấn vẫn mở tab của JD.
+- Thao tác trên đề cử hay phỏng vấn làm mới cả tab trong trang JD lẫn hai màn tổng hợp.
+
+---
+
 ## [0.44.0] — 2026-12-07 — Tài khoản tự phục vụ, quên mật khẩu, danh sách sinh viên, quản lý tài khoản — v0.44.0
 
 US-1.12, US-1.13, US-1.14, US-1.15 (FR-43, FR-44). Sinh viên vào hệ thống bằng danh sách Trung tâm import và tự kích hoạt tài khoản qua email; người dùng tự sửa thông tin, đổi và lấy lại mật khẩu; HR sửa hồ sơ công ty; ADMIN quản lý tài khoản ([CONTEXT D74](CONTEXT.md)). Có migration `0054_account_profile`, `0055_password_reset_student_invite`.

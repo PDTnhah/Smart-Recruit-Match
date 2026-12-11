@@ -199,7 +199,9 @@ function CampaignInterviews({ campaign }: { campaign: HrCampaign }) {
   const [params, setParams] = useSearchParams();
   const [search, setSearch] = useState('');
   const [open, setOpen] = useState<OpenInterview>(null);
-  const [now] = useState(() => Date.now());
+  // Deadlines and interview times are judged at the last fetch, so a refetch (after an action, on
+  // returning to the tab) moves overdue rows and past interviews without a reload.
+  const now = list.dataUpdatedAt;
   const readOnly = isCampaignFinal(campaign.status);
 
   function setParam(key: string, value: string) {

@@ -15,7 +15,7 @@ goal: 'Sinh viên xem mọi JD của đợt và chọn nguyện vọng tự do (
 | US-1.14 | Danh sách sinh viên và kích hoạt tài khoản | EPIC-1 | P1 | 8 | ✅ done | new | [stories/US-1.14-student-roster-import-activation.md](stories/US-1.14-student-roster-import-activation.md) |
 | US-1.15 | Quản lý tài khoản của ADMIN | EPIC-1 | P2 | 3 | ✅ done | new | [stories/US-1.15-admin-account-management.md](stories/US-1.15-admin-account-management.md) |
 | US-4.14 | Tự khóa ngân hàng câu hỏi khi hết hạn chọn nguyện vọng | EPIC-4 | P1 | 5 | 🔄 in-progress | new | [stories/US-4.14-auto-lock-question-banks-at-preference-deadline.md](stories/US-4.14-auto-lock-question-banks-at-preference-deadline.md) |
-| US-5.8 | Màn Ứng viên được đề cử và Phỏng vấn của HR, chọn theo đợt | EPIC-5 | P1 | 8 | 🔄 in-progress | new | [stories/US-5.8-hr-nominations-and-interviews-pages.md](stories/US-5.8-hr-nominations-and-interviews-pages.md) |
+| US-5.8 | Màn Ứng viên được đề cử và Phỏng vấn của HR, chọn theo đợt | EPIC-5 | P1 | 8 | ✅ done | new | [stories/US-5.8-hr-nominations-and-interviews-pages.md](stories/US-5.8-hr-nominations-and-interviews-pages.md) |
 
 > **Convention**: AC + Tasks live inside each story file. This sprint file lists planned
 > stories at a glance only. Design + decision docs cross-linked at the bottom.

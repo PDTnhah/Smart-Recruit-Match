@@ -2,18 +2,18 @@
 id: US-5.8
 title: "Màn Ứng viên được đề cử và Phỏng vấn của HR, chọn theo đợt"
 epic: EPIC-5
-status: in-progress
+status: done
 priority: P1
 points: 8
 sprint: sprint-2026-W50
-version_shipped: null
+version_shipped: 0.45.0
 prd_ref: [FR-28, FR-29, FR-30, FR-31]
 arch_ref: [AD-4]
 depends_on: [US-5.3, US-5.4]
 assignee: PDTnhah
 commit: null
 created: 2026-12-10
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 
 ## Goal
@@ -50,7 +50,7 @@ API hiện có chỉ theo JD: `GET /api/jds/:id/nominations` (module `review`), 
 - [x] **TASK-5.8.7** — Web `features/hr/nominations/nominations-page.tsx`: thẻ, bộ lọc, bảng (TanStack Table), dùng lại `NominationSheet`, `decision-dialogs`; route `/hr/nominations`. Đọc `DESIGN.md` trước (AC: 5, 8)
 - [x] **TASK-5.8.8** — Web `features/hr/interviews/interviews-page.tsx`: thẻ, nhóm, bảng, dùng lại `interview-dialogs`; route `/hr/interviews` (AC: 6, 8)
 - [x] **TASK-5.8.9** — Link thông báo của HR sang hai màn mới, giữ `?campaign=` (AC: 7)
-- [ ] **TASK-5.8.10** — Tài liệu: ARCH (route API của HR); EPIC-5; VERSION + CHANGELOG (phiên 3)
+- [x] **TASK-5.8.10** — Tài liệu: ARCH (route API của HR); EPIC-5; VERSION + CHANGELOG (phiên 3)
 - [ ] **TASK-5.8.11** — Kiểm tay (người dùng, trên compose): HR `hr.alpha@srm.local` ở đợt tháng 12 (đợt 9), đổi đợt, lọc, mời phỏng vấn, xếp lịch, nhập kết quả; 768 / 1024 px và điện thoại
 
 ## Dev notes
@@ -76,4 +76,6 @@ Khác chữ của AC, theo chốt 2 ở *Dev notes* (lọc, đếm ở client):
 
 Cấu trúc web: phần chung của hai màn ở `features/hr/overview/` (`campaigns.ts` cho hook và đợt mặc định, `campaign-select.tsx`, `overview-parts.tsx` cho khung trang, thẻ số, bộ lọc). Hook mutation của đề cử và phỏng vấn bỏ tham số `jdId`; sau thao tác thì invalidate cả hai họ query (`nominationKeys.all`, `interviewKeys.all`), nên tab trong trang JD và màn tổng hợp cùng làm mới. `searchKey` (bỏ dấu) chuyển sang `lib/search.ts`, dùng chung với màn Nguyện vọng.
 
-Kiểm: `pnpm typecheck`, `pnpm lint`, `pnpm --filter @srm/web build`, `pnpm depcruise` sạch; integration `nomination-review` (10) và `interview` (12) xanh. Đã dựng lại `api` + `nginx` trên compose và gọi thử ba route với `hr.alpha` (đợt 9: 6 đề cử, 2 JD) và `hr.hungthinh` (5 đề cử, chỉ JD của mình). Chưa chạy cả bộ `pnpm test` (cần dừng compose, LESSONS §15): làm ở phiên Review. Còn TASK-5.8.10 (phiên 3) và TASK-5.8.11 (người dùng kiểm tay).
+Kiểm: `pnpm typecheck`, `pnpm lint`, `pnpm --filter @srm/web build`, `pnpm depcruise` sạch; integration `nomination-review` (10) và `interview` (12) xanh. Đã dựng lại `api` + `nginx` trên compose và gọi thử ba route với `hr.alpha` (đợt 9: 6 đề cử, 2 JD) và `hr.hungthinh` (5 đề cử, chỉ JD của mình). Review (2026-12-11): không có lỗi nghiêm trọng; sửa `now` của hai màn từ lúc mount sang `dataUpdatedAt` của query, để hàng quá hạn và lịch đã qua giờ tự chuyển nhóm khi refetch. Unit test API xanh (777); cả bộ integration chưa chạy vì compose đang dùng để test tay (LESSONS §15), hai file integration của story đã xanh. Còn TASK-5.8.11 (người dùng kiểm tay).
+
+Lessons: none new — làm theo mẫu sẵn có (route đọc qua service đã export, `?campaign=` theo LESSONS §46); lỗi lint fast-refresh khi export hook cùng component đã có luật ESLint bắt.

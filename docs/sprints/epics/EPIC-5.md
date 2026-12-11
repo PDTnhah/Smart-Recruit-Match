@@ -90,7 +90,7 @@ Allocation Engine (US-5.1) là hàm TS thuần, không phụ thuộc DB hay AI. 
 | US-5.5 | Vòng bổ sung và đóng đợt | SV trong hàng chờ được xét vòng sau; Trung tâm đóng đợt | ✅ done | 0.36.0 |
 | US-5.6 | Tóm tắt hồ sơ đề cử bằng AI cho HR | HR đọc một đoạn tóm tắt tham khảo do AI viết từ hồ sơ đã che PII | 📋 backlog | — |
 | US-5.7 | Thêm nguyện vọng và bài test ngắn ở vòng bổ sung | SV trong hàng chờ thêm NV mới và làm test trong khung ngắn trước vòng bổ sung | 📋 backlog | — |
-| US-5.8 | Màn Ứng viên được đề cử và Phỏng vấn của HR, chọn theo đợt | HR thấy và xử lý đề cử, lịch phỏng vấn của mọi JD công ty trong một đợt | 🔄 in-progress | — |
+| US-5.8 | Màn Ứng viên được đề cử và Phỏng vấn của HR, chọn theo đợt | HR thấy và xử lý đề cử, lịch phỏng vấn của mọi JD công ty trong một đợt | ✅ done | 0.45.0 |
 
 ## Object map & user-story interactions
 
@@ -159,4 +159,4 @@ Allocation Engine (US-5.1) là hàm TS thuần, không phụ thuộc DB hay AI. 
 - [ ] HR chỉ thấy đề cử của JD công ty mình; mời phỏng vấn, từ chối có lý do hoặc yêu cầu bổ sung hồ sơ; được nhắc SLA (US-5.3)
 - [ ] HR lên lịch và nhập kết quả; Dự bị được chuyển thành Đạt khi có suất; SV nhận hoặc từ chối lời mời trong T_offer (US-5.4)
 - [ ] SV trong hàng chờ được xét ở vòng bổ sung với C_j(r); Trung tâm đóng đợt (US-5.5); SV thêm NV mới và làm test ngắn (US-5.7)
-- [ ] HR xem và xử lý đề cử, lịch phỏng vấn của mọi JD công ty trong một đợt chọn được (US-5.8)
+- [x] HR xem và xử lý đề cử, lịch phỏng vấn của mọi JD công ty trong một đợt chọn được (US-5.8)

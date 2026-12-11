@@ -1110,7 +1110,7 @@ Thuật toán phân bổ là hàm thuần, không phụ thuộc epic khác, nên
 | US-5.5 | Vòng bổ sung và đóng đợt | ✅ done | 0.36.0 |
 | US-5.6 | Tóm tắt hồ sơ đề cử bằng AI cho HR (chưa quyết làm, [CONTEXT D65](CONTEXT.md)) | 📋 backlog | — |
 | US-5.7 | Thêm nguyện vọng và bài test ngắn ở vòng bổ sung (tách từ US-5.5, [CONTEXT D67](CONTEXT.md)) | 📋 backlog | — |
-| US-5.8 | Màn Ứng viên được đề cử và Phỏng vấn của HR, chọn theo đợt ([CONTEXT D76](CONTEXT.md)) | 🔄 in-progress | — |
+| US-5.8 | Màn Ứng viên được đề cử và Phỏng vấn của HR, chọn theo đợt ([CONTEXT D76](CONTEXT.md)) | ✅ done | 0.45.0 |
 
 ### EPIC-6: Báo cáo, đánh giá và thực nghiệm
 

@@ -1,14 +1,14 @@
 # Sprint Status
 
 > **AUTO-GENERATED** by `koni-docs status`. Do not hand-edit (RULE-5).
-> Last generated: 2026-12-10 03:24:16 UTC
+> Last generated: 2026-12-11 01:39:42 UTC
 > Total stories: 59
 
 ## ⏰ Deadlines (0)
 
 _No stories carry an explicit deadline._
 
-## 📋 Backlog (7)
+## 📋 Backlog (6)
 
 | ID | Title | Epic | Pri | Points | Sprint | Assignee |
 |---|---|---|---|---|---|---|
@@ -16,7 +16,6 @@ _No stories carry an explicit deadline._
 | US-4.7 | Tín hiệu gian lận | EPIC-4 | P1 | 3 | — | — |
 | US-5.6 | Tóm tắt hồ sơ đề cử bằng AI cho HR | EPIC-5 | P2 | 5 | — | — |
 | US-5.7 | Thêm nguyện vọng và bài test ngắn ở vòng bổ sung | EPIC-5 | P1 | 8 | — | — |
-| US-5.8 | Màn Ứng viên được đề cử và Phỏng vấn của HR, chọn theo đợt | EPIC-5 | P1 | 8 | sprint-2026-W50 | PDTnhah |
 | US-6.2 | Theo dõi chi phí LLM | EPIC-6 | P1 | 3 | — | — |
 | US-6.6 | Dữ liệu demo, E2E, kiểm thử tải | EPIC-6 | P0 | 5 | — | — |
 
@@ -34,7 +33,7 @@ _No stories_
 
 _No stories_
 
-## ✅ Done (51)
+## ✅ Done (52)
 
 | ID | Title | Epic | Pri | Points | Sprint | Assignee |
 |---|---|---|---|---|---|---|
@@ -85,6 +84,7 @@ _No stories_
 | US-5.3 | HR duyệt danh sách đề cử | EPIC-5 | P0 | 8 | sprint-2026-W47 | PDTnhah |
 | US-5.4 | Phỏng vấn, Dự bị và lời mời thực tập | EPIC-5 | P0 | 8 | sprint-2026-W47 | PDTnhah |
 | US-5.5 | Vòng bổ sung và đóng đợt | EPIC-5 | P0 | 8 | sprint-2026-W47 | PDTnhah |
+| US-5.8 | Màn Ứng viên được đề cử và Phỏng vấn của HR, chọn theo đợt | EPIC-5 | P1 | 8 | sprint-2026-W50 | PDTnhah |
 | US-6.1 | Dashboard đợt | EPIC-6 | P0 | 5 | sprint-2026-W47 | — |
 | US-6.3 | Tập gán nhãn và bộ đánh giá AI | EPIC-6 | P1 | 8 | sprint-2026-W47 | — |
 | US-6.4 | Mô phỏng phân bổ so với baseline | EPIC-6 | P1 | 5 | sprint-2026-W47 | — |
@@ -102,11 +102,11 @@ _No stories_
 
 ## Summary
 
-- 📋 **Backlog**: 7
+- 📋 **Backlog**: 6
 - 🟢 **Ready**: 0
 - 🟡 **In Progress**: 1
 - 👀 **Review**: 0
-- ✅ **Done**: 51
+- ✅ **Done**: 52
 - 🚫 **Blocked**: 0
 - 🗑️ **Deprecated**: 0
 
