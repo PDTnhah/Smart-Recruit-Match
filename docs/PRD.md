@@ -385,7 +385,7 @@ Ví dụ ma trận đề phần A — JD "Thực tập sinh Backend Java":
    (Tùy chọn) Trước khi khóa, Cán bộ Trung tâm hoặc HR (JD của công ty mình) tự thêm câu bằng form hoặc import file `.xlsx`/`.csv` theo mẫu. File có bước xem trước, báo lỗi theo dòng, và chỉ được lưu khi mọi dòng hợp lệ. Câu thêm tay qua cùng luật kiểm của code, dùng được ngay và được tính vào độ phủ, nên Test Generator chỉ sinh phần còn thiếu. HR chỉ thấy câu do HR của công ty thêm ([CONTEXT D62](CONTEXT.md)).
 2. (Tùy chọn) Cán bộ Trung tâm bấm **"Kiểm câu bằng AI"**: Validator Agent kiểm các câu chưa kiểm: đúng chủ đề, chỉ một đáp án đúng, phương án nhiễu hợp lý, không trùng lặp, không lộ đáp án trong đề, độ khó khớp nhãn. Câu không đạt bị loại.
 3. Cán bộ Trung tâm xem toàn bộ câu của ngân hàng và loại câu sai kèm lý do. (Tùy chọn) HR hoặc giảng viên duyệt một mẫu ngẫu nhiên của ngân hàng. Ô thiếu câu sau khi loại thì Trung tâm cho sinh bù.
-4. Khóa ngân hàng câu hỏi; mọi thay đổi sau đó đều được ghi phiên bản.
+4. Cán bộ Trung tâm khóa ngân hàng câu hỏi khi mỗi ô có đủ 3 lần số câu cần rút; mọi thay đổi sau đó đều được ghi phiên bản. Ngân hàng còn mở lúc hết hạn chọn NV được hệ thống tự khóa một lần nếu mỗi ô đủ câu cho một đề; ngân hàng không khóa được (thiếu câu, JD có yêu cầu mới) giữ nguyên và Trung tâm được báo lý do. Trung tâm được nhắc trước hạn chọn NV về ngân hàng còn mở ([CONTEXT D75](CONTEXT.md)).
 
 **Tổ chức thi:**
 
@@ -913,37 +913,37 @@ Mọi thông báo đều hiện trong ứng dụng (chuông ở ba cổng, cập
 | FR-11 | AI phân tích CV thành hồ sơ năng lực: chuẩn hóa tên kỹ năng theo danh mục, tách thông tin nhạy cảm, phát hiện chữ ẩn (UC-30, BR-03, GĐ2) | P0 | ✅ done | EPIC-2 |
 | FR-12 | Sinh viên xem, sửa và xác nhận hồ sơ năng lực; chỉ hồ sơ đã xác nhận mới được chấm (UC-11, BR-01) | P0 | ✅ done | EPIC-2 |
 | FR-13 | Quản trị quản lý danh mục kỹ năng và duyệt kỹ năng mới do AI phát hiện | P1 | ✅ done | EPIC-2 |
-| FR-14 | Lọc điều kiện cứng và chấm độ phù hợp mọi cặp SV × JD: điểm từng tiêu chí (kỹ năng, ngoại ngữ, ngành do code chấm; dự án do LLM chấm), bằng chứng, kỹ năng thiếu; tính S_cv và lập shortlist (UC-31, GĐ3) | P0 | 🚧 in-progress | EPIC-3 |
-| FR-15 | Sinh viên xem shortlist kèm S_cv, kỹ năng còn thiếu và gợi ý cải thiện; xem mọi JD đang tuyển của đợt cùng nội dung và file JD gốc (UC-12, [CONTEXT D73](CONTEXT.md)) | P0 | 🚧 in-progress | EPIC-3 |
-| FR-16 | Sinh viên chọn và sắp thứ tự tối đa N_NV nguyện vọng trong các JD đang tuyển của đợt; danh sách khóa khi hết hạn (UC-13, BR-04, GĐ4) | P0 | 🚧 in-progress | EPIC-3 |
-| FR-17 | Hiển thị mức cạnh tranh theo thời gian thực, gợi ý "phù hợp – ít cạnh tranh"; báo Trung tâm các JD có tỷ lệ NV/chỉ tiêu < 1 | P1 | 📋 backlog | EPIC-3 |
-| FR-18 | AI sinh ngân hàng câu hỏi theo ma trận đề (trắc nghiệm, tự luận kèm rubric); code kiểm định dạng, trùng lặp; Validator kiểm định khi Trung tâm yêu cầu; Trung tâm xem toàn bộ câu và loại câu sai; khóa và ghi phiên bản ngân hàng (UC-32, BR-05, GĐ5) | P0 | 🚧 in-progress | EPIC-4 |
-| FR-19 | HR hoặc giảng viên duyệt một mẫu ngẫu nhiên của ngân hàng câu hỏi (UC-22); giảng viên dùng tài khoản Trung tâm, câu bị báo lỗi bị loại ngay, không bước nào chờ duyệt ([CONTEXT D61](CONTEXT.md)) | P2 | 👀 review | EPIC-4 |
-| FR-20 | Sinh viên làm bài test: rút đề ngẫu nhiên theo ma trận, giới hạn T_test, tự lưu, làm tiếp khi mất kết nối, chỉ làm 1 lần (UC-14, BR-06) | P0 | 🚧 in-progress | EPIC-4 |
+| FR-14 | Lọc điều kiện cứng và chấm độ phù hợp mọi cặp SV × JD: điểm từng tiêu chí (kỹ năng, ngoại ngữ, ngành do code chấm; dự án do LLM chấm), bằng chứng, kỹ năng thiếu; tính S_cv và lập shortlist (UC-31, GĐ3) | P0 | ✅ done | EPIC-3 |
+| FR-15 | Sinh viên xem shortlist kèm S_cv, kỹ năng còn thiếu và gợi ý cải thiện; xem mọi JD đang tuyển của đợt cùng nội dung và file JD gốc (UC-12, [CONTEXT D73](CONTEXT.md)) | P0 | ✅ done | EPIC-3 |
+| FR-16 | Sinh viên chọn và sắp thứ tự tối đa N_NV nguyện vọng trong các JD đang tuyển của đợt; danh sách khóa khi hết hạn (UC-13, BR-04, GĐ4) | P0 | ✅ done | EPIC-3 |
+| FR-17 | Hiển thị mức cạnh tranh theo thời gian thực, gợi ý "phù hợp – ít cạnh tranh"; báo Trung tâm các JD có tỷ lệ NV/chỉ tiêu < 1 | P1 | ✅ done | EPIC-3 |
+| FR-18 | AI sinh ngân hàng câu hỏi theo ma trận đề (trắc nghiệm, tự luận kèm rubric); code kiểm định dạng, trùng lặp; Validator kiểm định khi Trung tâm yêu cầu; Trung tâm xem toàn bộ câu và loại câu sai; khóa và ghi phiên bản ngân hàng; ngân hàng còn mở lúc hết hạn chọn NV được tự khóa nếu mỗi ô đủ câu cho một đề (UC-32, BR-05, GĐ5, [CONTEXT D75](CONTEXT.md)) | P0 | ✅ done | EPIC-4 |
+| FR-19 | HR hoặc giảng viên duyệt một mẫu ngẫu nhiên của ngân hàng câu hỏi (UC-22); giảng viên dùng tài khoản Trung tâm, câu bị báo lỗi bị loại ngay, không bước nào chờ duyệt ([CONTEXT D61](CONTEXT.md)) | P2 | ✅ done | EPIC-4 |
+| FR-20 | Sinh viên làm bài test: rút đề ngẫu nhiên theo ma trận, giới hạn T_test, tự lưu, làm tiếp khi mất kết nối, chỉ làm 1 lần (UC-14, BR-06) | P0 | ✅ done | EPIC-4 |
 | FR-21 | Ghi nhận tín hiệu gian lận (chuyển tab, thoát toàn màn hình, copy/paste, bài tự luận tương đồng), chỉ dùng để cảnh báo | P1 | 📋 backlog | EPIC-4 |
-| FR-22 | Chấm trắc nghiệm tự động; AI chấm tự luận theo rubric 2 lần độc lập và chuyển người chấm khi cần; tính S_test, bản đồ năng lực và S_final (UC-33, GĐ6) | P0 | 🚧 in-progress | EPIC-4 |
-| FR-23 | Cán bộ Trung tâm hoặc giảng viên chấm tay các câu tự luận được chuyển (UC-06); giảng viên dùng tài khoản `CENTER` do Trung tâm cấp ([CONTEXT D54](CONTEXT.md)) | P0 | 🚧 in-progress | EPIC-4 |
-| FR-24 | Sinh viên xem điểm, phúc khảo phần tự luận trong 48 giờ và báo lỗi câu hỏi; câu sai bị loại và các bài liên quan được chấm lại (UC-15, UC-06; [CONTEXT D69](CONTEXT.md)) | P1 | 🚧 in-progress | EPIC-4 |
-| FR-25 | Câu hỏi xác minh CV (phần C) và chỉ số tin cậy CV cho HR tham khảo | P1 | 🚧 in-progress | EPIC-4 |
-| FR-26 | Chạy phân bổ Deferred Acceptance có sức chứa, kết quả ở trạng thái dự thảo; kiểm tra tính ổn định; lưu snapshot đầu vào và cấu hình (UC-34, BR-07, BR-09, BR-17, GĐ7) | P0 | 🚧 in-progress | EPIC-5 |
-| FR-27 | Cán bộ Trung tâm xem dự thảo, điều chỉnh thủ công có ghi lý do và công bố danh sách đề cử (UC-05, BR-10) | P0 | 📋 backlog | EPIC-5 |
-| FR-28 | HR xem danh sách đề cử và hồ sơ chi tiết: CV gốc, hồ sơ năng lực, S_cv kèm bằng chứng, S_test và bản đồ năng lực (UC-23, BR-11, GĐ8) | P0 | 👀 review | EPIC-5 |
-| FR-29 | HR mời phỏng vấn, từ chối có lý do, hoặc yêu cầu bổ sung hồ sơ; SLA và nhắc hạn (UC-24, BR-12) | P0 | 👀 review | EPIC-5 |
-| FR-30 | HR lên lịch phỏng vấn; sinh viên xác nhận hoặc xin đổi lịch 1 lần; HR nhập kết quả Đạt / Dự bị / Không đạt / Vắng (UC-25, UC-16, BR-14, GĐ9) | P0 | 👀 review | EPIC-5 |
-| FR-31 | Lời mời thực tập: sinh viên nhận hoặc từ chối trong T_offer; Dự bị được chuyển thành Đạt khi có suất trống (UC-17, BR-15, BR-16) | P0 | 👀 review | EPIC-5 |
-| FR-32 | Vòng bổ sung: sinh viên trong hàng chờ thêm nguyện vọng, chạy lại phân bổ với sức chứa C_j(r); đóng đợt (UC-07, GĐ10) | P0 | 👀 review | EPIC-5 |
-| FR-33 | Dashboard đợt cho Trung tâm: phễu tuyển, tỷ lệ lấp đầy, heatmap NV/chỉ tiêu (UC-04) | P0 | 👀 review | EPIC-6 |
-| FR-34 | Xuất báo cáo khi đóng đợt (UC-08) | P1 | 👀 review | EPIC-6 |
-| FR-35 | Bộ đánh giá chất lượng AI trên tập dữ liệu gán nhãn theo mục *Chỉ số đánh giá hệ thống* | P1 | 📋 backlog | EPIC-6 |
-| FR-36 | Mô phỏng so sánh Deferred Acceptance với các phương án đối chứng | P1 | 👀 review | EPIC-6 |
+| FR-22 | Chấm trắc nghiệm tự động; AI chấm tự luận theo rubric 2 lần độc lập và chuyển người chấm khi cần; tính S_test, bản đồ năng lực và S_final (UC-33, GĐ6) | P0 | ✅ done | EPIC-4 |
+| FR-23 | Cán bộ Trung tâm hoặc giảng viên chấm tay các câu tự luận được chuyển (UC-06); giảng viên dùng tài khoản `CENTER` do Trung tâm cấp ([CONTEXT D54](CONTEXT.md)) | P0 | ✅ done | EPIC-4 |
+| FR-24 | Sinh viên xem điểm, phúc khảo phần tự luận trong 48 giờ và báo lỗi câu hỏi; câu sai bị loại và các bài liên quan được chấm lại (UC-15, UC-06; [CONTEXT D69](CONTEXT.md)) | P1 | ✅ done | EPIC-4 |
+| FR-25 | Câu hỏi xác minh CV (phần C) và chỉ số tin cậy CV cho HR tham khảo | P1 | ✅ done | EPIC-4 |
+| FR-26 | Chạy phân bổ Deferred Acceptance có sức chứa, kết quả ở trạng thái dự thảo; kiểm tra tính ổn định; lưu snapshot đầu vào và cấu hình (UC-34, BR-07, BR-09, BR-17, GĐ7) | P0 | ✅ done | EPIC-5 |
+| FR-27 | Cán bộ Trung tâm xem dự thảo, điều chỉnh thủ công có ghi lý do và công bố danh sách đề cử (UC-05, BR-10) | P0 | ✅ done | EPIC-5 |
+| FR-28 | HR xem danh sách đề cử và hồ sơ chi tiết: CV gốc, hồ sơ năng lực, S_cv kèm bằng chứng, S_test và bản đồ năng lực (UC-23, BR-11, GĐ8) | P0 | ✅ done | EPIC-5 |
+| FR-29 | HR mời phỏng vấn, từ chối có lý do, hoặc yêu cầu bổ sung hồ sơ; SLA và nhắc hạn (UC-24, BR-12) | P0 | ✅ done | EPIC-5 |
+| FR-30 | HR lên lịch phỏng vấn; sinh viên xác nhận hoặc xin đổi lịch 1 lần; HR nhập kết quả Đạt / Dự bị / Không đạt / Vắng (UC-25, UC-16, BR-14, GĐ9) | P0 | ✅ done | EPIC-5 |
+| FR-31 | Lời mời thực tập: sinh viên nhận hoặc từ chối trong T_offer; Dự bị được chuyển thành Đạt khi có suất trống (UC-17, BR-15, BR-16) | P0 | ✅ done | EPIC-5 |
+| FR-32 | Vòng bổ sung: sinh viên trong hàng chờ thêm nguyện vọng, chạy lại phân bổ với sức chứa C_j(r); đóng đợt (UC-07, GĐ10) | P0 | ✅ done | EPIC-5 |
+| FR-33 | Dashboard đợt cho Trung tâm: phễu tuyển, tỷ lệ lấp đầy, heatmap NV/chỉ tiêu (UC-04) | P0 | ✅ done | EPIC-6 |
+| FR-34 | Xuất báo cáo khi đóng đợt (UC-08) | P1 | ✅ done | EPIC-6 |
+| FR-35 | Bộ đánh giá chất lượng AI trên tập dữ liệu gán nhãn theo mục *Chỉ số đánh giá hệ thống* | P1 | ✅ done | EPIC-6 |
+| FR-36 | Mô phỏng so sánh Deferred Acceptance với các phương án đối chứng | P1 | ✅ done | EPIC-6 |
 | FR-37 | Theo dõi token và chi phí LLM theo agent và theo đợt | P1 | 📋 backlog | EPIC-6 |
 | FR-38 | Cán bộ Trung tâm xem kết quả chấm phù hợp theo JD: CV phù hợp sắp theo S_cv, tỷ lệ CV phù hợp / chỉ tiêu, số cặp bị lọc sơ bộ; ngay sau GĐ3 hệ thống báo các JD có tỷ lệ < 1. HR không xem được (UC-09, BR-11, GĐ3) | P1 | 📋 backlog | EPIC-3 |
-| FR-39 | Danh mục kỹ năng có vùng, họ (nhóm kỹ năng thay thế được cho nhau) và quan hệ kéo theo; kỹ năng mềm quy về bộ năng lực chuẩn; Quản trị gán và sửa khi duyệt kỹ năng (GĐ2, FR-13, [CONTEXT D42](CONTEXT.md)) | P0 | 🚧 In progress | EPIC-2 |
-| FR-40 | Khớp kỹ năng CV–JD bằng code, không dùng LLM: bậc bằng chứng của từng kỹ năng (cả kỹ năng mềm), khớp đúng / kéo theo / cùng họ, quy đổi ngoại ngữ theo CEFR (cả điều kiện cứng), ngoại ngữ ưu tiên của JD, mức khớp ngành, độ phủ theo vùng; mọi verdict kèm nguồn trong CV (GĐ3, NFR-4, [CONTEXT D42, D45](CONTEXT.md)) | P0 | 🚧 In progress | EPIC-3 |
-| FR-41 | Cán bộ Trung tâm sửa đợt sau khi mở (tên, thêm đối tượng, tham số của pha chưa bắt đầu, dời mốc chưa tới); hủy đợt đã có dữ liệu; xóa đợt chưa có dữ liệu; SV và HR của đợt được báo khi mốc đổi hoặc đợt bị hủy (GĐ0, [CONTEXT D56](CONTEXT.md)) | P1 | 🚧 In progress | EPIC-1 |
-| FR-42 | Cán bộ Trung tâm hoặc HR (JD của công ty mình) tự thêm câu hỏi vào ngân hàng chưa khóa bằng form hoặc import file `.xlsx`/`.csv` theo mẫu: xem trước có lỗi theo dòng, lưu tất cả hoặc không; code kiểm như câu AI sinh; câu thêm tay dùng được ngay và được tính vào độ phủ; HR chỉ thấy câu của công ty mình, Trung tâm thấy và loại được mọi câu (GĐ5, BR-11, [CONTEXT D62](CONTEXT.md)) | P1 | 👀 review | EPIC-4 |
-| FR-43 | Tài khoản tự phục vụ: mọi người dùng xem và sửa họ tên hiển thị, số điện thoại; đổi mật khẩu (các phiên khác bị đăng xuất); quên mật khẩu qua link email dùng một lần, hạn 60 phút; HR sửa hồ sơ công ty của mình trừ tên; ADMIN tìm, tạo tài khoản CENTER/ADMIN, khóa và mở khóa tài khoản có lý do ([CONTEXT D74](CONTEXT.md)) | P1 | 👀 review | EPIC-1 |
-| FR-44 | Cán bộ Trung tâm quản lý danh sách sinh viên: import `.xlsx`/`.csv` theo mẫu (lỗi theo dòng, ghi tất cả hoặc không), thêm và sửa từng sinh viên (sửa học vụ cần lý do, không tính lại điểm đã chấm), gửi lại link kích hoạt; sinh viên mới nhận email kích hoạt và tự đặt mật khẩu; không có trang tự đăng ký ([CONTEXT D74](CONTEXT.md)) | P1 | 👀 review | EPIC-1 |
+| FR-39 | Danh mục kỹ năng có vùng, họ (nhóm kỹ năng thay thế được cho nhau) và quan hệ kéo theo; kỹ năng mềm quy về bộ năng lực chuẩn; Quản trị gán và sửa khi duyệt kỹ năng (GĐ2, FR-13, [CONTEXT D42](CONTEXT.md)) | P0 | ✅ done | EPIC-2 |
+| FR-40 | Khớp kỹ năng CV–JD bằng code, không dùng LLM: bậc bằng chứng của từng kỹ năng (cả kỹ năng mềm), khớp đúng / kéo theo / cùng họ, quy đổi ngoại ngữ theo CEFR (cả điều kiện cứng), ngoại ngữ ưu tiên của JD, mức khớp ngành, độ phủ theo vùng; mọi verdict kèm nguồn trong CV (GĐ3, NFR-4, [CONTEXT D42, D45](CONTEXT.md)) | P0 | ✅ done | EPIC-3 |
+| FR-41 | Cán bộ Trung tâm sửa đợt sau khi mở (tên, thêm đối tượng, tham số của pha chưa bắt đầu, dời mốc chưa tới); hủy đợt đã có dữ liệu; xóa đợt chưa có dữ liệu; SV và HR của đợt được báo khi mốc đổi hoặc đợt bị hủy (GĐ0, [CONTEXT D56](CONTEXT.md)) | P1 | ✅ done | EPIC-1 |
+| FR-42 | Cán bộ Trung tâm hoặc HR (JD của công ty mình) tự thêm câu hỏi vào ngân hàng chưa khóa bằng form hoặc import file `.xlsx`/`.csv` theo mẫu: xem trước có lỗi theo dòng, lưu tất cả hoặc không; code kiểm như câu AI sinh; câu thêm tay dùng được ngay và được tính vào độ phủ; HR chỉ thấy câu của công ty mình, Trung tâm thấy và loại được mọi câu (GĐ5, BR-11, [CONTEXT D62](CONTEXT.md)) | P1 | ✅ done | EPIC-4 |
+| FR-43 | Tài khoản tự phục vụ: mọi người dùng xem và sửa họ tên hiển thị, số điện thoại; đổi mật khẩu (các phiên khác bị đăng xuất); quên mật khẩu qua link email dùng một lần, hạn 60 phút; HR sửa hồ sơ công ty của mình trừ tên; ADMIN tìm, tạo tài khoản CENTER/ADMIN, khóa và mở khóa tài khoản có lý do ([CONTEXT D74](CONTEXT.md)) | P1 | ✅ done | EPIC-1 |
+| FR-44 | Cán bộ Trung tâm quản lý danh sách sinh viên: import `.xlsx`/`.csv` theo mẫu (lỗi theo dòng, ghi tất cả hoặc không), thêm và sửa từng sinh viên (sửa học vụ cần lý do, không tính lại điểm đã chấm), gửi lại link kích hoạt; sinh viên mới nhận email kích hoạt và tự đặt mật khẩu; không có trang tự đăng ký ([CONTEXT D74](CONTEXT.md)) | P1 | ✅ done | EPIC-1 |
 
 Priority: `P0` = bắt buộc cho MVP, `P1` = nên có, `P2` = tùy chọn, `P3` = mở rộng. Status: `✅ shipped (vX.Y.Z)` / `🚧 in-progress` / `📋 backlog` / `⏪ reverted in vX.Y.Z` / `🗑️ deprecated vX.Y.Z`.
 
@@ -1000,13 +1000,13 @@ Priority: `P0` = bắt buộc cho MVP, `P1` = nên có, `P2` = tùy chọn, `P3`
 
 ## Epics & User Stories
 
-Mỗi epic tương ứng một giai đoạn trong [ARCHITECTURE.md › Implementation roadmap](ARCHITECTURE.md#implementation-roadmap). Chi tiết epic ở `docs/sprints/epics/EPIC-N.md`; file story của cả 57 story nằm ở `docs/sprints/stories/` ([CONTEXT D21](CONTEXT.md); US-2.7, US-3.5, US-3.6 thêm theo [CONTEXT D42](CONTEXT.md); US-1.8, US-1.9, US-2.8 thêm theo [CONTEXT D55](CONTEXT.md); US-1.10 theo [CONTEXT D56](CONTEXT.md); US-2.9 theo [CONTEXT D58](CONTEXT.md); US-4.10, US-4.11, US-4.12 theo [CONTEXT D60](CONTEXT.md); US-4.13 theo [CONTEXT D62](CONTEXT.md); US-1.11 theo [CONTEXT D72](CONTEXT.md); US-3.7 theo [CONTEXT D73](CONTEXT.md); US-1.12 – US-1.15 theo [CONTEXT D74](CONTEXT.md)). Lịch theo tuần và thứ tự làm ở [sprints/README › Lộ trình](sprints/README.md#lộ-trình) ([CONTEXT D20](CONTEXT.md)).
+Mỗi epic tương ứng một giai đoạn trong [ARCHITECTURE.md › Implementation roadmap](ARCHITECTURE.md#implementation-roadmap). Chi tiết epic ở `docs/sprints/epics/EPIC-N.md`; file story của cả 59 story nằm ở `docs/sprints/stories/` ([CONTEXT D21](CONTEXT.md); US-2.7, US-3.5, US-3.6 thêm theo [CONTEXT D42](CONTEXT.md); US-1.8, US-1.9, US-2.8 thêm theo [CONTEXT D55](CONTEXT.md); US-1.10 theo [CONTEXT D56](CONTEXT.md); US-2.9 theo [CONTEXT D58](CONTEXT.md); US-4.10, US-4.11, US-4.12 theo [CONTEXT D60](CONTEXT.md); US-4.13 theo [CONTEXT D62](CONTEXT.md); US-1.11 theo [CONTEXT D72](CONTEXT.md); US-3.7 theo [CONTEXT D73](CONTEXT.md); US-1.12 – US-1.15 theo [CONTEXT D74](CONTEXT.md); US-4.14 theo [CONTEXT D75](CONTEXT.md); US-5.8 theo [CONTEXT D76](CONTEXT.md)). Lịch theo tuần và thứ tự làm ở [sprints/README › Lộ trình](sprints/README.md#lộ-trình) ([CONTEXT D20](CONTEXT.md)).
 
 ### EPIC-1: Nền tảng, tài khoản và đợt thực tập
 
 **Goal**: Cán bộ Trung tâm tạo được đợt, HR đăng được JD, sinh viên nộp được CV, trên hạ tầng chạy bằng một lệnh.
 
-**Status**: 📋 backlog
+**Status**: 🚧 in-progress
 
 **FR**: FR-1 – FR-8, FR-41, FR-43, FR-44 · **Lịch**: T1–T4 (05/10–01/11/2026) · [EPIC-1](sprints/epics/EPIC-1.md)
 
@@ -1019,20 +1019,20 @@ Mỗi epic tương ứng một giai đoạn trong [ARCHITECTURE.md › Implement
 | US-1.5 | Doanh nghiệp, tài khoản HR, đăng và duyệt JD | ✅ done | 0.4.0 |
 | US-1.6 | Đồng ý xử lý dữ liệu và nộp CV | ✅ done | 0.5.0 |
 | US-1.7 | Thông báo trong app, SSE, email, nhắc hạn | ✅ done | 0.6.0 |
-| US-1.8 | Màn Hồ sơ mở đúng đợt khi sinh viên thấy nhiều đợt | 👀 review | 0.24.1 |
+| US-1.8 | Màn Hồ sơ mở đúng đợt khi sinh viên thấy nhiều đợt | ✅ done | 0.24.1 |
 | US-1.9 | Phiên đăng nhập nhất quán giữa các tab | 📋 backlog | — |
-| US-1.10 | Sửa, hủy và xóa đợt sau khi mở | 👀 review | 0.25.0 |
-| US-1.11 | Dùng lại CV đã xác nhận ở đợt trước | 👀 review | 0.42.0 |
-| US-1.12 | Tài khoản của tôi, đổi mật khẩu, hồ sơ công ty của HR | 👀 review | 0.44.0 |
-| US-1.13 | Quên mật khẩu qua email | 👀 review | 0.44.0 |
-| US-1.14 | Danh sách sinh viên của Trung tâm và kích hoạt tài khoản | 👀 review | 0.44.0 |
-| US-1.15 | Quản lý tài khoản của ADMIN | 👀 review | 0.44.0 |
+| US-1.10 | Sửa, hủy và xóa đợt sau khi mở | ✅ done | 0.25.0 |
+| US-1.11 | Dùng lại CV đã xác nhận ở đợt trước | ✅ done | 0.42.0 |
+| US-1.12 | Tài khoản của tôi, đổi mật khẩu, hồ sơ công ty của HR | ✅ done | 0.44.0 |
+| US-1.13 | Quên mật khẩu qua email | ✅ done | 0.44.0 |
+| US-1.14 | Danh sách sinh viên của Trung tâm và kích hoạt tài khoản | ✅ done | 0.44.0 |
+| US-1.15 | Quản lý tài khoản của ADMIN | ✅ done | 0.44.0 |
 
 ### EPIC-2: Phân tích CV và JD bằng AI
 
 **Goal**: Sinh viên và HR xem, sửa và xác nhận được dữ liệu do AI trích xuất từ CV và JD.
 
-**Status**: 📋 backlog
+**Status**: ✅ done
 
 **FR**: FR-9 – FR-13, FR-39 · **Lịch**: T3–T6 (19/10–15/11/2026) · [EPIC-2](sprints/epics/EPIC-2.md)
 
@@ -1044,51 +1044,52 @@ Mỗi epic tương ứng một giai đoạn trong [ARCHITECTURE.md › Implement
 | US-2.4 | CV Parser: chữ ẩn, tách PII | ✅ done | 0.10.0 |
 | US-2.5 | Embedding và danh mục kỹ năng | ✅ done | 0.11.0 |
 | US-2.6 | SV xác nhận hồ sơ năng lực | ✅ done | 0.12.0 |
-| US-2.7 | Vùng, họ và quan hệ kéo theo của kỹ năng | 👀 review | 0.14.0 |
-| US-2.8 | Tìm kỹ năng trong danh mục khi ô tìm còn trống | 👀 review | 0.25.1 |
-| US-2.9 | Thêm nhà cung cấp LLM OpenAI và DeepSeek | 👀 review | 0.27.0 |
+| US-2.7 | Vùng, họ và quan hệ kéo theo của kỹ năng | ✅ done | 0.14.0 |
+| US-2.8 | Tìm kỹ năng trong danh mục khi ô tìm còn trống | ✅ done | 0.25.1 |
+| US-2.9 | Thêm nhà cung cấp LLM OpenAI và DeepSeek | ✅ done | 0.27.0 |
 
 ### EPIC-3: Chấm phù hợp và chọn nguyện vọng
 
 **Goal**: Sinh viên thấy danh sách JD gợi ý có giải thích và chọn được nguyện vọng; Trung tâm biết sớm JD nào thiếu CV phù hợp.
 
-**Status**: 📋 backlog
+**Status**: ✅ done
 
 **FR**: FR-14 – FR-17, FR-38, FR-40 · **Lịch**: T5–T8 (02/11–29/11/2026) · [EPIC-3](sprints/epics/EPIC-3.md)
 
 | Story | Title | Status | Version |
 |-------|-------|--------|---------|
-| US-3.1 | Lọc điều kiện cứng và công thức S_cv | 👀 review | 0.13.0 |
-| US-3.2 | Matching Agent chạy hàng loạt | 👀 review | 0.17.0 |
-| US-3.3 | Shortlist và chọn nguyện vọng | 👀 review | 0.18.0 |
-| US-3.4 | Mức cạnh tranh và gợi ý ít cạnh tranh | 👀 review | 0.19.0 |
-| US-3.5 | Hồ sơ kỹ năng chi tiết và khớp kỹ năng bằng code | 👀 review | 0.15.0 |
-| US-3.6 | Quy đổi ngoại ngữ CEFR và mức khớp ngành bằng code | 👀 review | 0.16.0 |
-| US-3.7 | Xem mọi JD của đợt và chọn nguyện vọng tự do | 🚧 in-progress | — |
+| US-3.1 | Lọc điều kiện cứng và công thức S_cv | ✅ done | 0.13.0 |
+| US-3.2 | Matching Agent chạy hàng loạt | ✅ done | 0.17.0 |
+| US-3.3 | Shortlist và chọn nguyện vọng | ✅ done | 0.18.0 |
+| US-3.4 | Mức cạnh tranh và gợi ý ít cạnh tranh | ✅ done | 0.19.0 |
+| US-3.5 | Hồ sơ kỹ năng chi tiết và khớp kỹ năng bằng code | ✅ done | 0.15.0 |
+| US-3.6 | Quy đổi ngoại ngữ CEFR và mức khớp ngành bằng code | ✅ done | 0.16.0 |
+| US-3.7 | Xem mọi JD của đợt và chọn nguyện vọng tự do | ✅ done | 0.43.0 |
 
 ### EPIC-4: Bài test — sinh đề, làm bài, chấm điểm
 
 **Goal**: Mỗi nguyện vọng của sinh viên có S_test và S_final.
 
-**Status**: 📋 backlog
+**Status**: 🚧 in-progress
 
 **FR**: FR-18 – FR-25, FR-42 · **Lịch**: T7–T11 (16/11–20/12/2026) · [EPIC-4](sprints/epics/EPIC-4.md)
 
 | Story | Title | Status | Version |
 |-------|-------|--------|---------|
-| US-4.1 | Ma trận đề và Test Generator | 👀 review | 0.20.0 |
-| US-4.2 | Validator và khóa ngân hàng câu hỏi | 👀 review | 0.21.0 |
-| US-4.3 | Phòng thi | 👀 review | 0.22.0 |
-| US-4.4 | Chấm bài, S_test và S_final | 👀 review | 0.23.0 |
-| US-4.5 | Chấm tay câu tự luận được chuyển | 👀 review | 0.24.0 |
-| US-4.6 | Phúc khảo và báo lỗi câu hỏi | 👀 review | 0.38.0 |
+| US-4.1 | Ma trận đề và Test Generator | ✅ done | 0.20.0 |
+| US-4.2 | Validator và khóa ngân hàng câu hỏi | ✅ done | 0.21.0 |
+| US-4.3 | Phòng thi | ✅ done | 0.22.0 |
+| US-4.4 | Chấm bài, S_test và S_final | ✅ done | 0.23.0 |
+| US-4.5 | Chấm tay câu tự luận được chuyển | ✅ done | 0.24.0 |
+| US-4.6 | Phúc khảo và báo lỗi câu hỏi | ✅ done | 0.38.0 |
 | US-4.7 | Tín hiệu gian lận | 📋 backlog | — |
-| US-4.8 | Câu hỏi xác minh CV và chỉ số tin cậy | 👀 review | 0.26.0 |
-| US-4.9 | Duyệt mẫu ngân hàng câu hỏi | 👀 review | 0.29.0 |
-| US-4.10 | Tách Validator khỏi job sinh câu: AI kiểm câu khi Trung tâm yêu cầu | 👀 review | 0.28.0 |
-| US-4.11 | Tab Ngân hàng câu hỏi: xem toàn bộ câu và loại câu sai | 👀 review | 0.30.0 |
-| US-4.12 | Sửa giao diện ngân hàng câu hỏi: ô độ phủ và đổi phần D thành C | 👀 review | 0.27.1 |
-| US-4.13 | Trung tâm và HR tự thêm câu hỏi: điền form hoặc import file | 👀 review | 0.31.0 |
+| US-4.8 | Câu hỏi xác minh CV và chỉ số tin cậy | ✅ done | 0.26.0 |
+| US-4.9 | Duyệt mẫu ngân hàng câu hỏi | ✅ done | 0.29.0 |
+| US-4.10 | Tách Validator khỏi job sinh câu: AI kiểm câu khi Trung tâm yêu cầu | ✅ done | 0.28.0 |
+| US-4.11 | Tab Ngân hàng câu hỏi: xem toàn bộ câu và loại câu sai | ✅ done | 0.30.0 |
+| US-4.12 | Sửa giao diện ngân hàng câu hỏi: ô độ phủ và đổi phần D thành C | ✅ done | 0.27.1 |
+| US-4.13 | Trung tâm và HR tự thêm câu hỏi: điền form hoặc import file | ✅ done | 0.31.0 |
+| US-4.14 | Tự khóa ngân hàng câu hỏi khi hết hạn chọn nguyện vọng | 🔄 in-progress | — |
 
 ### EPIC-5: Phân bổ, HR duyệt và phỏng vấn
 
@@ -1102,13 +1103,14 @@ Thuật toán phân bổ là hàm thuần, không phụ thuộc epic khác, nên
 
 | Story | Title | Status | Version |
 |-------|-------|--------|---------|
-| US-5.1 | Allocation Engine và property-based test | 👀 review | 0.32.0 |
-| US-5.2 | Vòng phân bổ: dự thảo, điều chỉnh, công bố | 👀 review | 0.33.0 |
-| US-5.3 | HR duyệt danh sách đề cử | 👀 review | 0.34.0 |
-| US-5.4 | Phỏng vấn, Dự bị và lời mời thực tập | 👀 review | 0.35.0 |
-| US-5.5 | Vòng bổ sung và đóng đợt | 👀 review | 0.36.0 |
+| US-5.1 | Allocation Engine và property-based test | ✅ done | 0.32.0 |
+| US-5.2 | Vòng phân bổ: dự thảo, điều chỉnh, công bố | ✅ done | 0.33.0 |
+| US-5.3 | HR duyệt danh sách đề cử | ✅ done | 0.34.0 |
+| US-5.4 | Phỏng vấn, Dự bị và lời mời thực tập | ✅ done | 0.35.0 |
+| US-5.5 | Vòng bổ sung và đóng đợt | ✅ done | 0.36.0 |
 | US-5.6 | Tóm tắt hồ sơ đề cử bằng AI cho HR (chưa quyết làm, [CONTEXT D65](CONTEXT.md)) | 📋 backlog | — |
 | US-5.7 | Thêm nguyện vọng và bài test ngắn ở vòng bổ sung (tách từ US-5.5, [CONTEXT D67](CONTEXT.md)) | 📋 backlog | — |
+| US-5.8 | Màn Ứng viên được đề cử và Phỏng vấn của HR, chọn theo đợt ([CONTEXT D76](CONTEXT.md)) | ✅ done | 0.45.0 |
 
 ### EPIC-6: Báo cáo, đánh giá và thực nghiệm
 
@@ -1120,9 +1122,9 @@ Thuật toán phân bổ là hàm thuần, không phụ thuộc epic khác, nên
 
 | Story | Title | Status | Version |
 |-------|-------|--------|---------|
-| US-6.1 | Dashboard đợt | 👀 review | 0.37.0 |
+| US-6.1 | Dashboard đợt | ✅ done | 0.37.0 |
 | US-6.2 | Theo dõi chi phí LLM | 📋 backlog | — |
-| US-6.3 | Tập gán nhãn và bộ đánh giá AI | 📋 backlog | — |
-| US-6.4 | Mô phỏng phân bổ so với baseline | 👀 review | 0.40.0 |
-| US-6.5 | Xuất báo cáo đóng đợt | 👀 review | 0.41.0 |
+| US-6.3 | Tập gán nhãn và bộ đánh giá AI | ✅ done | 0.39.0 |
+| US-6.4 | Mô phỏng phân bổ so với baseline | ✅ done | 0.40.0 |
+| US-6.5 | Xuất báo cáo đóng đợt | ✅ done | 0.41.0 |
 | US-6.6 | Dữ liệu demo, E2E, kiểm thử tải | 📋 backlog | — |

@@ -2,7 +2,7 @@
 id: US-3.3
 title: "Shortlist và chọn nguyện vọng"
 epic: EPIC-3
-status: review
+status: done
 priority: P0
 points: 8
 sprint: sprint-2026-W45
@@ -12,7 +12,7 @@ depends_on: [US-3.2, US-1.4, US-3.5]
 assignee: PDTnhah
 commit: cc22be2
 created: 2026-10-07
-updated: 2026-11-04
+updated: 2026-12-08
 ---
 
 ## Story refresh — 2026-11-03 (bắt đầu story)
@@ -51,12 +51,12 @@ GĐ3 bước 3–4 và GĐ4 (UC-12, UC-13). Shortlist = JD đủ điều kiện 
 - [x] **AC-11** — `packages/shared/states/application.ts`: kiểu, bảng chuyển, trạng thái kết thúc và nhãn tiếng Việt như Background. Unit test duyệt mọi cặp (từ, sang): đúng 17 chuyển được phép, trạng thái kết thúc không có chuyển ra.
 - [x] **AC-12** — NV ở `PENDING_TEST`: `transitionTo` với `row_version` cũ trả `409`, không đổi gì; ghi audit lỗi thì cả giao dịch rollback. Kiểm bằng helper của US-1.2 trên bảng `preferences`.
 - [x] **AC-13** — Hai `PUT` đồng thời của cùng SV được tuần tự hóa (`pg_advisory_xact_lock(3_303, student_id)`): kết quả cuối là đúng một trong hai danh sách, không lẫn dòng, không `500`, mỗi lần ghi có audit riêng.
-- [ ] **AC-14** — Giao diện `/sv/preferences` ở 360 / 768 / 1024 px: không cuộn ngang; sắp NV bằng kéo-thả cảm ứng và bằng nút lên/xuống (dùng được bằng bàn phím); có trạng thái tải, rỗng, lỗi, đang chấm, chưa xác nhận hồ sơ, đã khóa; có dấu hiệu "chưa lưu" và cảnh báo khi rời trang; chuỗi tiếng Việt; verdict "Đáp ứng" / "Một phần" / "Không có bằng chứng".
-- [ ] **AC-15** — Tab nguyện vọng luôn hiện thông điệp GĐ4 bước 4: hãy xếp NV đúng mong muốn thật, vì thuật toán bảo đảm đặt công ty cạnh tranh ở NV1 không làm SV mất cơ hội ở NV2, NV3.
+- [x] **AC-14** — Giao diện `/sv/preferences` ở 360 / 768 / 1024 px: không cuộn ngang; sắp NV bằng kéo-thả cảm ứng và bằng nút lên/xuống (dùng được bằng bàn phím); có trạng thái tải, rỗng, lỗi, đang chấm, chưa xác nhận hồ sơ, đã khóa; có dấu hiệu "chưa lưu" và cảnh báo khi rời trang; chuỗi tiếng Việt; verdict "Đáp ứng" / "Một phần" / "Không có bằng chứng".
+- [x] **AC-15** — Tab nguyện vọng luôn hiện thông điệp GĐ4 bước 4: hãy xếp NV đúng mong muốn thật, vì thuật toán bảo đảm đặt công ty cạnh tranh ở NV1 không làm SV mất cơ hội ở NV2, NV3.
 - [x] **AC-16** — Giải thích từng kỹ năng: kiểu khớp ("Đúng kỹ năng" / "Kéo theo từ *X*" / "Cùng họ với *X*"), bậc bằng chứng (Đã nêu, Đã dùng, Dùng nhiều, Thành thạo) và nguồn trong CV (dự án, kinh nghiệm, chứng chỉ, danh sách kỹ năng). Ngoại ngữ hiện yêu cầu và chứng chỉ của SV kèm bậc CEFR; lý do `LANGUAGE_NOT_MET` hiện yêu cầu và chứng chỉ đang có. Nhãn vùng, bậc dùng chung với US-2.7.
 - [x] **AC-17** — Độ phủ theo vùng của JD (ví dụ Backend 80 %) bằng danh sách thanh ngang `Progress` có số %, không thêm thư viện biểu đồ. Phần dự án hiện điểm, lý do, trích dẫn; trích dẫn có `evidence_check.matched = false` có cảnh báo (D46).
 - [x] **AC-18** — Nguồn nhắc `preference-selection` (D31): đợt `PREFERENCE_SELECTION` có `preference_end` trong khung `reminder_hours_before`, người nhận là SV có shortlist không rỗng mà chưa có NV (từ US-3.7, D73: mọi SV có CV đã xác nhận chưa có NV, khi đợt còn JD đang tuyển); một lần mỗi hạn (`deadline:{id}:preference_end:{ISO}`).
-- [ ] **AC-19** — `campaigns.config` có `no_preference_policy` (`AUTO_ASSIGN_TOP_SCV` | `NONE`) và `require_full_preferences` (boolean, mặc định `false`); đợt cũ nhận mặc định khi parse; form đợt của Trung tâm sửa được cả hai, khóa sau khi mở đợt như tham số khác.
+- [x] **AC-19** — `campaigns.config` có `no_preference_policy` (`AUTO_ASSIGN_TOP_SCV` | `NONE`) và `require_full_preferences` (boolean, mặc định `false`); đợt cũ nhận mặc định khi parse; form đợt của Trung tâm sửa được cả hai, khóa sau khi mở đợt như tham số khác.
 
 ## Tasks
 
@@ -66,7 +66,7 @@ GĐ3 bước 3–4 và GĐ4 (UC-12, UC-13). Shortlist = JD đủ điều kiện 
 - [x] **TASK-3.3.4** — `PUT /api/me/preferences`, `checkPreferenceList`, sự kiện `matching.preferences.replaced` (AC: 3, 5, 6, 8, 9, 13).
 - [x] **TASK-3.3.5** — Hai tham số đợt, Q6 qua `campaign.phase_changed`, thông báo `PREFERENCES_AUTO_ASSIGNED`, nguồn nhắc `preference-selection` (AC: 8, 10, 18, 19).
 - [x] **TASK-3.3.6** — Giao diện: dnd-kit ghim bản (LESSONS §8), `features/student/preferences/`, route, việc ở trang chủ SV, hai `Select` trên form đợt (AC: 1, 2, 4, 9, 14–17, 19).
-- [ ] **TASK-3.3.7** — Test theo *Verification commands* (xong); kiểm tay 360 / 768 / 1024 px (chờ người dùng).
+- [x] **TASK-3.3.7** — Test theo *Verification commands* (xong); kiểm tay 360 / 768 / 1024 px (chờ người dùng).
 
 ## Dev notes
 

@@ -2,7 +2,7 @@
 id: US-3.5
 title: "Hồ sơ kỹ năng chi tiết và khớp kỹ năng bằng code"
 epic: EPIC-3
-status: review
+status: done
 priority: P0
 points: 8
 sprint: sprint-2026-W45
@@ -13,7 +13,7 @@ depends_on: [US-2.7, US-3.1]
 assignee: PDTnhah
 commit: 2a5d8b8818bb663cfff716ef461f31c673a203c1
 created: 2026-11-02
-updated: 2026-11-02
+updated: 2026-12-08
 ---
 
 ## Story refresh — 2026-11-02 (bắt đầu story)

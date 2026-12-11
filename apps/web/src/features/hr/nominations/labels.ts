@@ -1,5 +1,6 @@
 import type { NominationStatus, SupplementBlock } from '@srm/shared';
 import { CalendarCheck, CircleCheck, CircleMinus, CircleX, Clock, UserCheck } from 'lucide-react';
+import { formatNumber } from '@/lib/format';
 import type { IconBadgeStyle } from '@/shared/ui/icon-badge';
 
 // DESIGN.md §6 › badge: a nomination's state for HR, always with words and an icon. Waiting for HR
@@ -29,3 +30,6 @@ export const SUPPLEMENT_BLOCK_TEXT: Record<SupplementBlock, string> = {
   QUOTA_REACHED: 'Số sinh viên được mời phỏng vấn đã đủ chỉ tiêu.',
   ALREADY_REQUESTED: 'Đã gửi yêu cầu bổ sung hồ sơ ở vòng này.',
 };
+
+/** A score of a row, or a dash when it is not computed. */
+export const score = (value: number | null) => (value === null ? '–' : formatNumber(value, 2));

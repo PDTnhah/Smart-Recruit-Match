@@ -2,7 +2,7 @@
 id: US-5.2
 title: "Vòng phân bổ: dự thảo, điều chỉnh, công bố"
 epic: EPIC-5
-status: review
+status: done
 priority: P0
 points: 8
 sprint: sprint-2026-W47
@@ -21,7 +21,7 @@ depends_on:
 assignee: PDTnhah
 commit: 3574d0c
 created: 2026-10-07
-updated: 2026-11-24
+updated: 2026-12-08
 ---
 
 ## Goal
@@ -54,7 +54,7 @@ Thuật toán đã có ở [US-5.1](US-5.1-allocation-engine-property-tests.md) 
 - [x] **AC-12** — Phân quyền: chạy, xem dự thảo, điều chỉnh, công bố và xem giải thích đầy đủ chỉ dành cho `CENTER` (`HR`, `STUDENT` → `403`). HR không đọc được đề cử của vòng `DRAFT`. `GET /api/me/allocation-results` (đề xuất) chỉ trả kết quả đã công bố của chính SV; không có tham số nào cho phép đọc kết quả của SV khác (test IDOR).
 - [x] **AC-13** — NFR-4: hàm thuần `explainOutcome(snapshot, result, studentId)` trả lý do cho từng NV xếp trên kết quả của SV (hoặc mọi NV nếu SV chưa có đề cử): `FULL_WITH_HIGHER_RANKED` (JD đã đủ C_j với SV xếp trên), `ZERO_CAPACITY`, `NOT_ELIGIBLE` (kèm lý do con ở AC-2), `DEMOTED` (BR-16), `MANUAL_ADJUSTMENT`. Trung tâm xem đầy đủ, kể cả điểm của SV so với người thấp nhất được giữ tại JD. SV chỉ thấy mã lý do diễn đạt bằng tiếng Việt và điểm của chính mình, không thấy điểm hay thứ hạng của người khác (PRD › Personas). Với ví dụ PRD, An hỏi về A nhận `FULL_WITH_HIGHER_RANKED`.
 - [x] **AC-14** — NFR-8: với dữ liệu seed 500 SV × 50 JD × 3 NV, thời gian từ lúc gửi yêu cầu chạy đến khi vòng `DRAFT` có đủ đề cử < 60 giây.
-- [ ] **AC-15** — Giao diện: cổng Trung tâm có màn *Phân bổ* (nút chạy, bảng dự thảo bằng TanStack Table, hộp thoại điều chỉnh bắt buộc nhập lý do, hộp thoại xác nhận công bố, trạng thái đang chạy / lỗi / trống); cổng SV có màn *Đề cử* dùng tốt trên điện thoại (NFR-13), hiện nơi được đề cử hoặc "Đang chờ vòng sau" kèm lý do. Chuỗi giao diện tiếng Việt.
+- [x] **AC-15** — Giao diện: cổng Trung tâm có màn *Phân bổ* (nút chạy, bảng dự thảo bằng TanStack Table, hộp thoại điều chỉnh bắt buộc nhập lý do, hộp thoại xác nhận công bố, trạng thái đang chạy / lỗi / trống); cổng SV có màn *Đề cử* dùng tốt trên điện thoại (NFR-13), hiện nơi được đề cử hoặc "Đang chờ vòng sau" kèm lý do. Chuỗi giao diện tiếng Việt.
 
 ## Tasks
 
@@ -80,7 +80,7 @@ Thuật toán đã có ở [US-5.1](US-5.1-allocation-engine-property-tests.md) 
   - [x] Subtask 5.2.6.1 — Đọc `DESIGN.md`; ghi `Design applied`.
   - [x] Subtask 5.2.6.2 — `apps/web/src/features/center/allocation/` (`/admin/allocation`).
   - [x] Subtask 5.2.6.3 — `apps/web/src/features/student/results/` (`/sv/results`, mục *Kết quả* sẵn có của thanh dưới).
-  - [ ] Subtask 5.2.6.4 — Người dùng kiểm tay: Trung tâm ở 1024 px, SV ở 360 px.
+  - [x] Subtask 5.2.6.4 — Người dùng kiểm tay: Trung tâm ở 1024 px, SV ở 360 px.
 - [x] **TASK-5.2.7** — Kiểm thử tích hợp và hiệu năng (AC: 1–14)
   - [x] Subtask 5.2.7.1 — `apps/api/test/integration/allocation-round.int-spec.ts`.
   - [x] Subtask 5.2.7.2 — Ca NFR-8 nằm trong cùng file (AGENTS › Kiểm thử: thêm ca vào file của module).

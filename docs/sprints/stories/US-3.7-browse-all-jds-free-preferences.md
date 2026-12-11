@@ -2,7 +2,7 @@
 id: US-3.7
 title: "Xem mọi JD của đợt và chọn nguyện vọng tự do"
 epic: EPIC-3
-status: review
+status: done
 priority: P0
 points: 13
 sprint: sprint-2026-W50
@@ -13,7 +13,7 @@ depends_on: [US-3.3, US-3.4, US-3.2, US-1.5]
 assignee: PDTnhah
 commit: 4828e66
 created: 2026-12-07
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 ## Goal
@@ -52,7 +52,7 @@ Người dùng chốt ngày 2026-12-07 ([CONTEXT D73](../../CONTEXT.md)): chọn
 - [x] **TASK-3.7.9** — Integration test, thêm vào file sẵn có: lưu NV ngoài shortlist (thành công) và JD đợt khác (`422`); `/api/me/jds/:id` và `student-jd:{id}` của SV đợt khác (`404`); dòng không đủ điều kiện có S_cv ghi được; lượt `REQUESTED` gửi đúng cặp (AC: 2, 3, 4, 5)
 - [x] **TASK-3.7.10** — Web `features/student/preferences/`: `jd-card.tsx` (thay `shortlist-card.tsx`), `jd-detail-sheet.tsx` (tab Thông tin JD + Độ phù hợp, dùng lại section của `jd-explanation-sheet.tsx`), lọc và nhóm trong `preferences-page.tsx`, bỏ `ineligible-list.tsx`, `preference-list.tsx` dùng `fit`; `useStudentJd`; mở file qua hook URL file sẵn có. `pnpm api:sync`. Đọc `DESIGN.md` §5, §6, §12 trước (AC: 7, 8)
 - [x] **TASK-3.7.11** — Tài liệu: ARCH (bảng `match_results`, API của SV, tác vụ định kỳ, khóa advisory); EPIC-3 *FR Coverage*; VERSION 0.43.0 + CHANGELOG (phiên 3)
-- [ ] **TASK-3.7.12** — Kiểm tay (người dùng, trên compose): xem mọi JD, mở file PDF/DOCX, chọn JD không đủ điều kiện rồi lưu, chờ tác vụ quét (fixture LLM) thấy S_cv; 360 / 768 / 1024 px
+- [x] **TASK-3.7.12** — Kiểm tay (người dùng, trên compose): xem mọi JD, mở file PDF/DOCX, chọn JD không đủ điều kiện rồi lưu, chờ tác vụ quét (fixture LLM) thấy S_cv; 360 / 768 / 1024 px
 
 ## Dev notes
 

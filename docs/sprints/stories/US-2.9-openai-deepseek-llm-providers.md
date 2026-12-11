@@ -2,7 +2,7 @@
 id: US-2.9
 title: "Thêm nhà cung cấp LLM OpenAI và DeepSeek"
 epic: EPIC-2
-status: review
+status: done
 priority: P1
 points: 5
 sprint: sprint-2026-W47
@@ -13,7 +13,7 @@ depends_on: [US-2.2, US-3.2]
 assignee: PDTnhah
 commit: ce090c0
 created: 2026-11-19
-updated: 2026-11-19
+updated: 2026-12-08
 ---
 
 ## Goal
@@ -63,7 +63,7 @@ Lessons: none new — các lỗi review tìm ra (batch inline gửi lại khi đ
 - [x] **TASK-2.9.6** — `LLM_PROVIDERS` ở `apps/api/src/db/schema/ai.ts`, chạy `db:generate` để sinh migration `0042_*` (AC-10).
 - [x] **TASK-2.9.7** — `deploy/docker-compose.yml` (`OPENAI_API_KEY`, `DEEPSEEK_API_KEY`, `LLM_INLINE_BATCH_CONCURRENCY` cho `ai-worker`), `deploy/.env.example`, DEPLOY.md, docstring của `evals/smoke_llm.py` (AC-11).
 - [x] **TASK-2.9.8** — Tài liệu: ARCH › *Tech stack*, *Chọn model*; AGENTS › *Stack*, *Gọi LLM*; EPIC-2 › *Out of scope* (Q8).
-- [ ] **TASK-2.9.9** — (Người dùng, key thật, dữ liệu giả) Chạy `evals/smoke_llm.py` (thường, `--cv tests/fixtures/cv/cv_scanned.pdf`, `--grader`) cho `openai` và `deepseek`. Chạy matching một đợt demo trên compose, kiểm `ai.llm_batches` (OpenAI có batch id thật, DeepSeek có id `inline-…` và file `inline-batches/…` trong `llm-logs`), `cache_read_tokens` của batch OpenAI.
+- [ ] **TASK-2.9.9** — (Người dùng, key thật, dữ liệu giả) Chạy `evals/smoke_llm.py` (thường, `--cv tests/fixtures/cv/cv_scanned.pdf`, `--grader`) cho `openai` và `deepseek`. Chạy matching một đợt demo trên compose, kiểm `ai.llm_batches` (OpenAI có batch id thật, DeepSeek có id `inline-…` và file `inline-batches/…` trong `llm-logs`), `cache_read_tokens` của batch OpenAI. *(chưa chạy; story chuyển `done` theo quyết định của người dùng ngày 2026-12-08)*
 
 ## Dev notes
 

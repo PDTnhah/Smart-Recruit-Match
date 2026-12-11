@@ -2,7 +2,7 @@
 id: US-6.1
 title: "Dashboard đợt"
 epic: EPIC-6
-status: review
+status: done
 priority: P0
 points: 5
 sprint: sprint-2026-W47
@@ -12,7 +12,7 @@ depends_on: [US-5.2]
 assignee:
 commit: dd52d31
 created: 2026-10-07
-updated: 2026-11-29
+updated: 2026-12-08
 ---
 
 ## Goal
@@ -42,7 +42,7 @@ Mọi chỉ số ở đây đếm được bằng code. ARCH › *Những chỗ 
 - [x] **AC-7** — **Given** người dùng có vai trò `HR`, `STUDENT` hoặc `ADMIN`, **When** gọi endpoint ở AC-1, **Then** nhận `403` **And** không có token thì nhận `401` **And** `id` của đợt không tồn tại thì nhận `404`.
 - [x] **AC-8** — Module `reporting` không gọi LLM và không truy vấn bảng của module khác: không import `aigateway`, không phát message vào hàng đợi `ai.*`, không import Drizzle schema của bảng thuộc module khác; số liệu lấy qua service mà các module đó export. Rule dependency-cruiser cho ranh giới này chạy trong CI.
 - [x] **AC-9** — Cùng dữ liệu cho cùng response (trừ `generated_at`): hai lần gọi liên tiếp trên dữ liệu không đổi trả JSON giống nhau, thứ tự JD ổn định (sắp theo tên công ty rồi `id` của JD).
-- [ ] **AC-10** — **Given** Cán bộ Trung tâm mở màn dashboard của một đợt, **When** dữ liệu tải xong, **Then** màn có ba khối: phễu tuyển (biểu đồ), bảng tỷ lệ lấp đầy sắp xếp được theo cột, heatmap NV/chỉ tiêu có số trong từng ô (không chỉ phân biệt bằng màu) **And** có trạng thái đang tải, rỗng ("Đợt chưa có JD được duyệt" / "Chưa có nguyện vọng") và lỗi có nút thử lại **And** chuỗi giao diện tiếng Việt, màu lấy từ token ngữ nghĩa của `DESIGN.md`.
+- [x] **AC-10** — **Given** Cán bộ Trung tâm mở màn dashboard của một đợt, **When** dữ liệu tải xong, **Then** màn có ba khối: phễu tuyển (biểu đồ), bảng tỷ lệ lấp đầy sắp xếp được theo cột, heatmap NV/chỉ tiêu có số trong từng ô (không chỉ phân biệt bằng màu) **And** có trạng thái đang tải, rỗng ("Đợt chưa có JD được duyệt" / "Chưa có nguyện vọng") và lỗi có nút thử lại **And** chuỗi giao diện tiếng Việt, màu lấy từ token ngữ nghĩa của `DESIGN.md`.
 
 ## Tasks
 

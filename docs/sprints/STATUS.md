@@ -1,8 +1,8 @@
 # Sprint Status
 
 > **AUTO-GENERATED** by `koni-docs status`. Do not hand-edit (RULE-5).
-> Last generated: 2026-12-07 18:30:52 UTC
-> Total stories: 57
+> Last generated: 2026-12-11 01:39:42 UTC
+> Total stories: 59
 
 ## ⏰ Deadlines (0)
 
@@ -23,14 +23,27 @@ _No stories carry an explicit deadline._
 
 _No stories_
 
-## 🟡 In Progress (0)
-
-_No stories_
-
-## 👀 Review (38)
+## 🟡 In Progress (1)
 
 | ID | Title | Epic | Pri | Points | Sprint | Assignee |
 |---|---|---|---|---|---|---|
+| US-4.14 | Tự khóa ngân hàng câu hỏi khi hết hạn chọn nguyện vọng | EPIC-4 | P1 | 5 | sprint-2026-W50 | PDTnhah |
+
+## 👀 Review (0)
+
+_No stories_
+
+## ✅ Done (52)
+
+| ID | Title | Epic | Pri | Points | Sprint | Assignee |
+|---|---|---|---|---|---|---|
+| US-1.1 | Scaffold monorepo, Docker Compose, CI | EPIC-1 | P0 | 5 | sprint-2026-W44 | PDTnhah |
+| US-1.2 | Lược đồ DB lõi, `transitionTo`, nhật ký thao tác | EPIC-1 | P0 | 5 | sprint-2026-W41 | PDTnhah |
+| US-1.3 | Đăng nhập, phân quyền, DESIGN.md, khung giao diện | EPIC-1 | P0 | 8 | sprint-2026-W44 | PDTnhah |
+| US-1.4 | Tạo và cấu hình đợt thực tập | EPIC-1 | P0 | 5 | sprint-2026-W44 | PDTnhah |
+| US-1.5 | Doanh nghiệp, tài khoản HR, đăng và duyệt JD | EPIC-1 | P0 | 8 | sprint-2026-W44 | PDTnhah |
+| US-1.6 | Đồng ý xử lý dữ liệu và nộp CV | EPIC-1 | P0 | 5 | sprint-2026-W44 | PDTnhah |
+| US-1.7 | Thông báo trong app, SSE, email, nhắc hạn | EPIC-1 | P1 | 5 | sprint-2026-W44 | PDTnhah |
 | US-1.8 | Màn Hồ sơ mở đúng đợt khi sinh viên thấy nhiều đợt | EPIC-1 | P1 | 3 | sprint-2026-W46 | PDTnhah |
 | US-1.10 | Sửa, hủy và xóa đợt sau khi mở | EPIC-1 | P1 | 8 | sprint-2026-W46 | PDTnhah |
 | US-1.11 | Dùng lại CV đã xác nhận ở đợt trước | EPIC-1 | P1 | 3 | sprint-2026-W49 | PDTnhah |
@@ -38,6 +51,12 @@ _No stories_
 | US-1.13 | Quên mật khẩu qua email | EPIC-1 | P1 | 3 | sprint-2026-W50 | PDTnhah |
 | US-1.14 | Danh sách sinh viên: import, kích hoạt tài khoản | EPIC-1 | P1 | 8 | sprint-2026-W50 | PDTnhah |
 | US-1.15 | Quản lý tài khoản cho ADMIN | EPIC-1 | P2 | 3 | sprint-2026-W50 | PDTnhah |
+| US-2.1 | Hạ tầng job AI và hợp đồng message | EPIC-2 | P0 | 8 | sprint-2026-W44 | PDTnhah |
+| US-2.2 | LLMClient và prompt có phiên bản | EPIC-2 | P0 | 5 | sprint-2026-W44 | PDTnhah |
+| US-2.3 | JD Analyzer và HR xác nhận yêu cầu | EPIC-2 | P0 | 13 | sprint-2026-W44 | PDTnhah |
+| US-2.4 | CV Parser: chữ ẩn, tách PII | EPIC-2 | P0 | 8 | sprint-2026-W44 | PDTnhah |
+| US-2.5 | Embedding và danh mục kỹ năng | EPIC-2 | P1 | 8 | sprint-2026-W44 | PDTnhah |
+| US-2.6 | SV xác nhận hồ sơ năng lực | EPIC-2 | P0 | 5 | sprint-2026-W44 | PDTnhah |
 | US-2.7 | Vùng, họ và quan hệ kéo theo của kỹ năng | EPIC-2 | P0 | 8 | sprint-2026-W45 | PDTnhah |
 | US-2.8 | Tìm kỹ năng trong danh mục khi ô tìm còn trống | EPIC-2 | P1 | 1 | sprint-2026-W47 | PDTnhah |
 | US-2.9 | Thêm nhà cung cấp LLM OpenAI và DeepSeek | EPIC-2 | P1 | 5 | sprint-2026-W47 | PDTnhah |
@@ -65,28 +84,11 @@ _No stories_
 | US-5.3 | HR duyệt danh sách đề cử | EPIC-5 | P0 | 8 | sprint-2026-W47 | PDTnhah |
 | US-5.4 | Phỏng vấn, Dự bị và lời mời thực tập | EPIC-5 | P0 | 8 | sprint-2026-W47 | PDTnhah |
 | US-5.5 | Vòng bổ sung và đóng đợt | EPIC-5 | P0 | 8 | sprint-2026-W47 | PDTnhah |
+| US-5.8 | Màn Ứng viên được đề cử và Phỏng vấn của HR, chọn theo đợt | EPIC-5 | P1 | 8 | sprint-2026-W50 | PDTnhah |
 | US-6.1 | Dashboard đợt | EPIC-6 | P0 | 5 | sprint-2026-W47 | — |
 | US-6.3 | Tập gán nhãn và bộ đánh giá AI | EPIC-6 | P1 | 8 | sprint-2026-W47 | — |
 | US-6.4 | Mô phỏng phân bổ so với baseline | EPIC-6 | P1 | 5 | sprint-2026-W47 | — |
 | US-6.5 | Xuất báo cáo đóng đợt | EPIC-6 | P1 | 3 | sprint-2026-W47 | PDTnhah |
-
-## ✅ Done (13)
-
-| ID | Title | Epic | Pri | Points | Sprint | Assignee |
-|---|---|---|---|---|---|---|
-| US-1.1 | Scaffold monorepo, Docker Compose, CI | EPIC-1 | P0 | 5 | sprint-2026-W44 | PDTnhah |
-| US-1.2 | Lược đồ DB lõi, `transitionTo`, nhật ký thao tác | EPIC-1 | P0 | 5 | sprint-2026-W41 | PDTnhah |
-| US-1.3 | Đăng nhập, phân quyền, DESIGN.md, khung giao diện | EPIC-1 | P0 | 8 | sprint-2026-W44 | PDTnhah |
-| US-1.4 | Tạo và cấu hình đợt thực tập | EPIC-1 | P0 | 5 | sprint-2026-W44 | PDTnhah |
-| US-1.5 | Doanh nghiệp, tài khoản HR, đăng và duyệt JD | EPIC-1 | P0 | 8 | sprint-2026-W44 | PDTnhah |
-| US-1.6 | Đồng ý xử lý dữ liệu và nộp CV | EPIC-1 | P0 | 5 | sprint-2026-W44 | PDTnhah |
-| US-1.7 | Thông báo trong app, SSE, email, nhắc hạn | EPIC-1 | P1 | 5 | sprint-2026-W44 | PDTnhah |
-| US-2.1 | Hạ tầng job AI và hợp đồng message | EPIC-2 | P0 | 8 | sprint-2026-W44 | PDTnhah |
-| US-2.2 | LLMClient và prompt có phiên bản | EPIC-2 | P0 | 5 | sprint-2026-W44 | PDTnhah |
-| US-2.3 | JD Analyzer và HR xác nhận yêu cầu | EPIC-2 | P0 | 13 | sprint-2026-W44 | PDTnhah |
-| US-2.4 | CV Parser: chữ ẩn, tách PII | EPIC-2 | P0 | 8 | sprint-2026-W44 | PDTnhah |
-| US-2.5 | Embedding và danh mục kỹ năng | EPIC-2 | P1 | 8 | sprint-2026-W44 | PDTnhah |
-| US-2.6 | SV xác nhận hồ sơ năng lực | EPIC-2 | P0 | 5 | sprint-2026-W44 | PDTnhah |
 
 ## 🚫 Blocked (0)
 
@@ -102,12 +104,12 @@ _No stories_
 
 - 📋 **Backlog**: 6
 - 🟢 **Ready**: 0
-- 🟡 **In Progress**: 0
-- 👀 **Review**: 38
-- ✅ **Done**: 13
+- 🟡 **In Progress**: 1
+- 👀 **Review**: 0
+- ✅ **Done**: 52
 - 🚫 **Blocked**: 0
 - 🗑️ **Deprecated**: 0
 
-✓ WIP: 0/3 stories in-progress.
+✓ WIP: 1/3 stories in-progress.
 
 ✓ No overdue stories.

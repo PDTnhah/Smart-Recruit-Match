@@ -1,7 +1,9 @@
-import { Body, Controller, Get, HttpCode, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import type {
+  HrCampaignList,
   HrDecisionResult,
+  HrNominationList,
   JdNominationList,
   MyNominationReviews,
   NominationDetail,
@@ -17,7 +19,10 @@ import { NominationQueryService } from '../application/nomination-query.service.
 import { ReviewDeadlineService } from '../application/review-deadline.service.js';
 import { SupplementRequestService } from '../application/supplement-request.service.js';
 import {
+  HrCampaignListDto,
+  HrCampaignQueryDto,
   HrDecisionRequestDto,
+  HrNominationListDto,
   HrDecisionResultDto,
   JdNominationListDto,
   MyNominationReviewsDto,
@@ -80,6 +85,30 @@ export class NominationReviewController {
     @Body() body: SupplementRequestBodyDto,
   ): Promise<SupplementRequest> {
     return this.supplements.request(user, id, body);
+  }
+}
+
+/**
+ * The HR overview of a campaign (US-5.8, CONTEXT D76): the campaigns of the company and the
+ * nominations of all its JDs in one. Read only; HR acts through the routes above.
+ */
+@ApiTags('review')
+@Controller('hr')
+export class HrNominationOverviewController {
+  constructor(private readonly query: NominationQueryService) {}
+
+  @Roles('HR')
+  @Get('campaigns')
+  @ZodResponse({ status: 200, type: HrCampaignListDto })
+  campaigns(@CurrentUser() user: AuthUser): Promise<HrCampaignList> {
+    return this.query.campaignsOf(user);
+  }
+
+  @Roles('HR')
+  @Get('nominations')
+  @ZodResponse({ status: 200, type: HrNominationListDto })
+  nominations(@CurrentUser() user: AuthUser, @Query() { campaignId }: HrCampaignQueryDto): Promise<HrNominationList> {
+    return this.query.listForCampaign(user, campaignId);
   }
 }
 

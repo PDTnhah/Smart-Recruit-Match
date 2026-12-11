@@ -2,7 +2,7 @@
 id: US-5.1
 title: "Allocation Engine và property-based test"
 epic: EPIC-5
-status: review
+status: done
 priority: P0
 points: 5
 sprint: sprint-2026-W47
@@ -17,7 +17,7 @@ depends_on:
 assignee: PDTnhah
 commit: d314c24
 created: 2026-10-07
-updated: 2026-11-24
+updated: 2026-12-08
 ---
 
 ## Goal

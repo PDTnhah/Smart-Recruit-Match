@@ -2,7 +2,7 @@
 id: US-3.6
 title: "Quy đổi ngoại ngữ CEFR và mức khớp ngành bằng code"
 epic: EPIC-3
-status: review
+status: done
 priority: P0
 points: 5
 sprint: sprint-2026-W45
@@ -13,7 +13,7 @@ depends_on: [US-3.1, US-2.3]
 assignee: PDTnhah
 commit: ebe8c18dd710db3fb7dc6e281b613e22b70137e4
 created: 2026-11-02
-updated: 2026-11-03
+updated: 2026-12-08
 ---
 
 ## Story refresh — 2026-11-03 (bắt đầu story)
@@ -81,7 +81,7 @@ JD có thêm `preferred_languages` (ngoại ngữ ưu tiên). Nhờ đó tiêu c
   - liệt kê kỹ năng mềm bằng tên năng lực chuẩn khi JD nêu.
 
   `active.json` dùng v2; ghi fixture mới; `v1` giữ nguyên.
-- [ ] **AC-9** — Form xác nhận yêu cầu của HR có dòng trợ giúp cho từng mức, ví dụ "Khá: đã dùng trong ≥ 2 dự án hoặc ≥ 6 tháng", lấy từ một hằng số trong `packages/shared`, không viết tay. Chuỗi tiếng Việt. Bố cục đúng ở 768 / 1024 px.
+- [x] **AC-9** — Form xác nhận yêu cầu của HR có dòng trợ giúp cho từng mức, ví dụ "Khá: đã dùng trong ≥ 2 dự án hoặc ≥ 6 tháng", lấy từ một hằng số trong `packages/shared`, không viết tay. Chuỗi tiếng Việt. Bố cục đúng ở 768 / 1024 px.
 - [x] **AC-10** — Property-based test: chứng chỉ điểm cao hơn không bao giờ trượt khi chứng chỉ thấp hơn cùng loại đã đạt; cùng đầu vào cho cùng kết quả.
 
 ## Tasks

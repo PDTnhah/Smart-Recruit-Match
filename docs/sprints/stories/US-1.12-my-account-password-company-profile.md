@@ -2,7 +2,7 @@
 id: US-1.12
 title: "Hồ sơ của tôi, đổi mật khẩu, hồ sơ công ty"
 epic: EPIC-1
-status: review
+status: done
 priority: P1
 points: 5
 sprint: sprint-2026-W50
@@ -13,7 +13,7 @@ depends_on: [US-1.3, US-1.5]
 assignee: PDTnhah
 commit: null
 created: 2026-12-07
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 ## Goal

@@ -51,6 +51,7 @@ Allocation Engine (US-5.1) là hàm TS thuần, không phụ thuộc DB hay AI. 
 | US-5.5 | 5 | T12 (W52) | A | US-5.4 |
 | US-5.6 | 5 | chưa xếp | B | US-5.3, US-2.2 |
 | US-5.7 | 8 | chưa xếp | A | US-5.5, US-4.3, US-4.4 |
+| US-5.8 | 8 | T10 (W50) | A | US-5.3, US-5.4 |
 
 ### Out of scope
 
@@ -63,13 +64,13 @@ Allocation Engine (US-5.1) là hàm TS thuần, không phụ thuộc DB hay AI. 
 
 | FR | Story | Status |
 |----|-------|--------|
-| FR-26 | US-5.1, US-5.2 | 📋 backlog |
-| FR-27 | US-5.2 | 📋 backlog |
-| FR-28 | US-5.3 (US-5.6: tóm tắt tham khảo) | 👀 review |
-| FR-29 | US-5.3 | 👀 review |
-| FR-30 | US-5.4 | 👀 review |
-| FR-31 | US-5.4 | 👀 review |
-| FR-32 | US-5.5 (US-5.7: thêm NV, test ngắn) | 👀 review |
+| FR-26 | US-5.1, US-5.2 | ✅ done |
+| FR-27 | US-5.2 | ✅ done |
+| FR-28 | US-5.3 (US-5.6: tóm tắt tham khảo) | ✅ done |
+| FR-29 | US-5.3 | ✅ done |
+| FR-30 | US-5.4 | ✅ done |
+| FR-31 | US-5.4 | ✅ done |
+| FR-32 | US-5.5 (US-5.7: thêm NV, test ngắn) | ✅ done |
 
 ## AD Coverage
 
@@ -82,13 +83,14 @@ Allocation Engine (US-5.1) là hàm TS thuần, không phụ thuộc DB hay AI. 
 
 | ID | Title | Goal | Status | Version |
 |---|---|---|---|---|
-| US-5.1 | Allocation Engine và property-based test | Thuật toán phân bổ thuần, ổn định, tất định, có chứng minh bằng test | 👀 review | — |
-| US-5.2 | Vòng phân bổ: dự thảo, điều chỉnh, công bố | Trung tâm chạy phân bổ, xem dự thảo, điều chỉnh có lý do và công bố | 👀 review | — |
-| US-5.3 | HR duyệt danh sách đề cử | HR xem hồ sơ chi tiết và mời phỏng vấn hoặc từ chối có lý do | 👀 review | 0.34.0 |
-| US-5.4 | Phỏng vấn, Dự bị và lời mời thực tập | Kết quả phỏng vấn dẫn đến lời mời; SV nhận hoặc từ chối trong hạn | 👀 review | 0.35.0 |
-| US-5.5 | Vòng bổ sung và đóng đợt | SV trong hàng chờ được xét vòng sau; Trung tâm đóng đợt | 👀 review | 0.36.0 |
+| US-5.1 | Allocation Engine và property-based test | Thuật toán phân bổ thuần, ổn định, tất định, có chứng minh bằng test | ✅ done | 0.32.0 |
+| US-5.2 | Vòng phân bổ: dự thảo, điều chỉnh, công bố | Trung tâm chạy phân bổ, xem dự thảo, điều chỉnh có lý do và công bố | ✅ done | 0.33.0 |
+| US-5.3 | HR duyệt danh sách đề cử | HR xem hồ sơ chi tiết và mời phỏng vấn hoặc từ chối có lý do | ✅ done | 0.34.0 |
+| US-5.4 | Phỏng vấn, Dự bị và lời mời thực tập | Kết quả phỏng vấn dẫn đến lời mời; SV nhận hoặc từ chối trong hạn | ✅ done | 0.35.0 |
+| US-5.5 | Vòng bổ sung và đóng đợt | SV trong hàng chờ được xét vòng sau; Trung tâm đóng đợt | ✅ done | 0.36.0 |
 | US-5.6 | Tóm tắt hồ sơ đề cử bằng AI cho HR | HR đọc một đoạn tóm tắt tham khảo do AI viết từ hồ sơ đã che PII | 📋 backlog | — |
 | US-5.7 | Thêm nguyện vọng và bài test ngắn ở vòng bổ sung | SV trong hàng chờ thêm NV mới và làm test trong khung ngắn trước vòng bổ sung | 📋 backlog | — |
+| US-5.8 | Màn Ứng viên được đề cử và Phỏng vấn của HR, chọn theo đợt | HR thấy và xử lý đề cử, lịch phỏng vấn của mọi JD công ty trong một đợt | ✅ done | 0.45.0 |
 
 ## Object map & user-story interactions
 
@@ -103,6 +105,7 @@ Allocation Engine (US-5.1) là hàm TS thuần, không phụ thuộc DB hay AI. 
 | US-5.5 | `allocation_rounds` (round_no > 1); trạng thái đợt | FR-32 |
 | US-5.6 | AI Service: agent `profile_summarizer` (đề xuất) | FR-28 |
 | US-5.7 | cửa sổ thêm NV gắn với `campaign_supplementary_rounds`; phòng thi ở pha `SUPPLEMENTARY` | FR-32 |
+| US-5.8 | route đọc `GET /api/hr/campaigns`, `/api/hr/nominations`, `/api/hr/interviews`; web `/hr/nominations`, `/hr/interviews` ([CONTEXT D76](../../CONTEXT.md)) | FR-28 – FR-31 |
 
 ## Cross-cutting invariants
 
@@ -156,3 +159,4 @@ Allocation Engine (US-5.1) là hàm TS thuần, không phụ thuộc DB hay AI. 
 - [ ] HR chỉ thấy đề cử của JD công ty mình; mời phỏng vấn, từ chối có lý do hoặc yêu cầu bổ sung hồ sơ; được nhắc SLA (US-5.3)
 - [ ] HR lên lịch và nhập kết quả; Dự bị được chuyển thành Đạt khi có suất; SV nhận hoặc từ chối lời mời trong T_offer (US-5.4)
 - [ ] SV trong hàng chờ được xét ở vòng bổ sung với C_j(r); Trung tâm đóng đợt (US-5.5); SV thêm NV mới và làm test ngắn (US-5.7)
+- [x] HR xem và xử lý đề cử, lịch phỏng vấn của mọi JD công ty trong một đợt chọn được (US-5.8)

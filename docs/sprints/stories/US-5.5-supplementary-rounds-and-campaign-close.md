@@ -2,7 +2,7 @@
 id: US-5.5
 title: "Vòng bổ sung và đóng đợt"
 epic: EPIC-5
-status: review
+status: done
 priority: P0
 points: 8
 sprint: sprint-2026-W47
@@ -17,7 +17,7 @@ depends_on:
 assignee: PDTnhah
 commit: ee30be2
 created: 2026-10-07
-updated: 2026-11-29
+updated: 2026-12-08
 ---
 
 ## Goal
@@ -44,7 +44,7 @@ Quy tắc liên quan: BR-08, BR-09, BR-12, BR-16 (Q4, `offer_decline_policy` c�
 - [x] **AC-6** — Property test nhiều vòng (`arbAllocationInput`, kết quả HR / phỏng vấn / lời mời ngẫu nhiên): sau mọi vòng, mỗi SV tối đa 1 đề cử đang chạy (BR-08); số đề cử mới của JD ở vòng r ≤ C_j(r) (BR-09); không cặp nào được đề cử hai lần (BR-12); số đã nhận ≤ chỉ tiêu.
 - [x] **AC-7** — **Given** đợt ở *Phân bổ & HR duyệt* hoặc *Vòng bổ sung*, có vòng đã công bố, không còn vòng dự thảo và không còn đề cử `NOMINATED` / `INTERVIEW` / `PASSED` / `RESERVE`, **When** Trung tâm gọi `POST /api/campaigns/{id}/close` với `rowVersion` của đợt, **Then** đợt chuyển *Đã đóng* qua `transitionTo` + audit; NV *Chờ vòng sau*, *Chờ làm test* chuyển *Đóng*; response liệt kê SV chưa được phân bổ **And** sau đó thao tác ghi của đợt trả `409`. Còn điều kiện chặn → `409 CAMPAIGN_CLOSE_BLOCKED` kèm danh sách.
 - [x] **AC-8** — Phân quyền: ba route trên chỉ dành cho `CENTER` (`HR`, `STUDENT` → `403`). Đợt `CANCELLED` → `409`.
-- [ ] **AC-9** — Giao diện: màn *Phân bổ* chọn được vòng (mặc định vòng mới nhất), có thẻ *Vòng bổ sung* (hàng chờ, JD còn suất kèm đánh dấu JD có yêu cầu bổ sung, số vòng còn lại, nút mở vòng / chạy vòng) và nút *Đóng đợt* có hộp thoại xác nhận liệt kê SV chưa được phân bổ. Chuỗi tiếng Việt.
+- [x] **AC-9** — Giao diện: màn *Phân bổ* chọn được vòng (mặc định vòng mới nhất), có thẻ *Vòng bổ sung* (hàng chờ, JD còn suất kèm đánh dấu JD có yêu cầu bổ sung, số vòng còn lại, nút mở vòng / chạy vòng) và nút *Đóng đợt* có hộp thoại xác nhận liệt kê SV chưa được phân bổ. Chuỗi tiếng Việt.
 
 ## Tasks
 
@@ -60,9 +60,9 @@ Quy tắc liên quan: BR-08, BR-09, BR-12, BR-16 (Q4, `offer_decline_policy` c�
   - [x] 5.5.3.3 — `SupplementaryRoundService` (`overview`, `open`); `AllocationRoundService.run` cho r ≥ 2; `adjust` chặn cặp đã kết thúc.
 - [x] **TASK-5.5.4** — Đóng đợt (AC: 7): `CampaignCloseService` (`close`, `unplacedStudents` cho US-6.5); `PreferenceAllocationService.closeOpen`.
 - [x] **TASK-5.5.5** — Route, phân quyền, thông báo (AC: 1, 2, 7, 8); `api:sync`.
-- [ ] **TASK-5.5.6** — Giao diện (AC: 9): đọc `DESIGN.md`; chọn vòng, thẻ vòng bổ sung, hộp thoại đóng đợt; thông báo cho SV.
+- [x] **TASK-5.5.6** — Giao diện (AC: 9): đọc `DESIGN.md`; chọn vòng, thẻ vòng bổ sung, hộp thoại đóng đợt; thông báo cho SV.
   - [x] 5.5.6.1 — Code: `features/center/allocation/` (`supplementary-card.tsx`, `parts.tsx`, `allocation-page.tsx`, `api.ts`), thông báo SV, câu lỗi.
-  - [ ] 5.5.6.2 — Kiểm tay theo checklist ở *Implementation notes* (người dùng).
+  - [x] 5.5.6.2 — Kiểm tay theo checklist ở *Implementation notes* (người dùng).
 - [x] **TASK-5.5.7** — Kiểm thử (AC: 1–8): unit `waiting-queue.spec.ts`; `multi-round.property.spec.ts`; ca integration thêm vào `allocation-round.int-spec.ts`.
 
 ## Dev notes

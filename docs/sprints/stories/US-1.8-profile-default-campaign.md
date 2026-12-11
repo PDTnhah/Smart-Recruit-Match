@@ -2,7 +2,7 @@
 id: US-1.8
 title: "Màn Hồ sơ mở đúng đợt khi sinh viên thấy nhiều đợt"
 epic: EPIC-1
-status: review
+status: done
 priority: P1
 points: 3
 sprint: sprint-2026-W46
@@ -12,7 +12,7 @@ depends_on: [US-1.6, US-2.6]
 assignee: PDTnhah
 commit: 842ad98
 created: 2026-11-15
-updated: 2026-11-15
+updated: 2026-12-08
 ---
 
 ## Goal
@@ -48,12 +48,12 @@ Người dùng chốt thứ tự chọn đợt mới ngày 2026-11-15 ([CONTEXT 
   4. đợt mới nhất.
 
   Trong bậc 1, 2 và 4, đợt mới hơn (id lớn hơn) đứng trước, bất kể thứ tự danh sách; bậc 3 theo CV mới nhất. Unit test ở `packages/shared`.
-- [ ] **AC-2** — `?campaign=<id>` của một đợt SV thấy được vẫn thắng mọi bậc. Id không thuộc danh sách thì dùng AC-1.
-- [ ] **AC-3** — **Given** đợt đang xem không có phiên bản CV nào của SV, **And** SV có CV đang dùng ở đợt khác, chưa `CLOSED`, mà SV thấy được, **Then** màn hiện `Alert` nêu tên đợt đã có CV, kèm nút chuyển sang đợt đó (ghi `?campaign=`). `Alert` đứng trước thẻ đồng ý điều khoản / nộp CV.
-- [ ] **AC-4** — Ô chọn đợt cho biết trạng thái từng đợt: "Đã có CV" hoặc "Chưa nộp CV".
-- [ ] **AC-5** — Hồi quy đúng sự cố. **Given** SV có CV đã xác nhận ở một đợt đang nhận CV, **When** CENTER mở một đợt mới cùng khóa và ngành rồi SV đăng nhập lại, **Then** "Hồ sơ" mở đợt có CV và hiện CV đó **And** trang chủ có việc "Đồng ý điều khoản và nộp CV" của đợt mới, link `?campaign=`.
-- [ ] **AC-6** — Kiểm tay ở 360 / 768 / 1024 px: tên đợt dài và nhãn trạng thái xuống dòng, không tràn; `Alert` không che thẻ nộp CV.
-- [ ] **AC-7** — (thêm sau review, D55) Thông báo trong app và email nêu một đợt dẫn tới `/sv/cv?campaign=<id>` của đợt đó: "Đợt thực tập đã mở" (`CAMPAIGN_OPENED`), nhắc hạn `intake_end` (`DEADLINE_REMINDER`), "Chưa phân tích được CV" (`CV_ANALYSIS_FAILED`). Nhờ vậy AC-1 không đổi đích của chúng.
+- [x] **AC-2** — `?campaign=<id>` của một đợt SV thấy được vẫn thắng mọi bậc. Id không thuộc danh sách thì dùng AC-1.
+- [x] **AC-3** — **Given** đợt đang xem không có phiên bản CV nào của SV, **And** SV có CV đang dùng ở đợt khác, chưa `CLOSED`, mà SV thấy được, **Then** màn hiện `Alert` nêu tên đợt đã có CV, kèm nút chuyển sang đợt đó (ghi `?campaign=`). `Alert` đứng trước thẻ đồng ý điều khoản / nộp CV.
+- [x] **AC-4** — Ô chọn đợt cho biết trạng thái từng đợt: "Đã có CV" hoặc "Chưa nộp CV".
+- [x] **AC-5** — Hồi quy đúng sự cố. **Given** SV có CV đã xác nhận ở một đợt đang nhận CV, **When** CENTER mở một đợt mới cùng khóa và ngành rồi SV đăng nhập lại, **Then** "Hồ sơ" mở đợt có CV và hiện CV đó **And** trang chủ có việc "Đồng ý điều khoản và nộp CV" của đợt mới, link `?campaign=`.
+- [x] **AC-6** — Kiểm tay ở 360 / 768 / 1024 px: tên đợt dài và nhãn trạng thái xuống dòng, không tràn; `Alert` không che thẻ nộp CV.
+- [x] **AC-7** — (thêm sau review, D55) Thông báo trong app và email nêu một đợt dẫn tới `/sv/cv?campaign=<id>` của đợt đó: "Đợt thực tập đã mở" (`CAMPAIGN_OPENED`), nhắc hạn `intake_end` (`DEADLINE_REMINDER`), "Chưa phân tích được CV" (`CV_ANALYSIS_FAILED`). Nhờ vậy AC-1 không đổi đích của chúng.
 
 ## Tasks
 
@@ -78,7 +78,7 @@ Người dùng chốt thứ tự chọn đợt mới ngày 2026-11-15 ([CONTEXT 
     - nhãn trạng thái trong `SelectItem` và trên trigger;
     - `Alert` "CV đã nộp ở đợt khác" kèm nút "Xem CV đã nộp".
   - [x] 1.8.2.3 — `student-home-page.tsx` và `intake.ts` dùng hàm từ shared; `intake.ts` chỉ còn `PROFILE_PATH`, `hasCurrentConsent`.
-- [ ] **TASK-1.8.3** — Kiểm tay AC-2…AC-7 (người dùng; checklist ở *Implementation notes*).
+- [x] **TASK-1.8.3** — Kiểm tay AC-2…AC-7 (người dùng; checklist ở *Implementation notes*).
 - [x] **TASK-1.8.4** — Sửa sau `/code-review` (AC: 1, 3, 7)
   - [x] 1.8.4.1 — `pickProfileCampaign` tự xếp theo id; `otherCampaignWithCv` bỏ đợt `CLOSED`; thêm test cho hai điều này.
   - [x] 1.8.4.2 — `cv-page.tsx`: nút "Xem CV đã nộp" thêm một mục history; trang chủ dùng `campaignIdsWithActiveCv`.

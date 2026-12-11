@@ -2,7 +2,7 @@
 id: US-4.3
 title: "Phòng thi"
 epic: EPIC-4
-status: review
+status: done
 priority: P0
 points: 8
 sprint: sprint-2026-W45
@@ -12,7 +12,7 @@ depends_on: [US-4.1, US-3.3]
 assignee:
 commit: a34f89d
 created: 2026-10-07
-updated: 2026-11-08
+updated: 2026-12-08
 ---
 
 ## Story refresh — 2026-11-08 (bắt đầu story)
@@ -43,7 +43,7 @@ FR-20 (UC-14), BR-05 (đề tương đương), BR-06 (một lần; không làm t
 - [x] **AC-10** — Đợt `TESTING`/`ALLOCATION_REVIEW` đã qua `testing_end`: NV `PENDING_TEST` chưa có phiên chuyển `CLOSED` qua `transitionTo`, lý do `TEST_NOT_TAKEN`, audit cùng giao dịch (BR-06) **And** lệch `row_version` thì bỏ qua, lần sau xử lý **And** SV nhận `EXAM_NOT_TAKEN` (app và email).
 - [x] **AC-11** — Logic thời gian của `assessment` dùng `Clock` inject, không `Date.now()`/`new Date()`; test dùng `FakeClock` ở `test/helpers/fake-clock.ts`.
 - [x] **AC-12** — Quá giới hạn (`ratelimit:{userId}:{route}`, 60 s): `429 RATE_LIMITED` kèm `Retry-After`. Bắt đầu 10, xem phiên 30, tự lưu 120, nộp 10, danh sách 30. Client (debounce 1,5 s, chu kỳ 30 s) không chạm giới hạn.
-- [ ] **AC-13** — Giao diện `features/exam/`, chuỗi tiếng Việt, kiểm tay ở 360 / 768 / 1024 px:
+- [x] **AC-13** — Giao diện `features/exam/`, chuỗi tiếng Việt, kiểm tay ở 360 / 768 / 1024 px:
   - `/sv/exams`: NV kèm T_test, số câu, "chỉ làm một lần", cảnh báo khi còn ít hơn T_test tới `testing_end`; xác nhận trước khi bắt đầu.
   - Phòng thi `/sv/exam/:sessionId` ngoài `StudentLayout`, layout tối giản, 360 px không cuộn ngang; đồng hồ theo `deadline_at` và độ lệch `server_now`; chỉ báo "Đã lưu / Đang lưu / Mất kết nối – sẽ lưu lại".
   - Câu chưa gửi được giữ lại (cả khi tải lại) và gửi khi có mạng. Về 0 thì khóa ô nhập, hiện "Hết giờ", gửi phần còn chờ rồi nộp. Xác nhận trước khi nộp.
@@ -57,10 +57,10 @@ FR-20 (UC-14), BR-05 (đề tương đương), BR-06 (một lần; không làm t
 - [x] **TASK-4.3.4** — API: schema `packages/shared/schemas/exam-session.ts` + mã lỗi; `common/rate-limit/`; `ExamSessionService` + cache ngân hàng; controller; `pnpm api:sync` (AC: 1, 3–8, 12, 14)
 - [x] **TASK-4.3.5** — `exam-answer-store.ts`: Lua lưu, đóng-rồi-đọc, mở lại, dựng lại khi mất key (AC: 6, 8)
 - [x] **TASK-4.3.6** — `exam-scheduler.ts`: đóng phiên hết giờ, hủy NV không làm test, `EXAM_NOT_TAKEN` + migration `0033` + template email (AC: 9, 10)
-- [ ] **TASK-4.3.7** — Giao diện (AC: 13)
+- [x] **TASK-4.3.7** — Giao diện (AC: 13)
   - [x] 4.3.7.1 — Đọc `DESIGN.md`, ghi `Design applied:`; theo skill shadcn.
   - [x] 4.3.7.2 — `/sv/exams`, `/sv/exam/:sessionId`, đồng hồ server, tự lưu; việc "Làm bài test" ở trang chủ SV.
-  - [ ] 4.3.7.3 — Kiểm tay theo checklist ở *Implementation notes*.
+  - [x] 4.3.7.3 — Kiểm tay theo checklist ở *Implementation notes*.
 - [x] **TASK-4.3.8** — Integration test `exam-room.int-spec.ts`, `exam-scheduler.int-spec.ts`, helper `test/helpers/exam.ts` (AC: 1, 3–12, 14)
 
 ## Dev notes

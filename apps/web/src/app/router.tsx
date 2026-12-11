@@ -29,8 +29,10 @@ import { ExamResultPage } from '@/features/exam/exam-result-page';
 import { ExamRoomPage } from '@/features/exam/exam-room-page';
 import { ExamsPage } from '@/features/exam/exams-page';
 import { CompanyProfilePage } from '@/features/hr/company/company-profile-page';
+import { HrInterviewsPage } from '@/features/hr/interviews/interviews-page';
 import { HrJdListPage } from '@/features/hr/jds/hr-jd-list-page';
 import { HrJdCreatePage, HrJdDetailPage } from '@/features/hr/jds/hr-jd-pages';
+import { HrNominationsPage } from '@/features/hr/nominations/nominations-page';
 import { StudentHomePage } from '@/features/student/home/student-home-page';
 import { PreferencesPage } from '@/features/student/preferences/preferences-page';
 import { ResultsPage } from '@/features/student/results/results-page';
@@ -110,6 +112,9 @@ export const router = createBrowserRouter([
     { path: 'job-descriptions', element: <HrJdListPage /> },
     { path: 'job-descriptions/new', element: <HrJdCreatePage /> },
     { path: 'job-descriptions/:id', element: <HrJdDetailPage /> },
+    // US-5.8: every JD of the company in one campaign, picked in `?campaign=`.
+    { path: 'nominations', element: <HrNominationsPage /> },
+    { path: 'interviews', element: <HrInterviewsPage /> },
     // US-1.12: own account and the company profile.
     { path: 'account', element: <AccountPage /> },
     { path: 'company', element: <CompanyProfilePage /> },

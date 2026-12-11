@@ -9,7 +9,7 @@ import {
 } from '@tanstack/react-table';
 import { ArrowDown, ArrowUp, ArrowUpDown, CircleAlert, Clock, FileSearch, UserPlus, Users } from 'lucide-react';
 import { useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 import { Alert, AlertAction, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import {
@@ -33,13 +33,14 @@ import { formatDateTime, formatNumber, formatRelative } from '@/lib/format';
 import { ApiRequestError, apiErrorMessage } from '@/shared/api/errors';
 import { IconBadge } from '@/shared/ui/icon-badge';
 import { useJdNominations, useRequestSupplement } from './api';
-import { HR_STATUS_LABELS, NOMINATION_STATUS_STYLE, SUPPLEMENT_BLOCK_TEXT } from './labels';
+import { HR_STATUS_LABELS, NOMINATION_STATUS_STYLE, score, SUPPLEMENT_BLOCK_TEXT } from './labels';
 import { NominationSheet } from './nomination-sheet';
 
 /** `?nomination=` keeps the open nomination across a reload or a shared link. */
-const NOMINATION_PARAM = 'nomination';
+export const NOMINATION_PARAM = 'nomination';
 
-const score = (value: number | null) => (value === null ? '–' : formatNumber(value, 2));
+/** A row of the JD's tab, or of the campaign overview with its JD (US-5.8). */
+export type NominationRow = NominationListItem & { jd?: { jdId: number; title: string } };
 
 function SortButton({ label, sorted, onClick }: { label: string; sorted: false | 'asc' | 'desc'; onClick: () => void }) {
   const Icon = sorted === 'asc' ? ArrowUp : sorted === 'desc' ? ArrowDown : ArrowUpDown;
@@ -55,7 +56,7 @@ function SortButton({ label, sorted, onClick }: { label: string; sorted: false |
 }
 
 /** The deadline, with "Quá hạn" while HR has not answered past it (AC-10); `now` is when the page loaded. */
-function DueCell({ item, now }: { item: NominationListItem; now: number }) {
+export function DueCell({ item, now }: { item: NominationListItem; now: number }) {
   const overdue = item.status === 'NOMINATED' && Date.parse(item.reviewDueAt) <= now;
   return (
     <span className="flex flex-col">
@@ -70,8 +71,12 @@ function DueCell({ item, now }: { item: NominationListItem; now: number }) {
   );
 }
 
-function useColumns(onOpen: (id: number) => void, now: number): ColumnDef<NominationListItem>[] {
-  const scoreColumn = (key: 'sFinal' | 'sTest' | 'sCv', label: string): ColumnDef<NominationListItem> => ({
+function useColumns(
+  onOpen: (id: number) => void,
+  now: number,
+  jdPath: ((jdId: number) => string) | undefined,
+): ColumnDef<NominationRow>[] {
+  const scoreColumn = (key: 'sFinal' | 'sTest' | 'sCv', label: string): ColumnDef<NominationRow> => ({
     id: key,
     accessorFn: (item) => item[key] ?? -1,
     header: ({ column }) => (
@@ -80,6 +85,26 @@ function useColumns(onOpen: (id: number) => void, now: number): ColumnDef<Nomina
     cell: ({ row }) => <span className="tabular-nums">{score(row.original[key])}</span>,
     sortDescFirst: true,
   });
+  const jdColumn: ColumnDef<NominationRow>[] = jdPath
+    ? [
+        {
+          id: 'jd',
+          header: 'JD',
+          enableSorting: false,
+          cell: ({ row }) => {
+            const { jd } = row.original;
+            return jd ? (
+              <span className="flex min-w-0 max-w-56 flex-col">
+                <Link to={jdPath(jd.jdId)} className="truncate underline-offset-4 hover:underline">
+                  {jd.title}
+                </Link>
+                <span className="text-muted-foreground">Vòng {row.original.roundNo}</span>
+              </span>
+            ) : null;
+          },
+        },
+      ]
+    : [];
   return [
     {
       id: 'order',
@@ -98,6 +123,7 @@ function useColumns(onOpen: (id: number) => void, now: number): ColumnDef<Nomina
         </span>
       ),
     },
+    ...jdColumn,
     scoreColumn('sFinal', 'S_final'),
     scoreColumn('sTest', 'S_test'),
     scoreColumn('sCv', 'S_cv'),
@@ -126,9 +152,17 @@ function useColumns(onOpen: (id: number) => void, now: number): ColumnDef<Nomina
   ];
 }
 
+/** What the supplement request of a JD needs: its tab's list, or one JD of the campaign overview. */
+export interface SupplementJd {
+  jdId: number;
+  quota: number;
+  invitedCount: number;
+  supplement: JdNominationList['supplement'];
+}
+
 /** "Yêu cầu bổ sung hồ sơ" (GĐ8 step 3, AC-9): on while fewer were invited than the quota. */
-function SupplementButton({ list, readOnly }: { list: JdNominationList; readOnly: boolean }) {
-  const request = useRequestSupplement(list.jd.jdId);
+export function SupplementButton({ list, readOnly }: { list: SupplementJd; readOnly: boolean }) {
+  const request = useRequestSupplement(list.jdId);
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState('');
   const [touched, setTouched] = useState(false);
@@ -192,7 +226,7 @@ function SupplementButton({ list, readOnly }: { list: JdNominationList; readOnly
             <AlertDialogHeader>
               <AlertDialogTitle>Yêu cầu bổ sung hồ sơ?</AlertDialogTitle>
               <AlertDialogDescription>
-                Đã mời phỏng vấn {formatNumber(list.invitedCount)}/{formatNumber(list.jd.quota)} chỉ tiêu. Trung tâm nhận
+                Đã mời phỏng vấn {formatNumber(list.invitedCount)}/{formatNumber(list.quota)} chỉ tiêu. Trung tâm nhận
                 yêu cầu và xem xét ở vòng bổ sung kế tiếp. Mỗi vòng gửi được một lần.
               </AlertDialogDescription>
             </AlertDialogHeader>
@@ -204,9 +238,9 @@ function SupplementButton({ list, readOnly }: { list: JdNominationList; readOnly
               </Alert>
             )}
             <Field data-invalid={noteError !== null}>
-              <FieldLabel htmlFor={`supplement-${list.jd.jdId}-note`}>Ghi chú</FieldLabel>
+              <FieldLabel htmlFor={`supplement-${list.jdId}-note`}>Ghi chú</FieldLabel>
               <Textarea
-                id={`supplement-${list.jd.jdId}-note`}
+                id={`supplement-${list.jdId}-note`}
                 value={note}
                 disabled={pending}
                 maxLength={1000}
@@ -237,10 +271,19 @@ function SupplementButton({ list, readOnly }: { list: JdNominationList; readOnly
   );
 }
 
-function NominationTable({ items, onOpen }: { items: NominationListItem[]; onOpen: (id: number) => void }) {
+/** The table of nominations; with `jdPath`, a JD column links each row to its JD (US-5.8). */
+export function NominationTable({
+  items,
+  onOpen,
+  jdPath,
+}: {
+  items: NominationRow[];
+  onOpen: (id: number) => void;
+  jdPath?: (jdId: number) => string;
+}) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [now] = useState(() => Date.now());
-  const columns = useColumns(onOpen, now);
+  const columns = useColumns(onOpen, now, jdPath);
   // The compiler leaves this component unmemoized; `table` never leaves it, so nothing goes stale.
   // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
@@ -359,12 +402,20 @@ export function NominationsPanel({ jdId, readOnly }: { jdId: number; readOnly: b
         </CardDescription>
         {list.data && (
           <CardAction>
-            <SupplementButton list={list.data} readOnly={readOnly} />
+            <SupplementButton
+              list={{
+                jdId: list.data.jd.jdId,
+                quota: list.data.jd.quota,
+                invitedCount: list.data.invitedCount,
+                supplement: list.data.supplement,
+              }}
+              readOnly={readOnly}
+            />
           </CardAction>
         )}
       </CardHeader>
       <CardContent>{body}</CardContent>
-      <NominationSheet jdId={jdId} nominationId={nominationId} readOnly={readOnly} onClose={() => open(null)} />
+      <NominationSheet nominationId={nominationId} readOnly={readOnly} onClose={() => open(null)} />
     </Card>
   );
 }

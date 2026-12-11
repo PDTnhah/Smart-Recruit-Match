@@ -2,7 +2,7 @@
 id: US-1.13
 title: "Quên mật khẩu qua email"
 epic: EPIC-1
-status: review
+status: done
 priority: P1
 points: 3
 sprint: sprint-2026-W50
@@ -13,7 +13,7 @@ depends_on: [US-1.7, US-1.12]
 assignee: PDTnhah
 commit: null
 created: 2026-12-07
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 ## Goal

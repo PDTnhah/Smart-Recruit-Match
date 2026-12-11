@@ -1,6 +1,6 @@
 ---
 id: sprint-2026-W47
-status: in-progress
+status: closed
 start: 2026-11-16T00:00:00.000Z
 end: 2026-11-22T00:00:00.000Z
 goal: 'Sửa lỗi tìm kỹ năng khi ô tìm còn trống (US-2.8, v0.25.1); đóng W45, W46 và gom các story còn `review` về một sprint'
@@ -9,37 +9,38 @@ goal: 'Sửa lỗi tìm kỹ năng khi ô tìm còn trống (US-2.8, v0.25.1); �
 
 | US      | Title                                                               | Epic   | Pri | Points | Status     | Carry    | Story file                                                                                                         |
 | ------- | ------------------------------------------------------------------- | ------ | --- | ------ | ---------- | -------- | ------------------------------------------------------------------------------------------------------------------ |
-| US-2.8  | Tìm kỹ năng trong danh mục khi ô tìm còn trống                      | EPIC-2 | P1  | 1      | 👀 review  | new      | [stories/US-2.8-skill-search-empty-query.md](stories/US-2.8-skill-search-empty-query.md)                           |
-| US-1.8  | Màn Hồ sơ mở đúng đợt khi sinh viên thấy nhiều đợt                  | EPIC-1 | P1  | 3      | 👀 review  | from W46 | [stories/US-1.8-profile-default-campaign.md](stories/US-1.8-profile-default-campaign.md)                           |
-| US-1.10 | Sửa, hủy và xóa đợt sau khi mở                                      | EPIC-1 | P1  | 8      | 👀 review  | from W46 | [stories/US-1.10-campaign-edit-cancel-delete.md](stories/US-1.10-campaign-edit-cancel-delete.md)                   |
-| US-2.7  | Vùng, họ và quan hệ kéo theo của kỹ năng                            | EPIC-2 | P0  | 8      | 👀 review  | from W45 | [stories/US-2.7-skill-zones-families-implications.md](stories/US-2.7-skill-zones-families-implications.md)         |
-| US-3.1  | Lọc điều kiện cứng và công thức S_cv                                | EPIC-3 | P0  | 5      | 👀 review  | from W44 | [stories/US-3.1-hard-filters-and-scv-formula.md](stories/US-3.1-hard-filters-and-scv-formula.md)                   |
-| US-3.2  | Matching Agent chạy hàng loạt                                       | EPIC-3 | P0  | 13     | 👀 review  | from W45 | [stories/US-3.2-batch-matching-agent.md](stories/US-3.2-batch-matching-agent.md)                                   |
-| US-3.3  | Shortlist và chọn nguyện vọng                                       | EPIC-3 | P0  | 8      | 👀 review  | from W45 | [stories/US-3.3-shortlist-and-preferences.md](stories/US-3.3-shortlist-and-preferences.md)                         |
-| US-3.4  | Mức cạnh tranh và gợi ý ít cạnh tranh                               | EPIC-3 | P1  | 3      | 👀 review  | from W45 | [stories/US-3.4-competition-level-and-suggestions.md](stories/US-3.4-competition-level-and-suggestions.md)         |
-| US-3.5  | Hồ sơ kỹ năng chi tiết và khớp kỹ năng bằng code                    | EPIC-3 | P0  | 8      | 👀 review  | from W45 | [stories/US-3.5-skill-evidence-code-matching.md](stories/US-3.5-skill-evidence-code-matching.md)                   |
-| US-3.6  | Quy đổi ngoại ngữ CEFR và mức khớp ngành bằng code                  | EPIC-3 | P0  | 5      | 👀 review  | from W45 | [stories/US-3.6-language-cefr-major-match.md](stories/US-3.6-language-cefr-major-match.md)                         |
-| US-4.1  | Ma trận đề và Test Generator                                        | EPIC-4 | P0  | 8      | 👀 review  | from W45 | [stories/US-4.1-exam-blueprint-test-generator.md](stories/US-4.1-exam-blueprint-test-generator.md)                 |
-| US-4.2  | Validator và khóa ngân hàng câu hỏi                                 | EPIC-4 | P0  | 8      | 👀 review  | from W45 | [stories/US-4.2-validator-and-question-bank-lock.md](stories/US-4.2-validator-and-question-bank-lock.md)           |
-| US-4.3  | Phòng thi                                                           | EPIC-4 | P0  | 8      | 👀 review  | from W45 | [stories/US-4.3-exam-room.md](stories/US-4.3-exam-room.md)                                                         |
-| US-4.4  | Chấm bài, S_test và S_final                                         | EPIC-4 | P0  | 13     | 👀 review  | from W45 | [stories/US-4.4-grading-stest-sfinal.md](stories/US-4.4-grading-stest-sfinal.md)                                   |
-| US-4.5  | Chấm tay câu tự luận được chuyển                                    | EPIC-4 | P0  | 5      | 👀 review  | from W45 | [stories/US-4.5-manual-essay-grading.md](stories/US-4.5-manual-essay-grading.md)                                   |
-| US-5.1  | Allocation Engine và property-based test                            | EPIC-5 | P0  | 5      | 👀 review  | from W42 | [stories/US-5.1-allocation-engine-property-tests.md](stories/US-5.1-allocation-engine-property-tests.md)           |
-| US-6.4  | Mô phỏng phân bổ so với baseline                                    | EPIC-6 | P1  | 5      | 👀 review   | from W44 | [stories/US-6.4-allocation-simulation-vs-baselines.md](stories/US-6.4-allocation-simulation-vs-baselines.md)       |
-| US-4.8  | Câu hỏi xác minh CV và chỉ số tin cậy                               | EPIC-4 | P1  | 8      | 👀 review  | new      | [stories/US-4.8-cv-verification-questions-trust-score.md](stories/US-4.8-cv-verification-questions-trust-score.md) |
-| US-2.9  | Thêm nhà cung cấp LLM OpenAI và DeepSeek                            | EPIC-2 | P1  | 5      | 👀 review  | new      | [stories/US-2.9-openai-deepseek-llm-providers.md](stories/US-2.9-openai-deepseek-llm-providers.md)                 |
-| US-4.12 | Sửa giao diện ngân hàng câu hỏi: ô độ phủ và đổi phần D thành C     | EPIC-4 | P1  | 3      | 👀 review  | new      | [stories/US-4.12-question-bank-ui-fixes-part-c.md](stories/US-4.12-question-bank-ui-fixes-part-c.md)               |
-| US-4.10 | Tách Validator khỏi job sinh câu: AI kiểm câu khi Trung tâm yêu cầu | EPIC-4 | P0  | 8      | 👀 review  | new      | [stories/US-4.10-on-demand-question-validation.md](stories/US-4.10-on-demand-question-validation.md)               |
-| US-4.9  | Duyệt mẫu ngân hàng câu hỏi; màn "Duyệt JD" giữ JD đã duyệt         | EPIC-4 | P2  | 2      | 👀 review  | new      | [stories/US-4.9-question-bank-sample-review.md](stories/US-4.9-question-bank-sample-review.md)                     |
-| US-4.11 | Tab Ngân hàng câu hỏi: xem toàn bộ câu và loại câu sai              | EPIC-4 | P1  | 5      | 👀 review  | new      | [stories/US-4.11-question-bank-browser-and-rejection.md](stories/US-4.11-question-bank-browser-and-rejection.md)   |
-| US-4.13 | Trung tâm và HR tự thêm câu hỏi: điền form hoặc import file         | EPIC-4 | P1  | 8      | 👀 review  | new      | [stories/US-4.13-manual-question-entry-and-import.md](stories/US-4.13-manual-question-entry-and-import.md)         |
-| US-5.2  | Vòng phân bổ: dự thảo, điều chỉnh, công bố                          | EPIC-5 | P0  | 8      | 👀 review  | new      | [stories/US-5.2-allocation-round-draft-adjust-publish.md](stories/US-5.2-allocation-round-draft-adjust-publish.md) |
-| US-5.3  | HR duyệt danh sách đề cử                                            | EPIC-5 | P0  | 8      | 👀 review  | new      | [stories/US-5.3-hr-nomination-review.md](stories/US-5.3-hr-nomination-review.md)                                   |
-| US-5.4 | Phỏng vấn, Dự bị và lời mời thực tập | EPIC-5 | P0 | 8 | 👀 review | new | [stories/US-5.4-interviews-reserve-and-offers.md](stories/US-5.4-interviews-reserve-and-offers.md) |
-| US-5.5 | Vòng bổ sung và đóng đợt | EPIC-5 | P0 | 8 | 👀 review | new | [stories/US-5.5-supplementary-rounds-and-campaign-close.md](stories/US-5.5-supplementary-rounds-and-campaign-close.md) |
-| US-6.1 | Dashboard đợt | EPIC-6 | P0 | 5 | 👀 review | new | [stories/US-6.1-campaign-dashboard.md](stories/US-6.1-campaign-dashboard.md) |
-| US-4.6 | Phúc khảo và báo lỗi câu hỏi | EPIC-4 | P1 | 8 | 👀 review | new | [stories/US-4.6-appeals-and-question-error-reports.md](stories/US-4.6-appeals-and-question-error-reports.md) |
-| US-6.5 | Xuất báo cáo đóng đợt | EPIC-6 | P1 | 3 | 👀 review | new | [stories/US-6.5-campaign-close-report-export.md](stories/US-6.5-campaign-close-report-export.md) |
+| US-2.8  | Tìm kỹ năng trong danh mục khi ô tìm còn trống                      | EPIC-2 | P1  | 1      | ✅ done  | new      | [stories/US-2.8-skill-search-empty-query.md](stories/US-2.8-skill-search-empty-query.md)                           |
+| US-1.8  | Màn Hồ sơ mở đúng đợt khi sinh viên thấy nhiều đợt                  | EPIC-1 | P1  | 3      | ✅ done  | from W46 | [stories/US-1.8-profile-default-campaign.md](stories/US-1.8-profile-default-campaign.md)                           |
+| US-1.10 | Sửa, hủy và xóa đợt sau khi mở                                      | EPIC-1 | P1  | 8      | ✅ done  | from W46 | [stories/US-1.10-campaign-edit-cancel-delete.md](stories/US-1.10-campaign-edit-cancel-delete.md)                   |
+| US-2.7  | Vùng, họ và quan hệ kéo theo của kỹ năng                            | EPIC-2 | P0  | 8      | ✅ done  | from W45 | [stories/US-2.7-skill-zones-families-implications.md](stories/US-2.7-skill-zones-families-implications.md)         |
+| US-3.1  | Lọc điều kiện cứng và công thức S_cv                                | EPIC-3 | P0  | 5      | ✅ done  | from W44 | [stories/US-3.1-hard-filters-and-scv-formula.md](stories/US-3.1-hard-filters-and-scv-formula.md)                   |
+| US-3.2  | Matching Agent chạy hàng loạt                                       | EPIC-3 | P0  | 13     | ✅ done  | from W45 | [stories/US-3.2-batch-matching-agent.md](stories/US-3.2-batch-matching-agent.md)                                   |
+| US-3.3  | Shortlist và chọn nguyện vọng                                       | EPIC-3 | P0  | 8      | ✅ done  | from W45 | [stories/US-3.3-shortlist-and-preferences.md](stories/US-3.3-shortlist-and-preferences.md)                         |
+| US-3.4  | Mức cạnh tranh và gợi ý ít cạnh tranh                               | EPIC-3 | P1  | 3      | ✅ done  | from W45 | [stories/US-3.4-competition-level-and-suggestions.md](stories/US-3.4-competition-level-and-suggestions.md)         |
+| US-3.5  | Hồ sơ kỹ năng chi tiết và khớp kỹ năng bằng code                    | EPIC-3 | P0  | 8      | ✅ done  | from W45 | [stories/US-3.5-skill-evidence-code-matching.md](stories/US-3.5-skill-evidence-code-matching.md)                   |
+| US-3.6  | Quy đổi ngoại ngữ CEFR và mức khớp ngành bằng code                  | EPIC-3 | P0  | 5      | ✅ done  | from W45 | [stories/US-3.6-language-cefr-major-match.md](stories/US-3.6-language-cefr-major-match.md)                         |
+| US-4.1  | Ma trận đề và Test Generator                                        | EPIC-4 | P0  | 8      | ✅ done  | from W45 | [stories/US-4.1-exam-blueprint-test-generator.md](stories/US-4.1-exam-blueprint-test-generator.md)                 |
+| US-4.2  | Validator và khóa ngân hàng câu hỏi                                 | EPIC-4 | P0  | 8      | ✅ done  | from W45 | [stories/US-4.2-validator-and-question-bank-lock.md](stories/US-4.2-validator-and-question-bank-lock.md)           |
+| US-4.3  | Phòng thi                                                           | EPIC-4 | P0  | 8      | ✅ done  | from W45 | [stories/US-4.3-exam-room.md](stories/US-4.3-exam-room.md)                                                         |
+| US-4.4  | Chấm bài, S_test và S_final                                         | EPIC-4 | P0  | 13     | ✅ done  | from W45 | [stories/US-4.4-grading-stest-sfinal.md](stories/US-4.4-grading-stest-sfinal.md)                                   |
+| US-4.5  | Chấm tay câu tự luận được chuyển                                    | EPIC-4 | P0  | 5      | ✅ done  | from W45 | [stories/US-4.5-manual-essay-grading.md](stories/US-4.5-manual-essay-grading.md)                                   |
+| US-5.1  | Allocation Engine và property-based test                            | EPIC-5 | P0  | 5      | ✅ done  | from W42 | [stories/US-5.1-allocation-engine-property-tests.md](stories/US-5.1-allocation-engine-property-tests.md)           |
+| US-6.4  | Mô phỏng phân bổ so với baseline                                    | EPIC-6 | P1  | 5      | ✅ done   | from W44 | [stories/US-6.4-allocation-simulation-vs-baselines.md](stories/US-6.4-allocation-simulation-vs-baselines.md)       |
+| US-4.8  | Câu hỏi xác minh CV và chỉ số tin cậy                               | EPIC-4 | P1  | 8      | ✅ done  | new      | [stories/US-4.8-cv-verification-questions-trust-score.md](stories/US-4.8-cv-verification-questions-trust-score.md) |
+| US-2.9  | Thêm nhà cung cấp LLM OpenAI và DeepSeek                            | EPIC-2 | P1  | 5      | ✅ done  | new      | [stories/US-2.9-openai-deepseek-llm-providers.md](stories/US-2.9-openai-deepseek-llm-providers.md)                 |
+| US-4.12 | Sửa giao diện ngân hàng câu hỏi: ô độ phủ và đổi phần D thành C     | EPIC-4 | P1  | 3      | ✅ done  | new      | [stories/US-4.12-question-bank-ui-fixes-part-c.md](stories/US-4.12-question-bank-ui-fixes-part-c.md)               |
+| US-4.10 | Tách Validator khỏi job sinh câu: AI kiểm câu khi Trung tâm yêu cầu | EPIC-4 | P0  | 8      | ✅ done  | new      | [stories/US-4.10-on-demand-question-validation.md](stories/US-4.10-on-demand-question-validation.md)               |
+| US-4.9  | Duyệt mẫu ngân hàng câu hỏi; màn "Duyệt JD" giữ JD đã duyệt         | EPIC-4 | P2  | 2      | ✅ done  | new      | [stories/US-4.9-question-bank-sample-review.md](stories/US-4.9-question-bank-sample-review.md)                     |
+| US-4.11 | Tab Ngân hàng câu hỏi: xem toàn bộ câu và loại câu sai              | EPIC-4 | P1  | 5      | ✅ done  | new      | [stories/US-4.11-question-bank-browser-and-rejection.md](stories/US-4.11-question-bank-browser-and-rejection.md)   |
+| US-4.13 | Trung tâm và HR tự thêm câu hỏi: điền form hoặc import file         | EPIC-4 | P1  | 8      | ✅ done  | new      | [stories/US-4.13-manual-question-entry-and-import.md](stories/US-4.13-manual-question-entry-and-import.md)         |
+| US-5.2  | Vòng phân bổ: dự thảo, điều chỉnh, công bố                          | EPIC-5 | P0  | 8      | ✅ done  | new      | [stories/US-5.2-allocation-round-draft-adjust-publish.md](stories/US-5.2-allocation-round-draft-adjust-publish.md) |
+| US-5.3  | HR duyệt danh sách đề cử                                            | EPIC-5 | P0  | 8      | ✅ done  | new      | [stories/US-5.3-hr-nomination-review.md](stories/US-5.3-hr-nomination-review.md)                                   |
+| US-5.4 | Phỏng vấn, Dự bị và lời mời thực tập | EPIC-5 | P0 | 8 | ✅ done | new | [stories/US-5.4-interviews-reserve-and-offers.md](stories/US-5.4-interviews-reserve-and-offers.md) |
+| US-5.5 | Vòng bổ sung và đóng đợt | EPIC-5 | P0 | 8 | ✅ done | new | [stories/US-5.5-supplementary-rounds-and-campaign-close.md](stories/US-5.5-supplementary-rounds-and-campaign-close.md) |
+| US-6.1 | Dashboard đợt | EPIC-6 | P0 | 5 | ✅ done | new | [stories/US-6.1-campaign-dashboard.md](stories/US-6.1-campaign-dashboard.md) |
+| US-4.6 | Phúc khảo và báo lỗi câu hỏi | EPIC-4 | P1 | 8 | ✅ done | new | [stories/US-4.6-appeals-and-question-error-reports.md](stories/US-4.6-appeals-and-question-error-reports.md) |
+| US-6.5 | Xuất báo cáo đóng đợt | EPIC-6 | P1 | 3 | ✅ done | new | [stories/US-6.5-campaign-close-report-export.md](stories/US-6.5-campaign-close-report-export.md) |
+| US-6.3 | Tập gán nhãn và bộ đánh giá AI | EPIC-6 | P1 | 8 | ✅ done | new | [stories/US-6.3-labeled-dataset-and-ai-evals.md](stories/US-6.3-labeled-dataset-and-ai-evals.md) |
 
 > **Convention**: AC + Tasks live inside each story file. This sprint file lists planned
 > stories at a glance only. Design + decision docs cross-linked at the bottom.
@@ -70,7 +71,7 @@ Ngày 2026-11-16, người dùng bắt đầu US-2.8 (1 điểm, sửa lỗi tá
 ## Parked / deferred from W45, W46
 
 - ✅ **Closed**: [W45](sprint-2026-W45.md) (11 story, 0.14.0–0.24.0), [W46](sprint-2026-W46.md) (US-1.8 0.24.1, US-1.10 0.25.0), đóng ngày 2026-11-16.
-- 🚧 **Carried into W47**: 14 story `review` (bảng trên).
+- ✅ **Done**: mọi story của bảng trên chuyển `done` ngày 2026-12-08, sau khi người dùng merge `dev` vào `main` (PR #54).
 - ⏭️ **Not started**: không còn (US-6.4 xong 0.40.0 ngày 2026-12-01).
 - 📋 **Backlog**: US-1.9 (phiên giữa các tab). US-4.13 (lập ngày 2026-11-21, [CONTEXT D62](../CONTEXT.md)) xếp vào W47 ngày 2026-11-23, 0.31.0 `review`.
 
@@ -82,16 +83,31 @@ Ngày 2026-11-16, người dùng bắt đầu US-2.8 (1 điểm, sửa lỗi tá
 
 | Epic   | Retro Status | Notes                                        |
 | ------ | ------------ | -------------------------------------------- |
-| EPIC-1 | optional     | US-1.8, US-1.10 chờ kiểm tay; US-1.9 backlog |
-| EPIC-2 | optional     | US-2.8 0.25.1; US-2.7 chờ kiểm tay           |
-| EPIC-3 | optional     | US-3.1…US-3.6 chờ kiểm tay hoặc key thật     |
-| EPIC-4 | optional     | US-4.1…US-4.5 chờ `db:migrate`, kiểm tay     |
-| EPIC-5 | optional     | US-5.1 0.32.0, US-5.2 0.33.0 `review`        |
-| EPIC-6 | optional     | US-6.1, US-6.3, US-6.4, US-6.5 `review`      |
+| EPIC-1 | optional     | US-1.8, US-1.10 `done`; US-1.9 backlog       |
+| EPIC-2 | optional     | US-2.7, US-2.8, US-2.9 `done`; epic đóng     |
+| EPIC-3 | optional     | US-3.1…US-3.6 `done`; epic đóng cùng US-3.7 (W50) |
+| EPIC-4 | optional     | US-4.1…US-4.6, US-4.8…US-4.13 `done`; US-4.7 backlog |
+| EPIC-5 | optional     | US-5.1…US-5.5 `done`; US-5.6, US-5.7 backlog |
+| EPIC-6 | optional     | US-6.1, US-6.3, US-6.4, US-6.5 `done`; US-6.2, US-6.6 backlog |
 
 ## Retrospective
 
-*Điền khi đóng sprint.*
+Đóng ngày 2026-12-08, trễ 16 ngày so với ngày kết thúc (2026-11-22). Sprint gom 32 story, 209 điểm: 14 story chuyển từ W44, W45, W46 và 18 story mới, ship từ 0.25.1 đến 0.41.0. Người dùng merge `dev` vào `main` (PR #54) rồi chuyển cả 32 story sang `done` cùng ngày.
+
+### What went well
+
+- Mỗi story mới chốt điểm mở ở phiên Plan (D57…D71) trước khi code, và ship trong một đến ba phiên.
+- EPIC-5 (phân bổ đến đóng đợt) và phần chính của EPIC-6 (dashboard, mô phỏng, báo cáo, bộ đánh giá AI) xong trong sprint.
+
+### What didn't
+
+- Sprint không đóng đúng hạn: W49, W50 phải mở song song, `active_sprint` chỉ trỏ một sprint.
+- Story `done` theo quyết định của người dùng khi còn ba việc chạy thật chưa làm, ghi ở ô chưa đánh dấu của story: US-2.9 TASK-2.9.9 và US-4.10 AC-6 (`smoke_llm` với key thật), US-6.3 TASK-6.3.8 (chạy eval trên toàn bộ tập dữ liệu, số liệu cho chương thực nghiệm).
+
+### Followups
+
+- Chạy US-6.3 TASK-6.3.8 trước khi viết chương thực nghiệm của báo cáo.
+- Story còn `backlog`: US-1.9, US-4.7, US-5.6, US-5.7, US-6.2, US-6.6.
 
 ## Cross-references
 

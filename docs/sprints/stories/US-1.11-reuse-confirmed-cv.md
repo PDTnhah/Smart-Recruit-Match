@@ -2,7 +2,7 @@
 id: US-1.11
 title: "Dùng lại CV đã xác nhận ở đợt trước"
 epic: EPIC-1
-status: review
+status: done
 priority: P1
 points: 3
 sprint: sprint-2026-W49
@@ -13,7 +13,7 @@ depends_on: [US-1.6, US-2.6]
 assignee: PDTnhah
 commit: 88f2a0b
 created: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-08
 ---
 
 ## Goal
@@ -40,7 +40,7 @@ Người dùng chốt ngày 2026-12-03 ([CONTEXT D72](../../CONTEXT.md)): dùng 
 - [x] **AC-4** — Bị từ chối thì không ghi gì. Kiểm theo thứ tự: đợt B SV không thấy (404) → đợt B không ở `INTAKE` hoặc đã qua `intake_end` (`409 CAMPAIGN_PHASE_MISMATCH`) → chưa đồng ý điều khoản hiện hành của đợt B (`403 CONSENT_REQUIRED`) → CV nguồn không có hoặc của SV khác (404) → CV nguồn không ở `CONFIRMED` hoặc thuộc chính đợt B (`409 CV_NOT_REUSABLE`).
 - [x] **AC-5** — Audit `CV_REUSED` trên bản mới ghi `campaignId`, `version`, `fromCvId`, `fromCampaignId`, `fromVersion`, `status`. Không ghi tên file hay nội dung hồ sơ (NFR-2).
 - [x] **AC-6** — Bản dùng lại được sửa và xác nhận đúng như US-2.6. Lưu nháp và xác nhận chuẩn hóa lại kỹ năng theo danh mục hiện tại và che PII lại. Chỉ sau khi SV xác nhận, CV mới vào matching của đợt B (BR-01).
-- [ ] **AC-7** — Web: ở đợt đang nhận CV, sau khi SV đã đồng ý điều khoản và có ít nhất một CV dùng lại được, màn Hồ sơ có mục "Dùng lại CV đã xác nhận". SV chọn CV (tên đợt, phiên bản, tên file), mở được file gốc, rồi bấm "Dùng CV này". Đợt đã có CV thì hộp xác nhận nói rõ CV hiện tại sẽ bị thay. Xong thì màn hiện phần xem lại hồ sơ. Đợt mặc định của `/sv/cv` không đổi. Dùng tốt ở 360 px.
+- [x] **AC-7** — Web: ở đợt đang nhận CV, sau khi SV đã đồng ý điều khoản và có ít nhất một CV dùng lại được, màn Hồ sơ có mục "Dùng lại CV đã xác nhận". SV chọn CV (tên đợt, phiên bản, tên file), mở được file gốc, rồi bấm "Dùng CV này". Đợt đã có CV thì hộp xác nhận nói rõ CV hiện tại sẽ bị thay. Xong thì màn hiện phần xem lại hồ sơ. Đợt mặc định của `/sv/cv` không đổi. Dùng tốt ở 360 px.
 
 ## Tasks
 
@@ -51,7 +51,7 @@ Người dùng chốt ngày 2026-12-03 ([CONTEXT D72](../../CONTEXT.md)): dùng 
 - [x] **TASK-1.11.5** — Integration test, thêm vào `cv-profile.int-spec.ts`: `FR-6 BR-01 US-1.11` ca thành công (AC-1, AC-3: cột chép đúng, bản cũ của B mất `active`, không có message `CV_PARSE`, AC-5), ca CV nguồn của SV khác → 404, ca nguồn chưa `CONFIRMED` → 409 `CV_NOT_REUSABLE`. Pha và đồng ý dùng chung hàm kiểm với lần nộp, đã có test.
 - [x] **TASK-1.11.6** — Web (`features/student/profile/`): hook `useReusableCvs`, `useReuseCv`; thẻ `cv-reuse-card.tsx` cạnh `CvUploadCard`, `AlertDialog` khi thay CV, invalidate `profileKeys` khi xong. Đọc `DESIGN.md` trước, ghi `Design applied:`.
 - [x] **TASK-1.11.7** — Tài liệu: ARCH › luồng nộp CV (đoạn sau sơ đồ) và bảng API của SV; EPIC-1 *FR Coverage* (xong ở phiên 2); VERSION 0.42.0 + CHANGELOG (phiên 3, sau `/code-review`).
-- [ ] **TASK-1.11.8** — Kiểm tay (người dùng, trên compose): dùng lại CV của đợt cũ ở đợt mới, đợt chưa có CV và đợt đã có CV, ở 360 / 768 / 1024 px; trên RabbitMQ không có job `ai.cv.parse` mới.
+- [x] **TASK-1.11.8** — Kiểm tay (người dùng, trên compose): dùng lại CV của đợt cũ ở đợt mới, đợt chưa có CV và đợt đã có CV, ở 360 / 768 / 1024 px; trên RabbitMQ không có job `ai.cv.parse` mới.
 
 ## Dev notes
 

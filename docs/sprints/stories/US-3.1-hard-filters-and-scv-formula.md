@@ -2,7 +2,7 @@
 id: US-3.1
 title: "Lọc điều kiện cứng và công thức S_cv"
 epic: EPIC-3
-status: review
+status: done
 priority: P0
 points: 5
 sprint: sprint-2026-W44
@@ -13,7 +13,7 @@ depends_on: [US-2.3, US-1.4]
 assignee: PDTnhah
 commit: 8d00d2733ccce8c551ada2d760e7e3b0933eaf75
 created: 2026-10-07
-updated: 2026-10-28
+updated: 2026-12-08
 ---
 
 ## Story refresh — 2026-10-28 (bắt đầu story)
@@ -48,7 +48,7 @@ GĐ3: lọc điều kiện cứng bằng luật, lọc sơ bộ bằng embedding
 - [x] **AC-10** — `selectShortlist(results, thetaCv)` trả JD có `eligible = true` và `scvX100 ≥ θ_cv × 100` (đúng bằng θ_cv vẫn vào), sắp S_cv giảm dần, hòa thì `jdId` tăng dần. Cặp bị lọc sơ bộ (chưa có S_cv) không vào.
 - [x] **AC-11** — `matching/domain/` không import NestJS hay Drizzle (Nguyên tắc 13).
 - [x] **AC-12** — Yêu cầu có chứng chỉ (TOEIC, IELTS, TOEFL iBT/ITP, JLPT, TOPIK, HSK, VSTEP/CEFR) chỉ đạt khi SV có chứng chỉ cùng loại với điểm hoặc bậc ≥ yêu cầu. Yêu cầu chỉ nêu tên ngôn ngữ đạt khi SV có ngôn ngữ đó. Yêu cầu không đọc được thì so chuỗi đã chuẩn hóa. Không quy đổi giữa các loại (D41).
-- [ ] **AC-13** — Form tạo đợt có 5 ô trọng số S_cv, mặc định 0,40 / 0,15 / 0,20 / 0,15 / 0,10. Tổng khác 1 thì form và API báo lỗi ở ô cuối, kể cả khi ô khác đang lỗi. Sau `DRAFT`, 5 trọng số chỉ đọc. Đợt tạo trước bản này nhận giá trị mặc định.
+- [x] **AC-13** — Form tạo đợt có 5 ô trọng số S_cv, mặc định 0,40 / 0,15 / 0,20 / 0,15 / 0,10. Tổng khác 1 thì form và API báo lỗi ở ô cuối, kể cả khi ô khác đang lỗi. Sau `DRAFT`, 5 trọng số chỉ đọc. Đợt tạo trước bản này nhận giá trị mặc định.
 - [x] **AC-14** — GPA thang 4: `StudentProfileInputSchema` và CHECK `students_gpa_check` chỉ nhận 0–4.
 
 ## Tasks

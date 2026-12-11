@@ -1,6 +1,6 @@
 ---
 id: sprint-2026-W49
-status: in-progress
+status: closed
 start: 2026-11-30T00:00:00.000Z
 end: 2026-12-06T00:00:00.000Z
 goal: 'Sinh viên dùng lại CV đã xác nhận ở đợt khác, không chạy lại CV Parser (US-1.11, v0.42.0)'
@@ -9,7 +9,7 @@ goal: 'Sinh viên dùng lại CV đã xác nhận ở đợt khác, không chạ
 
 | US      | Title                               | Epic   | Pri | Points | Status    | Carry | Story file                                                               |
 | ------- | ----------------------------------- | ------ | --- | ------ | --------- | ----- | ------------------------------------------------------------------------ |
-| US-1.11 | Dùng lại CV đã xác nhận ở đợt trước | EPIC-1 | P1  | 3      | 👀 review | new   | [stories/US-1.11-reuse-confirmed-cv.md](stories/US-1.11-reuse-confirmed-cv.md) |
+| US-1.11 | Dùng lại CV đã xác nhận ở đợt trước | EPIC-1 | P1  | 3      | ✅ done | new   | [stories/US-1.11-reuse-confirmed-cv.md](stories/US-1.11-reuse-confirmed-cv.md) |
 
 > **Convention**: AC + Tasks live inside each story file. This sprint file lists planned
 > stories at a glance only. Design + decision docs cross-linked at the bottom.
@@ -33,8 +33,16 @@ Ngày 2026-12-03, người dùng muốn sinh viên nộp CV vào đợt mới m�
 
 | Epic   | Retro Status | Notes                      |
 | ------ | ------------ | -------------------------- |
-| EPIC-1 | optional     | US-1.11 0.42.0 chờ kiểm tay |
+| EPIC-1 | optional     | US-1.11 0.42.0 `done`       |
 
 ## Retrospective
 
-*Điền khi đóng sprint.*
+Đóng ngày 2026-12-08, cùng W47. Sprint ship một story, US-1.11 (0.42.0, 3 điểm), trong ba phiên của ngày 2026-12-03. Người dùng merge `dev` vào `main` (PR #54) rồi chuyển story sang `done`.
+
+### What went well
+
+- Dùng lại luồng "Sửa lại" (D40) nên không cần migration hay gọi AI.
+
+### What didn't
+
+- Phải mở sprint riêng cho một story 3 điểm, vì W47 đã qua ngày kết thúc mà chưa đóng.

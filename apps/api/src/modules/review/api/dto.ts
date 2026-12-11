@@ -1,6 +1,9 @@
 import {
+  HrCampaignListSchema,
+  HrCampaignQuerySchema,
   HrDecisionRequestSchema,
   HrDecisionResultSchema,
+  HrNominationListSchema,
   JdNominationListSchema,
   MyNominationReviewsSchema,
   NominationDetailSchema,
@@ -33,3 +36,9 @@ export class ReviewDeadlineDto extends createZodDto(ReviewDeadlineSchema) {}
 export class ReviewDeadlineListDto extends createZodDto(ReviewDeadlineListSchema) {}
 
 export class MyNominationReviewsDto extends createZodDto(MyNominationReviewsSchema) {}
+
+export class HrCampaignQueryDto extends createZodDto(HrCampaignQuerySchema) {}
+
+export class HrCampaignListDto extends createZodDto(HrCampaignListSchema) {}
+
+export class HrNominationListDto extends createZodDto(HrNominationListSchema) {}

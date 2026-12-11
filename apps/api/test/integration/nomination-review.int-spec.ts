@@ -7,7 +7,9 @@
 import {
   ApiErrorSchema,
   FileUrlSchema,
+  HrCampaignListSchema,
   HrDecisionResultSchema,
+  HrNominationListSchema,
   JdNominationListSchema,
   MyAllocationResultsSchema,
   MyNominationReviewsSchema,
@@ -93,6 +95,28 @@ describe('GĐ8 HR review of nominations (US-5.3)', () => {
     // AC-10: published_at + SLA_HR (5) working days.
     expect(body.items[0]!.reviewDueAt).toBe(addWorkingDays(published!.publishedAt!, 5).toISOString());
     expect(body).toMatchObject({ jd: { jdId: seed.jdIds[0], quota: 3 }, invitedCount: 0, supplement: { blockedBy: null } });
+  });
+
+  it('BR-11 US-5.8 HR overview lists every JD of the company in the campaign; another company sees none (AC-1, AC-3, AC-4)', async () => {
+    const { seed, hr, roundId } = await prdRound();
+    const rows = await t.db.select().from(nominations).where(eq(nominations.roundId, roundId));
+    const overview = (who: LoggedIn) => who.agent.get(api(`hr/nominations?campaignId=${seed.campaignId}`));
+
+    const body = HrNominationListSchema.parse((await overview(hr).expect(200)).body);
+    expect(body.items.map((item) => item.nominationId).sort()).toEqual(rows.map((row) => row.id).sort());
+    expect(new Set(body.items.map((item) => item.jd.jdId))).toEqual(new Set(rows.map((row) => row.jdId)));
+    expect(body.jds.map((jd) => jd.jdId).sort()).toEqual([...new Set(rows.map((row) => row.jdId))].sort());
+    // One round, one deadline: S_final decides the order.
+    const sFinals = body.items.map((item) => item.sFinal);
+    expect(sFinals).toEqual([...sFinals].sort((a, b) => b - a));
+    const campaigns = HrCampaignListSchema.parse((await hr.agent.get(api('hr/campaigns')).expect(200)).body);
+    expect(campaigns.items).toContainEqual(expect.objectContaining({ id: seed.campaignId, hasPublishedRound: true }));
+
+    const outsider = await t.loginAs('HR');
+    expect(HrNominationListSchema.parse((await overview(outsider).expect(200)).body)).toMatchObject({ jds: [], items: [] });
+    const theirs = HrCampaignListSchema.parse((await outsider.agent.get(api('hr/campaigns')).expect(200)).body);
+    expect(theirs.items.map((campaign) => campaign.id)).not.toContain(seed.campaignId);
+    await overview(center).expect(403);
   });
 
   it('GĐ8 nomination detail includes evidence, skill map, flags; never answer keys (AC-2)', async () => {

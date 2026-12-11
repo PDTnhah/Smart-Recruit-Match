@@ -2,7 +2,7 @@
 id: US-3.4
 title: "Mức cạnh tranh và gợi ý ít cạnh tranh"
 epic: EPIC-3
-status: review
+status: done
 priority: P1
 points: 3
 sprint: sprint-2026-W45
@@ -12,7 +12,7 @@ depends_on: [US-3.3, US-1.7]
 assignee:
 commit: 72c82c2
 created: 2026-10-07
-updated: 2026-11-04
+updated: 2026-12-08
 ---
 
 ## Story refresh — 2026-11-04 (bắt đầu story)
@@ -44,8 +44,8 @@ Mức cạnh tranh là phép đếm, không dùng LLM, nằm trong module `match
 - [x] **AC-5** — **Given** đợt đã khóa chọn NV và bước tự gán NV theo Q6 (US-3.3) không còn SV nào chờ gán, **When** bước báo JD thiếu NV chạy (sau Q6 ở lúc chuyển pha và ở tác vụ quét), **Then** mọi tài khoản CENTER nhận một thông báo `JD_LOW_PREFERENCES` trong app và một email (qua outbox của US-1.7). Thông báo liệt kê các JD có `nvCount / quota < 1`, mỗi JD gồm tên JD, doanh nghiệp, số NV và chỉ tiêu, lấy số từ DB. Không có JD nào dưới 1 thì không gửi. Chạy lại cho cùng đợt không gửi trùng.
 - [x] **AC-6** — Mã tính mức cạnh tranh không dùng LLM: các file `competition*` trong `apps/api/src/modules/matching/` không import `aigateway` và không phát message `ai.*`.
 - [x] **AC-7** — Chỉ SV thuộc đợt đó (có CV active trong đợt) nhận sự kiện `competition.updated`. HR, CENTER, ADMIN và SV của đợt khác không nhận. Trường `competition` chỉ trả qua endpoint `/me/*` của SV.
-- [ ] **AC-8** — Giao diện ở chiều rộng 375 px: mỗi thẻ JD có huy hiệu mức cạnh tranh mang chữ ("Thấp" / "Trung bình" / "Cao") kèm icon, không chỉ dựa vào màu; màu là biến thể `Badge` có sẵn theo `DESIGN.md`. Mức cạnh tranh cập nhật tại chỗ khi có sự kiện SSE. Story ghi `Design applied:`.
-- [ ] **AC-9** — Form cấu hình đợt có hai ô số cho `competition_thresholds`. Ngưỡng là số dương, tối đa 2 chữ số thập phân, `low_below < high_from`, lỗi báo bằng tiếng Việt. Ngưỡng khóa sau khi mở đợt như các tham số khác; đợt cũ nhận mặc định khi parse.
+- [x] **AC-8** — Giao diện ở chiều rộng 375 px: mỗi thẻ JD có huy hiệu mức cạnh tranh mang chữ ("Thấp" / "Trung bình" / "Cao") kèm icon, không chỉ dựa vào màu; màu là biến thể `Badge` có sẵn theo `DESIGN.md`. Mức cạnh tranh cập nhật tại chỗ khi có sự kiện SSE. Story ghi `Design applied:`.
+- [x] **AC-9** — Form cấu hình đợt có hai ô số cho `competition_thresholds`. Ngưỡng là số dương, tối đa 2 chữ số thập phân, `low_below < high_from`, lỗi báo bằng tiếng Việt. Ngưỡng khóa sau khi mở đợt như các tham số khác; đợt cũ nhận mặc định khi parse.
 
 ## Tasks
 

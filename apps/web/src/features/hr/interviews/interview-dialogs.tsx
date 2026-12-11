@@ -38,7 +38,6 @@ import { ApiRequestError, apiErrorMessage } from '@/shared/api/errors';
 import { useRecordInterviewResult, useRescheduleInterview, useScheduleInterview } from './api';
 
 interface SlotDialogProps {
-  jdId: number;
   nominationId: number;
   studentName: string;
   /** Moving an interview; scheduling a new one when absent. */
@@ -50,10 +49,10 @@ interface SlotDialogProps {
  * "Tạo lịch" / "Đổi lịch" (US-5.4 AC-1, AC-2): time, mode and place or link. A form that can be
  * changed again, so a Sheet (DESIGN.md §6 › sheet): right from `md`, bottom on phones.
  */
-export function InterviewSlotSheet({ jdId, nominationId, studentName, interview, onClose }: SlotDialogProps) {
+export function InterviewSlotSheet({ nominationId, studentName, interview, onClose }: SlotDialogProps) {
   const isMobile = useIsMobile();
-  const schedule = useScheduleInterview(jdId);
-  const reschedule = useRescheduleInterview(jdId, interview?.interviewId ?? 0);
+  const schedule = useScheduleInterview();
+  const reschedule = useRescheduleInterview(interview?.interviewId ?? 0);
   const [scheduledAt, setScheduledAt] = useState<string | null>(interview?.scheduledAt ?? null);
   const [mode, setMode] = useState<InterviewMode>(interview?.mode ?? 'ONLINE');
   const [location, setLocation] = useState(interview?.location ?? '');
@@ -188,7 +187,6 @@ export function InterviewSlotSheet({ jdId, nominationId, studentName, interview,
 }
 
 interface ResultDialogProps {
-  jdId: number;
   studentName: string;
   interview: StaffInterviewView;
   slots: JdSlots;
@@ -207,8 +205,8 @@ const RESULT_HINTS: Record<InterviewResult, string> = {
  * AlertDialog with the form inside (DESIGN.md §6 › alert-dialog). When the JD has no place left a
  * PASSED becomes RESERVE: the dialog says so before, and the toast after.
  */
-export function InterviewResultDialog({ jdId, studentName, interview, slots, onClose }: ResultDialogProps) {
-  const record = useRecordInterviewResult(jdId, interview.interviewId);
+export function InterviewResultDialog({ studentName, interview, slots, onClose }: ResultDialogProps) {
+  const record = useRecordInterviewResult(interview.interviewId);
   const [result, setResult] = useState<InterviewResult | null>(null);
   const [note, setNote] = useState('');
   const [submitted, setSubmitted] = useState(false);

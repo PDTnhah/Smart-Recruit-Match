@@ -2,7 +2,7 @@
 id: US-4.13
 title: "Trung tâm và HR tự thêm câu hỏi: điền form hoặc import file"
 epic: EPIC-4
-status: review
+status: done
 priority: P1
 points: 8
 sprint: sprint-2026-W47
@@ -12,7 +12,7 @@ depends_on: [US-4.11, US-4.9]
 assignee:
 commit:
 created: 2026-11-21
-updated: 2026-11-23
+updated: 2026-12-08
 ---
 
 ## Goal
@@ -59,7 +59,7 @@ Ngày 2026-11-21 người dùng chốt phạm vi ([CONTEXT D62](../../CONTEXT.md
   - đưa đề của câu thêm tay vào prompt trong `untrusted(...)` (Nguyên tắc 6), bằng prompt mới `test_generator/v4`.
 
   Đề xuất: AI Service đọc câu thêm tay qua view `core.v_ai_manual_questions` (`bank_id`, `question_id`, `type`, `skill`, `difficulty`, `stem`, `status`), chỉ cho ngân hàng chưa khóa. Vector của đề tính trong bộ nhớ lúc bắt đầu job, không ghi vào `ai.embeddings`.
-- [ ] **AC-10** — **Giao diện.**
+- [x] **AC-10** — **Giao diện.**
   - Trung tâm: nút "Thêm câu" và "Import file" ở mục "Câu hỏi" của tab "Ngân hàng câu hỏi".
   - HR: tab "Câu hỏi của công ty" (đề xuất `?tab=questions`) trên trang JD, có danh sách câu và cùng hai nút.
   - Form thêm câu chuyển giữa trắc nghiệm và tự luận. Rubric thêm hoặc bớt được tiêu chí; tổng điểm chỉ để hiển thị.
@@ -81,10 +81,10 @@ Ngày 2026-11-21 người dùng chốt phạm vi ([CONTEXT D62](../../CONTEXT.md
   - [x] Subtask 4.13.4.3 — "Kiểm câu bằng AI" (US-4.10) bỏ qua câu thêm tay, vì `draft_ids` chỉ có câu AI.
 - [x] **TASK-4.13.5** — ai-service (AC: 9)
   - [x] Subtask 4.13.5.1 — `app/agents/test_generator/source.py` đọc view; `tools.py` đếm độ phủ và kiểm trùng cả câu thêm tay; prompt `test_generator/v4`, cập nhật `active.json`.
-- [ ] **TASK-4.13.6** — Web (AC: 10)
+- [x] **TASK-4.13.6** — Web (AC: 10)
   - [x] Subtask 4.13.6.1 — Đọc `DESIGN.md` và skill shadcn trước khi code; ghi `Design applied: …`.
   - [x] Subtask 4.13.6.2 — Form và hộp thoại import dùng chung cho `features/center/question-bank/` và trang JD của HR.
-  - [ ] Subtask 4.13.6.3 — Người dùng kiểm tay theo checklist ở *Implementation notes*.
+  - [x] Subtask 4.13.6.3 — Người dùng kiểm tay theo checklist ở *Implementation notes*.
 - [x] **TASK-4.13.7** — Test (AC: 1–9)
   - [x] Subtask 4.13.7.1 — Unit: hàm đọc dòng và hàm kiểm ở `domain/` (mỗi nhánh một ca); `superRefine` của schema shared.
   - [x] Subtask 4.13.7.2 — Integration `question-bank.int-spec.ts`: mỗi AC 1, 3–8 một ca thành công và ca lỗi chính (IDOR, lưu tất cả hoặc không, `409`, CHECK, trigger); `ai-service-role.int-spec.ts`: quyền của view.

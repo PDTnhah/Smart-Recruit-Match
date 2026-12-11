@@ -1,6 +1,8 @@
 import { Injectable, type OnModuleInit } from '@nestjs/common';
 import {
   fileId,
+  type HrCampaignList,
+  type HrNominationList,
   type HrReview,
   type JdNominationList,
   type MyNominationReviews,
@@ -14,6 +16,7 @@ import { FileAccessRegistry, type StoredFile } from '../../../common/storage/ind
 import type { DbTx } from '../../../db/types.js';
 import { NominationService, type PublishedNomination } from '../../allocation/index.js';
 import { ReviewResultsService } from '../../assessment/index.js';
+import { CampaignService } from '../../campaign/index.js';
 import { type AllocationJd, JdService } from '../../company/index.js';
 import { PreferenceReviewService } from '../../matching/index.js';
 import { CvService, StudentService, studentIdOf } from '../../student/index.js';
@@ -56,6 +59,7 @@ export class NominationQueryService implements OnModuleInit {
     private readonly preferences: PreferenceReviewService,
     private readonly results: ReviewResultsService,
     private readonly files: FileAccessRegistry,
+    private readonly campaigns: CampaignService,
   ) {}
 
   onModuleInit(): void {
@@ -105,6 +109,50 @@ export class NominationQueryService implements OnModuleInit {
           review: reviewOf(reviews.get(item.id)),
         };
       }),
+    };
+  }
+
+  /**
+   * US-5.8 AC-1 (CONTEXT D76): `GET /api/hr/nominations?campaignId=`, the "Đề cử" tab of every JD of
+   * the caller's company in the campaign, merged: review deadline first, then S_final. The JDs come
+   * from the record-scoped JD list (BR-11), so another company's campaign or JD yields nothing; a
+   * company has a few JDs per campaign, so each goes through `listForJd` as the tab does.
+   */
+  async listForCampaign(user: AuthUser, campaignId: number): Promise<HrNominationList> {
+    const { items: jds } = await this.jds.list(user, { campaignId });
+    const lists = (await Promise.all(jds.map((jd) => this.listForJd(user, jd.id)))).filter((list) => list.items.length > 0);
+    const items = lists
+      .flatMap((list) => list.items.map((item) => ({ ...item, jd: { jdId: list.jd.jdId, title: list.jd.title } })))
+      .sort((a, b) => Date.parse(a.reviewDueAt) - Date.parse(b.reviewDueAt) || b.sFinal - a.sFinal);
+    return {
+      campaignId,
+      jds: lists.map((list) => ({
+        jdId: list.jd.jdId,
+        title: list.jd.title,
+        quota: list.jd.quota,
+        invitedCount: list.invitedCount,
+        supplement: list.supplement,
+      })),
+      items,
+    };
+  }
+
+  /**
+   * US-5.8 AC-3: `GET /api/hr/campaigns`, the campaigns the caller's company has a JD in, newest
+   * first. HR never sees a draft or a cancelled campaign (`CampaignService.list`, US-1.10 AC-7).
+   */
+  async campaignsOf(user: AuthUser): Promise<HrCampaignList> {
+    const [{ items: campaigns }, { items: jds }] = await Promise.all([this.campaigns.list(user), this.jds.list(user, {})]);
+    const withJd = new Set(jds.map((jd) => jd.campaignId));
+    const mine = campaigns.filter((campaign) => withJd.has(campaign.id));
+    const rounds = await Promise.all(mine.map((campaign) => this.nominations.latestPublishedRound(campaign.id)));
+    return {
+      items: mine.map((campaign, index) => ({
+        id: campaign.id,
+        name: campaign.name,
+        status: campaign.status,
+        hasPublishedRound: rounds[index] !== undefined,
+      })),
     };
   }
 

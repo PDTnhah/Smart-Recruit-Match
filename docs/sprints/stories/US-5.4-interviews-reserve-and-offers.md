@@ -2,7 +2,7 @@
 id: US-5.4
 title: "Phỏng vấn, Dự bị và lời mời thực tập"
 epic: EPIC-5
-status: review
+status: done
 priority: P0
 points: 8
 sprint: sprint-2026-W47
@@ -17,7 +17,7 @@ depends_on:
 assignee: PDTnhah
 commit: 5e034ff
 created: 2026-10-07
-updated: 2026-11-29
+updated: 2026-12-08
 ---
 
 ## Goal
@@ -45,7 +45,7 @@ Story này hiện thực GĐ9 (UC-16, UC-17, UC-25), FR-30, FR-31 và các quy t
 - [x] **AC-9** — Dự bị quá `reserve_ttl_days` từ lúc HR nhập kết quả: tác vụ quét chuyển `RESERVE → CLOSED`, NV `CLOSED`, SV về hàng chờ và nhận thông báo. JD đã nhận đủ chỉ tiêu: các Dự bị còn lại `CLOSED` ngay. Hai instance tác vụ quét không chạy trùng (advisory lock).
 - [x] **AC-10** — HR của công ty khác → `404` (tạo, đổi lịch, nhập kết quả, xem danh sách); SV khác → `404` (xác nhận, xin đổi, nhận, từ chối); `CENTER` chỉ xem; sai vai trò → `403`.
 - [x] **AC-11** — AD-8: mọi chuyển trạng thái của đề cử, lịch, lời mời qua `transitionTo` với audit cùng giao dịch; `row_version` cũ → `409` (HR đổi lịch bằng phiên bản trước khi SV xác nhận).
-- [ ] **AC-12** — Giao diện: tab *Phỏng vấn* ở trang JD của HR (suất, tạo/đổi lịch, nhập kết quả, thấy yêu cầu đổi lịch); màn *Kết quả* của SV có lịch với nút xác nhận / xin đổi lịch (ẩn sau lần xin) và lời mời với nhận / từ chối, đếm ngược theo `expires_at`, dùng tốt ở 360 px; từ chối có hộp thoại nêu hệ quả theo Q4. Chờ người dùng kiểm tay (checklist ở *Implementation notes*).
+- [x] **AC-12** — Giao diện: tab *Phỏng vấn* ở trang JD của HR (suất, tạo/đổi lịch, nhập kết quả, thấy yêu cầu đổi lịch); màn *Kết quả* của SV có lịch với nút xác nhận / xin đổi lịch (ẩn sau lần xin) và lời mời với nhận / từ chối, đếm ngược theo `expires_at`, dùng tốt ở 360 px; từ chối có hộp thoại nêu hệ quả theo Q4. Chờ người dùng kiểm tay (checklist ở *Implementation notes*).
 
 ## Tasks
 

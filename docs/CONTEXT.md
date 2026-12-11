@@ -81,6 +81,8 @@
 - D72 · Dùng lại CV đã xác nhận ở đợt khác (US-1.11): chép thành phiên bản mới của đợt mới như D40, không gọi AI, SV xác nhận lại
 - D73 · SV xem mọi JD và chọn NV ở mọi JD (US-3.7): sửa BR-04, BR-07 (chỉ còn θ_test), chấm bổ sung cặp được chọn, SV xem nội dung và file JD
 - D74 · Tài khoản tự phục vụ (US-1.12…1.15): SV vào bằng import danh sách + link kích hoạt, học vụ chỉ Trung tâm sửa (không tính lại S_cv), HR sửa hồ sơ công ty trừ tên, đổi/quên mật khẩu thu hồi mọi phiên, ADMIN khóa tài khoản
+- D75 · Tự khóa ngân hàng câu hỏi khi hết hạn chọn NV (US-4.14): khóa nếu mỗi ô đủ câu cho một đề, thử một lần, nhắc Trung tâm trước hạn (sửa D50)
+- D76 · Thêm US-5.8: màn Ứng viên được đề cử và Phỏng vấn của HR gộp mọi JD công ty, chọn theo đợt; route `/api/hr/*`
 
 ---
 
@@ -2918,3 +2920,35 @@ Lúc điều tra còn thấy hai lỗi khác, không gây ra sự cố này:
 
 **Date**: 2026-12-07
 **Version**: 0.44.0
+
+### D75. Tự khóa ngân hàng câu hỏi khi hết hạn chọn nguyện vọng (US-4.14) (revision of D50 › Khóa ngân hàng; thêm story)
+
+**Context**: D50 để khóa ngân hàng là việc tay của CENTER, lúc đợt đổi pha không làm gì. Ngày 2026-12-10, đợt "Đợt thực tập tháng 12" sang TESTING khi cả 16 ngân hàng còn `OPEN`, nên mọi SV thấy "Bài test của JD này chưa sẵn sàng" cho tới khi có người khóa tay.
+
+**Decision** (người dùng chốt ngày 2026-12-10):
+
+- Lúc đợt chuyển `PREFERENCE_SELECTION → TESTING`, hệ thống (actor SYSTEM) thử khóa mỗi ngân hàng còn `OPEN` của đợt. Điều kiện nới so với khóa tay: mỗi ô chỉ cần đủ câu để rút một đề (`usable ≥ needed`) thay vì 3×. Không khóa khi `JD_OUTDATED`; lượt sinh/kiểm câu đang chạy thì chờ lượt xong.
+- Chỉ thử một lần. Ngân hàng không khóa được giữ `OPEN`, Trung tâm nhận thông báo kèm lý do và tự xử lý; không quét khóa liên tục trong TESTING.
+- Nhắc CENTER trước `preference_end` (`reminder_hours_before`, mặc định 24 giờ) về ngân hàng còn mở và ngân hàng nào sẽ không tự khóa được.
+
+**Rationale**: SV không thể làm bài khi ngân hàng chưa khóa, và pha TESTING có hạn cứng. Một đề đủ câu vẫn giữ BR-05 (cùng ma trận); mức 3× chỉ để đề đa dạng hơn.
+
+**Alternatives considered**: bỏ qua ngân hàng chưa đủ 3× và chỉ báo Trung tâm; tự khóa liên tục trong TESTING khi ngân hàng đủ điều kiện: người dùng không chọn.
+
+**Impact**: PRD GĐ5 bước 4, FR-18; EPIC-4 thêm US-4.14; cột `question_banks.auto_lock_at`, `auto_lock_result`; hai loại thông báo; tác vụ quét bù theo LESSONS §34.
+
+**Date**: 2026-12-10
+
+### D76. Màn "Ứng viên được đề cử" và "Phỏng vấn" của HR gộp mọi JD, chọn theo đợt (US-5.8) (thêm story; bổ sung D65, D66)
+
+**Context**: US-5.3 và US-5.4 đặt danh sách đề cử và phỏng vấn ở tab trong trang chi tiết từng JD. Menu cổng HR còn hai mục `nominations`, `interviews` không có route, nên HR bấm vào thấy "Chức năng đang được xây dựng". Người dùng gặp lỗi này ngày 2026-12-10 khi test tay đợt tháng 12.
+
+**Decision** (người dùng chốt ngày 2026-12-10): thêm US-5.8 (EPIC-5, 8 điểm). Hai mục menu thành màn thật, gộp mọi JD của công ty trong một đợt HR chọn (`?campaign=`), thao tác được ngay trên màn bằng component sẵn có. API đọc mới theo đợt: `GET /api/hr/campaigns`, `/api/hr/nominations`, `/api/hr/interviews`; thao tác vẫn đi qua route theo JD và đề cử như cũ. Tab trong trang JD giữ nguyên.
+
+**Rationale**: HR có nhiều JD trong một đợt cần thấy hạn duyệt và lịch phỏng vấn của cả công ty một lượt; mở từng JD dễ sót hạn SLA. Chỉ thêm route đọc nên không đổi quy tắc phân quyền hay trạng thái.
+
+**Alternatives considered**: bỏ hai mục menu hoặc chuyển về *JD của tôi*: người dùng không chọn.
+
+**Impact**: EPIC-5 thêm US-5.8; ARCH › API thêm ba route đọc của HR; web cổng HR.
+
+**Date**: 2026-12-10

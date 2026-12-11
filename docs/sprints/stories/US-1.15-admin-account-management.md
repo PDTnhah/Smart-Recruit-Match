@@ -2,7 +2,7 @@
 id: US-1.15
 title: "Quản lý tài khoản cho ADMIN"
 epic: EPIC-1
-status: review
+status: done
 priority: P2
 points: 3
 sprint: sprint-2026-W50
@@ -13,7 +13,7 @@ depends_on: [US-1.12]
 assignee: PDTnhah
 commit: null
 created: 2026-12-07
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 ## Goal
