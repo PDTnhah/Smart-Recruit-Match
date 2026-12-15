@@ -1,4 +1,10 @@
-import { type CampaignConfig, NO_PREFERENCE_POLICIES, OFFER_DECLINE_POLICIES, SCV_WEIGHT_KEYS } from '@srm/shared';
+import {
+  ALLOCATION_ALGORITHMS,
+  type CampaignConfig,
+  NO_PREFERENCE_POLICIES,
+  OFFER_DECLINE_POLICIES,
+  SCV_WEIGHT_KEYS,
+} from '@srm/shared';
 import { type Control, Controller, type FieldValues, type Path } from 'react-hook-form';
 import {
   Field,
@@ -16,6 +22,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Separator } from '@/components/ui/separator';
 import { formatNumber } from '@/lib/format';
 import {
+  ALLOCATION_ALGORITHM_FIELD,
+  ALLOCATION_ALGORITHM_LABELS,
   COMPETITION_THRESHOLD_FIELDS,
   NO_PREFERENCE_POLICY_LABELS,
   OFFER_DECLINE_POLICY_FIELD,
@@ -67,7 +75,22 @@ export function ParameterInputs<T extends FieldValues, U extends FieldValues = T
         {PARAMETER_FIELDS.map((parameter) => (
           <ParameterInput key={parameter.key} control={control} parameter={parameter} locked={locked} />
         ))}
-        <OfferDeclinePolicyInput control={control} locked={locked} />
+        <ChoiceInput
+          control={control}
+          locked={locked}
+          configKey="offer_decline_policy"
+          field={OFFER_DECLINE_POLICY_FIELD}
+          values={OFFER_DECLINE_POLICIES}
+          labels={OFFER_DECLINE_POLICY_LABELS}
+        />
+        <ChoiceInput
+          control={control}
+          locked={locked}
+          configKey="allocation_algorithm"
+          field={ALLOCATION_ALGORITHM_FIELD}
+          values={ALLOCATION_ALGORITHMS}
+          labels={ALLOCATION_ALGORITHM_LABELS}
+        />
       </FieldGroup>
       <FieldSeparator />
       <FieldSet>
@@ -94,40 +117,50 @@ export function ParameterInputs<T extends FieldValues, U extends FieldValues = T
   );
 }
 
-/** Q4 (US-5.4, CONTEXT D66): a choice, next to the numbers of GĐ9. */
-function OfferDeclinePolicyInput<T extends FieldValues, U extends FieldValues>({ control, locked }: InputsProps<T, U>) {
-  const id = 'config-offer_decline_policy';
-  const note = locked?.noteOf('offer_decline_policy');
+type ChoiceKey = 'offer_decline_policy' | 'allocation_algorithm';
+
+/**
+ * A choice next to the numbers: Q4 (US-5.4, CONTEXT D66) for GĐ9, the allocation algorithm
+ * (US-5.9, CONTEXT D77) for GĐ7.
+ */
+function ChoiceInput<T extends FieldValues, U extends FieldValues, K extends ChoiceKey>({
+  control,
+  locked,
+  configKey,
+  field: { label, description },
+  values,
+  labels,
+}: InputsProps<T, U> & {
+  configKey: K;
+  field: { label: string; description: string };
+  values: readonly CampaignConfig[K][];
+  labels: Readonly<Record<CampaignConfig[K], string>>;
+}) {
+  const id = `config-${configKey}`;
+  const note = locked?.noteOf(configKey);
   if (locked && note) {
-    return (
-      <LockedValue
-        id={id}
-        label={OFFER_DECLINE_POLICY_FIELD.label}
-        value={OFFER_DECLINE_POLICY_LABELS[locked.config.offer_decline_policy]}
-        note={note}
-      />
-    );
+    return <LockedValue id={id} label={label} value={labels[locked.config[configKey]]} note={note} />;
   }
   return (
     <Controller
-      name={'config.offer_decline_policy' as Path<T>}
+      name={`config.${configKey}` as Path<T>}
       control={control}
       render={({ field, fieldState }) => (
         <Field data-invalid={fieldState.invalid}>
-          <FieldLabel htmlFor={id}>{OFFER_DECLINE_POLICY_FIELD.label}</FieldLabel>
+          <FieldLabel htmlFor={id}>{label}</FieldLabel>
           <Select value={field.value} onValueChange={field.onChange}>
             <SelectTrigger id={id} ref={field.ref} className="w-full" aria-invalid={fieldState.invalid} onBlur={field.onBlur}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {OFFER_DECLINE_POLICIES.map((value) => (
+              {values.map((value) => (
                 <SelectItem key={value} value={value}>
-                  {OFFER_DECLINE_POLICY_LABELS[value]}
+                  {labels[value]}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
-          <FieldDescription>{OFFER_DECLINE_POLICY_FIELD.description}</FieldDescription>
+          <FieldDescription>{description}</FieldDescription>
           {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
         </Field>
       )}
@@ -360,6 +393,10 @@ export function ParameterList({ config }: { config: CampaignConfig }) {
         <div className="flex flex-col gap-1">
           <dt className="text-sm text-muted-foreground">{OFFER_DECLINE_POLICY_FIELD.label}</dt>
           <dd className="text-sm font-medium">{OFFER_DECLINE_POLICY_LABELS[config.offer_decline_policy]}</dd>
+        </div>
+        <div className="flex flex-col gap-1">
+          <dt className="text-sm text-muted-foreground">{ALLOCATION_ALGORITHM_FIELD.label}</dt>
+          <dd className="text-sm font-medium">{ALLOCATION_ALGORITHM_LABELS[config.allocation_algorithm]}</dd>
         </div>
       </dl>
       <Separator />

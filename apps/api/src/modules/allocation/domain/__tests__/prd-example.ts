@@ -2,9 +2,9 @@
 // Preferences in NV order with the S_final of each pair; every other rank field ties.
 
 import { computeCapacity } from '../capacity.js';
-import { buildCompareAt } from '../compare.js';
+import { buildCompareAt, buildRankKeyAt } from '../compare.js';
 import { toCentiScore } from '../score.js';
-import type { AllocationInput, JdId, RankKey, StudentId } from '../types.js';
+import type { GlobalAssignmentInput, JdId, RankKey, StudentId } from '../types.js';
 
 const S_FINAL: Record<StudentId, Record<JdId, number>> = {
   An: { A: 88, B: 80 },
@@ -14,7 +14,8 @@ const S_FINAL: Record<StudentId, Record<JdId, number>> = {
 };
 const QUOTA: Record<JdId, number> = { A: 1, B: 2, C: 1 };
 
-export function prdExample(): AllocationInput {
+/** With `rankKeyAt`, so the global assignment (US-5.9) runs on it too. */
+export function prdExample(): GlobalAssignmentInput {
   const rankKeys = new Map<JdId, Map<StudentId, RankKey>>();
   for (const jd of Object.keys(QUOTA)) rankKeys.set(jd, new Map());
   Object.entries(S_FINAL).forEach(([student, scores], i) => {
@@ -36,5 +37,6 @@ export function prdExample(): AllocationInput {
       Object.entries(QUOTA).map(([jd, quota]) => [jd, computeCapacity({ quota, accepted: 0, inProcess: 0, k: 1 })]),
     ),
     compareAt: buildCompareAt(rankKeys),
+    rankKeyAt: buildRankKeyAt(rankKeys),
   };
 }

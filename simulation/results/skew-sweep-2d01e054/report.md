@@ -11,7 +11,8 @@
 ## Giả định mô hình hóa
 
 - Tự do ứng tuyển: SV nộp hồ sơ cho mọi NV; mỗi JD chọn một lần C_j hồ sơ xếp hạng cao nhất trong số hồ sơ nhận được (thứ tự compareAt của engine), không biết JD khác chọn ai; SV được nhiều JD chọn giữ JD có NV cao nhất; suất bị bỏ không được lấp lại.
-- Deferred Acceptance, thứ tự xếp hạng tại mỗi JD và số cặp bất ổn định lấy từ engine của `apps/api/src/modules/allocation/domain/` qua `engine_runner/run_da.mjs`.
+- Deferred Acceptance, tối ưu toàn cục (engine), thứ tự xếp hạng tại mỗi JD và số cặp bất ổn định lấy từ engine của `apps/api/src/modules/allocation/domain/` qua `engine_runner/run_da.mjs`.
+- Tối ưu toàn cục (engine) là thuật toán GĐ7 của đợt chọn `GLOBAL_OPTIMIZATION` (US-5.9): kết quả qua `checkOptimality`, tổng S_final bằng tối ưu của ILP ở mọi kịch bản (lệch thì thực nghiệm dừng). Hai phương án có thể khác cặp khi nhiều lời giải cùng tổng.
 
 ## Nguyện vọng thực tế theo mức lệch
 
@@ -51,22 +52,27 @@
 | 0.0 | Tự do ứng tuyển | 58.3% | 84.1% | 54.7% | 31.6% | 54.7% | 3.740 | 821.6 | 21205.6 |
 | 0.0 | Tham lam theo cặp | 95.0% | 99.6% | 89.2% | 28.5% | 89.2% | 0.149 | 232.6 | 32735.5 |
 | 0.0 | Tối ưu toàn cục (ILP) | 100.0% | 100.0% | 93.9% | 30.2% | 93.9% | 0.056 | 300.8 | 34358 |
+| 0.0 | Tối ưu toàn cục (engine) | 100.0% | 100.0% | 93.9% | 30.2% | 93.9% | 0.056 | 300.8 | 34358 |
 | 0.2 | Deferred Acceptance | 93.8% | 99.2% | 88.0% | 56.1% | 88.0% | 0.175 | 0 | 30969.3 |
 | 0.2 | Tự do ứng tuyển | 62.9% | 87.2% | 59.0% | 30.2% | 59.0% | 5.788 | 761.2 | 22498.2 |
 | 0.2 | Tham lam theo cặp | 92.0% | 98.7% | 86.3% | 28.5% | 86.3% | 0.205 | 177.4 | 31564 |
 | 0.2 | Tối ưu toàn cục (ILP) | 100.0% | 100.0% | 93.8% | 30.7% | 93.8% | 0.057 | 272.8 | 33977.8 |
+| 0.2 | Tối ưu toàn cục (engine) | 100.0% | 100.0% | 93.8% | 30.7% | 93.8% | 0.057 | 272.8 | 33977.8 |
 | 0.4 | Deferred Acceptance | 87.0% | 95.8% | 81.6% | 45.6% | 81.6% | 0.280 | 0 | 28821.1 |
 | 0.4 | Tự do ứng tuyển | 66.9% | 90.2% | 62.8% | 29.5% | 62.8% | 9.376 | 769 | 23140.5 |
 | 0.4 | Tham lam theo cặp | 85.6% | 95.7% | 80.3% | 25.7% | 80.3% | 0.283 | 128.2 | 29176.5 |
 | 0.4 | Tối ưu toàn cục (ILP) | 97.7% | 99.8% | 91.7% | 29.1% | 91.7% | 0.110 | 238.4 | 32410.4 |
+| 0.4 | Tối ưu toàn cục (engine) | 97.7% | 99.8% | 91.7% | 29.1% | 91.7% | 0.110 | 238.4 | 32410.4 |
 | 0.6 | Deferred Acceptance | 79.1% | 92.5% | 74.2% | 34.3% | 74.2% | 0.341 | 0 | 26059.3 |
 | 0.6 | Tự do ứng tuyển | 66.1% | 90.0% | 62.0% | 26.4% | 62.0% | 12.893 | 802.4 | 22256.8 |
 | 0.6 | Tham lam theo cặp | 77.7% | 91.4% | 72.8% | 22.2% | 72.8% | 0.349 | 84.4 | 26137.6 |
 | 0.6 | Tối ưu toàn cục (ILP) | 87.0% | 96.3% | 81.6% | 24.9% | 81.6% | 0.268 | 141.4 | 28729.8 |
+| 0.6 | Tối ưu toàn cục (engine) | 87.0% | 96.3% | 81.6% | 24.9% | 81.6% | 0.268 | 141.4 | 28729.8 |
 | 0.8 | Deferred Acceptance | 58.6% | 74.3% | 55.0% | 22.0% | 55.0% | 0.470 | 0 | 19438.4 |
 | 0.8 | Tự do ứng tuyển | 53.9% | 74.0% | 50.5% | 19.2% | 50.5% | 16.784 | 885 | 17839.7 |
 | 0.8 | Tham lam theo cặp | 58.0% | 74.0% | 54.4% | 17.0% | 54.4% | 0.469 | 35.6 | 19407.1 |
 | 0.8 | Tối ưu toàn cục (ILP) | 62.1% | 78.4% | 58.2% | 17.4% | 58.2% | 0.450 | 55.4 | 20735.2 |
+| 0.8 | Tối ưu toàn cục (engine) | 62.1% | 78.5% | 58.2% | 17.3% | 58.2% | 0.450 | 55.6 | 20735.2 |
 
 Trạng thái bộ giải của tối ưu toàn cục: mọi kịch bản `OPTIMAL`.
 

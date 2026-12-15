@@ -21,7 +21,7 @@ import path from 'node:path';
 import { allocationRounds, campaigns, matchResults, nominations, notifications, preferences } from '../../src/db/schema/index.js';
 import type { AllocationInputSnapshot } from '../../src/modules/allocation/domain/index.js';
 import { AllocationResultsService } from '../../src/modules/assessment/index.js';
-import { ALLOCATION_ENGINE, type AllocationEngine, AllocationRoundService } from '../../src/modules/allocation/index.js';
+import { ALLOCATION_ENGINES, type AllocationEngines, AllocationRoundService } from '../../src/modules/allocation/index.js';
 import { PreferenceAllocationService } from '../../src/modules/matching/index.js';
 import { REDIS } from '../../src/redis/redis.module.js';
 import {
@@ -185,7 +185,7 @@ describe('GĐ7 allocation rounds (US-5.2)', () => {
   it('GĐ7 unstable result is rolled back', async () => {
     const seed = await seedAllocationCampaign(t.db, { quotas: PRD_QUOTAS, students: PRD_STUDENTS });
     // AC-4: a faulty engine through DI: nobody is nominated, so every NV1 is a blocking pair.
-    const engine = t.app.get<AllocationEngine>(ALLOCATION_ENGINE);
+    const engine = t.app.get<AllocationEngines>(ALLOCATION_ENGINES).DEFERRED_ACCEPTANCE;
     jest.spyOn(engine, 'allocate').mockImplementationOnce((input) => ({
       held: new Map([...input.capacity.keys()].map((jd) => [jd, []])),
       unassigned: [...input.preferences.keys()],
@@ -198,6 +198,88 @@ describe('GĐ7 allocation rounds (US-5.2)', () => {
     expect(await roundsOf(seed.campaignId)).toEqual([]);
     expect(await nominationsOf(seed.campaignId)).toEqual([]);
     expect(await redis.get(`lock:allocation:${seed.campaignId}`)).toBeNull();
+  });
+
+  it('GĐ7 global assignment (US-5.9): max Σ S_final, replayed by the algorithm of its snapshot; prices only for the center', async () => {
+    // Global_Assignment_Optimization_CV_JD.md › 8: Backend = 2, Data = 1; Backend is everyone's NV1.
+    const lan = { prefs: [{ jd: 0, sFinal: 90, sTest: 90 }, { jd: 1, sFinal: 85, sTest: 85 }] };
+    const minh = { prefs: [{ jd: 0, sFinal: 88, sTest: 88 }, { jd: 1, sFinal: 40, sTest: 40 }] };
+    const hoa = { prefs: [{ jd: 0, sFinal: 75, sTest: 75 }, { jd: 1, sFinal: 45, sTest: 45 }] };
+    const tuan = { prefs: [{ jd: 0, sFinal: 70, sTest: 70 }, { jd: 1, sFinal: 50, sTest: 50 }] };
+    const seed = await seedAllocationCampaign(t.db, {
+      quotas: [2, 1],
+      students: [lan, minh, hoa, tuan],
+      algorithm: 'GLOBAL_OPTIMIZATION',
+    });
+    const [LAN, MINH, HOA, TUAN] = seed.studentIds as [number, number, number, number];
+    const [backend, data] = seed.jdIds as [number, number];
+
+    const view = roundOf(await run(seed.campaignId).expect(201));
+    expect(view.algorithm).toBe('GLOBAL_OPTIMIZATION');
+    expect(holdersOf(view, backend)).toEqual([MINH, HOA]);
+    expect(holdersOf(view, data)).toEqual([LAN]);
+    // 248 where Deferred Acceptance gives 228 (Lan, Minh at Backend; Tuấn at Data).
+    expect(view.totals).toEqual({ optimal: 248, current: 248 });
+    expect(view.warnings).toEqual([]);
+    expect(view.unassigned).toEqual([
+      expect.objectContaining({
+        studentId: TUAN,
+        preferences: [
+          expect.objectContaining({ jdId: backend, reason: 'GLOBAL_OPTIMUM' }),
+          expect.objectContaining({ jdId: data, reason: 'GLOBAL_OPTIMUM' }),
+        ],
+      }),
+    ]);
+
+    const service = t.app.get(AllocationRoundService);
+    const [round] = await roundsOf(seed.campaignId);
+    expect(round!.configSnapshot).toMatchObject({ config: { allocation_algorithm: 'GLOBAL_OPTIMIZATION' } });
+    expect(await service.replayRound(round!.id)).toMatchObject({ matches: true });
+
+    // NFR-4: the center sees what Lan at Backend would cost the campaign.
+    const explanation = AllocationExplanationSchema.parse(
+      (await center.agent.get(api(`allocation-rounds/${round!.id}/students/${LAN}/explanation`)).expect(200)).body,
+    );
+    // Lan at Backend is the Deferred Acceptance result: 228 against 248.
+    expect(explanation.items).toEqual([expect.objectContaining({ jdId: backend, reason: 'GLOBAL_OPTIMUM', sFinal: 90, loss: 20 })]);
+    // AC-7: a manual adjustment shows the total below the optimum, never a blocking pair.
+    const hoaNomination = (await nominationsOf(seed.campaignId)).find((n) => n.studentId === HOA)!;
+    const adjusted = roundOf(await patch(view.id, view.rowVersion, [{ op: 'remove', nominationId: hoaNomination.id, reason: 'Thử điều chỉnh' }]).expect(200));
+    expect(adjusted.totals).toEqual({ optimal: 248, current: 173 });
+    expect(adjusted.warnings).toEqual([]);
+    await publish(adjusted.id, adjusted.rowVersion).expect(200);
+    const student = await t.loginAs('STUDENT', { studentId: LAN });
+    const mine = await student.agent.get(api('me/allocation-results')).expect(200);
+    expect(MyAllocationResultsSchema.parse(mine.body).items).toEqual([
+      expect.objectContaining({
+        nomination: expect.objectContaining({ jdId: data }) as unknown,
+        // Backend has the seat the adjustment freed: only the adjustment keeps Lan out.
+        preferences: [expect.objectContaining({ jdId: backend, reason: 'MANUAL_ADJUSTMENT', sFinal: 90 })],
+      }),
+    ]);
+    expect(JSON.stringify(mine.body)).not.toContain('loss');
+
+    // BR-17: a snapshot written before US-5.9 names no algorithm and replays with Deferred Acceptance,
+    // which does not give this round's nominations.
+    await t.db
+      .update(allocationRounds)
+      .set({ configSnapshot: sql`jsonb_set(${allocationRounds.configSnapshot}, '{config}', (${allocationRounds.configSnapshot} -> 'config') - 'allocation_algorithm')` })
+      .where(eq(allocationRounds.id, round!.id));
+    expect(await service.replayRound(round!.id)).toMatchObject({ matches: false });
+  });
+
+  it('GĐ7 global assignment without proof of optimality is rolled back (US-5.9)', async () => {
+    const seed = await seedAllocationCampaign(t.db, { quotas: PRD_QUOTAS, students: PRD_STUDENTS, algorithm: 'GLOBAL_OPTIMIZATION' });
+    // AC-4: an engine that returns no prices proves nothing.
+    const engines = t.app.get<AllocationEngines>(ALLOCATION_ENGINES);
+    jest.spyOn(engines.GLOBAL_OPTIMIZATION, 'allocate').mockImplementationOnce((input) => engines.DEFERRED_ACCEPTANCE.allocate(input));
+    const response = await run(seed.campaignId).expect(500);
+    expect(errorOf(response).code).toBe('ALLOCATION_NOT_OPTIMAL');
+    expect(detailsOf<{ violations: unknown[] }>(response).violations).toContainEqual(
+      expect.objectContaining({ type: 'UNDERPRICED_PAIR' }),
+    );
+    expect(await roundsOf(seed.campaignId)).toEqual([]);
+    expect(await nominationsOf(seed.campaignId)).toEqual([]);
   });
 
   it('GĐ7 concurrent runs: one 409, lock released after', async () => {

@@ -1,7 +1,7 @@
 // A campaign ready for an allocation round (US-5.2): JDs with a bank, students with a confirmed CV,
 // a scored match result, graded preferences and published tests, written straight to the tables so
 // the 500 × 50 seed of NFR-8 stays quick. Times are real (the service reads `Clock`).
-import type { ApplicationStatus } from '@srm/shared';
+import type { AllocationAlgorithm, ApplicationStatus } from '@srm/shared';
 import { eq } from 'drizzle-orm';
 import { examAnswers, examSessions, questionBanks, questions } from '../../src/db/schema/index.js';
 import type { Database } from '../../src/db/types.js';
@@ -60,13 +60,15 @@ export interface SeedOptions {
   status?: 'ALLOCATION_REVIEW' | 'TESTING';
   /** Gives the first session of JD 0 an essay graded by `GRADER_MODEL` / `GRADER_PROMPT` (BR-17). */
   graderRun?: boolean;
+  /** Deferred Acceptance by default, so the cases written before US-5.9 keep their meaning. */
+  algorithm?: AllocationAlgorithm;
 }
 
 export async function seedAllocationCampaign(db: Database, options: SeedOptions): Promise<AllocationSeed> {
   const now = Date.now();
   const campaign = await createCampaign(db, {
     status: options.status ?? 'ALLOCATION_REVIEW',
-    config: { target: TEST_CAMPAIGN_TARGET, k: options.k ?? 1 },
+    config: { target: TEST_CAMPAIGN_TARGET, k: options.k ?? 1, allocation_algorithm: options.algorithm ?? 'DEFERRED_ACCEPTANCE' },
   });
   const company = await createCompany(db);
   const jds = [];

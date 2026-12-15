@@ -71,8 +71,8 @@ function facts(overrides: Partial<CloseReportFacts> = {}): CloseReportFacts {
       [5, { studentCode: 'SV04', fullName: 'Võ Em', major: 'HTTT' }],
     ]),
     rounds: [
-      { roundNo: 1, publishedAt: at(12), blockingPairs: 0, aiProvenance: [{ model: 'gemini-3.8-flash', promptVersion: 'matching/v1' }], systemVersion: '0.36.0' },
-      { roundNo: 2, publishedAt: at(21), blockingPairs: 1, aiProvenance: [{ model: 'gemini-3.8-flash', promptVersion: 'matching/v1' }], systemVersion: '0.36.0' },
+      { roundNo: 1, publishedAt: at(12), blockingPairs: 0, aiProvenance: [{ model: 'gemini-3.8-flash', promptVersion: 'matching/v1' }], systemVersion: '0.36.0', algorithm: 'DEFERRED_ACCEPTANCE', totalSFinal: 312.5 },
+      { roundNo: 2, publishedAt: at(21), blockingPairs: 1, aiProvenance: [{ model: 'gemini-3.8-flash', promptVersion: 'matching/v1' }], systemVersion: '0.36.0', algorithm: 'GLOBAL_OPTIMIZATION', totalSFinal: 80 },
     ],
     rejectionSummary: null,
     ...overrides,
@@ -96,6 +96,8 @@ describe('close report (US-6.5)', () => {
     expect(metric(report, 'NOMINATIONS_PER_QUOTA_STDDEV')).toEqual({ kind: 'DECIMAL', value: 0.5, fractionDigits: 3 });
     expect(metric(report, 'BLOCKING_PAIRS_R1')).toEqual({ kind: 'COUNT', value: 0 });
     expect(metric(report, 'BLOCKING_PAIRS_R2')).toEqual({ kind: 'COUNT', value: 1 });
+    expect(metric(report, 'TOTAL_S_FINAL_R1')).toEqual({ kind: 'DECIMAL', value: 312.5, fractionDigits: 2 });
+    expect(report.metrics.find((m) => m.key === 'TOTAL_S_FINAL_R2')?.label).toContain('Tối ưu');
     expect(metric(report, 'CAMPAIGN_DURATION')).toEqual({ kind: 'DAYS', value: 24.5 });
     expect(metric(report, 'PHASE_DURATION_INTAKE')).toEqual({ kind: 'DAYS', value: 4 });
     expect(metric(report, 'PHASE_DURATION_SUPPLEMENTARY')).toEqual({ kind: 'DAYS', value: 5.5 });

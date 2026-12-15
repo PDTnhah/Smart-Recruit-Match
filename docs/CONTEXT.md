@@ -83,6 +83,7 @@
 - D74 · Tài khoản tự phục vụ (US-1.12…1.15): SV vào bằng import danh sách + link kích hoạt, học vụ chỉ Trung tâm sửa (không tính lại S_cv), HR sửa hồ sơ công ty trừ tên, đổi/quên mật khẩu thu hồi mọi phiên, ADMIN khóa tài khoản
 - D75 · Tự khóa ngân hàng câu hỏi khi hết hạn chọn NV (US-4.14): khóa nếu mỗi ô đủ câu cho một đề, thử một lần, nhắc Trung tâm trước hạn (sửa D50)
 - D76 · Thêm US-5.8: màn Ứng viên được đề cử và Phỏng vấn của HR gộp mọi JD công ty, chọn theo đợt; route `/api/hr/*`
+- D77 · Thêm US-5.9: phân bổ bằng tối ưu phân công toàn cục (GAO, max Σ S_final, bỏ qua thứ tự NV), chọn theo đợt; min-cost flow TS thuần, chứng chỉ đối ngẫu thay `checkStability` (sửa D7, AD-7)
 
 ---
 
@@ -2952,3 +2953,25 @@ Lúc điều tra còn thấy hai lỗi khác, không gây ra sự cố này:
 **Impact**: EPIC-5 thêm US-5.8; ARCH › API thêm ba route đọc của HR; web cổng HR.
 
 **Date**: 2026-12-10
+
+### D77. Phân bổ bằng tối ưu phân công toàn cục (GAO), chọn theo đợt (US-5.9) (thêm story; sửa D7, AD-7)
+
+**Context**: GĐ7 phân bổ bằng Deferred Acceptance (D7, AD-7). Bản ILP chỉ là phương án đối chứng trong `simulation/`. Ở kịch bản skew-sweep (500 SV × 50 JD, skew 0), ILP xếp được nhiều SV hơn (93,9% so với 90,2%) và lấp đầy 100% sức chứa, nhưng tỷ lệ vào NV1 chỉ 30% (DA là 65%) và có khoảng 300 cặp bất ổn định. Người dùng muốn dùng tối ưu toàn cục, theo tài liệu [Global_Assignment_Optimization_CV_JD.md](Global_Assignment_Optimization_CV_JD.md).
+
+**Decision** (người dùng chốt ngày 2026-12-15): thêm US-5.9 (EPIC-5, 8 điểm).
+- Tham số `allocation_algorithm` của đợt (`DEFERRED_ACCEPTANCE` | `GLOBAL_OPTIMIZATION`), mặc định GAO cho đợt mới, khóa từ `PREFERENCE_SELECTION`. Migration gán DA cho đợt đã có.
+- GAO: `max Σ S_final` trên các cặp NV đã qua BR-07, không xét thứ tự NV; mỗi SV ≤ 1 JD, mỗi JD ≤ C_j; hòa thì ưu tiên tổng S_test; SV bị hạ ưu tiên (BR-16) xếp ở pha hai. Hai lời giải bằng nhau cả hai tổng thì chọn theo thứ tự cố định của nút (mã SV nội bộ, mã JD), không theo chuỗi phá hòa đầy đủ của PRD, vì các tiêu chí sau (GPA, giờ nộp, mã SV) không cộng thành tổng được; kết quả vẫn tất định (ngoại lệ của Nguyên tắc 9 cho vòng GAO).
+- Solver là min-cost flow viết bằng TS thuần trong `allocation/domain/`, không thêm thư viện. Kết quả kiểm bằng chứng chỉ đối ngẫu (`checkOptimality`) thay cho `checkStability` ở vòng GAO.
+- DA giữ lại để replay vòng cũ (thuật toán đọc từ `configSnapshot`, thiếu thì DA) và làm phương án đối chứng.
+
+**Rationale**: Trung tâm toàn quyền phân bổ thực tập, nên tổng mức phù hợp và số SV được xếp quan trọng hơn tính ổn định. Min-cost flow trên đồ thị thưa là cách giải chính xác bài toán Hungary có JD nhiều ghế, tất định, đủ nhanh cho NFR-8. Giá đối ngẫu cho một chứng chỉ kiểm được; lời giải thích thay cho "JD đầy, người điểm cao hơn" là mức giảm tổng S_final khi ép một cặp, tính chính xác bằng cách giải lại.
+
+**Alternatives considered**:
+- Gợi ý GAO trên ma trận S_cv ở GĐ4: người dùng không chọn.
+- Cộng điểm theo thứ tự NV vào hàm mục tiêu: người dùng muốn bỏ qua NV.
+- Ổn định có tổng điểm lớn nhất (LP): cần thư viện, khó hơn.
+- Ràng buộc tối thiểu m_j mỗi JD: để sau.
+
+**Impact**: Nguyên tắc 9 (AGENTS) và AD-7 đổi: "gọi `checkStability()` (DA) hoặc `checkOptimality()` (GAO)". Đợt GAO mất tính ổn định và thứ tự NV không còn tác dụng; màn chọn NV phải báo cho SV. Lý do giải thích mới `GLOBAL_OPTIMUM`. Báo cáo đóng đợt coi số cặp bất ổn định là chỉ số. Mô phỏng đối chiếu engine với CP-SAT. PRD › *Thuật toán phân bổ*, bảng tham số, FR-26; ARCH › *Allocation Engine*.
+
+**Date**: 2026-12-15

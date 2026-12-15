@@ -1,3 +1,4 @@
+import type { AllocationAlgorithm } from '@srm/shared';
 import { CircleAlert } from 'lucide-react';
 import { Alert, AlertAction, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -11,15 +12,19 @@ import { formatScore, outcomeText } from './labels';
 /**
  * "Vì sao không vào được A?" for the center (NFR-4, US-5.2 AC-13, DESIGN.md §6 `sheet`): each NV
  * the student ranked above their result, the reason, and the figures behind it, including the
- * lowest score the JD kept. Students see the same reasons without other students' figures.
+ * lowest score the JD kept. Students see the same reasons without other students' figures. A
+ * global-assignment round (US-5.9) explains every NV but the one held, with what holding the student
+ * there would cost the campaign's total S_final.
  */
 export function ExplanationSheet({
   roundId,
+  algorithm,
   studentId,
   nominatedTitle,
   onClose,
 }: {
   roundId: number;
+  algorithm: AllocationAlgorithm;
   /** Null closes the sheet. */
   studentId: number | null;
   /** Title of the JD the student holds now, if any. */
@@ -51,7 +56,13 @@ export function ExplanationSheet({
       </Alert>
     );
   } else if (data!.items.length === 0) {
-    body = <p className="text-sm text-muted-foreground">Sinh viên được đề cử vào nguyện vọng 1: không có nguyện vọng nào xếp trên để giải thích.</p>;
+    body = (
+      <p className="text-sm text-muted-foreground">
+        {algorithm === 'GLOBAL_OPTIMIZATION'
+          ? 'Sinh viên được đề cử vào nguyện vọng duy nhất còn xét: không có nguyện vọng nào khác để giải thích.'
+          : 'Sinh viên được đề cử vào nguyện vọng 1: không có nguyện vọng nào xếp trên để giải thích.'}
+      </p>
+    );
   } else {
     body = (
       <ol className="flex flex-col gap-4">
@@ -68,6 +79,13 @@ export function ExplanationSheet({
               {item.lowestHeld &&
                 ` · thấp nhất được giữ: ${item.lowestHeld.studentCode} (${formatScore(item.lowestHeld.sFinal)})`}
             </span>
+            {item.loss !== null && (
+              <span className="text-muted-foreground tabular-nums">
+                {item.loss === 0
+                  ? 'Xếp vào JD này cho cùng tổng S_final của đợt.'
+                  : `Xếp vào JD này làm tổng S_final của đợt giảm ${formatScore(item.loss)} điểm.`}
+              </span>
+            )}
           </li>
         ))}
       </ol>

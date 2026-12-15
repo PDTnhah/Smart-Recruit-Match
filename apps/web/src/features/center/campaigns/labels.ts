@@ -160,6 +160,15 @@ export const OFFER_DECLINE_POLICY_LABELS: Record<OfferDeclinePolicy, string> = {
   EXCLUDE: 'Không xét ở các vòng còn lại',
 };
 
+export { ALLOCATION_ALGORITHM_LABELS } from '@srm/shared';
+
+/** US-5.9 (CONTEXT D77): the engine of GĐ7, locked from preference selection on. */
+export const ALLOCATION_ALGORITHM_FIELD = {
+  label: 'Thuật toán phân bổ',
+  description:
+    'Tối ưu toàn cục: tổng S_final của cả đợt lớn nhất, không xét thứ tự nguyện vọng, có thể có cặp bất ổn định. Trì hoãn chấp nhận: ưu tiên nguyện vọng cao hơn, kết quả ổn định. Không đổi được từ giai đoạn chọn nguyện vọng.',
+} as const;
+
 export const OFFER_DECLINE_POLICY_FIELD = {
   label: 'Khi sinh viên từ chối hoặc quá hạn trả lời lời mời',
   description: 'Áp dụng ở các vòng bổ sung của đợt. Mặc định: xếp sau mọi sinh viên khác.',

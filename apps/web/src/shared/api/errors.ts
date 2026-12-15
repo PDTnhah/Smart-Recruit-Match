@@ -87,6 +87,7 @@ const MESSAGES: Record<ApiErrorCode, string> = {
     'Chưa chạy được phân bổ vì còn bài test chưa có điểm cuối, còn trong hạn phúc khảo hoặc chưa có kết quả phù hợp theo bộ luật hiện tại.',
   ALLOCATION_ROUND_PUBLISHED: 'Vòng phân bổ đã được công bố nên không chạy lại hay điều chỉnh được nữa.',
   ALLOCATION_UNSTABLE: 'Kết quả phân bổ không qua bước kiểm tra ổn định nên chưa được lưu. Báo quản trị hệ thống.',
+  ALLOCATION_NOT_OPTIMAL: 'Kết quả phân bổ không qua bước kiểm tra tối ưu nên chưa được lưu. Báo quản trị hệ thống.',
   NOMINATION_NOT_ELIGIBLE: 'Sinh viên chưa đủ điều kiện để được đề cử vào JD này (điều kiện cứng, ngưỡng điểm hoặc không phải nguyện vọng).',
   NOMINATION_OVER_CAPACITY: 'JD đã đủ số đề cử của vòng. Bớt một đề cử của JD này trước khi thêm người khác.',
   NOMINATION_STUDENT_ACTIVE: 'Sinh viên này đã có một đề cử đang chạy. Mỗi sinh viên chỉ có một đề cử tại một thời điểm.',

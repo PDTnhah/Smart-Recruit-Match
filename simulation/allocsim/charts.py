@@ -1,7 +1,7 @@
 """Charts of an experiment (US-6.4 AC-10, AC-11): static PNGs for the thesis report.
 
-Four methods in categorical slots 1-4 (validated for adjacent pairs: CVD ΔE 11.8, normal 23.8);
-three of them sit below 3:1 contrast on white, so each method also has its own marker shape and
+Five methods in categorical slots 1-5 (validated for adjacent pairs: CVD ΔE 11.8, normal 20.5);
+four of them sit below 3:1 contrast on white, so each method also has its own marker shape and
 the numbers are in report.md. Every figure carries the scenario id and the config hash.
 """
 
@@ -16,24 +16,33 @@ from matplotlib.ticker import PercentFormatter  # noqa: E402
 
 from allocsim.metrics import METRICS  # noqa: E402
 
-METHODS = ("deferred_acceptance", "free_application", "greedy_pairs", "global_optimum")
+METHODS = (
+    "deferred_acceptance",
+    "free_application",
+    "greedy_pairs",
+    "global_optimum",
+    "global_assignment",
+)
 LABELS = {
     "deferred_acceptance": "Deferred Acceptance",
     "free_application": "Tự do ứng tuyển",
     "greedy_pairs": "Tham lam theo cặp",
     "global_optimum": "Tối ưu toàn cục (ILP)",
+    "global_assignment": "Tối ưu toàn cục (engine)",
 }
 COLORS = {
     "deferred_acceptance": "#257de0",
     "free_application": "#f47230",
     "greedy_pairs": "#00b894",
     "global_optimum": "#f2a600",
+    "global_assignment": "#ee7fac",
 }
 MARKERS = {
     "deferred_acceptance": "o",
     "free_application": "s",
     "greedy_pairs": "^",
     "global_optimum": "D",
+    "global_assignment": "v",
 }
 TITLES = {
     "fill_rate_capacity": "Tỷ lệ lấp đầy (theo C_j)",
@@ -157,12 +166,12 @@ def draw(
                 labels,
                 loc="lower center",
                 bbox_to_anchor=(0.5, 0.05),
-                ncol=4,
+                ncol=3,
                 frameon=False,
                 fontsize=8,
                 labelcolor=TEXT,
             )
-        fig.tight_layout(rect=(0, 0.12 if sweep else 0.04, 1, 1))
+        fig.tight_layout(rect=(0, 0.16 if sweep else 0.04, 1, 1))
         _caption(fig, scenario_id, config_hash, note)
         name = f"{metric}.png"
         fig.savefig(out_dir / name, metadata={"Software": None})
@@ -175,7 +184,9 @@ def draw(
         _style(ax, metric)
     handles, labels = axes.flat[0].get_legend_handles_labels()
     if sweep:
-        fig.legend(handles, labels, loc="upper center", ncol=4, frameon=False, labelcolor=TEXT)
+        fig.legend(
+            handles, labels, loc="upper center", ncol=len(METHODS), frameon=False, labelcolor=TEXT
+        )
     fig.tight_layout(rect=(0, 0.03, 1, 0.95 if sweep else 1))
     _caption(fig, scenario_id, config_hash, note)
     fig.savefig(out_dir / "overview.png", metadata={"Software": None})

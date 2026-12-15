@@ -12,7 +12,7 @@ import {
 import { SKILL_ZONES } from '../contracts/skills.js';
 import { APPLICATION_STATES } from '../states/application.js';
 import { CAMPAIGN_STATES } from '../states/campaign.js';
-import { PREFERENCES_MAX } from './campaign.js';
+import { ALLOCATION_ALGORITHMS, PREFERENCES_MAX } from './campaign.js';
 import type { ApiErrorCode } from './errors.js';
 import { WORK_MODES } from './job-description.js';
 
@@ -335,6 +335,8 @@ export const ShortlistCampaignSchema = z.object({
   preferenceEnd: z.iso.datetime({ offset: true }).nullable(),
   nNv: recordId(),
   requireFullPreferences: z.boolean(),
+  /** GLOBAL_OPTIMIZATION: the order of preferences does not change the allocation (US-5.9 AC-8). */
+  allocationAlgorithm: z.enum(ALLOCATION_ALGORITHMS),
   /** In PREFERENCE_SELECTION and before `preference_end` by the server clock (AC-9). */
   editable: z.boolean(),
 });

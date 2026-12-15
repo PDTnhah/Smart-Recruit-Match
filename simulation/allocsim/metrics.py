@@ -2,7 +2,7 @@
 
 PRD › Chỉ số đánh giá hệ thống, row *Phân bổ*.
 
-One function, `measure`, for all four methods. The definitions live in `DEFINITIONS`, which every
+One function, `measure`, for every method. The definitions live in `DEFINITIONS`, which every
 report prints next to the numbers.
 """
 

@@ -52,6 +52,21 @@ export function buildCompareAt(rankKeys: ReadonlyMap<JdId, ReadonlyMap<StudentId
   };
 }
 
+/**
+ * `rankKeyAt` of the global assignment (US-5.9) from the same rank keys, checked as `buildCompareAt`
+ * checks them. Throws `InvalidAllocationInputError` when called for a pair with no key.
+ */
+export function buildRankKeyAt(
+  rankKeys: ReadonlyMap<JdId, ReadonlyMap<StudentId, RankKey>>,
+): (jd: JdId, student: StudentId) => RankKey {
+  validateRankKeys(rankKeys);
+  return (jd, student) => {
+    const key = rankKeys.get(jd)?.get(student);
+    if (!key) throw new InvalidAllocationInputError(`no rank key for student ${student} at JD ${jd}`);
+    return key;
+  };
+}
+
 function validateRankKeys(rankKeys: ReadonlyMap<JdId, ReadonlyMap<StudentId, RankKey>>): void {
   const codeOf = new Map<StudentId, string>();
   const studentOf = new Map<string, StudentId>();

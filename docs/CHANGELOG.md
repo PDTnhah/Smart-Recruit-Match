@@ -15,6 +15,26 @@ Lịch sử phát hành của Smart Recruit Match. Mỗi commit ship code tăng 
 
 ---
 
+## [0.46.0] — 2026-12-15 — Phân bổ bằng tối ưu phân công toàn cục, chọn theo đợt — v0.46.0
+
+US-5.9 (FR-26, FR-27, NFR-4). Trung tâm chọn thuật toán phân bổ GĐ7 cho từng đợt: tối ưu phân công toàn cục (mặc định cho đợt mới, tổng S_final lớn nhất, không xét thứ tự nguyện vọng) hoặc Deferred Acceptance ([CONTEXT D77](CONTEXT.md)). Có migration `0056_allocation_algorithm`: mọi đợt đã có giữ Deferred Acceptance.
+
+### Added
+- Tham số đợt `allocation_algorithm` (`GLOBAL_OPTIMIZATION` | `DEFERRED_ACCEPTANCE`), không đổi được từ giai đoạn chọn nguyện vọng; ô chọn kèm mô tả đánh đổi ở form tham số đợt.
+- Engine `globalAssignment` (TS thuần, không thêm thư viện): bài toán phân công có JD nhiều ghế, trọng số `(S_final, S_test)`, hai pha cho SV bị hạ ưu tiên (BR-16). Mỗi vòng được kiểm bằng chứng chỉ đối ngẫu `checkOptimality`; sai thì không lưu gì (`500 ALLOCATION_NOT_OPTIMAL`).
+- Màn dự thảo vòng: tên thuật toán, tổng S_final; sau điều chỉnh tay thì cảnh báo tổng giảm bao nhiêu so với tối ưu (vòng tối ưu toàn cục không cảnh báo cặp bất ổn định).
+- Lý do mới `GLOBAL_OPTIMUM`. Trung tâm thấy mức giảm tổng S_final nếu buộc xếp SV vào JD đó (tính chính xác bằng cách giải lại); SV chỉ thấy lý do và điểm của mình.
+- Báo cáo đóng đợt: chỉ số `TOTAL_S_FINAL_R{n}` kèm thuật toán của vòng.
+- Mô phỏng: phương án "Tối ưu toàn cục (engine)"; thực nghiệm dừng nếu tổng S_final của engine khác tối ưu của CP-SAT. Kết quả `prd-example`, `skew-sweep` chạy lại.
+
+### Changed
+- `replayRound` dùng thuật toán ghi trong snapshot của vòng; snapshot cũ không có khóa thì chạy lại bằng Deferred Acceptance (BR-17).
+- Màn chọn nguyện vọng của đợt tối ưu toàn cục báo thứ tự nguyện vọng không ảnh hưởng kết quả, thay lời bảo đảm của Deferred Acceptance. Màn kết quả của SV giải thích mọi nguyện vọng khác, không chỉ nguyện vọng xếp trên.
+- `GET /api/me/shortlist` (`campaign.allocationAlgorithm`), `GET /api/me/allocation-results` (`algorithm`), dự thảo vòng (`algorithm`, `totals`), giải thích (`loss`) trả thêm trường.
+- Định nghĩa chỉ số cặp bất ổn định trong báo cáo đóng đợt không còn hứa bằng 0.
+
+---
+
 ## [0.45.0] — 2026-12-11 — Màn Ứng viên được đề cử và Phỏng vấn của HR theo đợt — v0.45.0
 
 US-5.8 (FR-28 – FR-31). Hai mục menu "Ứng viên được đề cử" và "Phỏng vấn" của cổng HR thành màn thật: gộp mọi JD của công ty trong một đợt HR chọn ([CONTEXT D76](CONTEXT.md)). Không có migration.

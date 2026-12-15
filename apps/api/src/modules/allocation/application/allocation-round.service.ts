@@ -15,6 +15,7 @@ import {
   AllocationNotReadyError,
   type AllocationPendingItem,
   AllocationRoundPublishedError,
+  AllocationNotOptimalError,
   AllocationUnstableError,
   CampaignPhaseMismatchError,
   EntityNotFoundError,
@@ -43,11 +44,11 @@ import { DEDUPE_KEYS, NotificationService, type PendingNotifications } from '../
 import { StudentService } from '../../student/index.js';
 import {
   type AllocationInputSnapshot,
+  algorithmOf,
   buildConfigSnapshot,
   buildInputSnapshot,
   type CandidatePair,
   canonicalJson,
-  checkStability,
   compareRankKeys,
   filterEligible,
   type SeatCount,
@@ -67,7 +68,7 @@ import {
   type StoredAdjustment,
 } from '../infrastructure/allocation-round.repository.js';
 import { ALLOCATION_AUDIT_ACTIONS, NOMINATION_ENTITY, ROUND_PUBLISHED_REASON } from './audit-actions.js';
-import { ALLOCATION_ENGINE, type AllocationEngine } from './engine.js';
+import { ALLOCATION_ENGINES, type AllocationEngines, verifyEngineResult } from './engine.js';
 import { AllocationViewService } from './allocation-view.service.js';
 import { roundCapacity, seatsByJd, waitingQueueOf } from './next-round.js';
 import { idsOf } from './round-view.js';
@@ -126,7 +127,7 @@ export class AllocationRoundService {
   constructor(
     @Inject(DRIZZLE) private readonly db: Database,
     @Inject(REDIS) private readonly redis: Redis,
-    @Inject(ALLOCATION_ENGINE) private readonly engine: AllocationEngine,
+    @Inject(ALLOCATION_ENGINES) private readonly engines: AllocationEngines,
     private readonly clock: Clock,
     private readonly repository: AllocationRoundRepository,
     private readonly views: AllocationViewService,
@@ -143,7 +144,8 @@ export class AllocationRoundService {
 
   /**
    * AC-1–AC-6: one run at a time per campaign (Redis lock, then the campaign row `FOR UPDATE`); in
-   * one transaction the inputs, BR-07, the engine, `checkStability`, the round and its nominations.
+   * one transaction the inputs, BR-07, the campaign's engine and its check (`checkStability` or
+   * `checkOptimality`, US-5.9), the round and its nominations.
    * A draft run again is replaced, only at the row version the caller saw (AC-11), so a stale page
    * cannot wipe newer adjustments. The lock is released whatever happens.
    */
@@ -154,8 +156,8 @@ export class AllocationRoundService {
     try {
       return await this.db.transaction((tx) => this.runInTx(tx, campaignId, request, actor));
     } catch (error) {
-      if (error instanceof AllocationUnstableError) {
-        this.logger.error(`campaign ${campaignId}: allocation result unstable: ${JSON.stringify(error.details)}`);
+      if (error instanceof AllocationUnstableError || error instanceof AllocationNotOptimalError) {
+        this.logger.error(`campaign ${campaignId}: allocation result refused: ${JSON.stringify(error.details)}`);
       }
       throw error;
     } finally {
@@ -163,11 +165,15 @@ export class AllocationRoundService {
     }
   }
 
-  /** BR-17 (AC-3): runs the engine again on the stored snapshot alone and compares with the stored result. */
+  /**
+   * BR-17 (AC-3): runs the round's own engine again (from its config snapshot, US-5.9) on the stored
+   * snapshot alone and compares with the stored result.
+   */
   async replayRound(roundId: number): Promise<ReplayReport> {
     const round = await this.repository.findRound(roundId);
     if (!round) throw new EntityNotFoundError(ROUND_ENTITY, roundId);
-    const replayed = toStoredResult(this.engine.allocate(snapshotToEngineInput(round.inputSnapshot)));
+    const engine = this.engines[algorithmOf(round.configSnapshot)];
+    const replayed = toStoredResult(engine.allocate(snapshotToEngineInput(round.inputSnapshot)));
     return { matches: canonicalJson(replayed) === canonicalJson(round.engineResult), original: round.engineResult, replayed };
   }
 
@@ -274,9 +280,14 @@ export class AllocationRoundService {
 
     const snapshot = await this.buildSnapshot(campaign, roundNo, candidates, sessionOf, supplementary);
     const input = snapshotToEngineInput(snapshot);
-    const result = this.engine.allocate(input);
-    const report = checkStability(input, result);
-    if (!report.ok) throw new AllocationUnstableError(campaignId, report.violations);
+    const algorithm = campaign.config.allocation_algorithm;
+    const result = this.engines[algorithm].allocate(input);
+    const violations = verifyEngineResult(algorithm, input, result);
+    if (violations.length > 0) {
+      throw algorithm === 'DEFERRED_ACCEPTANCE'
+        ? new AllocationUnstableError(campaignId, violations)
+        : new AllocationNotOptimalError(campaignId, violations);
+    }
 
     const content = {
       inputSnapshot: snapshot,

@@ -14,13 +14,16 @@ import type { AllocationJd } from '../../company/index.js';
 import type { StudentAllocationRecord } from '../../student/index.js';
 import {
   type AllocationInputSnapshot,
+  algorithmOf,
   checkStability,
   compareCodeUnits,
   explainOutcome,
   type JdId,
   type OutcomeItem,
+  type RoundEngine,
   type StudentId,
   snapshotToEngineInput,
+  totalSFinal,
 } from '../domain/index.js';
 import type { NominationRecord, RoundRecord } from '../infrastructure/allocation-round.repository.js';
 
@@ -62,6 +65,11 @@ export function heldOf(
   return held;
 }
 
+/** The engine the round ran and its own result, for `explainOutcome` (US-5.9). */
+export function engineOf(round: RoundRecord): RoundEngine {
+  return { algorithm: algorithmOf(round.configSnapshot), result: round.engineResult };
+}
+
 export function outcomeOf(item: OutcomeItem, jds: ReadonlyMap<number, AllocationJd>): AllocationPreferenceOutcome {
   const jd = jds.get(Number(item.jdId));
   return {
@@ -81,6 +89,7 @@ export function buildRoundView(
 ): AllocationRoundView {
   const snapshot = round.inputSnapshot;
   const held = heldOf(snapshot, nominations);
+  const engine = engineOf(round);
   const student = (id: number) => context.students.get(id) ?? UNKNOWN_STUDENT;
   const preferenceRankOf = new Map(snapshot.pairs.map((pair) => [`${pair.studentId}:${pair.jdId}`, pair.preferenceRank]));
 
@@ -123,7 +132,7 @@ export function buildRoundView(
         studentId,
         studentCode: student(studentId).studentCode,
         fullName: student(studentId).fullName,
-        preferences: explainOutcome(snapshot, held, String(studentId)).items.map((item) => outcomeOf(item, context.jds)),
+        preferences: explainOutcome(snapshot, held, String(studentId), engine).items.map((item) => outcomeOf(item, context.jds)),
       }),
     )
     .sort((a, b) => compareCodeUnits(a.studentCode, b.studentCode) || a.studentId - b.studentId);
@@ -143,7 +152,13 @@ export function buildRoundView(
       ...adjustment,
       studentCode: student(adjustment.studentId).studentCode,
     })),
-    warnings: stabilityWarnings(snapshot, held, student),
+    // A global-assignment round is not stable by design: its warning is the total below the optimum.
+    warnings: engine.algorithm === 'DEFERRED_ACCEPTANCE' ? stabilityWarnings(snapshot, held, student) : [],
+    algorithm: engine.algorithm,
+    totals:
+      engine.algorithm === 'GLOBAL_OPTIMIZATION'
+        ? { optimal: fromCenti(engine.result.objective?.sFinal ?? 0), current: fromCenti(totalSFinal(snapshot, held)) }
+        : null,
   };
 }
 
@@ -178,7 +193,9 @@ export function buildExplanation(
   studentId: number,
   context: RoundContext,
 ): AllocationExplanation {
-  const outcome = explainOutcome(round.inputSnapshot, heldOf(round.inputSnapshot, nominations), String(studentId));
+  const outcome = explainOutcome(round.inputSnapshot, heldOf(round.inputSnapshot, nominations), String(studentId), engineOf(round), {
+    withLoss: true,
+  });
   const record = context.students.get(studentId) ?? UNKNOWN_STUDENT;
   return {
     roundId: round.id,
@@ -194,6 +211,7 @@ export function buildExplanation(
       lowestHeld: item.lowestHeld
         ? { studentCode: item.lowestHeld.studentCode, sFinal: fromCenti(item.lowestHeld.sFinal) }
         : null,
+      loss: item.loss === null ? null : fromCenti(item.loss),
     })),
   };
 }

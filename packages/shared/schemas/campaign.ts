@@ -72,6 +72,19 @@ export const OFFER_DECLINE_POLICIES = ['DEMOTE', 'EXCLUDE'] as const;
 
 export type OfferDeclinePolicy = (typeof OFFER_DECLINE_POLICIES)[number];
 
+/**
+ * The engine of GĐ7 and GĐ10 (US-5.9, CONTEXT D77): the global assignment (largest total S_final,
+ * the order of preferences ignored) or Deferred Acceptance (students propose in NV order; stable).
+ */
+export const ALLOCATION_ALGORITHMS = ['GLOBAL_OPTIMIZATION', 'DEFERRED_ACCEPTANCE'] as const;
+
+export type AllocationAlgorithm = (typeof ALLOCATION_ALGORITHMS)[number];
+
+export const ALLOCATION_ALGORITHM_LABELS: Readonly<Record<AllocationAlgorithm, string>> = {
+  GLOBAL_OPTIMIZATION: 'Tối ưu phân công toàn cục',
+  DEFERRED_ACCEPTANCE: 'Trì hoãn chấp nhận (Deferred Acceptance)',
+};
+
 const weight = (label: string) =>
   z
     .number({ error: `${label} phải là một số` })
@@ -126,6 +139,8 @@ const CONFIG_FIELDS = {
   // and what a declined or expired offer means for the next rounds (Q4).
   reserve_ttl_days: positiveInt('Thời hạn dự bị').max(60, { error: 'Thời hạn dự bị tối đa 60 ngày' }),
   offer_decline_policy: z.enum(OFFER_DECLINE_POLICIES, { error: 'Chọn cách xử lý SV từ chối lời mời' }),
+  // The engine of every round of the campaign (US-5.9, CONTEXT D77).
+  allocation_algorithm: z.enum(ALLOCATION_ALGORITHMS, { error: 'Chọn thuật toán phân bổ' }),
   // How long before a deadline students who still have work get a reminder (US-1.7, CONTEXT D31).
   reminder_hours_before: positiveInt('Thời gian nhắc trước hạn').max(168, {
     error: 'Thời gian nhắc trước hạn tối đa 168 giờ (7 ngày)',
@@ -165,6 +180,8 @@ const CONFIG_FIELDS = {
  * `competition_thresholds`: added by US-3.4 (CONTEXT D48); nor is `appeal_window_hours`: added by
  * US-4.4 (CONTEXT D53); nor is `bank_review_sample_size`: added by US-4.9; nor is `reserve_ttl_days`:
  * added by US-5.4 (CONTEXT D66). Q4 (`offer_decline_policy`) is settled as proposed (CONTEXT D66).
+ * `allocation_algorithm` is added by US-5.9 (CONTEXT D77); campaigns created before it keep
+ * `DEFERRED_ACCEPTANCE` (migration 0056).
  */
 export const DEFAULT_CAMPAIGN_CONFIG = {
   n_nv: 3,
@@ -179,6 +196,7 @@ export const DEFAULT_CAMPAIGN_CONFIG = {
   t_offer_days: 3,
   reserve_ttl_days: 7,
   offer_decline_policy: 'DEMOTE',
+  allocation_algorithm: 'GLOBAL_OPTIMIZATION',
   reminder_hours_before: 24,
   scv_weight_must_have: 0.4,
   scv_weight_nice_to_have: 0.15,
@@ -246,6 +264,7 @@ export const CampaignConfigSchema = z
     t_offer_days: CONFIG_FIELDS.t_offer_days.default(DEFAULT_CAMPAIGN_CONFIG.t_offer_days),
     reserve_ttl_days: CONFIG_FIELDS.reserve_ttl_days.default(DEFAULT_CAMPAIGN_CONFIG.reserve_ttl_days),
     offer_decline_policy: CONFIG_FIELDS.offer_decline_policy.default(DEFAULT_CAMPAIGN_CONFIG.offer_decline_policy),
+    allocation_algorithm: CONFIG_FIELDS.allocation_algorithm.default(DEFAULT_CAMPAIGN_CONFIG.allocation_algorithm),
     reminder_hours_before: CONFIG_FIELDS.reminder_hours_before.default(
       DEFAULT_CAMPAIGN_CONFIG.reminder_hours_before,
     ),
@@ -326,6 +345,8 @@ export const CAMPAIGN_CONFIG_USED_FROM = {
   // Every reserve and every declined offer of a campaign is handled with the same values (US-5.4).
   reserve_ttl_days: 'ALLOCATION_REVIEW',
   offer_decline_policy: 'ALLOCATION_REVIEW',
+  // Students see at preference selection whether the order of their preferences counts (US-5.9).
+  allocation_algorithm: 'PREFERENCE_SELECTION',
   reminder_hours_before: null,
   // Only how many questions a reviewer is shown: no score depends on it.
   bank_review_sample_size: null,

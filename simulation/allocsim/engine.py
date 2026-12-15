@@ -1,6 +1,7 @@
-"""Python side of the engine runner (US-6.4 AC-3, AC-4, AC-8; AD-7).
+"""Python side of the engine runner (US-6.4 AC-3, AC-4, AC-8; AD-7; US-5.9).
 
-Deferred Acceptance, the tie-break rules and `checkStability` exist once, in TypeScript
+Deferred Acceptance, the global assignment, the tie-break rules, `checkStability` and
+`checkOptimality` exist once, in TypeScript
 (`apps/api/src/modules/allocation/domain/`). The simulation runs that code through
 `engine_runner/run_da.mjs` on the build of apps/api, as the evaluation of US-6.3 does with
 `domain_bridge.mjs`. One Node process serves a whole batch of requests.
@@ -37,10 +38,18 @@ class DaRun:
     rank_order: dict[str, list[str]]
     stability: dict[str, Any]
     timings_ms: dict[str, Any]
+    # The global assignment on the same input: held, unassigned, objective_x100, optimality,
+    # timings_ms.
+    global_assignment: dict[str, Any]
 
     @property
     def assignment(self) -> dict[str, str]:
         return {student: jd for jd, students in self.held.items() for student in students}
+
+    @property
+    def global_assignment_of(self) -> dict[str, str]:
+        held = self.global_assignment["held"]
+        return {student: jd for jd, students in held.items() for student in students}
 
 
 class NodeEngine:
@@ -49,7 +58,8 @@ class NodeEngine:
         self._timeout = timeout
 
     def allocate(self, scenarios: Sequence[Scenario], repeat: int = 1) -> list[DaRun]:
-        """DA and the rank order at each JD; `repeat` > 1 times DA that many times (best of n)."""
+        """DA, the global assignment and the rank order at each JD; `repeat` > 1 times both
+        engines that many times (best of n)."""
         requests = [{"op": "allocate", "scenario": s, "repeat": repeat} for s in scenarios]
         return [DaRun(**result) for result in self._run(requests)]
 

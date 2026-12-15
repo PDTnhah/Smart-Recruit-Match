@@ -2,10 +2,9 @@
 // Engine, AD-7). The loop follows the ARCHITECTURE sample; each JD keeps its held list sorted and
 // places a proposer by binary search instead of sorting the list again.
 
-import { assertCapacity } from './capacity.js';
 import { compareCodeUnits, strictCompareAt } from './compare.js';
-import { InvalidAllocationInputError } from './errors.js';
 import type { AllocationInput, AllocationResult, JdId, StudentId } from './types.js';
+import { validateAllocationInput } from './validate-input.js';
 
 /**
  * Nominations of one round: at most one JD per student, at most C_j students per JD, no blocking
@@ -14,7 +13,7 @@ import type { AllocationInput, AllocationResult, JdId, StudentId } from './types
  * two different students; no result is returned in either case.
  */
 export function deferredAcceptance(input: AllocationInput): AllocationResult {
-  validateInput(input);
+  validateAllocationInput(input);
   const { preferences, capacity } = input;
   const compareAt = strictCompareAt(input.compareAt);
 
@@ -59,19 +58,4 @@ function insertionIndex(list: readonly StudentId[], rankAgainst: (other: Student
     else low = middle + 1;
   }
   return low;
-}
-
-function validateInput({ preferences, capacity, compareAt }: AllocationInput): void {
-  assertCapacity(capacity);
-  for (const [student, jds] of preferences) {
-    const seen = new Set<JdId>();
-    for (const jd of jds) {
-      if (seen.has(jd)) throw new InvalidAllocationInputError(`student ${student} lists JD ${jd} twice`);
-      seen.add(jd);
-      // Lets compareAt reject a pair it cannot rank (buildCompareAt: no rank key) before any proposal.
-      if (compareAt(jd, student, student) !== 0) {
-        throw new InvalidAllocationInputError(`compareAt(${jd}, ${student}, ${student}) must be 0`);
-      }
-    }
-  }
 }

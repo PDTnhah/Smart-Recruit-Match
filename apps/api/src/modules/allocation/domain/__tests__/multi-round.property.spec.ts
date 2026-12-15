@@ -1,9 +1,11 @@
 import fc from 'fast-check';
 import { computeCapacity } from '../capacity.js';
+import { checkOptimality } from '../check-optimality.js';
 import { checkStability } from '../check-stability.js';
-import { buildCompareAt } from '../compare.js';
+import { buildCompareAt, buildRankKeyAt } from '../compare.js';
 import { deferredAcceptance } from '../deferred-acceptance.js';
-import type { JdId, RankKey, StudentId } from '../types.js';
+import { globalAssignment } from '../global-assignment.js';
+import type { AllocationResult, GlobalAssignmentInput, JdId, RankKey, StudentId } from '../types.js';
 import {
   type CampaignNomination,
   type DeclinePolicy,
@@ -37,8 +39,28 @@ const scenario = fc.record({
   dice: fc.array(fc.integer({ min: 0, max: 99 }), { minLength: 400, maxLength: 400 }),
 });
 
+/** Each engine a campaign can choose (US-5.9), with the check the service runs after it. */
+const ENGINES = [
+  {
+    name: 'Deferred Acceptance',
+    run: (input: GlobalAssignmentInput): AllocationResult => {
+      const result = deferredAcceptance(input);
+      expect(checkStability(input, result).ok).toBe(true);
+      return result;
+    },
+  },
+  {
+    name: 'global assignment',
+    run: (input: GlobalAssignmentInput): AllocationResult => {
+      const result = globalAssignment(input);
+      expect(checkOptimality(input, result, result.duals).ok).toBe(true);
+      return result;
+    },
+  },
+];
+
 describe('Supplementary rounds properties (US-5.5)', () => {
-  it('GĐ10 property: BR-08, BR-09, BR-12 and quota hold across rounds', () => {
+  it.each(ENGINES)('GĐ10 property ($name): BR-08, BR-09, BR-12 and quota hold across rounds', ({ run }) => {
     fc.assert(
       fc.property(scenario, ({ allocation, quotas, k, policy, dice }) => {
         const quotaOf = (jdId: JdId) => quotas[Number(jdId.slice(3))] ?? 1;
@@ -85,9 +107,13 @@ describe('Supplementary rounds properties (US-5.5)', () => {
               rankKeys.get(jdId)!.set(studentId, { ...key, demoted: queue.demoted.has(studentId) });
             }
           }
-          const input = { preferences: inputPreferences, capacity, compareAt: buildCompareAt(rankKeys) };
-          const result = deferredAcceptance(input);
-          expect(checkStability(input, result).ok).toBe(true);
+          const input = {
+            preferences: inputPreferences,
+            capacity,
+            compareAt: buildCompareAt(rankKeys),
+            rankKeyAt: buildRankKeyAt(rankKeys),
+          };
+          const result = run(input);
 
           for (const [jdId, students] of result.held) {
             // BR-09: new nominations of the round within C_j(r).

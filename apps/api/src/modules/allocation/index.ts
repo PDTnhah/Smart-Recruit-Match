@@ -16,4 +16,10 @@ export { type ReviewGate, ReviewGateRegistry } from './application/review-gate.j
 export { CampaignCloseService } from './application/campaign-close.service.js';
 export { SupplementaryRoundService } from './application/supplementary-round.service.js';
 // The engine a round runs; a test puts a faulty one in its place (US-5.2 AC-4).
-export { ALLOCATION_ENGINE, type AllocationEngine, DEFERRED_ACCEPTANCE_ENGINE } from './application/engine.js';
+export {
+  ALLOCATION_ENGINES,
+  type AllocationEngine,
+  type AllocationEngines,
+  DEFERRED_ACCEPTANCE_ENGINE,
+  GLOBAL_OPTIMIZATION_ENGINE,
+} from './application/engine.js';

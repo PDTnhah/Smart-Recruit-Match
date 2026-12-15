@@ -393,6 +393,13 @@
       "when": 1796652043877,
       "tag": "0055_password_reset_student_invite",
       "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1797307395862,
+      "tag": "0056_allocation_algorithm",
+      "breakpoints": true
     }
   ]
 }

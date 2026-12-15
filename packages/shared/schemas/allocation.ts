@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ALLOCATION_ROUND_STATES } from '../states/allocation-round.js';
+import { ALLOCATION_ALGORITHMS } from './campaign.js';
 import { NOMINATION_STATES } from '../states/nomination.js';
 import { RowVersionSchema } from './common.js';
 
@@ -23,7 +24,9 @@ export type AllocationExclusionReason = (typeof ALLOCATION_EXCLUSION_REASONS)[nu
 /**
  * Why a student is not at a JD they ranked above their result (NFR-4, AC-13): the JD was full with
  * students ranked higher, had no seat, the pair was not eligible, the student ranked last for an
- * offer declined before (BR-16), or the center changed the draft.
+ * offer declined before (BR-16), or the center changed the draft. A round of the global assignment
+ * explains every NV but the one held; GLOBAL_OPTIMUM: holding it would not raise the total S_final
+ * of the round (US-5.9, CONTEXT D77).
  */
 export const ALLOCATION_OUTCOME_REASONS = [
   'FULL_WITH_HIGHER_RANKED',
@@ -31,6 +34,7 @@ export const ALLOCATION_OUTCOME_REASONS = [
   'NOT_ELIGIBLE',
   'DEMOTED',
   'MANUAL_ADJUSTMENT',
+  'GLOBAL_OPTIMUM',
 ] as const;
 
 export type AllocationOutcomeReason = (typeof ALLOCATION_OUTCOME_REASONS)[number];
@@ -60,6 +64,7 @@ export const ALLOCATION_OUTCOME_REASON_LABELS: Readonly<Record<AllocationOutcome
   NOT_ELIGIBLE: 'Chưa đủ điều kiện để được đề cử vào JD này',
   DEMOTED: 'Xếp sau do đã từ chối hoặc quá hạn xác nhận lời mời trước đó',
   MANUAL_ADJUSTMENT: 'Cán bộ Trung tâm đã điều chỉnh kết quả',
+  GLOBAL_OPTIMUM: 'Xếp vào JD này không làm tăng tổng điểm phù hợp của cả đợt',
 };
 
 export const ALLOCATION_PENDING_KIND_LABELS: Readonly<Record<AllocationPendingKind, string>> = {
@@ -242,7 +247,15 @@ export const AllocationRoundViewSchema = AllocationRoundSummarySchema.extend({
   unassigned: z.array(AllocationUnassignedViewSchema),
   /** Oldest first. */
   adjustments: z.array(AllocationAdjustmentViewSchema),
+  /** Blocking pairs of a Deferred Acceptance round; always empty for the global assignment. */
   warnings: z.array(AllocationStabilityWarningSchema),
+  /** The engine of the round, from its config snapshot (US-5.9). */
+  algorithm: z.enum(ALLOCATION_ALGORITHMS),
+  /**
+   * Global assignment only: Σ S_final of the engine's nominations and of the nominations as they
+   * stand. `current` below `optimal` is the warning a manual adjustment gets (US-5.9 AC-7).
+   */
+  totals: z.object({ optimal: z.number().min(0), current: z.number().min(0) }).nullable(),
 });
 
 export type AllocationRoundView = z.output<typeof AllocationRoundViewSchema>;
@@ -254,6 +267,11 @@ export const AllocationExplanationItemSchema = AllocationPreferenceOutcomeSchema
   capacity: z.number().int().min(0),
   held: z.number().int().min(0),
   lowestHeld: z.object({ studentCode: z.string(), sFinal: score }).nullable(),
+  /**
+   * GLOBAL_OPTIMUM only: how much the total S_final of the round would fall with the student held
+   * at this JD: the optimum minus the best total with that pair forced in; 0 when it is a tie.
+   */
+  loss: z.number().min(0).nullable(),
 });
 
 /** `GET /api/allocation-rounds/{id}/students/{studentId}/explanation` (CENTER, NFR-4). */
@@ -274,6 +292,8 @@ export const MyAllocationResultSchema = z.object({
   campaignName: z.string(),
   roundNo: z.number().int().min(1),
   publishedAt: instant,
+  /** GLOBAL_OPTIMIZATION explains every NV but the one held, not only those ranked above (US-5.9). */
+  algorithm: z.enum(ALLOCATION_ALGORITHMS),
   nomination: z
     .object({
       nominationId: id,

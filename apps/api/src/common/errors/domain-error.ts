@@ -889,6 +889,19 @@ export class AllocationUnstableError extends DomainError {
   }
 }
 
+/** US-5.9 AC-4: `checkOptimality` refused the global assignment: nothing was stored. A bug, never the user's fault. */
+export class AllocationNotOptimalError extends DomainError {
+  readonly code = 'ALLOCATION_NOT_OPTIMAL';
+  readonly httpStatus = 500;
+
+  constructor(campaignId: number, violations: readonly unknown[]) {
+    super(`campaign ${campaignId}: the allocation result failed the optimality check`, {
+      campaignId,
+      violations: violations.slice(0, 50),
+    });
+  }
+}
+
 /** AC-8 (BR-07): the pair is not one of the round's eligible preferences; `reasons` say why. */
 export class NominationNotEligibleError extends DomainError {
   readonly code = 'NOMINATION_NOT_ELIGIBLE';
