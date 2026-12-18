@@ -39,3 +39,4 @@ Thumbs.db
 .koni-harness/loop-state
 .koni-harness/worktrees/
 # <<< koni-harness <<<
+/data/
