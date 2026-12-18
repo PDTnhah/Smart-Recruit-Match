@@ -3,3 +3,4 @@ skew,method,runs,nv1_hot_share,fill_rate_capacity,fill_rate_quota,placed_rate,nv
 0.0,free_application,1,,0.5,0.5,0.5,0.5,0.5,1.312335,3.0,157.0
 0.0,greedy_pairs,1,,1.0,1.0,1.0,0.25,1.0,0.0,0.0,339.0
 0.0,global_optimum,1,,1.0,1.0,1.0,0.25,1.0,0.0,0.0,339.0
+0.0,global_assignment,1,,1.0,1.0,1.0,0.25,1.0,0.0,0.0,339.0

@@ -1,23 +1,30 @@
 {
  "engine": {
-  "commit": "e4f1ff6840a91c752f0a04f2179fbe1a1e4b3e9c",
-  "engine_dirty": false,
-  "engine_last_change": "ee30be28d4c86c5936bdf6700bf04e96416eefb6"
+  "commit": "8e173c785a330b099cccb9c8a0daf7be19788d36",
+  "engine_dirty": true,
+  "engine_last_change": "4828e66142570f7e5511137264e83843dbbe91b8"
  },
- "finished_at": "2026-12-01T04:19:39+00:00",
+ "finished_at": "2026-12-15T05:25:46+00:00",
  "node": "v22.21.0",
  "python": "3.12.15",
- "started_at": "2026-12-01T04:19:32+00:00",
+ "started_at": "2026-12-15T05:25:44+00:00",
  "timings": [
   {
-   "check_stability_ms": 0.4580999999999875,
-   "deferred_acceptance_best_ms": 0.03979999999999961,
+   "check_optimality_ms": 0.27880000000000393,
+   "check_stability_ms": 0.23620000000000374,
+   "deferred_acceptance_best_ms": 0.01910000000000167,
    "deferred_acceptance_ms": [
-    0.5071999999999974,
-    0.21930000000000405,
-    0.03979999999999961
+    0.27479999999999905,
+    0.11230000000000473,
+    0.01910000000000167
    ],
-   "global_optimum_wall_s": 0.005679900000000001,
+   "global_assignment_best_ms": 0.1203000000000003,
+   "global_assignment_ms": [
+    0.9836999999999989,
+    0.17600000000000193,
+    0.1203000000000003
+   ],
+   "global_optimum_wall_s": 0.0032150000000000004,
    "jds": 3,
    "seed": 0,
    "skew": 0.0,

@@ -45,11 +45,11 @@ export function LoadError({ title, error, onRetry }: { title: string; error: unk
   );
 }
 
-export function Count({ label, value }: { label: string; value: number }) {
+export function Count({ label, value, digits = 0 }: { label: string; value: number; digits?: number }) {
   return (
     <div className="flex flex-col gap-1">
       <span className="text-sm text-muted-foreground">{label}</span>
-      <span className="text-xl font-semibold tabular-nums">{formatNumber(value)}</span>
+      <span className="text-xl font-semibold tabular-nums">{formatNumber(value, digits)}</span>
     </div>
   );
 }

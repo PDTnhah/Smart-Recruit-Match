@@ -291,6 +291,7 @@ Quyết định kiến trúc và quy trình được ghi trong [CONTEXT.md](CONT
 | T_offer | Thời hạn sinh viên xác nhận lời mời thực tập | 3 ngày |
 | `reserve_ttl_days` | Thời hạn dự bị: số ngày sinh viên Dự bị chờ suất trống, tính từ lúc HR nhập kết quả (GĐ9). Thêm ở US-5.4 ([CONTEXT D66](CONTEXT.md)) | 7 ngày |
 | `offer_decline_policy` | Sinh viên từ chối lời mời hoặc quá hạn T_offer (Q4, BR-16): `DEMOTE` (xếp sau mọi sinh viên ở các vòng còn lại) hoặc `EXCLUDE` (không xét nữa). Thêm ở US-5.4 ([CONTEXT D66](CONTEXT.md)) | `DEMOTE` |
+| `allocation_algorithm` | Thuật toán phân bổ của đợt (GĐ7, GĐ10): `GLOBAL_OPTIMIZATION` (tối ưu phân công toàn cục, tối đa tổng S_final, không xét thứ tự NV) hoặc `DEFERRED_ACCEPTANCE`. Khóa từ pha Chọn nguyện vọng, vì SV cần biết thứ tự NV có tác dụng hay không. Đợt tạo trước US-5.9 giữ `DEFERRED_ACCEPTANCE` ([CONTEXT D77](CONTEXT.md)) | `GLOBAL_OPTIMIZATION` |
 | H_nhắc (`reminder_hours_before`) | Nhắc sinh viên chưa hoàn thành việc của giai đoạn khi còn chừng này giờ trước hạn (nộp CV; về sau chọn NV, làm test). Thêm ở US-1.7 ([CONTEXT D31](CONTEXT.md)) | 24 giờ |
 | `no_preference_policy` | Sinh viên không chọn NV đến hạn: `AUTO_ASSIGN_TOP_SCV` (gán các JD đầu shortlist, Q6) hoặc `NONE`. Thêm ở US-3.3 ([CONTEXT D47](CONTEXT.md)) | `AUTO_ASSIGN_TOP_SCV` |
 | `require_full_preferences` | Bắt buộc chọn đủ min(N_NV, số JD trong shortlist) nguyện vọng (GĐ4 bước 3); `false` là chỉ khuyến nghị. Thêm ở US-3.3 | `false` |
@@ -649,6 +650,36 @@ Chạy thuật toán:
 
 Kết quả: **A – Bình; B – Chi, An; C – Dũng**. Cả 3 JD đủ chỉ tiêu, cả 4 sinh viên có đề cử, và không có cặp bất ổn định nào.
 
+#### Tối ưu phân công toàn cục (Global Assignment Optimization) — chọn theo đợt
+
+**Bổ sung ([CONTEXT D77](CONTEXT.md), US-5.9):** Trung tâm chọn thuật toán của đợt bằng tham số `allocation_algorithm`. Đợt mới mặc định dùng tối ưu phân công toàn cục (GAO). Deferred Acceptance ở trên vẫn dùng được, dùng để tái hiện các vòng đã chạy bằng nó và làm phương án đối chứng. Tài liệu tham khảo: [Global_Assignment_Optimization_CV_JD.md](Global_Assignment_Optimization_CV_JD.md).
+
+```text
+Biến:      x_ij ∈ {0, 1}, chỉ với cặp (sv i, jd j) có trong NV của i và đạt BR-07, chưa bị loại theo BR-12
+Mục tiêu:  max Σ S_final_ij · x_ij        (hòa thì ưu tiên tổng S_test)
+Ràng buộc: Σ_j x_ij ≤ 1   với mọi sinh viên i
+           Σ_i x_ij ≤ C_j với mọi JD j
+```
+
+- **Không xét thứ tự NV.** NV chỉ quyết định sinh viên làm test của JD nào, tức là có S_final với JD nào. Màn chọn NV của đợt GAO báo cho sinh viên điều này.
+- **Cách giải:** bài toán Hungary trong đó JD j được tách thành C_j ghế. Hiện thực bằng min-cost flow trên đồ thị thưa (nguồn → SV → JD → đích, sức chứa C_j trên cạnh JD → đích). Lời giải chính xác và tất định; số liệu là số nguyên ×100.
+- **BR-16:** sinh viên bị hạ ưu tiên chỉ được xếp vào sức chứa còn lại, sau khi đã tối ưu cho các sinh viên khác.
+- **Kiểm chứng:** mỗi lần chạy trả kèm giá đối ngẫu (u_i của sinh viên, p_j của JD) và code kiểm độc lập các điều kiện đối ngẫu: u, p ≥ 0; u_i + p_j ≥ S_final_ij với mọi cặp; dấu bằng ở cặp được xếp; u_i = 0 nếu sinh viên chưa được xếp; p_j = 0 nếu JD còn suất. Đủ các điều kiện này thì lời giải là tối ưu. Kiểm này thay cho kiểm tra ổn định ở đợt GAO.
+- **Giải thích được (NFR-4):** với mỗi JD trong NV mà sinh viên không được xếp, Trung tâm thấy mức giảm tổng S_final nếu buộc xếp sinh viên đó vào JD: tổng tối ưu trừ tổng tốt nhất khi ép cặp đó, tính bằng cách giải lại. Giá đối ngẫu chỉ cho cận dưới của con số này, có thể bằng 0 khi lời giải suy biến. Sinh viên thấy lý do và điểm của mình.
+
+**Đánh đổi so với Deferred Acceptance** (kịch bản 500 SV × 50 JD của US-6.4, không lệch NV): tỷ lệ sinh viên có đề cử tăng từ 90,2% lên 93,9%, lấp đầy 100% sức chứa, tổng S_final cao hơn. Đổi lại, tỷ lệ vào NV1 giảm từ 65% xuống khoảng 30%, và kết quả có thể có cặp bất ổn định (sinh viên a điểm cao hơn người JD x đang giữ nhưng không được xếp vào x), khoảng 300 cặp trong kịch bản này. Hợp lý khi Trung tâm toàn quyền phân bổ thực tập. Số cặp bất ổn định vẫn được đo và đưa vào báo cáo đóng đợt.
+
+**Ví dụ:** 4 sinh viên, Backend có C = 2, Data có C = 1.
+
+| Sinh viên | Backend | Data |
+|---|---|---|
+| Lan | 90 | 85 |
+| Minh | 88 | 40 |
+| Hoa | 75 | 45 |
+| Tuấn | 70 | 50 |
+
+GAO xếp Minh, Hoa vào Backend và Lan vào Data (tổng 248); Tuấn chưa được phân bổ. Deferred Acceptance xếp Lan, Minh vào Backend và Tuấn vào Data (tổng 228). Lan là người phù hợp nhất với Data nhưng không khan hiếm với Backend; chỉ nhìn toàn cục mới thấy. Ví dụ này là một test cố định của US-5.9.
+
 #### Cơ chế hỗ trợ JD ít hồ sơ
 
 Deferred Acceptance ngăn quá tải, nhưng một JD vẫn có thể thiếu hồ sơ nếu ít sinh viên chọn. Các biện pháp bổ trợ:
@@ -665,7 +696,7 @@ Deferred Acceptance ngăn quá tải, nhưng một JD vẫn có thể thiếu h�
 - **Baseline 2 – Tham lam theo cặp:** sắp mọi cặp (SV, JD) theo S_final giảm dần, lần lượt gán nếu sinh viên chưa có đề cử và JD còn suất (bỏ qua thứ tự nguyện vọng).
 - **Tối ưu toàn cục (ILP / min-cost flow):** `max Σ S_final · x_ij` với `Σ_j x_ij ≤ 1`, `Σ_i x_ij ≤ C_j`, có thể thêm ràng buộc mềm "mỗi JD tối thiểu m_j hồ sơ". Tối đa hóa tổng điểm nhưng không đảm bảo tính ổn định và không tôn trọng thứ tự NV.
 
-So sánh các phương án theo các chỉ số ở mục *Chỉ số đánh giá hệ thống*.
+So sánh các phương án theo các chỉ số ở mục *Chỉ số đánh giá hệ thống*. Từ US-5.9, tối ưu toàn cục (không ràng buộc tối thiểu) cũng là thuật toán chạy được trong hệ thống; mô phỏng kiểm tổng S_final của engine bằng kết quả của bộ giải ILP, còn Deferred Acceptance thành phương án đối chứng của nó ([CONTEXT D77](CONTEXT.md)).
 
 ### Vòng đời trạng thái
 
@@ -925,7 +956,7 @@ Mọi thông báo đều hiện trong ứng dụng (chuông ở ba cổng, cập
 | FR-23 | Cán bộ Trung tâm hoặc giảng viên chấm tay các câu tự luận được chuyển (UC-06); giảng viên dùng tài khoản `CENTER` do Trung tâm cấp ([CONTEXT D54](CONTEXT.md)) | P0 | ✅ done | EPIC-4 |
 | FR-24 | Sinh viên xem điểm, phúc khảo phần tự luận trong 48 giờ và báo lỗi câu hỏi; câu sai bị loại và các bài liên quan được chấm lại (UC-15, UC-06; [CONTEXT D69](CONTEXT.md)) | P1 | ✅ done | EPIC-4 |
 | FR-25 | Câu hỏi xác minh CV (phần C) và chỉ số tin cậy CV cho HR tham khảo | P1 | ✅ done | EPIC-4 |
-| FR-26 | Chạy phân bổ Deferred Acceptance có sức chứa, kết quả ở trạng thái dự thảo; kiểm tra tính ổn định; lưu snapshot đầu vào và cấu hình (UC-34, BR-07, BR-09, BR-17, GĐ7) | P0 | ✅ done | EPIC-5 |
+| FR-26 | Chạy phân bổ có sức chứa theo thuật toán của đợt (tối ưu phân công toàn cục hoặc Deferred Acceptance, [CONTEXT D77](CONTEXT.md)), kết quả ở trạng thái dự thảo; kiểm chứng kết quả (điều kiện tối ưu hoặc tính ổn định); lưu snapshot đầu vào và cấu hình (UC-34, BR-07, BR-09, BR-17, GĐ7) | P0 | ✅ done | EPIC-5 |
 | FR-27 | Cán bộ Trung tâm xem dự thảo, điều chỉnh thủ công có ghi lý do và công bố danh sách đề cử (UC-05, BR-10) | P0 | ✅ done | EPIC-5 |
 | FR-28 | HR xem danh sách đề cử và hồ sơ chi tiết: CV gốc, hồ sơ năng lực, S_cv kèm bằng chứng, S_test và bản đồ năng lực (UC-23, BR-11, GĐ8) | P0 | ✅ done | EPIC-5 |
 | FR-29 | HR mời phỏng vấn, từ chối có lý do, hoặc yêu cầu bổ sung hồ sơ; SLA và nhắc hạn (UC-24, BR-12) | P0 | ✅ done | EPIC-5 |
@@ -1000,7 +1031,7 @@ Priority: `P0` = bắt buộc cho MVP, `P1` = nên có, `P2` = tùy chọn, `P3`
 
 ## Epics & User Stories
 
-Mỗi epic tương ứng một giai đoạn trong [ARCHITECTURE.md › Implementation roadmap](ARCHITECTURE.md#implementation-roadmap). Chi tiết epic ở `docs/sprints/epics/EPIC-N.md`; file story của cả 59 story nằm ở `docs/sprints/stories/` ([CONTEXT D21](CONTEXT.md); US-2.7, US-3.5, US-3.6 thêm theo [CONTEXT D42](CONTEXT.md); US-1.8, US-1.9, US-2.8 thêm theo [CONTEXT D55](CONTEXT.md); US-1.10 theo [CONTEXT D56](CONTEXT.md); US-2.9 theo [CONTEXT D58](CONTEXT.md); US-4.10, US-4.11, US-4.12 theo [CONTEXT D60](CONTEXT.md); US-4.13 theo [CONTEXT D62](CONTEXT.md); US-1.11 theo [CONTEXT D72](CONTEXT.md); US-3.7 theo [CONTEXT D73](CONTEXT.md); US-1.12 – US-1.15 theo [CONTEXT D74](CONTEXT.md); US-4.14 theo [CONTEXT D75](CONTEXT.md); US-5.8 theo [CONTEXT D76](CONTEXT.md)). Lịch theo tuần và thứ tự làm ở [sprints/README › Lộ trình](sprints/README.md#lộ-trình) ([CONTEXT D20](CONTEXT.md)).
+Mỗi epic tương ứng một giai đoạn trong [ARCHITECTURE.md › Implementation roadmap](ARCHITECTURE.md#implementation-roadmap). Chi tiết epic ở `docs/sprints/epics/EPIC-N.md`; file story của cả 60 story nằm ở `docs/sprints/stories/` ([CONTEXT D21](CONTEXT.md); US-2.7, US-3.5, US-3.6 thêm theo [CONTEXT D42](CONTEXT.md); US-1.8, US-1.9, US-2.8 thêm theo [CONTEXT D55](CONTEXT.md); US-1.10 theo [CONTEXT D56](CONTEXT.md); US-2.9 theo [CONTEXT D58](CONTEXT.md); US-4.10, US-4.11, US-4.12 theo [CONTEXT D60](CONTEXT.md); US-4.13 theo [CONTEXT D62](CONTEXT.md); US-1.11 theo [CONTEXT D72](CONTEXT.md); US-3.7 theo [CONTEXT D73](CONTEXT.md); US-1.12 – US-1.15 theo [CONTEXT D74](CONTEXT.md); US-4.14 theo [CONTEXT D75](CONTEXT.md); US-5.8 theo [CONTEXT D76](CONTEXT.md); US-5.9 theo [CONTEXT D77](CONTEXT.md)). Lịch theo tuần và thứ tự làm ở [sprints/README › Lộ trình](sprints/README.md#lộ-trình) ([CONTEXT D20](CONTEXT.md)).
 
 ### EPIC-1: Nền tảng, tài khoản và đợt thực tập
 
@@ -1097,7 +1128,7 @@ Mỗi epic tương ứng một giai đoạn trong [ARCHITECTURE.md › Implement
 
 **Status**: 🚧 in-progress
 
-**FR**: FR-26 – FR-32 · **Lịch**: US-5.1 ở T2 (12–18/10/2026); US-5.2…US-5.5 ở T11–T12 (14/12–27/12/2026); US-5.7 chưa xếp · [EPIC-5](sprints/epics/EPIC-5.md)
+**FR**: FR-26 – FR-32 · **Lịch**: US-5.1 ở T2 (12–18/10/2026); US-5.2…US-5.5 ở T11–T12 (14/12–27/12/2026); US-5.7 chưa xếp; US-5.9 ở W51 · [EPIC-5](sprints/epics/EPIC-5.md)
 
 Thuật toán phân bổ là hàm thuần, không phụ thuộc epic khác, nên US-5.1 được làm sớm hơn thứ tự epic.
 
@@ -1111,6 +1142,7 @@ Thuật toán phân bổ là hàm thuần, không phụ thuộc epic khác, nên
 | US-5.6 | Tóm tắt hồ sơ đề cử bằng AI cho HR (chưa quyết làm, [CONTEXT D65](CONTEXT.md)) | 📋 backlog | — |
 | US-5.7 | Thêm nguyện vọng và bài test ngắn ở vòng bổ sung (tách từ US-5.5, [CONTEXT D67](CONTEXT.md)) | 📋 backlog | — |
 | US-5.8 | Màn Ứng viên được đề cử và Phỏng vấn của HR, chọn theo đợt ([CONTEXT D76](CONTEXT.md)) | ✅ done | 0.45.0 |
+| US-5.9 | Phân bổ bằng tối ưu phân công toàn cục, chọn theo đợt ([CONTEXT D77](CONTEXT.md)) | ✅ done | 0.46.0 |
 
 ### EPIC-6: Báo cáo, đánh giá và thực nghiệm
 

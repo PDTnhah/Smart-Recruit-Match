@@ -25,6 +25,7 @@ import { ReviewDeadlinesCard } from './review-deadlines';
 import { CloseCampaignCard, SupplementaryCard } from './supplementary-card';
 import {
   ADJUSTMENT_OP_LABELS,
+  ALLOCATION_ALGORITHM_LABELS,
   ALLOCATION_ROUND_STATUS_LABELS,
   formatScore,
   outcomeText,
@@ -122,7 +123,7 @@ function RoundSummary({ round, campaign }: { round: AllocationRoundView; campaig
           <IconBadge style={ROUND_STATUS_BADGE[round.status]}>{ALLOCATION_ROUND_STATUS_LABELS[round.status]}</IconBadge>
         </CardTitle>
         <CardDescription>
-          Chạy lúc {formatDateTime(round.ranAt)}
+          {ALLOCATION_ALGORITHM_LABELS[round.algorithm]} · chạy lúc {formatDateTime(round.ranAt)}
           {round.publishedAt && ` · công bố lúc ${formatDateTime(round.publishedAt)}`}
           {draft && ' · HR và sinh viên chưa thấy dự thảo này'}
         </CardDescription>
@@ -139,11 +140,12 @@ function RoundSummary({ round, campaign }: { round: AllocationRoundView; campaig
           </CardAction>
         )}
       </CardHeader>
-      <CardContent className="grid grid-cols-2 gap-4 md:grid-cols-4">
+      <CardContent className={`grid grid-cols-2 gap-4 ${round.totals ? 'md:grid-cols-5' : 'md:grid-cols-4'}`}>
         <Count label="Sinh viên được xét" value={round.counts.students} />
         <Count label="Đề cử" value={round.counts.nominated} />
         <Count label="Chưa có đề cử" value={round.counts.unassigned} />
         <Count label="Nguyện vọng không đủ điều kiện" value={round.counts.excludedPairs} />
+        {round.totals && <Count label="Tổng S_final" value={round.totals.current} digits={2} />}
       </CardContent>
       <ConfirmDialog
         open={dialog === 'rerun'}
@@ -173,7 +175,25 @@ function RoundSummary({ round, campaign }: { round: AllocationRoundView; campaig
   );
 }
 
+/** US-5.9 AC-7: a global-assignment round is unstable by design; its warning is the total lost. */
+function TotalWarning({ totals }: { totals: NonNullable<AllocationRoundView['totals']> }) {
+  // Both totals have two decimals: compare in hundredths, not floats.
+  const lost = (Math.round(totals.optimal * 100) - Math.round(totals.current * 100)) / 100;
+  if (lost <= 0) return null;
+  return (
+    <Alert>
+      <TriangleAlert />
+      <AlertTitle>Điều chỉnh tay làm tổng S_final giảm {formatScore(lost)} điểm so với tối ưu</AlertTitle>
+      <AlertDescription>
+        Tổng hiện tại {formatScore(totals.current)}, tối ưu {formatScore(totals.optimal)}. Chỉ là cảnh báo: dự thảo vẫn công
+        bố được.
+      </AlertDescription>
+    </Alert>
+  );
+}
+
 function Warnings({ round }: { round: AllocationRoundView }) {
+  if (round.totals) return <TotalWarning totals={round.totals} />;
   if (round.warnings.length === 0) return null;
   const titleOf = new Map(round.jds.map((jd) => [jd.jdId, jd.title]));
   return (
@@ -470,7 +490,13 @@ function RoundPanel({ roundId, campaign }: { roundId: number; campaign: Campaign
           onClose={() => setAdjusting(null)}
         />
       )}
-      <ExplanationSheet roundId={view.id} studentId={explaining} nominatedTitle={nominatedTitle} onClose={() => setExplaining(null)} />
+      <ExplanationSheet
+        roundId={view.id}
+        algorithm={view.algorithm}
+        studentId={explaining}
+        nominatedTitle={nominatedTitle}
+        onClose={() => setExplaining(null)}
+      />
     </div>
   );
 }

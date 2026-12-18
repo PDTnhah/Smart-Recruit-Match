@@ -14,7 +14,7 @@ import { CampaignSupplementaryController } from './api/supplementary-round.contr
 import { AllocationRoundService } from './application/allocation-round.service.js';
 import { AllocationViewService } from './application/allocation-view.service.js';
 import { CampaignCloseService } from './application/campaign-close.service.js';
-import { ALLOCATION_ENGINE, DEFERRED_ACCEPTANCE_ENGINE } from './application/engine.js';
+import { ALLOCATION_ENGINES, type AllocationEngines, DEFERRED_ACCEPTANCE_ENGINE, GLOBAL_OPTIMIZATION_ENGINE } from './application/engine.js';
 import { NominationService } from './application/nomination.service.js';
 import { ReviewGateRegistry } from './application/review-gate.js';
 import { SupplementaryRoundService } from './application/supplementary-round.service.js';
@@ -53,7 +53,10 @@ import { AllocationRoundRepository } from './infrastructure/allocation-round.rep
     SupplementaryRoundService,
     CampaignCloseService,
     ReviewGateRegistry,
-    { provide: ALLOCATION_ENGINE, useValue: DEFERRED_ACCEPTANCE_ENGINE },
+    {
+      provide: ALLOCATION_ENGINES,
+      useValue: { DEFERRED_ACCEPTANCE: DEFERRED_ACCEPTANCE_ENGINE, GLOBAL_OPTIMIZATION: GLOBAL_OPTIMIZATION_ENGINE } satisfies AllocationEngines,
+    },
   ],
   exports: [AllocationRoundService, AllocationViewService, NominationService, CampaignCloseService, ReviewGateRegistry],
 })

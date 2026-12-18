@@ -1,4 +1,5 @@
 import {
+  ALLOCATION_ALGORITHM_LABELS,
   ALLOCATION_EXCLUSION_REASON_LABELS,
   ALLOCATION_OUTCOME_REASON_LABELS,
   ALLOCATION_PENDING_KIND_LABELS,
@@ -14,7 +15,7 @@ import { formatNumber } from '@/lib/format';
 import { ApiRequestError } from '@/shared/api/errors';
 import type { IconBadgeStyle } from '@/shared/ui/icon-badge';
 
-export { ALLOCATION_ROUND_STATUS_LABELS };
+export { ALLOCATION_ALGORITHM_LABELS, ALLOCATION_ROUND_STATUS_LABELS };
 
 /** DESIGN.md §6 `badge`: a draft is still being worked on, a published round is out. */
 export const ROUND_STATUS_BADGE: Readonly<Record<AllocationRoundStatus, IconBadgeStyle>> = {

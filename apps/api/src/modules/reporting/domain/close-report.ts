@@ -1,4 +1,6 @@
 import {
+  ALLOCATION_ALGORITHM_LABELS,
+  type AllocationAlgorithm,
   CAMPAIGN_DEADLINE_KEYS,
   type CampaignConfig,
   type CampaignDeadlines,
@@ -27,6 +29,10 @@ export interface RoundFacts {
   blockingPairs: number;
   aiProvenance: readonly { model: string; promptVersion: string }[];
   systemVersion: string;
+  /** The engine of the round (US-5.9, CONTEXT D77). */
+  algorithm: AllocationAlgorithm;
+  /** Σ S_final of the nominations as published, two decimals. */
+  totalSFinal: number;
 }
 
 export interface StudentFacts {
@@ -326,7 +332,9 @@ function metricsOf(
     },
   ];
 
-  const unstable = 'Số cặp (sinh viên, JD) bất ổn định của danh sách đề cử đã công bố, kể cả điều chỉnh tay, kiểm lại bằng checkStability trên snapshot đầu vào của vòng.';
+  const unstable =
+    'Số cặp (sinh viên, JD) bất ổn định của danh sách đề cử đã công bố, kể cả điều chỉnh tay, kiểm lại bằng checkStability trên snapshot đầu vào của vòng. Vòng chạy Deferred Acceptance không có cặp nào nếu không điều chỉnh tay; vòng tối ưu phân công toàn cục có thể có (CONTEXT D77).';
+  const total = 'Tổng S_final của các đề cử đã công bố của vòng (kể cả điều chỉnh tay), kèm thuật toán phân bổ của vòng.';
   if (facts.rounds.length === 0) {
     metrics.push({ key: 'BLOCKING_PAIRS', label: 'Số cặp bất ổn định', value: { kind: 'MISSING', reason: 'Không có vòng đã công bố' }, definition: unstable });
   }
@@ -336,6 +344,12 @@ function metricsOf(
       label: `Số cặp bất ổn định — vòng ${round.roundNo}`,
       value: { kind: 'COUNT', value: round.blockingPairs },
       definition: unstable,
+    });
+    metrics.push({
+      key: `TOTAL_S_FINAL_R${round.roundNo}`,
+      label: `Tổng S_final — vòng ${round.roundNo} (${ALLOCATION_ALGORITHM_LABELS[round.algorithm]})`,
+      value: { kind: 'DECIMAL', value: round.totalSFinal, fractionDigits: 2 },
+      definition: total,
     });
   }
 

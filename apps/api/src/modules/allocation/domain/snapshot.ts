@@ -3,10 +3,20 @@
 // an email; arrays are sorted and `canonicalJson` sorts keys, so the same input always serializes
 // to the same text.
 
-import { buildCompareAt, compareCodeUnits } from './compare.js';
+import type { AllocationAlgorithm } from '@srm/shared';
+import { buildCompareAt, buildRankKeyAt, compareCodeUnits } from './compare.js';
 import type { ExclusionReason } from './eligibility.js';
 import { InvalidAllocationInputError } from './errors.js';
-import type { AllocationInput, AllocationResult, JdId, RankKey, StudentId } from './types.js';
+import type {
+  AllocationResult,
+  AssignmentDuals,
+  GlobalAssignmentInput,
+  GlobalAssignmentResult,
+  JdId,
+  Price,
+  RankKey,
+  StudentId,
+} from './types.js';
 import type { DeclinePolicy, NominationState } from './waiting-queue.js';
 
 /** The AI result an input rests on (BR-17, AGENTS › Invariant 12). */
@@ -95,6 +105,35 @@ export interface StoredEngineResult {
   /** By JD; each list best-ranked first. */
   held: { jdId: JdId; students: StudentId[] }[];
   unassigned: StudentId[];
+  /** Global assignment only (US-5.9): Σ of the held pairs, (S_final, S_test) ×100. */
+  objective?: Price;
+  /** Global assignment only: the dual prices, so the round is explained without solving it again. */
+  duals?: StoredDuals;
+}
+
+/** `AssignmentDuals` as JSON: students by StudentId, JDs by JdId. */
+export interface StoredDuals {
+  students: { studentId: StudentId; price: Price }[];
+  jds: { jdId: JdId; price: Price }[];
+  demotedJds: { jdId: JdId; price: Price }[];
+}
+
+/**
+ * The engine a round ran (US-5.9, BR-17), from its config snapshot. Rounds run before US-5.9 have no
+ * `allocation_algorithm` there: they ran Deferred Acceptance.
+ */
+export function algorithmOf(configSnapshot: AllocationConfigSnapshot): AllocationAlgorithm {
+  return configSnapshot.config.allocation_algorithm === 'GLOBAL_OPTIMIZATION' ? 'GLOBAL_OPTIMIZATION' : 'DEFERRED_ACCEPTANCE';
+}
+
+/** The stored prices back as maps; null for a Deferred Acceptance round. */
+export function dualsOf(result: StoredEngineResult): AssignmentDuals | null {
+  if (!result.duals) return null;
+  return {
+    students: new Map(result.duals.students.map((row) => [row.studentId, row.price])),
+    jds: new Map(result.duals.jds.map((row) => [row.jdId, row.price])),
+    demotedJds: new Map(result.duals.demotedJds.map((row) => [row.jdId, row.price])),
+  };
 }
 
 const byStudentThenRank = (
@@ -143,8 +182,11 @@ export function buildConfigSnapshot(config: Record<string, unknown>, systemVersi
   return { config: sortKeys(config) as Record<string, unknown>, systemVersion };
 }
 
-/** What the engine runs on, read from the snapshot alone: `replayRound` uses nothing else. */
-export function snapshotToEngineInput(snapshot: AllocationInputSnapshot): AllocationInput {
+/**
+ * What the engine runs on, read from the snapshot alone: `replayRound` uses nothing else. Carries the
+ * scores too (`rankKeyAt`), which only the global assignment reads.
+ */
+export function snapshotToEngineInput(snapshot: AllocationInputSnapshot): GlobalAssignmentInput {
   const preferences = new Map<StudentId, JdId[]>();
   const rankKeys = new Map<JdId, Map<StudentId, RankKey>>();
   for (const pair of [...snapshot.pairs].sort(byStudentThenRank)) {
@@ -162,15 +204,28 @@ export function snapshotToEngineInput(snapshot: AllocationInputSnapshot): Alloca
     preferences,
     capacity: new Map(snapshot.capacity.map((row) => [row.jdId, row.capacity])),
     compareAt: buildCompareAt(rankKeys),
+    rankKeyAt: buildRankKeyAt(rankKeys),
   };
 }
 
-export function toStoredResult(result: AllocationResult): StoredEngineResult {
-  return {
+export function toStoredResult(result: AllocationResult | GlobalAssignmentResult): StoredEngineResult {
+  const stored: StoredEngineResult = {
     held: [...result.held.entries()]
       .sort(([a], [b]) => compareCodeUnits(a, b))
       .map(([jdId, students]) => ({ jdId, students: [...students] })),
     unassigned: [...result.unassigned].sort(compareCodeUnits),
+  };
+  if (!('duals' in result)) return stored;
+  const byKey = <K extends string>(prices: ReadonlyMap<K, Price>) =>
+    [...prices].sort(([a], [b]) => compareCodeUnits(a, b)).map(([key, price]) => ({ key, price: { ...price } }));
+  return {
+    ...stored,
+    objective: { ...result.objective },
+    duals: {
+      students: byKey(result.duals.students).map(({ key, price }) => ({ studentId: key, price })),
+      jds: byKey(result.duals.jds).map(({ key, price }) => ({ jdId: key, price })),
+      demotedJds: byKey(result.duals.demotedJds).map(({ key, price }) => ({ jdId: key, price })),
+    },
   };
 }
 

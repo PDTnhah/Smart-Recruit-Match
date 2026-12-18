@@ -47,6 +47,8 @@ describe('GĐ0: campaign config schema', () => {
       // US-5.4 (CONTEXT D66).
       reserve_ttl_days: 7,
       offer_decline_policy: 'DEMOTE',
+      // US-5.9 (CONTEXT D77).
+      allocation_algorithm: 'GLOBAL_OPTIMIZATION',
       reminder_hours_before: 24,
       scv_weight_must_have: 0.4,
       scv_weight_nice_to_have: 0.15,
@@ -356,6 +358,8 @@ describe('FR-41: parameters lock by the phase that uses them (GĐ0)', () => {
     expect(lockedIn('theta_cv')).toEqual(CAMPAIGN_STATES.slice(2));
     expect(lockedIn('theta_test')).toEqual(CAMPAIGN_STATES.slice(3));
     expect(lockedIn('k')).toEqual(CAMPAIGN_STATES.slice(4));
+    // US-5.9: students are told at preference selection whether their order counts.
+    expect(lockedIn('allocation_algorithm')).toEqual(CAMPAIGN_STATES.slice(2));
     // Not used for scores or order: locked only once the campaign is over.
     expect(lockedIn('reminder_hours_before')).toEqual(['CLOSED', 'CANCELLED']);
   });

@@ -228,6 +228,7 @@ export class ShortlistService implements OnModuleInit {
       preferenceEnd: campaign.phaseDeadlines.preference_end ?? null,
       nNv: campaign.config.n_nv,
       requireFullPreferences: campaign.config.require_full_preferences,
+      allocationAlgorithm: campaign.config.allocation_algorithm,
       editable: this.campaigns.isPhaseOpen(campaign, PREFERENCE_PHASES),
     };
   }

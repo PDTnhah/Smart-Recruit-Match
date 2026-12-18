@@ -2347,6 +2347,11 @@ export interface components {
                  * @enum {string}
                  */
                 offer_decline_policy: "DEMOTE" | "EXCLUDE";
+                /**
+                 * @default GLOBAL_OPTIMIZATION
+                 * @enum {string}
+                 */
+                allocation_algorithm: "GLOBAL_OPTIMIZATION" | "DEFERRED_ACCEPTANCE";
                 /** @default 24 */
                 reminder_hours_before: number;
                 /** @default 0.4 */
@@ -2429,6 +2434,11 @@ export interface components {
                  * @enum {string}
                  */
                 offer_decline_policy: "DEMOTE" | "EXCLUDE";
+                /**
+                 * @default GLOBAL_OPTIMIZATION
+                 * @enum {string}
+                 */
+                allocation_algorithm: "GLOBAL_OPTIMIZATION" | "DEFERRED_ACCEPTANCE";
                 /** @default 24 */
                 reminder_hours_before: number;
                 /** @default 0.4 */
@@ -2517,6 +2527,11 @@ export interface components {
                      * @enum {string}
                      */
                     offer_decline_policy: "DEMOTE" | "EXCLUDE";
+                    /**
+                     * @default GLOBAL_OPTIMIZATION
+                     * @enum {string}
+                     */
+                    allocation_algorithm: "GLOBAL_OPTIMIZATION" | "DEFERRED_ACCEPTANCE";
                     /** @default 24 */
                     reminder_hours_before: number;
                     /** @default 0.4 */
@@ -2589,6 +2604,8 @@ export interface components {
                 reserve_ttl_days?: number;
                 /** @enum {string} */
                 offer_decline_policy?: "DEMOTE" | "EXCLUDE";
+                /** @enum {string} */
+                allocation_algorithm?: "GLOBAL_OPTIMIZATION" | "DEFERRED_ACCEPTANCE";
                 reminder_hours_before?: number;
                 scv_weight_must_have?: number;
                 scv_weight_nice_to_have?: number;
@@ -3625,6 +3642,8 @@ export interface components {
                 preferenceEnd: string | null;
                 nNv: number;
                 requireFullPreferences: boolean;
+                /** @enum {string} */
+                allocationAlgorithm: "GLOBAL_OPTIMIZATION" | "DEFERRED_ACCEPTANCE";
                 editable: boolean;
             } | null;
             jds: {
@@ -5131,7 +5150,7 @@ export interface components {
                     title: string;
                     companyName: string;
                     /** @enum {string} */
-                    reason: "FULL_WITH_HIGHER_RANKED" | "ZERO_CAPACITY" | "NOT_ELIGIBLE" | "DEMOTED" | "MANUAL_ADJUSTMENT";
+                    reason: "FULL_WITH_HIGHER_RANKED" | "ZERO_CAPACITY" | "NOT_ELIGIBLE" | "DEMOTED" | "MANUAL_ADJUSTMENT" | "GLOBAL_OPTIMUM";
                     exclusionReasons: ("HARD_FILTER" | "BELOW_THETA_CV" | "BELOW_THETA_TEST" | "TEST_NOT_TAKEN")[];
                 }[];
             }[];
@@ -5154,6 +5173,12 @@ export interface components {
                 outranksStudentId: number | null;
                 outranksStudentCode: string | null;
             }[];
+            /** @enum {string} */
+            algorithm: "GLOBAL_OPTIMIZATION" | "DEFERRED_ACCEPTANCE";
+            totals: {
+                optimal: number;
+                current: number;
+            } | null;
         };
         AllocationRoundListDto_Output: {
             items: {
@@ -5205,7 +5230,7 @@ export interface components {
                 title: string;
                 companyName: string;
                 /** @enum {string} */
-                reason: "FULL_WITH_HIGHER_RANKED" | "ZERO_CAPACITY" | "NOT_ELIGIBLE" | "DEMOTED" | "MANUAL_ADJUSTMENT";
+                reason: "FULL_WITH_HIGHER_RANKED" | "ZERO_CAPACITY" | "NOT_ELIGIBLE" | "DEMOTED" | "MANUAL_ADJUSTMENT" | "GLOBAL_OPTIMUM";
                 exclusionReasons: ("HARD_FILTER" | "BELOW_THETA_CV" | "BELOW_THETA_TEST" | "TEST_NOT_TAKEN")[];
                 sFinal: number | null;
                 capacity: number;
@@ -5214,6 +5239,7 @@ export interface components {
                     studentCode: string;
                     sFinal: number;
                 } | null;
+                loss: number | null;
             }[];
         };
         MyAllocationResultsDto_Output: {
@@ -5223,6 +5249,8 @@ export interface components {
                 roundNo: number;
                 /** Format: date-time */
                 publishedAt: string;
+                /** @enum {string} */
+                algorithm: "GLOBAL_OPTIMIZATION" | "DEFERRED_ACCEPTANCE";
                 nomination: {
                     nominationId: number;
                     jdId: number;
@@ -5237,7 +5265,7 @@ export interface components {
                     title: string;
                     companyName: string;
                     /** @enum {string} */
-                    reason: "FULL_WITH_HIGHER_RANKED" | "ZERO_CAPACITY" | "NOT_ELIGIBLE" | "DEMOTED" | "MANUAL_ADJUSTMENT";
+                    reason: "FULL_WITH_HIGHER_RANKED" | "ZERO_CAPACITY" | "NOT_ELIGIBLE" | "DEMOTED" | "MANUAL_ADJUSTMENT" | "GLOBAL_OPTIMUM";
                     exclusionReasons: ("HARD_FILTER" | "BELOW_THETA_CV" | "BELOW_THETA_TEST" | "TEST_NOT_TAKEN")[];
                     sFinal: number | null;
                 }[];

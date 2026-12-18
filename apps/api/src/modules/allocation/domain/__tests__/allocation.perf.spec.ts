@@ -1,7 +1,9 @@
+import { checkOptimality } from '../check-optimality.js';
 import { checkStability } from '../check-stability.js';
-import { buildCompareAt } from '../compare.js';
+import { buildCompareAt, buildRankKeyAt } from '../compare.js';
 import { deferredAcceptance } from '../deferred-acceptance.js';
-import type { AllocationInput, JdId, RankKey, StudentId } from '../types.js';
+import { globalAssignment } from '../global-assignment.js';
+import type { GlobalAssignmentInput, JdId, RankKey, StudentId } from '../types.js';
 
 // US-5.1 AC-12, NFR-8: engine plus stability check under 1 s for 5,000 students × 3 preferences ×
 // 200 JDs (ARCHITECTURE › Allocation Engine). Best of three runs, to keep a busy machine from failing it.
@@ -20,7 +22,7 @@ function seeded(seed: number): (max: number) => number {
   };
 }
 
-function largeInput(): AllocationInput {
+function largeInput(): GlobalAssignmentInput {
   const random = seeded(51);
   const jds = Array.from({ length: JDS }, (_, j) => `jd-${j}`);
   const rankKeys = new Map<JdId, Map<StudentId, RankKey>>(jds.map((jd) => [jd, new Map<StudentId, RankKey>()]));
@@ -47,6 +49,7 @@ function largeInput(): AllocationInput {
     preferences,
     capacity: new Map(jds.map((jd) => [jd, 1 + random(40)])),
     compareAt: buildCompareAt(rankKeys),
+    rankKeyAt: buildRankKeyAt(rankKeys),
   };
 }
 
@@ -61,6 +64,20 @@ describe('Allocation Engine performance (US-5.1 AC-12)', () => {
       return elapsed;
     });
     console.info(`US-5.1 AC-12: best ${Math.min(...timings).toFixed(1)} ms of ${timings.map((t) => t.toFixed(1)).join(', ')}`);
+    expect(Math.min(...timings)).toBeLessThan(1000);
+  });
+
+  it('NFR-8 global assignment plus checkOptimality on the same input (US-5.9 AC-10)', () => {
+    const input = largeInput();
+    const timings = [0, 1, 2].map(() => {
+      const start = performance.now();
+      const result = globalAssignment(input);
+      const report = checkOptimality(input, result, result.duals);
+      const elapsed = performance.now() - start;
+      expect(report.ok).toBe(true);
+      return elapsed;
+    });
+    console.info(`US-5.9 AC-10: best ${Math.min(...timings).toFixed(1)} ms of ${timings.map((t) => t.toFixed(1)).join(', ')}`);
     expect(Math.min(...timings)).toBeLessThan(1000);
   });
 });

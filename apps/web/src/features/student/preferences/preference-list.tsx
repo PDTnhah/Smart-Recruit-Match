@@ -300,15 +300,26 @@ export function PreferenceList({
         </h2>
         {editable && dirty && <Badge variant="outline">Chưa lưu</Badge>}
       </div>
-      {/* PRD GĐ4 step 4 (AC-15): always shown. */}
-      <Alert>
-        <Info />
-        <AlertTitle>Xếp nguyện vọng đúng mong muốn thật</AlertTitle>
-        <AlertDescription>
-          Thuật toán phân bổ bảo đảm: đặt công ty cạnh tranh ở NV1 không làm sinh viên mất cơ hội ở NV2, NV3. Vì vậy hãy xếp
-          nguyện vọng theo đúng thứ tự mong muốn.
-        </AlertDescription>
-      </Alert>
+      {/* PRD GĐ4 step 4 (AC-15): always shown; what it promises depends on the engine (US-5.9 AC-8). */}
+      {campaign.allocationAlgorithm === 'GLOBAL_OPTIMIZATION' ? (
+        <Alert>
+          <Info />
+          <AlertTitle>Thứ tự nguyện vọng không ảnh hưởng kết quả phân bổ</AlertTitle>
+          <AlertDescription>
+            Đợt này phân bổ để tổng điểm phù hợp của cả đợt cao nhất. Nguyện vọng quyết định sinh viên làm bài test và được
+            xét ở JD nào; JD ở NV1 hay NV3 đều được xét như nhau.
+          </AlertDescription>
+        </Alert>
+      ) : (
+        <Alert>
+          <Info />
+          <AlertTitle>Xếp nguyện vọng đúng mong muốn thật</AlertTitle>
+          <AlertDescription>
+            Thuật toán phân bổ bảo đảm: đặt công ty cạnh tranh ở NV1 không làm sinh viên mất cơ hội ở NV2, NV3. Vì vậy hãy
+            xếp nguyện vọng theo đúng thứ tự mong muốn.
+          </AlertDescription>
+        </Alert>
+      )}
 
       {/* A save refused because the list has just been locked shows here too. */}
       {!editable && errorAlert}

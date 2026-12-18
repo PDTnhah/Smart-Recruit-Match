@@ -7868,6 +7868,14 @@
                   "EXCLUDE"
                 ]
               },
+              "allocation_algorithm": {
+                "default": "GLOBAL_OPTIMIZATION",
+                "type": "string",
+                "enum": [
+                  "GLOBAL_OPTIMIZATION",
+                  "DEFERRED_ACCEPTANCE"
+                ]
+              },
               "reminder_hours_before": {
                 "default": 24,
                 "type": "integer",
@@ -8137,6 +8145,14 @@
                   "EXCLUDE"
                 ]
               },
+              "allocation_algorithm": {
+                "default": "GLOBAL_OPTIMIZATION",
+                "type": "string",
+                "enum": [
+                  "GLOBAL_OPTIMIZATION",
+                  "DEFERRED_ACCEPTANCE"
+                ]
+              },
               "reminder_hours_before": {
                 "default": 24,
                 "type": "integer",
@@ -8254,6 +8270,7 @@
               "t_offer_days",
               "reserve_ttl_days",
               "offer_decline_policy",
+              "allocation_algorithm",
               "reminder_hours_before",
               "scv_weight_must_have",
               "scv_weight_nice_to_have",
@@ -8462,6 +8479,14 @@
                         "EXCLUDE"
                       ]
                     },
+                    "allocation_algorithm": {
+                      "default": "GLOBAL_OPTIMIZATION",
+                      "type": "string",
+                      "enum": [
+                        "GLOBAL_OPTIMIZATION",
+                        "DEFERRED_ACCEPTANCE"
+                      ]
+                    },
                     "reminder_hours_before": {
                       "default": 24,
                       "type": "integer",
@@ -8579,6 +8604,7 @@
                     "t_offer_days",
                     "reserve_ttl_days",
                     "offer_decline_policy",
+                    "allocation_algorithm",
                     "reminder_hours_before",
                     "scv_weight_must_have",
                     "scv_weight_nice_to_have",
@@ -8765,6 +8791,13 @@
                 "enum": [
                   "DEMOTE",
                   "EXCLUDE"
+                ]
+              },
+              "allocation_algorithm": {
+                "type": "string",
+                "enum": [
+                  "GLOBAL_OPTIMIZATION",
+                  "DEFERRED_ACCEPTANCE"
                 ]
               },
               "reminder_hours_before": {
@@ -13879,6 +13912,13 @@
               "requireFullPreferences": {
                 "type": "boolean"
               },
+              "allocationAlgorithm": {
+                "type": "string",
+                "enum": [
+                  "GLOBAL_OPTIMIZATION",
+                  "DEFERRED_ACCEPTANCE"
+                ]
+              },
               "editable": {
                 "type": "boolean"
               }
@@ -13890,6 +13930,7 @@
               "preferenceEnd",
               "nNv",
               "requireFullPreferences",
+              "allocationAlgorithm",
               "editable"
             ],
             "additionalProperties": false,
@@ -20981,7 +21022,8 @@
                           "ZERO_CAPACITY",
                           "NOT_ELIGIBLE",
                           "DEMOTED",
-                          "MANUAL_ADJUSTMENT"
+                          "MANUAL_ADJUSTMENT",
+                          "GLOBAL_OPTIMUM"
                         ]
                       },
                       "exclusionReasons": {
@@ -21122,6 +21164,32 @@
               ],
               "additionalProperties": false
             }
+          },
+          "algorithm": {
+            "type": "string",
+            "enum": [
+              "GLOBAL_OPTIMIZATION",
+              "DEFERRED_ACCEPTANCE"
+            ]
+          },
+          "totals": {
+            "type": "object",
+            "properties": {
+              "optimal": {
+                "type": "number",
+                "minimum": 0
+              },
+              "current": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "optimal",
+              "current"
+            ],
+            "additionalProperties": false,
+            "nullable": true
           }
         },
         "required": [
@@ -21137,7 +21205,9 @@
           "jds",
           "unassigned",
           "adjustments",
-          "warnings"
+          "warnings",
+          "algorithm",
+          "totals"
         ],
         "additionalProperties": false
       },
@@ -21400,7 +21470,8 @@
                     "ZERO_CAPACITY",
                     "NOT_ELIGIBLE",
                     "DEMOTED",
-                    "MANUAL_ADJUSTMENT"
+                    "MANUAL_ADJUSTMENT",
+                    "GLOBAL_OPTIMUM"
                   ]
                 },
                 "exclusionReasons": {
@@ -21449,6 +21520,11 @@
                   ],
                   "additionalProperties": false,
                   "nullable": true
+                },
+                "loss": {
+                  "type": "number",
+                  "minimum": 0,
+                  "nullable": true
                 }
               },
               "required": [
@@ -21461,7 +21537,8 @@
                 "sFinal",
                 "capacity",
                 "held",
-                "lowestHeld"
+                "lowestHeld",
+                "loss"
               ],
               "additionalProperties": false
             }
@@ -21503,6 +21580,13 @@
                   "type": "string",
                   "format": "date-time",
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                },
+                "algorithm": {
+                  "type": "string",
+                  "enum": [
+                    "GLOBAL_OPTIMIZATION",
+                    "DEFERRED_ACCEPTANCE"
+                  ]
                 },
                 "nomination": {
                   "type": "object",
@@ -21579,7 +21663,8 @@
                           "ZERO_CAPACITY",
                           "NOT_ELIGIBLE",
                           "DEMOTED",
-                          "MANUAL_ADJUSTMENT"
+                          "MANUAL_ADJUSTMENT",
+                          "GLOBAL_OPTIMUM"
                         ]
                       },
                       "exclusionReasons": {
@@ -21619,6 +21704,7 @@
                 "campaignName",
                 "roundNo",
                 "publishedAt",
+                "algorithm",
                 "nomination",
                 "preferences"
               ],

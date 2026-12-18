@@ -1,12 +1,14 @@
-// Runs the allocation engine of US-5.1 for the simulation (US-6.4 AC-3, AC-4; AD-7). The simulation
-// never re-implements Deferred Acceptance or the tie-break rules: this script builds the engine's
-// AllocationInput from a scenario file and calls `deferredAcceptance`, `buildCompareAt`,
-// `computeCapacity` and `checkStability` from the build of apps/api. Reads {"requests": [...]} as
-// JSON on stdin and writes one result per request on stdout. Needs `pnpm --filter @srm/api build`.
+// Runs the allocation engines for the simulation (US-6.4 AC-3, AC-4; AD-7; US-5.9). The simulation
+// never re-implements Deferred Acceptance, the global assignment or the tie-break rules: this script
+// builds the engine's input from a scenario file and calls `deferredAcceptance`, `globalAssignment`,
+// `buildCompareAt`, `buildRankKeyAt`, `computeCapacity`, `checkStability` and `checkOptimality` from
+// the build of apps/api. Reads {"requests": [...]} as JSON on stdin and writes one result per
+// request on stdout. Needs `pnpm --filter @srm/api build`.
 //
 // Requests:
 //   {"op": "allocate", "scenario": {...}, "repeat": n}
-//     → {capacity, held, unassigned, rank_order, stability, timings_ms}
+//     → {capacity, held, unassigned, rank_order, stability, timings_ms, global_assignment}
+//       (global_assignment: {held, unassigned, objective_x100, optimality, timings_ms})
 //   {"op": "check", "scenario": {...}, "assignments": {"<method>": {"<student>": "<jd>"}}}
 //     → {"<method>": {ok, violations}}
 import { dirname, join } from 'node:path';
@@ -14,9 +16,16 @@ import { performance } from 'node:perf_hooks';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const domain = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'apps', 'api', 'dist', 'modules', 'allocation', 'domain', 'index.js');
-const { buildCompareAt, checkStability, compareCodeUnits, computeCapacity, deferredAcceptance } = await import(
-  pathToFileURL(domain).href
-);
+const {
+  buildCompareAt,
+  buildRankKeyAt,
+  checkOptimality,
+  checkStability,
+  compareCodeUnits,
+  computeCapacity,
+  deferredAcceptance,
+  globalAssignment,
+} = await import(pathToFileURL(domain).href);
 
 /** The engine's input for a scenario; C_j comes from `computeCapacity` and must match the file. */
 function engineInput(scenario) {
@@ -49,7 +58,7 @@ function engineInput(scenario) {
       });
     }
   }
-  return { preferences, capacity, compareAt: buildCompareAt(rankKeys), rankKeys };
+  return { preferences, capacity, compareAt: buildCompareAt(rankKeys), rankKeyAt: buildRankKeyAt(rankKeys), rankKeys };
 }
 
 const toObject = (map) => Object.fromEntries([...map].sort(([a], [b]) => compareCodeUnits(a, b)));
@@ -78,6 +87,24 @@ function allocate({ scenario, repeat = 1 }) {
     timings_ms: {
       deferred_acceptance: runs.map((run) => run.ms),
       check_stability: stability.ms,
+    },
+    global_assignment: allocateGlobal(input, repeat),
+  };
+}
+
+/** The global assignment of US-5.9 on the same input, with its own check (AGENTS › Invariant 9). */
+function allocateGlobal(input, repeat) {
+  const runs = Array.from({ length: Math.max(1, repeat) }, () => timed(() => globalAssignment(input)));
+  const result = runs[0].value;
+  const optimality = timed(() => checkOptimality(input, result, result.duals));
+  return {
+    held: toObject(result.held),
+    unassigned: result.unassigned,
+    objective_x100: result.objective.sFinal,
+    optimality: optimality.value,
+    timings_ms: {
+      global_assignment: runs.map((run) => run.ms),
+      check_optimality: optimality.ms,
     },
   };
 }

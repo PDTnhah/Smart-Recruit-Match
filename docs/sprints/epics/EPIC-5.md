@@ -52,11 +52,12 @@ Allocation Engine (US-5.1) là hàm TS thuần, không phụ thuộc DB hay AI. 
 | US-5.6 | 5 | chưa xếp | B | US-5.3, US-2.2 |
 | US-5.7 | 8 | chưa xếp | A | US-5.5, US-4.3, US-4.4 |
 | US-5.8 | 8 | T10 (W50) | A | US-5.3, US-5.4 |
+| US-5.9 | 8 | W51 | A | US-5.1, US-5.2, US-5.5, US-6.4 |
 
 ### Out of scope
 
 - **Mô phỏng so sánh DA với các phương án đối chứng** — thuộc [EPIC-6](EPIC-6.md) (US-6.4), dùng lại engine của US-5.1.
-- **Tối ưu ILP làm thuật toán chính** — PRD chỉ dùng làm đối chứng (D7).
+- ~~**Tối ưu ILP làm thuật toán chính**~~ — từ [CONTEXT D77](../../CONTEXT.md), tối ưu phân công toàn cục là thuật toán chọn được theo đợt (US-5.9), giải bằng min-cost flow TS thuần; ILP (OR-Tools) vẫn chỉ ở `simulation/` để đối chiếu.
 - **Tích hợp lịch/email doanh nghiệp** — PRD xếp vào *Mở rộng*.
 - **HR chủ động chọn SV ngoài danh sách đề cử** — không cho phép (Q5); chỉ có "yêu cầu bổ sung hồ sơ".
 
@@ -64,7 +65,7 @@ Allocation Engine (US-5.1) là hàm TS thuần, không phụ thuộc DB hay AI. 
 
 | FR | Story | Status |
 |----|-------|--------|
-| FR-26 | US-5.1, US-5.2 | ✅ done |
+| FR-26 | US-5.1, US-5.2 (US-5.9: tối ưu toàn cục theo đợt) | ✅ done |
 | FR-27 | US-5.2 | ✅ done |
 | FR-28 | US-5.3 (US-5.6: tóm tắt tham khảo) | ✅ done |
 | FR-29 | US-5.3 | ✅ done |
@@ -91,6 +92,7 @@ Allocation Engine (US-5.1) là hàm TS thuần, không phụ thuộc DB hay AI. 
 | US-5.6 | Tóm tắt hồ sơ đề cử bằng AI cho HR | HR đọc một đoạn tóm tắt tham khảo do AI viết từ hồ sơ đã che PII | 📋 backlog | — |
 | US-5.7 | Thêm nguyện vọng và bài test ngắn ở vòng bổ sung | SV trong hàng chờ thêm NV mới và làm test trong khung ngắn trước vòng bổ sung | 📋 backlog | — |
 | US-5.8 | Màn Ứng viên được đề cử và Phỏng vấn của HR, chọn theo đợt | HR thấy và xử lý đề cử, lịch phỏng vấn của mọi JD công ty trong một đợt | ✅ done | 0.45.0 |
+| US-5.9 | Phân bổ bằng tối ưu phân công toàn cục, chọn theo đợt | Trung tâm chọn thuật toán của đợt; vòng GAO có tổng S_final lớn nhất, kiểm bằng chứng chỉ đối ngẫu, giải thích được | 🚧 in-progress | — |
 
 ## Object map & user-story interactions
 
@@ -106,6 +108,7 @@ Allocation Engine (US-5.1) là hàm TS thuần, không phụ thuộc DB hay AI. 
 | US-5.6 | AI Service: agent `profile_summarizer` (đề xuất) | FR-28 |
 | US-5.7 | cửa sổ thêm NV gắn với `campaign_supplementary_rounds`; phòng thi ở pha `SUPPLEMENTARY` | FR-32 |
 | US-5.8 | route đọc `GET /api/hr/campaigns`, `/api/hr/nominations`, `/api/hr/interviews`; web `/hr/nominations`, `/hr/interviews` ([CONTEXT D76](../../CONTEXT.md)) | FR-28 – FR-31 |
+| US-5.9 | `allocation/domain/global-assignment.ts`, `check-optimality.ts`; `campaigns.config.allocation_algorithm`; `allocation_rounds.config_snapshot` ([CONTEXT D77](../../CONTEXT.md)) | FR-26, FR-27 |
 
 ## Cross-cutting invariants
 
@@ -160,3 +163,4 @@ Allocation Engine (US-5.1) là hàm TS thuần, không phụ thuộc DB hay AI. 
 - [ ] HR lên lịch và nhập kết quả; Dự bị được chuyển thành Đạt khi có suất; SV nhận hoặc từ chối lời mời trong T_offer (US-5.4)
 - [ ] SV trong hàng chờ được xét ở vòng bổ sung với C_j(r); Trung tâm đóng đợt (US-5.5); SV thêm NV mới và làm test ngắn (US-5.7)
 - [x] HR xem và xử lý đề cử, lịch phỏng vấn của mọi JD công ty trong một đợt chọn được (US-5.8)
+- [x] Trung tâm chọn thuật toán phân bổ của đợt; vòng tối ưu toàn cục có tổng S_final lớn nhất, qua kiểm đối ngẫu, khớp bộ giải ILP trong mô phỏng (US-5.9)

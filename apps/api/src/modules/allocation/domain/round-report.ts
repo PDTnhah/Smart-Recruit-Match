@@ -16,6 +16,14 @@ export function countBlockingPairs(snapshot: AllocationInputSnapshot, held: Read
     .length;
 }
 
+/** Σ S_final ×100 of the nominations as they stand, read from the snapshot's pairs (US-5.9 AC-7). */
+export function totalSFinal(snapshot: AllocationInputSnapshot, held: ReadonlyMap<JdId, readonly StudentId[]>): number {
+  const sFinalAt = new Map(snapshot.pairs.map((pair) => [`${pair.jdId}:${pair.studentId}`, pair.rankKey.sFinal]));
+  let total = 0;
+  for (const [jdId, students] of held) for (const student of students) total += sFinalAt.get(`${jdId}:${student}`) ?? 0;
+  return total;
+}
+
 /** Every model and prompt version S_cv and S_test of the rounds came from, distinct, by model then prompt. */
 export function aiProvenanceOf(snapshots: readonly AllocationInputSnapshot[]): AiProvenance[] {
   const seen = new Map<string, AiProvenance>();

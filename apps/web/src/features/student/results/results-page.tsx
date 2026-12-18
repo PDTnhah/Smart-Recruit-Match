@@ -27,12 +27,18 @@ function PageTitle() {
   return <h1 className="font-heading text-xl font-semibold md:text-2xl">Kết quả phân bổ</h1>;
 }
 
+function headingOf(result: MyAllocationResult): string {
+  if (!result.nomination) return 'Lý do theo từng nguyện vọng';
+  // A global-assignment round ignores the order of preferences (US-5.9): lower NVs are explained too.
+  return result.algorithm === 'GLOBAL_OPTIMIZATION' ? 'Vì sao không vào nguyện vọng khác' : 'Vì sao không vào nguyện vọng cao hơn';
+}
+
 /** The reason in the student's words; only their own score, never another student's (PRD › Personas). */
 function Reasons({ result }: { result: MyAllocationResult }) {
   if (result.preferences.length === 0) return null;
   return (
     <section aria-label="Lý do theo nguyện vọng" className="flex flex-col gap-3">
-      <h3 className="text-base font-medium">{result.nomination ? 'Vì sao không vào nguyện vọng cao hơn' : 'Lý do theo từng nguyện vọng'}</h3>
+      <h3 className="text-base font-medium">{headingOf(result)}</h3>
       <ol className="flex flex-col gap-3">
         {result.preferences.map((preference) => (
           <li key={preference.jdId} className="flex flex-col gap-1 text-sm">

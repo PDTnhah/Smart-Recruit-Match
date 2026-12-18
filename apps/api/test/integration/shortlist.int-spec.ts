@@ -151,6 +151,7 @@ describe('GĐ3 JDs of a student and their shortlist (US-3.3, US-3.7)', () => {
       preferenceEnd: campaign.phaseDeadlines.preference_end,
       nNv: 3,
       requireFullPreferences: false,
+      allocationAlgorithm: 'GLOBAL_OPTIMIZATION',
       editable: true,
     });
     expect(body.jds.slice(0, 2).map((item) => [item.jd.id, item.fit, item.match?.sCv, item.preferenceRank])).toEqual([

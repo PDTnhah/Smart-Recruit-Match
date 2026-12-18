@@ -76,3 +76,32 @@ def test_global_optimum_maximizes_total_score_and_is_deterministic():
     assert global_optimum(small).assignment == {"a": "P", "b": "P"}
     with_min = global_optimum(small, GlobalOptimumParams(min_per_jd=1))
     assert with_min.assignment == {"a": "P", "b": "Q"}
+
+
+def test_gd7_global_assignment_engine_equals_cp_sat_optimum(engine):
+    # US-5.9 AC-9, Global_Assignment_Optimization_CV_JD.md › 8: Backend = 2, Data = 1.
+    seats = make_scenario(
+        {"Backend": 2, "Data": 1},
+        {
+            "Lan": [("Backend", 90, 90), ("Data", 85, 85)],
+            "Minh": [("Backend", 88, 88), ("Data", 40, 40)],
+            "Hoa": [("Backend", 75, 75), ("Data", 45, 45)],
+            "Tuấn": [("Backend", 70, 70), ("Data", 50, 50)],
+        },
+    )
+    [run] = engine.allocate([seats])
+    assert run.global_assignment["optimality"] == {"ok": True, "violations": []}
+    assert run.global_assignment_of == {"Minh": "Backend", "Hoa": "Backend", "Lan": "Data"}
+    assert run.global_assignment["objective_x100"] == 24_800
+    assert global_optimum(seats).info["objective_x100"] == 24_800
+    # DA keeps Lan at her NV1: 228.
+    assert run.assignment == {"Lan": "Backend", "Minh": "Backend", "Tuấn": "Data"}
+
+    # Generated scenarios: the engine's total equals CP-SAT's on every one.
+    scenarios = [generate(ScenarioParams(students=60, jds=8, skew=skew), 3) for skew in (0.0, 0.6)]
+    for scenario, generated in zip(scenarios, engine.allocate(scenarios), strict=True):
+        assert generated.global_assignment["optimality"]["ok"]
+        assert (
+            generated.global_assignment["objective_x100"]
+            == global_optimum(scenario).info["objective_x100"]
+        )

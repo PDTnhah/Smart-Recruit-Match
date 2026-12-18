@@ -10,7 +10,8 @@ Ví dụ minh họa của PRD › Thuật toán phân bổ: 4 SV, 3 JD, k = 1 (A
 ## Giả định mô hình hóa
 
 - Tự do ứng tuyển: SV nộp hồ sơ cho chỉ NV1; mỗi JD chọn một lần C_j hồ sơ xếp hạng cao nhất trong số hồ sơ nhận được (thứ tự compareAt của engine), không biết JD khác chọn ai; SV được nhiều JD chọn giữ JD có NV cao nhất; suất bị bỏ không được lấp lại.
-- Deferred Acceptance, thứ tự xếp hạng tại mỗi JD và số cặp bất ổn định lấy từ engine của `apps/api/src/modules/allocation/domain/` qua `engine_runner/run_da.mjs`.
+- Deferred Acceptance, tối ưu toàn cục (engine), thứ tự xếp hạng tại mỗi JD và số cặp bất ổn định lấy từ engine của `apps/api/src/modules/allocation/domain/` qua `engine_runner/run_da.mjs`.
+- Tối ưu toàn cục (engine) là thuật toán GĐ7 của đợt chọn `GLOBAL_OPTIMIZATION` (US-5.9): kết quả qua `checkOptimality`, tổng S_final bằng tối ưu của ILP ở mọi kịch bản (lệch thì thực nghiệm dừng). Hai phương án có thể khác cặp khi nhiều lời giải cùng tổng.
 
 ## Kết quả
 
@@ -20,6 +21,7 @@ Ví dụ minh họa của PRD › Thuật toán phân bổ: 4 SV, 3 JD, k = 1 (A
 | 0.0 | Tự do ứng tuyển | 50.0% | 50.0% | 50.0% | 50.0% | 50.0% | 1.312 | 3 | 157 |
 | 0.0 | Tham lam theo cặp | 100.0% | 100.0% | 100.0% | 25.0% | 100.0% | 0.000 | 0 | 339 |
 | 0.0 | Tối ưu toàn cục (ILP) | 100.0% | 100.0% | 100.0% | 25.0% | 100.0% | 0.000 | 0 | 339 |
+| 0.0 | Tối ưu toàn cục (engine) | 100.0% | 100.0% | 100.0% | 25.0% | 100.0% | 0.000 | 0 | 339 |
 
 Trạng thái bộ giải của tối ưu toàn cục: mọi kịch bản `OPTIMAL`.
 

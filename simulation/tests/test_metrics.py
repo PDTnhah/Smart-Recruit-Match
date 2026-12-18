@@ -11,10 +11,12 @@ def test_gd7_da_has_zero_blocking_pairs(engine):
     [da] = engine.allocate([scenario])
     assert da.stability == {"ok": True, "violations": []}
     case = Case(0.6, 11, scenario)
-    outcomes = outcomes_of(Experiment("t", ""), case, da.assignment, da.rank_order)
+    outcomes = outcomes_of(Experiment("t", ""), case, da)
     [counts] = engine.blocking_pairs([(scenario, {o.method: o.assignment for o in outcomes})])
     assert counts["deferred_acceptance"] == 0
     assert counts["free_application"] > 0 and counts["greedy_pairs"] > 0
+    # US-5.9: the global assignment is not stable by design.
+    assert counts["global_assignment"] > 0
 
 
 def test_metrics_same_definition_for_all_methods():

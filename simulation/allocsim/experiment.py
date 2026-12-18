@@ -3,8 +3,9 @@
     python -m allocsim.experiment [prd-example | skew-sweep | all]
 
 An experiment is one configuration: a fixed scenario file, or generator parameters swept over
-skew levels and seeds. For each scenario: DA through the engine runner, the three baselines on
-the engine's rank order, the blocking pairs of all four by `checkStability`, then `measure`.
+skew levels and seeds. For each scenario: DA and the global assignment (US-5.9) through the engine
+runner, the three baselines on the engine's rank order, the blocking pairs of every method by
+`checkStability`, then `measure`. The engine's total S_final must equal the ILP's optimum.
 
 Every file the run writes depends on the configuration alone, except `run.json` (when it ran,
 the engine's git commit, Node and Python versions, timings), so running the same configuration
@@ -30,12 +31,13 @@ from allocsim.baselines.common import Outcome, held_counts
 from allocsim.baselines.free_application import free_application
 from allocsim.baselines.global_optimum import GlobalOptimumParams, global_optimum
 from allocsim.baselines.greedy_pairs import greedy_pairs
-from allocsim.engine import SIMULATION_DIR, NodeEngine, engine_commit
+from allocsim.engine import SIMULATION_DIR, DaRun, NodeEngine, engine_commit
 from allocsim.generator import GENERATOR_VERSION, ScenarioParams, generate
 from allocsim.metrics import DEFINITIONS, METRICS, measure
 
 RESULTS_DIR = SIMULATION_DIR / "results"
 DA = "deferred_acceptance"
+GA = "global_assignment"
 
 
 @dataclass(frozen=True)
@@ -101,14 +103,31 @@ def cases_of(experiment: Experiment) -> list[Case]:
     ]
 
 
-def outcomes_of(experiment: Experiment, case: Case, da_assignment: dict[str, str], rank_order):
+def outcomes_of(experiment: Experiment, case: Case, da: DaRun) -> list[Outcome]:
     jds = [jd["id"] for jd in case.scenario["jds"]]
+    ga = da.global_assignment_of
     return [
-        Outcome(DA, da_assignment, held_counts(jds, da_assignment)),
-        free_application(case.scenario, rank_order, experiment.free_application_apply_to),
-        greedy_pairs(case.scenario, rank_order),
+        Outcome(DA, da.assignment, held_counts(jds, da.assignment)),
+        free_application(case.scenario, da.rank_order, experiment.free_application_apply_to),
+        greedy_pairs(case.scenario, da.rank_order),
         global_optimum(case.scenario, experiment.global_optimum),
+        Outcome(GA, ga, held_counts(jds, ga)),
     ]
+
+
+def cross_check(experiment: Experiment, case: Case, da: DaRun, ilp: dict[str, Any]) -> None:
+    """US-5.9 AC-9: the engine's optimum is proved by checkOptimality and equals CP-SAT's."""
+    optimality = da.global_assignment["optimality"]
+    if not optimality["ok"]:
+        raise RuntimeError(f"checkOptimality failed: {optimality['violations'][:3]}")
+    # The soft minimum m_j changes the ILP's objective; the engine has none (CONTEXT D77).
+    if experiment.global_optimum.min_per_jd == 0 and ilp["status"] == "OPTIMAL":
+        engine_total = da.global_assignment["objective_x100"]
+        if engine_total != ilp["objective_x100"]:
+            raise RuntimeError(
+                f"skew {case.skew} seed {case.seed}: the engine's total S_final {engine_total} "
+                f"differs from CP-SAT's optimum {ilp['objective_x100']}"
+            )
 
 
 def run(
@@ -127,7 +146,11 @@ def run(
     for case, da in zip(cases, da_runs, strict=True):
         if not da.stability["ok"]:  # AGENTS › Invariant 9: checkStability after every run
             raise RuntimeError(f"checkStability failed: {da.stability['violations'][:3]}")
-        per_case.append(outcomes_of(experiment, case, da.assignment, da.rank_order))
+        outs = outcomes_of(experiment, case, da)
+        cross_check(
+            experiment, case, da, next(o for o in outs if o.method == "global_optimum").info
+        )
+        per_case.append(outs)
     assignments = [{o.method: o.assignment for o in outs} for outs in per_case]
     blocking = engine.blocking_pairs(
         [(c.scenario, a) for c, a in zip(cases, assignments, strict=True)]
@@ -155,6 +178,7 @@ def run(
         solver.append(
             {"skew": case.skew, "seed": case.seed}
             | {key: ilp[key] for key in ("status", "objective_x100", "best_bound_x100")}
+            | {"engine_objective_x100": da.global_assignment["objective_x100"]}
         )
         timings.append(
             {
@@ -165,6 +189,11 @@ def run(
                 "deferred_acceptance_ms": da.timings_ms["deferred_acceptance"],
                 "deferred_acceptance_best_ms": min(da.timings_ms["deferred_acceptance"]),
                 "check_stability_ms": da.timings_ms["check_stability"],
+                "global_assignment_ms": da.global_assignment["timings_ms"]["global_assignment"],
+                "global_assignment_best_ms": min(
+                    da.global_assignment["timings_ms"]["global_assignment"]
+                ),
+                "check_optimality_ms": da.global_assignment["timings_ms"]["check_optimality"],
                 "global_optimum_wall_s": ilp["wall_time_s"],
             }
         )
@@ -253,8 +282,12 @@ def report(
         "## Giả định mô hình hóa",
         "",
         f"- {free['assumption']}",
-        "- Deferred Acceptance, thứ tự xếp hạng tại mỗi JD và số cặp bất ổn định lấy từ engine "
-        "của `apps/api/src/modules/allocation/domain/` qua `engine_runner/run_da.mjs`.",
+        "- Deferred Acceptance, tối ưu toàn cục (engine), thứ tự xếp hạng tại mỗi JD và số cặp "
+        "bất ổn định lấy từ engine của `apps/api/src/modules/allocation/domain/` qua "
+        "`engine_runner/run_da.mjs`.",
+        "- Tối ưu toàn cục (engine) là thuật toán GĐ7 của đợt chọn `GLOBAL_OPTIMIZATION` (US-5.9): "
+        "kết quả qua `checkOptimality`, tổng S_final bằng tối ưu của ILP ở mọi kịch bản (lệch thì "
+        "thực nghiệm dừng). Hai phương án có thể khác cặp khi nhiều lời giải cùng tổng.",
         "",
     ]
     if experiment.base is not None:
